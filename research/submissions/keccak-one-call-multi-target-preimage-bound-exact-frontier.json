@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Multi-target one-call preimage frontier: shared inverse-query term, strict union-bound gap",
+  "claim": "Exact multi-target frontier for the pinned EthLib one-call hash preimage game (EthLib.Cryptography.LazyPermutation.preimageAdvantage and oneCallHash, the one-permutation-call abstraction behind one-block Keccak-256 preimage security). For every encoding e into a finite type A with image in a finset Z, every output o whose fibres have at most F points, every target finset T, and every adversary g making at most q permutation calls, with no extra hypotheses: the chance that g returns a message whose one-call hash lands in T is at most (q+1)(|T|F+|Z|)/(|A|-(q+1)); when |T|>1, Z is nonempty and q+1<|A|, this is strictly below the per-target union bound |T| times the upstream single-target bound (q+1)(F+|Z|)/(|A|-(q+1)), because the inverse-query term |Z| is shared by all targets instead of being charged once per target; and every single-target advantage for d in T is at most the multi-target advantage. For one-block Keccak-256 (F=2^1344, |Z|<=2^1088, |A|=2^1600) this says t target digests cost the adversary only the tF fibre term, not t copies of the capacity term.",
+  "novelty": "Upstream EthLib proves only the single-target bound preimageAdvantage_le, (q+1)(F+|Z|)/(|A|-(q+1)) for one output d. Applying it per target and union bounding charges the inverse-query encoding term |Z| once per target. No upstream theorem states a multi-target bound. Deleting the upstream bound, the frontier remains independent content: a direct bad-event analysis of the lazy permutation cache where a new pair is bad only when its query lies in Z and its answer output lies in T, giving the shared-|Z| bound, the strict gap to the union bound exactly when |T|>1 and Z is nonempty, and domination of every single-target advantage. The Bool-output encoding of the target set does not reduce this to the upstream theorem, whose fibre hypothesis would then charge the complement fibre as well.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation preimageAdvantage_le, preimageAdvantage_eq_lazy, prEvent_bad_lazy_le (pinned EthLib 212d502f)",
+      "relationship": "Upstream bounds one target output d by (q+1)(F+|Z|)/(|A|-(q+1)). This bundle bounds a target finset T by (q+1)(|T|F+|Z|)/(|A|-(q+1)), proves it is strictly below |T| times the upstream bound when |T|>1 and Z is nonempty, and dominates each single-target advantage; upstream states none of these."
+    },
+    {
+      "reference": "Credited PR #3461 keccak-4variant-multitarget-sponge-duplex-dichotomy and closed PR #1260 exact multi-target preimage query frontier in MuncleUscles/keccak-proving",
+      "relationship": "Those are sponge/duplex variant query-threshold dichotomies and a random-oracle query-count exact law 1-(1-t/2^256)^q. This bundle is the one-call permutation game with an adaptive adversary querying the permutation and its inverse: the bound, the shared encoding term and the strict union-bound gap are different mechanisms and formulas."
+    },
+    {
+      "reference": "Our credited PR #4286 keccak-one-call-fixed-pair-collision-exact-frontier (475 points), #4253 uniform-outside fresh answer (325), #4122 lazy-cache extension consistency (650), #2618 duplex indiff bound (900)",
+      "relationship": "Different families: fixed-pair collision fibre law, fresh-answer hit chance, cache-extension consistency and the duplex bound. This bundle is the multi-target preimage bound; no collision, fresh-answer, cache-extension or duplex value is claimed."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation multi-target preimage bound with shared encoding term",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; preimageAdvantage, oneCallHash, preimageRun and prEvent_bad_lazy_le are present at the keccak pin (EthLib 212d502f) in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash preimage game and its single-target bound that this bundle extends to target sets with a shared encoding term.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-26 CST. (1) Live credited ledger: research branch tree of MuncleUscles/keccak-proving, 899 submissions, preimage 0 slug hits, target only keccak-4variant-multitarget-sponge-duplex-dichotomy (disclosed, different mechanism), one-call only our credited fixed-pair collision. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: preimageAdvantage 0, HitsIn 0, multi-target 1 unrelated hit. (3) GitHub PR search in keccak-proving: slug 0, HitsIn 0, preimageAdvantage 10 closed hits (query thresholds, zero-advantage, monotonicity; none is a multi-target bound), multi-target hits disclosed in prior_art. Cap: credited track, penalty streak 6/8 after #4450 merit rejection, cap 3, own open keccak PRs 0, no intake pause. Triviality strong probe per part (rfl/simp/aesop/omega/decide/simp_all/trivial) 0/5. Statement estimate 3745B."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-call-multi-target-preimage-bound-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-call-multi-target-preimage-bound-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the multi-target one-call preimage frontier: bound (q+1)(|T|F+|Z|)/(|A|-(q+1)) by direct lazy-cache bad-event analysis with the target-set output fibre bounded by |T|F, strict improvement over the per-target union bound when |T|>1 and Z is nonempty, and domination of every single-target advantage."
+  },
+  "limitations": "The bound is for the one-call hash abstraction with encoding image in Z and output fibres at most F; multi-block Keccak-256 is covered only through the one-block instantiation values stated in the claim, not proved as a separate part. Strictness needs at least two targets, nonempty Z and q+1 below |A|; no exact multi-target advantage value is claimed."
+}

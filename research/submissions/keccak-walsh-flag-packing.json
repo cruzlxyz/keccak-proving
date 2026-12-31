@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Odd-char Walsh subspace floors, flag uniqueness, and paired mu_1024 Keccak-f[1600] zerochecks (1,760 and 1,120 cells over KoalaBear^5)",
+  "research_direction": "Odd-characteristic Walsh-Hadamard multi-bit packing barriers, flag uniqueness, and sub-1,800 / sub-1,200 cell EthLib.keccakF zerochecks over KoalaBear^5",
+  "claim": "Over every field K, KeccakWalshFlagPacking.result proves five results with zero self-definitions in the statement:\n\n1. Universal odd-char Walsh subspace floor, Bose-Burton tail count, and total degree-sum floor (k >= 1): Whenever 1 + 1 != 0 in K, for any injective phi : (Fin k -> Bool) -> K and P u in K[X] with P u (phi c) = prod_i (-1)^(u_i & c_i):\n  - Every m-dim XOR-subspace V subseteq F_2^k (1 <= m <= k, |V| = 2^m) contains u in V \\ {0} with natDegree(P u) >= 2^k - 2^(k - m).\n  - For every 1 <= m <= k, at least 2^(k - m + 1) - 1 nonzero characters u have natDegree(P u) >= 2^k - 2^(k - m).\n  - 3 * sum_{u != 0} natDegree(P u) >= 2^(2k + 1) - 3 * 2^(k - 1) - 2 (exact at k = 1, 2).\n\n2. Level-2 pair-gap impossibility, full k-level recursive flag uniqueness, and mu_{2^k} attainment (1 + 1 != 0):\n  - For k >= 2, if natDegree(P u_1) = 2^(k - 1) (u_1 != 0), then for every u not in {0, u_1} and v = u xor u_1, max(deg P u, deg P v) >= 3 * 2^(k - 2), and min < 3 * 2^(k - 2) implies max >= 3 * 2^(k - 2) + 1.\n  - For every 0 <= m < k, an m-dim XOR-subspace V attaining deg(P u) <= 2^k - 2^(k - m) on V \\ {0} has at most one (m + 1)-dim extension V' supseteq V attaining deg(P u) <= 2^k - 2^(k - m - 1) on V' \\ {0} (V_1 = V_2).\n  - For omega^(2^(k - 1)) = -1, c |-> omega^(sum_i c_i * 2^i) is injective and every nonzero u with top true bit j has a Walsh interpolant of degree <= 2^k - 2^(k - 1 - j), attaining the unique flag at all k levels.\n\n3. Paired double-column mu_1024 24-round EthLib.keccakF zerochecks: Over every finite field K with 1024 | (|K| - 1), packing adjacent 5-bit columns (x, 2*zp) and (x, 2*zp + 1) into 160 cells/state with even parity at bit 0 (deg 512) and odd parity at bit 1 (deg 768) yields two complete, causally sound two-challenge Lagrange zerochecks (1,760 equations/node, unrestricted field witnesses):\n  - Mode A (12-node, 2-round fused): 1,760 unrestricted cells (11 x 160), residual totalDegree <= 76,010, folded degree <= 836,110, soundness error <= 857,229 * |K|.\n  - Mode B (8-node, 3-round fused): 1,120 unrestricted cells (7 x 160), residual totalDegree <= 2,508,341, folded degree <= 17,558,387, soundness error <= 17,572,466 * |K|.\n\n4. F_13 non-flag separation: Over every finite field K with |K| = 13, there exist injective phi : (Fin 3 -> Bool) -> K and Walsh interpolants P with all coordinate degrees <= 5 (deg e_0 = 4), deg(e_1 xor e_2) = 6, and total nonzero Walsh sum 40 (< mu_8 flag sum 44).\n\n5. KoalaBear^5 (p = 2^31 - 2^24 + 1) instantiation: 1024 | (p - 1), 1024 | (p^5 - 1), 857,229 * 2^128 < p^5 (> 135.2-bit soundness), and 17,572,466 * 2^128 < p^5 (> 130.8-bit soundness).",
+  "novelty": "Generalizes the single-bit (m = 1) balanced-extraction rigidity of PR #5109 to all k levels of the Walsh-Hadamard spectrum over arbitrary odd-characteristic fields: proves the universal m-dimensional XOR-subspace degree floor 2^k - 2^(k - m) via subspace-annihilator vanishing polynomials, derives the Bose-Burton tail count and universal degree-sum floor 3 * sum_{u != 0} deg(P u) >= 2^(2k + 1) - 3 * 2^(k - 1) - 2, proves level-2 pair-gap impossibility and full k-level recursive flag uniqueness (showing that any encoding matching the cyclic mu_{2^k} subspace floor profile determines a unique complete flag V_0 < V_1 < ... < V_k), and separates non-flag encodings from flag-optimal ones via an explicit F_13 witness achieving coordinate degrees (4, 5, 5) and total Walsh sum 40 < 44. Applies the two lowest-degree flag levels (deg 512 and deg 768 in mu_1024) to pair adjacent even/odd Keccak columns (x, 2*zp) and (x, 2*zp + 1) into 160 cells/state so that every theta lane accesses opposite-parity slices via the two lowest-degree parities, cutting unrestricted 24-round EthLib.keccakF witness cells over odd-characteristic KoalaBear^5 to 1,760 cells (Mode A, 2.0x below PR #5109's 3,520 and below characteristic-2 PR #5117's 2,240) and 1,120 cells (Mode B, 3.14x below PR #5109 and 2.0x below PR #5117) with > 130-bit causal soundness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/2b86c11943/research/submissions/keccak-odd-root-packing.json",
+      "relationship": "PR #5109 proved the m = 1 balanced-extraction degree-2^(k-1) rigidity/uniqueness theorem and achieved 7,360 and 3,520 unrestricted odd-field witness cells via single-column mu_32 packing. Here we lift the theory to all k levels (m-dim subspace floor, Bose-Burton tail count, total degree-sum floor, pair-gap impossibility, full k-level recursive flag uniqueness, and F_13 non-flag separation) and apply paired double-column mu_1024 packing with 2-round and 3-round fusion to cut witness cells 2.0x-3.14x further to 1,760 and 1,120 cells over KoalaBear^5."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/fb12d93711fad2979fefdede05de97151a25f9a3/research/submissions/keccakf-subfield-row-checkpoints.json",
+      "relationship": "PR #5117 achieved 2,240 unrestricted field cells (7 checkpoints x 320 cells, degree <= 64) for 24-round EthLib.keccakF in characteristic 2 using F_{2^8} subfield row checkpoints. Our odd-characteristic mu_1024 paired-column zerochecks surpass even this characteristic-2 cell count over KoalaBear^5, reaching 1,760 cells (Mode A) and 1,120 cells (Mode B, 2.0x fewer) at higher residual degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/460dffb637fdc177f960e40c4bb7e8d3ec2a10e5/research/submissions/keccakf-vertical-pairs-odd-zerocheck.json",
+      "relationship": "PR #5120 achieves 22,080 unrestricted odd-field witness cells at low residual degree (<= 9) using vertical sign pairs. Our Modes A and B explore the opposite high-degree end of the odd-field (cells, degree) Pareto frontier, cutting unrestricted witness cells by 12.5x (1,760) and 19.7x (1,120)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f07e725b2d01a15b563e0207991230dc5284efdc/research/submissions/keccak-moore-telescoping.json",
+      "relationship": "PR #5101 established the characteristic-2 Moore-matrix packed frontier (4,400 cells at k = 4 and 2,200 cells at k = 8). Here we establish the multi-level odd-characteristic Walsh-Hadamard counterpart and break below 2,200 cells over odd-characteristic KoalaBear^5."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned EthLib executable 24-round Keccak-f[1600] specification directly verified by both paired-column mu_1024 zerocheck modes."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Proved the universal odd-characteristic Walsh-Hadamard m-dimensional subspace floor, Bose-Burton tail count, universal degree-sum floor, level-2 pair-gap impossibility, and full k-level recursive flag uniqueness via annihilator-polynomial degree accounting; constructed the F_13 non-flag separation witness (S = {0,1,2,3,4,5,8,10}, coordinate degrees (4,5,5), total sum 40 < 44); and designed paired even/odd double-column mu_1024 packing with 2-round and 3-round fusion achieving 1,760 and 1,120 unrestricted witness cells for 24-round EthLib.keccakF over any finite field with 1024 | (|K| - 1), including KoalaBear^5. Formalized directly over pinned EthLib@212d502f and Mathlib without importing prior submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-walsh-flag-packing.json",
+    "reproduce": "Run pnp check research/submissions/keccak-walsh-flag-packing.json --lean under the pinned Policy v7 Lean 4.36.0 + EthLib@212d502f image. Selected theorem: KeccakWalshFlagPacking.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the odd-characteristic Walsh-Hadamard subspace floor, Bose-Burton tail count, universal degree-sum floor, pair-gap impossibility, full k-level recursive flag uniqueness, F_13 non-flag separation witness, paired double-column mu_1024 1,760-cell and 1,120-cell 24-round EthLib.keccakF zerochecks, and KoalaBear^5 instantiation in Lean 4 with AI assistance."
+  },
+  "limitations": "The paired-column mu_1024 zerochecks require a finite field K with 1024 | (|K| - 1) (satisfied by KoalaBear^5 and other 2-adic prime/extension fields, but not odd fields where 1024 does not divide |K| - 1). Witness cell reductions to 1,760 and 1,120 cells trade off against very high residual polynomial degrees (<= 76,010 for Mode A and <= 2,508,341 for Mode B, folded degrees <= 836,110 and <= 17,558,387), making prover evaluation work substantially higher than low-degree unpacked or single-column schemes. Witness cells count internal checkpoint field elements for one 24-round permutation (not bit entropy, commitment cost, prover time, or sponge padding), and no Fiat-Shamir or PCS authentication layer is included."
+}

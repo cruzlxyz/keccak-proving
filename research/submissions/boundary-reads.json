@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A row-only sumcheck for signed Keccak sponge states with five packed reads and a matching query bound",
+  "claim": "For k Keccak-f boundaries, pack five signs per KoalaBear quintic cell. Any linear claim on the states has a d-round compressed sumcheck on 320k row addresses, perfect completeness and error at most 2d/q against adaptive messages. Five MLE evaluations suffice. At a uniform product point outside a fraction (15 + 5 p^4 d)/q, any extension-linear reads with additive decoding that answer the signed query on all states need at least five for k positive. Here q = p^5 and p = 2130706433.",
+  "novelty": "Contract the slot coordinate before sumcheck. The sum of five row products retains individual degree two and eliminates three rounds relative to a product layout. Evaluate it from inverse Frobenius points by conjugate interpolation. One-bit changes force the additive decoder on a field basis. Scaling a putative column dependence through that basis separates its conjugates. Two cube counts certify the lower bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply Contribution.result to pairs of Frobenius monomials. The collision count gives a generator with five distinct conjugates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Apply Ky.first_claim_sound to zero-extended tables on both the slot cube and the row cube to control the two exceptional sets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3401",
+      "relationship": "I reuse and adapt the compressed quadratic sumcheck rules from my 24-round game. Its scalar table consumes one dimension per address bit including the five-way slot. Here I prove the adaptive opening game on rows alone and evaluate the sum of all five products at its endpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/739",
+      "relationship": "Checks packed sponge boundaries with one random challenge assuming exact permutations. Here arbitrary linear claims on the inter-block states are checked through a row sumcheck and exact packed evaluations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/635",
+      "relationship": "Counts single-source Frobenius products for coordinatewise Boolean AND in a byte basis. Here the resource is arbitrary linear reads of a quintic table followed by additive decoding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/249",
+      "relationship": "Counts equal targets after the binary ring switch. Here the two exceptional sets control only the minimum number of reads, with exact decoding even on those sets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/371",
+      "relationship": "Open work on the characteristic-two Frobenius description of the pinned ring switch. I use inverse Frobenius on the query and ordinary Frobenius on the replies."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L118-L156",
+      "relationship": "The pinned binary protocol motivates costing authenticated packed evaluations. The result here concerns the KoalaBear quintic game from PR 3401."
+    }
+  ],
+  "research_direction": "I-D. Terminal multilinear queries for the parallel 24-round Keccak-256 protocol of PR 3401 over the quintic KoalaBear field.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Apply Contribution.result to pairs of Frobenius monomials. The collision count gives a generator with five distinct conjugates.",
+        "priority_evidence": "Head 06ecc1b9e3add8320333fe06746672a0a17d9cb3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+        "title": "leanVM's Keccak GKR proof, its first challenge: a wrong output word survives at most k/|E| points, and grinding_bits(k) reaches 125 bits",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Apply Ky.first_claim_sound to zero-extended tables on both the slot cube and the row cube to control the two exceptional sets.",
+        "priority_evidence": "Head 6a0df110f244f65da21f636fa720d36e69a88688."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3401",
+        "title": "feat(keccak): verify a padded stream with one opening of its inter-block states",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "I reuse and adapt the compressed quadratic sumcheck rules from my 24-round game. Its scalar table consumes one dimension per address bit including the five-way slot. Here I prove the adaptive opening game on rows alone and evaluate the sum of all five products at its endpoint.",
+        "priority_evidence": "Head 7c890d52fea7ffe4f839e9ca95fcb605dae26526."
+      }
+    ],
+    "discovery_basis": "Compared the signed opening in PR 3401 against the credited sponge, packing and ring switch results and the open Keccak queue. The algebra uses standard Frobenius conjugation and Vandermonde inversion. The new lower bound starts from correctness on signed Keccak states alone."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/boundary-reads.json",
+    "reproduce": "Run pnp check research/submissions/boundary-reads.json --lean. The PR includes runnable replays of the full-game composition and of 82 concrete transcripts."
+  },
+  "dependencies": [
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply Contribution.result to pairs of Frobenius monomials. The collision count gives a generator with five distinct conjugates.",
+      "importance": "Certifies a nonsingular conjugate matrix, used for lossless storage, the decoder and its lower bound."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Apply Ky.first_claim_sound to zero-extended tables on both the slot cube and the row cube to control the two exceptional sets.",
+      "importance": "Gives the uniform query count for nonzero combinations of equality weights, including all normalized prime-field relations."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived and formalized the row-only sumcheck, five-query decoder and signed-domain lower bound. Adapted the prior verifier and built independent replays."
+  },
+  "limitations": "The lower bound fixes the encoding and covers point-dependent linear measurements and additive decoders. It excludes adaptive reads and nonadditive decoding. The signs are fixed before challenges. Authentication, commitment size, Fiat-Shamir and binary Annex C are outside scope. The submitted theorem covers the terminal game. A separate Lean replay plugs it into the 24-round verifier from PR 3401."
+}

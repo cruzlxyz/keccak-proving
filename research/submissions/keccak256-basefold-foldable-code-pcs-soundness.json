@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "BaseFold checks for EthLib Keccak-256: adaptive sumcheck and wrong-digest soundness with prover-supplied terminal values",
+  "claim": "For every B ≥ 1 and 16 ≤ d ≤ 30, one packing and verifier serve all byte strings m with B padded blocks. In each block the prover supplies 136 bytes and 24 post-round states of 25 lanes. Append the public 32-byte digest. An injection packs this 39,744-bit record into 2^d bits, lifted to field elements. A second table E uses the actual EthLib padding, absorption from zero or the supplied previous block, each EthLib round on its supplied predecessor, and the final squeeze. The verifier never needs the honest trace.\n\nFor dig = EthLib.keccak256 m there is an honest strategy accepting every challenge and query tape. Each block starts with sum claim zero. In each round the prover sends a degree-at-most-two polynomial before the uniform challenge x. Its endpoint sum must equal the claim. After x the prover supplies the next tables. At each sampled y the verifier compares signed Reed-Solomon symbols at y and -y with the child symbol at y^2. The terminal claim must equal the squared difference of the two prover-supplied constants.\n\nLet q = |F| and char F > 2^d. For every dig ≠ EthLib.keccak256 m, every typed initial witness and every adaptive response tree, the accepting fraction of q^d q^s tapes is strictly less than 2d/q + (2^d/q)^s for s ≥ 1. All blocks and rounds share the s uniform field indices, independent of the challenges.\n\nFor q = 2130706433^5, the verified theorem establishes existence of a field of order q meeting the characteristic condition, with wrong-digest accepting fraction strictly below 2^-128 for s ≥ 2. At d = 30, the full-field bound 60/q + (2^30/q)^s first meets 2^-128 at 2 samples. The coarser bounds 60/q + (3/4)^s and 60/q + 30(3/4)^s first meet it at 309 and 321 respectively.",
+  "novelty": "The same two Keccak tables W and E drive the Boolean constraint Q_b = (W_b - E_b)^2 (which vanishes at every Boolean vertex iff the rows match the unique EthLib.keccak256 execution), the adaptive sumcheck (where mixing even and odd slices fixes one coordinate of each multilinear extension so honest round polynomials match partial sums of Q_b), and the sampled signed Reed-Solomon folds. A wrong digest forces a block with a positive Hamming distance below the characteristic, so its squared residuals cannot cancel. Codewords are evaluations of the supplied coefficients, so the separate proximity error is zero, and an unequal fold passes at most 2^d - 1 indices counting zero as an erasure. On a branch with a false claim, either a quadratic difference hits a root, the child is the prescribed fold and the false claim persists, or the first incorrect child must pass the shared query tape. Selecting one bad block and the first incorrect fold avoids factors B and d on the query term. No comparison with an independently computed terminal evaluation is assumed. Lean proves 2130706433 is prime and discharges the characteristic bound for q = 2130706433^5.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2023/1705",
+      "relationship": "Zeilberger, Chen and Fisch introduce BaseFold and the interleaving of sumcheck with code folding. Here the code is a full-field signed Reed-Solomon variant with coefficient access, not their general proximity theorem."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Supplies pad, absorbBlock, round, squeeze256 and the public keccak256 specification."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "The absorption and squeeze lemmas connect the padded block transitions to EthLib.keccak256."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "The decomposition of keccakF proves that the predecessor equations determine every post-round state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/StateSpace.lean",
+      "relationship": "The cardinality of State gives the capacity proof for packing full block records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/submissions/koalabear-keccak256-trace-zerocheck-exact-soundness.json",
+      "relationship": "Proves adaptive zerocheck for a bit-level field circuit. Here typed block records feed two multilinear tables whose prover-supplied descendants are tested with signed pair queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/submissions/keccak256-protogalaxy-multi-instance-folding-soundness.json",
+      "relationship": "Interpolates across instances. Here each challenge halves the two tables within each block, with one query tape shared across blocks."
+    }
+  ],
+  "research_direction": "Interactive wrong-digest soundness for foldable codes on multi-block EthLib Keccak-256 witnesses",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I derived the two-record constraint reduction and first-inconsistent-fold count for the pinned EthLib sponge. The Lean proof uses library declarations directly and imports no submission bundle or external proof port."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-basefold-foldable-code-pcs-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak256-basefold-foldable-code-pcs-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized the Keccak witness reduction, adaptive verifier, joint soundness count and cutoffs with AI assistance."
+  },
+  "limitations": "This is an interactive coefficient-table model. The initial witness has typed bytes and states, and the bit packing is existential. The verifier derives local transitions from supplied rows and evaluates code symbols from arbitrary supplied coefficient tables. These operations can read whole tables. Two samples means two shared indices, not two field reads or a succinct verifier. This does not prove proximity for arbitrary unencoded evaluation oracles, Merkle binding, Fiat-Shamir security or an implementation speedup. The exact cutoffs concern the displayed bounds, not optimal cheating probabilities."
+}

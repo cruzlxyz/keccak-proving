@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "68 to 71 fixed KoalaBear sums for a length-independent EthLib Keccak-256 padding check",
+  "claim": "One map of 71 additive KoalaBear sums recovers all 135 raw and 136 proposed output bytes and checks EthLib padding for every separately supplied length from 0 through 135. Any fixed additive map on integer byte coordinates that allows exact validity testing for every length needs at least 68 sums, even with arbitrary postprocessing. On a false block, any fixed report passing the test agrees with the exact power-weighted sum at no more than 70 points over KoalaBear^5 with an injective additive embedding. A fresh uniform point gives error at most 2^-128.",
+  "novelty": "An output collision translates onto a valid full prefix unless the two displacements agree. In that remaining case the last moving byte can be placed at the delimiter. This forces injection on 43648 choices per byte position. Seven modular sums carry 21 directly packed bytes and six more via two successive bounds and radix-five separation.",
+  "limitations": "The lower bound concerns deterministic length-independent sums on byte values. The decoder receives the length. Claims exclude bit-linear sketches, adaptive measurements, authentication, privacy, hash evaluation and runtime.",
+  "research_direction": "Soundness-backed linear sum claims for the EthLib one-block padding relation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5169",
+      "relationship": "My earlier three sums certify fixed metadata with known length. The new problem includes all raw and output bytes and the same measurements must serve all lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3685",
+      "relationship": "Randomized round metadata and suffix checks supply the comparison for batching claims."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/580",
+      "relationship": "Lossless XOR sketches for batches use a different field and require recovery. Here the lower bound only requires recognizing a padding relation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5174",
+      "relationship": "My balanced bit penalties measure degree and peak, not byte measurements."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5182",
+      "relationship": "My marker rank result concerns polynomial interpolation on Boolean columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4536",
+      "relationship": "Padding circuits allow arbitrary bytes after a selected prefix. This result measures linear sums, not gates."
+    },
+    {
+      "reference": "https://people.cs.georgetown.edu/jthaler/sumcheck.pdf",
+      "relationship": "Standard polynomial root bound for batching fixed sums. Exact evaluation of the combined linear form is assumed."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Independent simultaneous translation and bounded modular packing arguments. Standard polynomial batching. No candidate-specific construction or proof reused."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-byte-sketch.json",
+    "reproduce": "Use the pinned policy v7 Lean verifier on KeccakByteSketch.result."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the construction, bound and Lean proof.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, formal proof and local validation"
+    }
+  }
+}

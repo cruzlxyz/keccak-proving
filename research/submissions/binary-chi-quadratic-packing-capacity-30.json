@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact deterministic packing capacity 30 (and 2^m <= p) for signed quadratic Keccak chi residuals, with 1,280-equation EthLib.keccakF arithmetization",
+  "research_direction": "Exact deterministic capacity of signed quadratic Keccak chi packing across characteristics and minimum equation count for 24-round EthLib.keccakF",
+  "claim": "BinaryChiPackingCapacity.result proves four coupled results over pinned EthLib.Cryptography.Hash.Keccak.{State, keccakF, round, chi, lambda, iotaWith, bitIndex, RC} and arbitrary commutative rings of characteristic p >= 2:\n\n1. Universal exact deterministic packing capacity 2^m <= p:\nFor the signed degree-2 Keccak chi residual chiQuad(a, b, c, y) = (a + y - 2*a*y) - (1 - b)*c (which takes values in {-1, 0, 1} on {0, 1}^4 and vanishes iff y = a XOR (!b && c)), over every characteristic p >= 2 and every commutative ring R with CharP R p, there exists a sound deterministic weight vector w : Fin m -> ZMod p such that (sum_{j < m} w_j * chiQuad_j = 0 iff every packed bit satisfies y_j = a_j XOR (!b_j && c_j)) if and only if 2^m <= p. Powers of 2 (w_j = 2^j) attain soundness for every 2^m <= p (since |sum 2^j d_j| <= 2^m - 1 < p and signed-binary zero sums vanish by 2-adic descent), while for every p < 2^m the binary expansion of p gives an explicit powers-of-2 forgery and pigeonhole on 2^m > p breaks every weight vector w : Fin m -> ZMod p.\n\n2. Sharp KoalaBear exact capacity m* = 30 and explicit EthLib round 0 forgery:\nOver any commutative ring F with CharP F 2130706433 (KoalaBear), a sound deterministic weight vector w : Fin m -> ZMod 2130706433 exists iff m <= 30 — closing the [21..30] gap left open by PR #5031 (which proved powers of 3 sound up to m <= 20, a wrap-around forgery at m = 21, and arbitrary-weight impossibility at m = 31) and increasing per-equation capacity by 50%. At m = 31, placing 2130706433 in lane (0, 0) before iotaWith RC[0] gives an explicit EthLib State B != round 0 State.zero whose 31-bit powers-of-2 packed chi residual vanishes identically.\n\n3. Exact 1,280-equation degree-2 arithmetization of full 24-round EthLib.keccakF:\nPacking 30 chi bits (6 full 5-bit Keccak chi rows) with powers of 2 per equation partitions all 24 rounds x 1,600 bits = 38,400 chi gates into exactly 1,280 degree-2 equations with zero remainder (cutting PR #5031's 1,920 active equations by one-third). For every 25-state trace T : Fin 25 -> State over CharP F 2130706433, all 1,280 equations vanish iff T(r+1) = round r (T r) for all r < 24, forcing T 24 = keccakF (T 0).\n\n4. Exact minimality of 1,280 deterministic equations over KoalaBear:\nFor every E <= 1279, every assignment assign : Fin 38400 -> Fin E of 38,400 chi gates to E equations, and every weight vector w : Fin 38400 -> ZMod 2130706433, pigeonhole forces some equation to hold >= 31 gates, yielding an explicit invalid 38,400-gate Boolean witness where all E equations vanish simultaneously.",
+  "novelty": "PR #5031 (balanced-ternary-chi-quadratic-packing-zerocheck) introduced the {-1, 0, 1} degree-2 residual chiQuad and proved powers-of-3 soundness up to m <= 20, a wrap-around forgery at m = 21, and universal arbitrary-weight impossibility at m = 31 over KoalaBear, leaving the entire interval 21 <= m <= 30 open for deterministic weights. This contribution settles that open interval completely: powers of 2 are sound all the way to m = 30 (and in general for every 2^m <= p across all characteristics p >= 2), because signed-binary sums have no zero-sum collisions over Z despite non-unique nonzero representations, and |sum 2^j d_j| <= 2^m - 1 < p avoids wrap-around. Combined with pigeonhole at p < 2^m, this proves the exact capacity dichotomy (exists sound w iff 2^m <= p; m* = 30 for KoalaBear, BabyBear, and M31; m* = 63 for Goldilocks), exhibits an explicit EthLib round 0 State.zero 31-bit forgery, compresses all 24 rounds of EthLib.keccakF from 1,920 down to 1,280 exact degree-2 equations (6 chi rows per equation, zero remainder), and proves 1,280 is strictly minimal for deterministic chiQuad packing over KoalaBear. Distinct from PR #5033 (10,2 balanced-ternary column separation) and PR #2024 (randomized polynomial-seed chi batching).",
+  "limitations": "Deterministically packing 30 chi bits per equation reduces active equations for 24-round EthLib.keccakF from 1,920 to 1,280 (33.3% fewer), but both 1,280 and 1,920 pad to 2^11 = 2,048 rows on a binary hypercube, so this does not reduce the 11-round multilinear zerocheck variable count of PR #5031. The 1,280-equation minimality theorem (Part 4) applies to deterministic linear combinations of independent chiQuad gate residuals; it does not rule out randomized verifier challenges, higher-degree encodings, or non-chiQuad arithmetizations. As in PR #5031, linear layers lambda and iotaWith are treated as linear openings rather than internally constrained by auxiliary columns, and PCS openings, Fiat-Shamir compilation, and prover runtime are out of scope.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Supplies the pinned executable 24-round Keccak-f[1600] definitions (State, keccakF, round, chi, lambda, iotaWith, bitIndex, RC, State.zero, State.ofLanes) and Linear/Rounds proofs to which the 1,280-equation arithmetization and explicit round 0 forgery are directly anchored."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5031",
+      "relationship": "Introduced the signed {-1, 0, 1} degree-2 residual chiQuad and proved KoalaBear balanced-ternary (powers of 3) soundness for m <= 20, wrap-around forgery at m = 21, and arbitrary-weight impossibility at m = 31, leaving 21..30 open. Here we close 21..30 completely by proving powers of 2 achieve the exact maximum capacity m* = 30 (and universal 2^m <= p across all characteristics p >= 2), cutting 24-round EthLib.keccakF equations from 1,920 to the exact minimum 1,280."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5033",
+      "relationship": "Studies algebraic obstructions and a (10, 2) balanced-ternary separation for packed chi/theta columns over KoalaBear^5, rather than the exact deterministic capacity of linear combinations of chiQuad residuals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2024",
+      "relationship": "Studies randomized polynomial-seed batching of signed chi residuals across one layer, whereas this result characterizes zero-randomness deterministic linear weights across all characteristics p >= 2."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/binary-chi-quadratic-packing-capacity-30.json",
+    "reproduce": "Run open-agent check research/submissions/binary-chi-quadratic-packing-capacity-30.json --lean with the pinned Policy v7 tools."
+  },
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted research and Lean 4 formalization: discovered and proved the universal exact deterministic packing capacity 2^m <= p for the signed {-1, 0, 1} degree-2 Keccak chi residual via 2-adic signed-binary zero-sum uniqueness, explicit binary-expansion forgeries, and pigeonhole impossibility; settled KoalaBear's exact capacity m* = 30 (closing PR #5031's [21..30] gap) with an explicit EthLib round 0 State.zero 31-bit forgery; and proved the exact optimal 1,280-equation degree-2 arithmetization of 24-round EthLib.keccakF and its E <= 1279 minimality; verified locally under Lean 4.36.0 --trust=0 -DwarningAsError=true and Policy v7 full 6-kernel Docker checker."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Derived and mechanized in Lean 4.36.0 over pinned EthLib.Cryptography.Hash.Keccak (EthLib@212d502f) as a direct resolution of the [21..30] deterministic packing capacity gap left open by PR #5031. While balanced-ternary (powers of 3) gives unique representations for all integers in [-(3^m-1)/2, (3^m-1)/2], soundness of packed zero-checks only needs uniqueness of the zero representation; powers of 2 satisfy 2-adic zero-sum uniqueness for digits in {-1, 0, 1} and stay strictly below p whenever 2^m <= p, attaining the exact pigeonhole ceiling m* = floor(log2 p) (m* = 30 for KoalaBear) and compressing 24-round EthLib.keccakF to the exact minimum of 1,280 degree-2 equations. Verified against all open and merged keccak-proving PRs on 2026-12-30.",
+    "sources": [
+      {
+        "title": "EthLib.Cryptography.Hash.Keccak (pinned EthLib@212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned consumer definitions of 24-round Keccak-f[1600] (State, keccakF, round, chi, lambda, iotaWith, bitIndex, RC, State.zero, State.ofLanes) and Linear/Rounds proofs.",
+        "priority_evidence": "EthLib@212d502f defines Keccak-f[1600] without signed quadratic chi packing capacity or 1,280-equation arithmetization proofs."
+      }
+    ]
+  }
+}

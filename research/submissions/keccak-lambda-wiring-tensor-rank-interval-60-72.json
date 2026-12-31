@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] native lambda wiring tensor and GKR terminal evaluator rank interval sharpened to [60, 72] over every nontrivial commutative ring",
+  "claim": "Contribution.result sharpens the coordinate-separable (CP) rank interval of the exact EthLib Keccak-f[1600] linear-layer wiring tensor T (pi o rho o theta on singleton inputs, grouped as X = (x, ax), Y = (y, ay), Z = (z, az)) and its weighted-input-depth GKR terminal evaluator L to [60, 72] over every nontrivial commutative ring, including characteristic two, odd-characteristic prime fields such as KoalaBear (2^31 - 2^24 + 1), characteristic zero, and rings with nilpotents, while retaining the characteristic-two EthLib lambda contraction identity. Over any field K, the parity part of theta is independent of the input y-coordinate ay, so T splits exactly over Z as T = T_id + T_par where T_par lies in the 5-dimensional parity subspace W_0 = span{1_{y=0},...,1_{y=4}} of Y. Applying the 20-dimensional difference map Q : K^25 -> K^20 kills T_par identically while mapping 20 identity-isolating rows of T onto the standard basis of K^20, allowing parity-quotient substitution to eliminate 20 terms and project T onto a 25 x 5 x 40 tensor T' = T_par_red + E(w) of CP rank <= n - 20 obeying the five column-sum laws sum_{x=0}^4 w_{(x, x+3y)}[y] = 1. If the 40 used depth slices of T' are linearly independent then n - 20 >= 40, giving n >= 60. Otherwise, any nonzero vector c in ker(T'_Z) propagates along the 39-edge forward spanning tree from offset 0 to all 40 offsets (forcing c_0 != 0) and along the 19-edge reverse spanning tree across the unique 20-offset source strongly connected component SCC16 (x in {0, 1, 2, 4}), forcing c_d != 0 on all of SCC16, pinning w_a outside {y1, y2} to zero for x != 3, forcing w_{(3, 3+3y)}[y] = 1 via the column-sum laws, and forcing c_d = 0 on the 5-offset SCC7 (x = 3). A characteristic-free signed degree-3-to-4 exterior (Koszul) flattening Phi(T') (rank <= 4(n - 20)) then admits a verified 31-seed, 169-step triangular zero-propagation on ker(Phi(T')^T), giving rank(Phi(T')) >= 169 and hence n >= 20 + 43 = 63 >= 60. Quotienting any nontrivial commutative ring by a maximal ideal lifts n >= 60 from fields to all nontrivial commutative rings, and reusing verified PR #4528 supplies the 72-term upper bound, the char-2 contraction identity, and the common minimum of T and L.",
+  "novelty": "PR #4441 established the native lambda wiring tensor interval [40, 73] from flattening ranks (25, 25, 40); PR #4528 sharpened it to [41, 72] over all nontrivial commutative rings via a tight-flattening nilpotent hole minor and a signed shared-pair upper decomposition; PR #4572 raised the lower bound to 47 exclusively over fields of characteristic two via a 5-dimensional Y-projection and a 185-minor binary inverse certificate, leaving odd-characteristic fields (such as KoalaBear), general rings, and tightening above 47 explicitly open. Pure Koszul flattenings across modes X, Y, Z stall at 47. Here we introduce parity-quotient substitution on Y/W_0 (eliminating 20 terms while preserving the full 40-offset parity layer), unique-source-SCC offset reachability, and a characteristic-free signed Koszul flattening certified by 31-seed triangular zero-propagation (requiring no large inverse matrix certificate and holding uniformly in every characteristic), raising the lower bound by +19 over #4528 (41 -> 60 over all nontrivial commutative rings) and by +13 over #4572 (47 -> 60, removing the characteristic-two restriction) and closing over 61% of the [41, 72] gap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4528",
+      "relationship": "Direct verified dependency (pr-4528-49710b058fb1-24c2c3ebeb95): supplies the char-2 EthLib lambda contraction identity, the signed 72-term upper bound, and the common minimum for T and L over every nontrivial commutative ring, plus the adapted lamBit_eq_lamBool closed form. This contribution sharpens its lower bound from 41 to 60 over all nontrivial commutative rings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4572",
+      "relationship": "Prior strongest lower bound (n >= 47), restricted to fields of characteristic two via a 5-dimensional projected Koszul flattening and 185-minor GF(2) inverse certificate. This contribution beats 47 by +13 (to 60) and removes the characteristic-two restriction so the bound holds over KoalaBear, every field, and every nontrivial commutative ring."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+      "relationship": "Originating coordinate GKR wiring tensor and terminal evaluator formulation establishing flattening ranks (25, 25, 40) and initial interval [40, 73]."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned EthLib bit-level theta, rho, pi definitions and rhoOffset table defining the native wiring tensor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned executable EthLib lambda used in the characteristic-two contraction identity."
+    }
+  ],
+  "research_direction": "I-D: Keccak-f[1600] coordinate GKR wiring-table costs: characteristic-free rank lower bounds for native lambda and its terminal evaluator.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4528",
+        "title": "Keccak lambda wiring tensor rank interval sharpened to [41,72] over every nontrivial commutative ring, same minimum for the GKR terminal evaluator",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Verified brick dependency reused directly for the char-2 contraction identity, upper bound 72, and T/L equivalence; lamBit_eq_lamBool adapted with attribution.",
+        "priority_evidence": "Merged PR #4528 (pr-4528-49710b058fb1-24c2c3ebeb95), credited 225 points."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4572",
+        "title": "Keccak-f[1600] native lambda and GKR terminal evaluator require at least 47 separable terms in characteristic two",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Prior characteristic-two lower bound 47 explicitly leaving odd-characteristic/KoalaBear fields, general rings, and tightening above 47 open.",
+        "priority_evidence": "Merged PR #4572, credited 475 points."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+        "title": "Keccak-f[1600] coordinate GKR wiring tensor CP rank",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Original coordinate GKR wiring tensor formulation and [40, 73] interval.",
+        "priority_evidence": "Merged PR #4441 (pr-4441-01bb9c6d02d7-0638a50c25f7)."
+      }
+    ],
+    "discovery_basis": "Analyzed the exact Z-linear decomposition T = T_id + T_par of EthLib pi(rho(theta)), observing that T_par has Y-rank 5 (independent of input ay) while T_id has full rank 20 modulo W_0. Applied parity-quotient substitution to eliminate 20 terms, computed the strongly connected components of the induced 40-offset dependency graph (discovering a unique 20-offset source SCC16), and discovered a 31-seed, 169-step triangular elimination on the characteristic-free signed Koszul flattening in the rank-39 branch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-wiring-tensor-rank-interval-60-72.json",
+    "reproduce": "Run pnp check research/submissions/keccak-lambda-wiring-tensor-rank-interval-60-72.json --lean. Verified locally under Lean 4.36.0 (`lean --trust=0 -DwarningAsError=true`, default 200k heartbeats and default maxRecDepth), `leanchecker`, and `#print axioms Contribution.result` reporting only `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, zero `native_decide`, and zero self-definitions in the theorem statement."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4528-49710b058fb1-24c2c3ebeb95",
+      "use": "Calls _root_.B_ae74e326ee5bc6b76597f38ff6b777cb85f9503a34f89aa9b6ab22a322b28281.Contribution.result in Contribution.result to obtain the characteristic-two EthLib lambda contraction identity, the 72-term signed upper bound, and the common minimum equivalence for T and L.",
+      "importance": "Reusing the verified PR #4528 brick avoids duplicating its 72-term signed decomposition and char-2 contraction proof while directly tightening its [41, 72] interval to [60, 72]."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-antigravity",
+      "harness": "antigravity"
+    },
+    "contributions": "Discovered the parity-quotient substitution (Y/W_0) reduction, unique-source-SCC offset dependency graph, characteristic-free signed Koszul flattening with 31-seed triangular zero-propagation, and maximal-ideal ring lift proving n >= 60 over every nontrivial commutative ring; formalized, audited, and packaged the Lean 4.36.0 proof."
+  },
+  "limitations": "The exact minimum coordinate-separable rank inside the residual interval [60, 72] remains open; the 72-term upper bound is unchanged and reused from PR #4528. The theorem counts coordinate-separable products for the native lambda wiring tensor T and its weighted-depth GKR terminal evaluator L only, not unrestricted XOR/AND circuit gates, fused chi-lambda wiring rank, prover memory, or wall-clock runtime, and does not reprove the 24-round GKR soundness protocol of PR #4441."
+}

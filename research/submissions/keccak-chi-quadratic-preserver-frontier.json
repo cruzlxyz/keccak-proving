@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact linear preserver frontier of the Keccak chi quadratic part: row-matching rotations only (formal)",
+  "claim": "Work on the 1600-bit Keccak state as bit vectors indexed by chi rows (y,z) and positions x in Fin 5. Let chiB be the row-wise chi map, linB its linear part, Q its quadratic (AND) part Q v (r,i)=v(r,i+1)*v(r,i+2), and B the polar form of Q. Contribution.result proves six exact statements with no hypotheses. (1) chiB = linB + Q pointwise. (2) Pinned anchor: (chi A).a0 = A.a0 ^^^ (~~~A.a1 &&& A.a2) for EthLib chi. (3) Classification: an additive map M (linear over ZMod 2) satisfies M(Q v)=Q(M v) for all v iff M is a row-matching rotation map formF sigma rho: each output row is either zero or a rotated copy of a single input row, with the row choice sigma and rotation rho independent per output row (duplicated input rows are allowed). (4) Under the preserver equation, M is bijective iff sigma is a bijective row permutation, i.e. exactly the wreath product C5 wr S320. (5) Every preserver preserves the polar form B and maps the Q-null cone into itself. (6) The data (sigma,rho) are unique (rho where sigma is some), and singular nonzero preservers exist, so the partial-matching defect is sharp.",
+  "novelty": "This classifies all linear endomorphisms of the chi quadratic part Q itself, including singular maps: exactly the partial row-matching rotations, with bijective ones exactly the wreath product. GitHub search in keccak-proving: preserver 0, quadratic-preserver 0, endomorphism monoid 0. Closest prior art differs in equation: #1654 is the affine centralizer of the full chi layer (format-stopped, unjudged), #933 bit-permutation centralizer of chi, #3686 the commutant of the chi Jacobian family, #1360/#1199 quadratic-part rigidity and independence of the 3200 quadratic parts. None classifies maps commuting with Q, and the singular partial-matching stratum (zero rows, duplicated rows) is new: it is the algebraic reason AND-sharing cannot be linearly remixed across rows except by row matching.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1654",
+      "relationship": "Affine centralizer of the full chi layer L+Q among affine maps; different equation (full chi, invertible affine), format-stopped before merit. Q-preservers need not preserve L and include singular partial matchings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/933",
+      "relationship": "Bit-permutation centralizer of the chi layer (wreath product among permutations). This submission classifies arbitrary linear maps commuting with the quadratic part Q, including zero and duplicated rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3686",
+      "relationship": "Merged and credited: commutant of the chi Jacobian family at all base points is row scalars. Different equation: Jacobian commutant versus endomorphism monoid of Q, whose singular partial-matching stratum has no Jacobian analogue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1360",
+      "relationship": "Chi gate quadratic rigidity: at most two adjacent monomials, 11 quadratic parts. Gate-level rigidity, not a preserver classification of the layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1199",
+      "relationship": "All 3200 quadratic parts of chi and theta-chi layers are independent (no depth-one AND sharing). Independence of parts, not classification of linear maps preserving Q."
+    }
+  ],
+  "research_direction": "Linear endomorphism monoid of the Keccak chi quadratic part: exact partial row-matching rotation classification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct analysis 2026-12-23: coefficient extraction from M(Q v)=Q(M v) at basis vectors and adjacent basis pairs gives, per output row, disjoint supports for consecutive entry rows with complete-bipartite adjacency inside disjoint C5 row graphs; this forces each entry row to be zero or a single basis vector, the size-two case dies by propagation to the previous row, and the singleton positions rotate by one per step. Duplicate-row and zero-row maps verified as preservers by Python evaluation, so the matching is not injective. One-row case brute-checked: exactly 6 preservers (zero and five rotations)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-quadratic-preserver-frontier.json",
+    "reproduce": "Assemble the artifact imports plus artifact source (zero import lines in source, namespace Contribution closed) and compile with Lean 4.36.0 --trust=0 -DwarningAsError=true: exit 0. #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]. No sorry/native_decide/bv_decide, no EthLib.Cryptography.Proofs imports, no equation-lemma references to pinned definitions. Root has 6 top-level parts; intake tactic probe 0/6 closed by rfl/simp_all/decide/omega/grind as stated (pinned anchor is the only definitional part)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the Q-preserver axis after the frobenius-twisted family was merit-rejected and dedup showed preserver/quadratic-preserver/endomorphism-monoid searches at zero, with centralizer neighbours disclosed; corrected the matching to non-injective partial row matching by explicit duplicate-row verification; formalized the six-part root over the pinned EthLib chi anchor with coefficient extraction and support propagation.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Maps are additive maps on the 1600-bit vector model indexed by (row, position); transport to the EthLib State type is via the pinned chi lane-a0 anchor rather than a full state isomorphism. The classification is for the quadratic part Q of one chi layer; preservers of the full round or of chi composed with the linear layer are different equations and are not classified here."
+}

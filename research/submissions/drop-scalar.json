@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Lossless 46-scalar Keccak GKR products with a minimum-support recovery direction",
+  "claim": "Over a field of order 2^128 the sixteen RMFE projection rows all map the indicator of {0,1,4,15,46} to one. No field vector of smaller support has that response. For both initial and folded verifier weights the weighted response is nonzero. Subtract the constant coefficient times this vector and send the tail. From the current claim and known iota the verifier recovers the 47 coefficients exactly. This is a bijection for each fixed projection target. Even if only evaluation at any of 47 distinct points is required, every deterministic code correct on the full projection fiber needs at least |K|^46 messages. Weighted sums of honest packed EthLib Keccak rounds meet the required projection and round-trip exactly.",
+  "novelty": "The linear check reveals one scalar before the challenge. Instead of choosing a pivot per layer, a single sparse lift works for every legal weight vector. Prove optimal support over the full field using the pinned mask incidences. Connect the initial equality kernel and #271 to that lift, and #273 to its honest input. Inject all 46-tuples into the response alphabet by interpolation. The proposed wire format saves 16 bytes per layer at 16 bytes per scalar, with four possible tail adjustments and a division by the known mass on folded layers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+      "relationship": "Use the deployed nonvanishing theorem after showing that the verifier mask powers give exactly its normalization denominator. Also prove the initial four-coordinate equality weights sum to one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Use Decodes mask for both of the unprojected products. Connect the tables to the actual EthLib theta, rho, pi, chi and iota bits and to lossless decoding of the weighted coefficient vector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/673",
+      "relationship": "Computes the existing projection using sixteen field multiplications. Here a common five-entry direction recovers a missing scalar from the projection. The row reordering can also evaluate our partial projection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Establishes completeness of a layer including projection. Here the prover sends a shorter message and the verifier recovers the entire original polynomial before sampling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/209",
+      "relationship": "Uses a subfield restriction and a power basis to identify the polynomial. The counting argument here works for any fixed set of 47 distinct possible evaluation points and coefficients over the full field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2733",
+      "relationship": "My earlier work counts the evaluation cost given the 47 coefficients. Here the objective is the size of the pre-challenge message, with evaluation still performed on the restored coefficients."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L128-L156",
+      "relationship": "Use the checked linear functional, the known iota offset and the two weight families from the pinned verifier. Restore the coefficients before observing them in transcript order."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/product.rs#L1-L12",
+      "relationship": "Use the weighted sum of two unprojected binary products per position, with one pack of sixteen inputs per term."
+    }
+  ],
+  "research_direction": "I-D. Compress the packed Keccak product message while preserving all subsequent evaluation answers.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+        "title": "I-D: prove the native Keccak packing weight is invertible at every challenge",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Use the deployed nonvanishing theorem after showing that the verifier mask powers give exactly its normalization denominator. Also prove the initial four-coordinate equality weights sum to one.",
+        "priority_evidence": "Merged 2026-12-07T13:19:56Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+        "title": "leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Use Decodes mask for both of the unprojected products. Connect the tables to the actual EthLib theta, rho, pi, chi and iota bits and to lossless decoding of the weighted coefficient vector.",
+        "priority_evidence": "Merged 2026-12-07T16:46:29Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L128-L156",
+        "title": "leanVM verifier product projection and iota",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Use the checked linear functional, the known iota offset and the two weight families from the pinned verifier. Restore the coefficients before observing them in transcript order.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/product.rs#L1-L12",
+        "title": "leanVM packed chi product",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Use the weighted sum of two unprojected binary products per position, with one pack of sixteen inputs per term.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Compared the verifier and prover against prior projection, normalization, evaluation and completeness results, the research index and open PRs. The claim concerns the fixed sparse direction, exact transport and its two optimality statements."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/drop-scalar.json",
+    "reproduce": "Run pnp check research/submissions/drop-scalar.json --lean using the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-271-ac672c0d1ce2-8a337febe9c3",
+      "use": "Instantiate AnnexC.PackingWeight.deployed on each previous layer challenge. Its sum of sixteen instance weights is exactly the slope of the sparse reconstruction line.",
+      "importance": "The nonzero slope proves that no accepted product is lost or doubled when decoding the dropped coefficient on any later layer of the verifier."
+    },
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "Apply LeanVmRmfe.result to each of the two carryless products of a packed pre-chi position to recover all sixteen bits of the EthLib chi result.",
+      "importance": "The field codec has to restore honest product words of the pinned sixteen-in-twenty-four tables. This theorem supplies exactly the binary projection law used to bridge those words to EthLib."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived and proved the common sparse lift, its support lower bound, the exact message alphabet bound and the EthLib round-trip theorem. Reused #271 and #273 as direct verified dependencies."
+  },
+  "limitations": "This is a proposed transport change. The pinned reader expects 47 scalars. A decoder must restore them before sponge absorption. The cardinality bound is for exact deterministic replies on the full affine fiber, with no lower bound for honest-only distributions or randomized encoders. Support optimality is for the simultaneous all-ones response. No Fiat-Shamir, runtime or end-to-end proof size claim."
+}

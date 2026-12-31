@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Skip carry-less multiplication on zero- and one-live-instance Keccak GKR packs",
+  "claim": "For stable Keccak GKR witnesses generated from padded input states, the selected theorem preserves all 47 product coefficients in each of the 32 packs and all 47 announced coefficients. It proves that the occupancy dispatch uses 400 times the segment count times the number of packs with at least two live instances in the held blocks. The pinned baseline uses 12,800 calls per held block and segment.",
+  "novelty": "One-live-instance packs require just three fixed carry-less word constants selected by Boolean expressions. The expressions handle the nonzero padding at later rounds. Zero-live-instance packs use the scalar padding word. The theorem transfers the dispatch to the native bit-sliced layout, produces the downstream per-pack coefficients, and derives the batch call formula.",
+  "limitations": "The scope is witnesses produced by the zero-padding commitment writer with the same live input count. The count measures source-level invocations of the eight-lane carry-less primitive in the product pass. It excludes Boolean selectors, field arithmetic and memory costs. Runtime and changes to deployed code were outside this contribution.",
+  "research_direction": "Challenge I-D, native stable Keccak GKR honest product-pass work at partial pack occupancy",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/product.rs#L24-L94",
+      "relationship": "Defines the raw word, coefficient accumulation, native primitive calls and the total and per-pack output tables."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L121-L254",
+      "relationship": "Introduces zero-input padding, held blocks and the word addresses used by the product pass."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+      "relationship": "Identifies every weighted coefficient of the native accumulator from its unprojected product bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/186",
+      "relationship": "Accounts for one shared padding task per segment and establishes the native task-weighted contraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3560",
+      "relationship": "Centers the padded suffix to reduce later mixed-face products. A partly occupied pack remains active in that result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3636",
+      "relationship": "Shares whole-word products among five columns for unrestricted inputs. The present dispatch specializes packs with at most one live lane."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/500",
+      "relationship": "Establishes per-instance padding equivalence at the commitment write boundary."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/product.rs#L24-L94",
+        "title": "Pinned stable product pass",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the raw word, coefficient accumulation, native primitive calls and the total and per-pack output tables.",
+        "priority_evidence": "Pinned implementation or prior public contribution preceding this proof."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L121-L254",
+        "title": "Pinned witness generation and slice layout",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Introduces zero-input padding, held blocks and the word addresses used by the product pass.",
+        "priority_evidence": "Pinned implementation or prior public contribution preceding this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+        "title": "Product coefficient semantics",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Identifies every weighted coefficient of the native accumulator from its unprojected product bits.",
+        "priority_evidence": "Pinned implementation or prior public contribution preceding this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/186",
+        "title": "Held-block product contraction",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Accounts for one shared padding task per segment and establishes the native task-weighted contraction.",
+        "priority_evidence": "Pinned implementation or prior public contribution preceding this proof."
+      }
+    ],
+    "discovery_basis": "Expand the raw product in the all-ones image and first-lane image, then preserve the coefficient evaluation before task and pack weighting."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-padding-product-dispatch.json",
+    "reproduce": "Run the pinned Policy v7 verifier under Lean 4.36.0 on the selected theorem named in the artifact."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the Keccak Proving scope. Codex developed the dispatch, Lean proof and independent raw-word replay.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Pinned source, Lean proof and independent dense replay"
+    }
+  }
+}

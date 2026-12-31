@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact multiple linear-approximation frontier of two consecutive EthLib Keccak chi layers: row spectrum to 24, (3/4)^t decay",
+  "claim": "For the pinned EthLib KeccakBits model (EthLib@212d502f), consider two consecutive chi layers and masks A, B, C at the three boundaries (input, between the layers, output). The joint Walsh entry wL A B C is the signed count of states s with A.s xor B.chi(s) xor C.chi(chi(s)) = 0, so the correlation of the three-boundary parity relation is wL A B C / 2^1600. It factors exactly as the product of the 320 chi-row joint entries. A row entry takes only the values -16, -8, 0, 8, 16, 24, 32; every nontrivial row mask triple has absolute entry at most 24, so |wL A B C| is at most 24^t * 32^(320-t) for t active rows: multiple linear-approximation correlation at most (3/4)^t, sharp at a single-bit boundary mask pair with zero intermediate mask (wL = 24 * 32^319). The extremal row value 24 occurs only for sparse masks (intermediate mask of weight at most one, boundary masks of weight at most two), a full intermediate mask in any row caps the layer entry at 8 * 32^319 (correlation at most 1/4 from that row), and deterministic behaviour |wL A B C| = 32^320 holds iff all three masks are zero. This is the exact multiple linear-approximation security bound for two consecutive nonlinear Keccak layers, the quantity linear cryptanalysis with an intermediate mask is priced in.",
+  "novelty": "New exact multiple linear-approximation classification for two consecutive EthLib Keccak chi layers: joint three-boundary Walsh row spectrum {-16,-8,0,8,16,24,32} with no -24 or -32, nontrivial row bound 24, sparse-mask classification of the extremal value 24, full-intermediate-mask row bound 8, signed 320-row product formula, correlation decay (3/4)^t over active rows sharp at a single-bit boundary pair, and deterministic iff all masks zero. Fresh dedup 2026-12-25: multiple linear, joint Walsh, approximate linear and intermediate mask have 0 submission/artifact slugs and 0 open or merged PR titles among 4214 PRs (257 open, 930 merged) on research head b3a895df; exact-relation, Walsh and linear-hull neighbours are distinguished below. No open or merged result states the joint three-boundary spectrum, the sparse extremal classification, or this correlation bound.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving merged #4190 Exact linear-relation frontier of the two-iterate Keccak chi readout bank: rank sixteen, only relations chi = input xor correction",
+      "relationship": "That classifies exact linear relations among the readout bank (correlation exactly 1). This prices approximate relations: the full joint Walsh spectrum at the three boundaries, the 24/32 = 3/4 per-active-row correlation cap, sparse extremal masks, and the (3/4)^t layer decay, none of which the exact-relation rank result states."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #3892 Walsh-Hadamard spectral dichotomy of the EthLib Keccak chi row; closed #983 Walsh correlation spectrum of the second Keccak chi iterate; open #4216 Walsh spectrum of the two-round Keccak chi-lambda-chi bit; open #1044 Walsh census of the third chi iterate",
+      "relationship": "Those are two-boundary Walsh spectra (input mask to output mask of one map). This is the three-boundary joint entry with an intermediate mask between two consecutive chi layers: it strictly extends both the chi and chi-squared Walsh tables (zero intermediate or boundary mask) and has its own spectrum, extremal classification and full-intermediate-mask bound."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #4123 four-round zero-correlation linear hull frontier; merged #4188 differential frontier of the chi second iterate; open #4212 linear-differential connectivity frontier of the chi layer",
+      "relationship": "Those price linear hulls over rounds, plain differentials of the second iterate, and mask-versus-output-difference transitions. This prices multiple linear approximations through two consecutive nonlinear layers with an intermediate mask, a different security quantity with a different spectrum and decay rate."
+    }
+  ],
+  "research_direction": "Keccak proving: exact multiple linear approximation of two consecutive chi layers",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits State, theta, rho, pi, chi, iota, round",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned definitions characterized here; no @[simp] on these declarations upstream.",
+        "priority_evidence": "Upstream definitions pinned and claimed only as the object characterized; no priority for EthLib itself is claimed."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] round step mappings.",
+        "priority_evidence": "Normative reference only."
+      }
+    ],
+    "discovery_basis": "Multiple linear approximation of two consecutive chi layers, computed row-wise: the signed layer entry is the product of the 320 row joint entries because the three mask parities split over independent chi rows; the row classification is a finite check over mask triples reduced by the cyclic row symmetry to the eight rotation representatives of the intermediate mask, reflected to bit tuples. Fresh dedup 2026-12-25 via github_api read-only: research head b3a895df4af15630e76ff58ba627540950c31886, tree 1706 paths not truncated, 848 submissions, 812 artifacts, no bricks path; slug / multiple linear / joint Walsh / approximate linear / intermediate mask slug 0 and open-or-merged PR title 0 among 4214 PRs (257 open, 930 merged), exact-relation/Walsh/linear-hull neighbours distinguished in prior_art. Canonical measured 21993 bytes, leaf triviality 0/12, exact artifact isolated compile exit 0 with axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-multiple-linear-approximation-frontier.json",
+    "reproduce": "Run pnp check on the submission with pinned Policy v7 tools; locally the same source checks under Lean --trust=0 against a faithful pinned-signature stub with axioms only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCe7b1e13069F6Fab7a16719e7905b72b15f8115E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Keccak cap-2 slot fill 2026-12-25: dedup, formalization, canonical measurement, packaging."
+  },
+  "limitations": "Two consecutive chi layers with no linear layer between; no full-round, sponge, or multi-round trail claim."
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact degree eight for full Keccak rounds on sixteen signed coordinates",
+  "claim": "Over any field of characteristic other than two, at any round index, consider the 1600 windows with the eleven signed inputs to one pre-chi bit and the five cyclic output signs after undoing iota. Output candidates may be arbitrary field elements. A family of polynomial equations of total degree at most d defines exactly the EthLib round graph if and only if d is at least eight. Each window may have a different, even infinite, family of equations. Two polynomials of degrees at most eight and two suffice uniformly.",
+  "novelty": "The new direction is necessity even when equations at different windows cooperate. First show that a complete row of pre-chi bits can be set independently with the central wire at each position while retaining eleven prescribed inputs. The proof checks the rotation separations against the EthLib walk. Thus the local relation actually occurs in full rounds. On the slice with the second output bit false the relation becomes thirteen signs times a two-bit factor. Taking head sums and differences gives a degree obstruction by induction, reducing to a non-affine function on four points. This forces every degree-seven equation valid on all rounds to vanish on that entire slice. Applying the obstruction simultaneously over 1600 positions contradicts uniqueness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3109",
+      "relationship": "My #3109 supplies the degree-eight relation, the degree-two square equation and the 16-coordinate layout used here. I reuse those equations and their uniqueness proof. The degree lower bound and the full-round reachability argument are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2268",
+      "relationship": "The degree-three lower bound there concerns one five-input parity relation with an explicit parity coordinate. The model here removes such auxiliary coordinates and allows arbitrarily many equations to cooperate at different positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2548",
+      "relationship": "Analyzes the six coordinates of chi output parity. Here the inverse-chi window and both entire theta columns appear together. The induction works in every characteristic other than two, including three and five."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "My earlier 53760-cell trace retains 640 extra values per round. Its lower degree is possible because it uses auxiliary values excluded from this theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/437",
+      "relationship": "The odd-field theta transpose uses shared column witnesses. This theorem explains a constraint of the layout without those witnesses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/188",
+      "relationship": "Provides an inverse of chi on a cyclic row. Recheck the two Boolean identities on the EthLib bit model to prescribe the full chi output at a fixed position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2582",
+      "relationship": "Studies joint multiplicative complexity with an inverse-chi readout. The cost here is total polynomial degree even for an arbitrary family of local checks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L35-L108",
+      "relationship": "Use the actual column, theta, rho offsets, pi, chi, iota and round in the theorem and the proof of local realizability."
+    }
+  ],
+  "research_direction": "I-D. Prove the minimum constraint degree in the signed state-only Keccak trace layout before equality weighting.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3109",
+        "title": "Keccak-256 signed state trace",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My #3109 supplies the degree-eight relation, the degree-two square equation and the 16-coordinate layout used here. I reuse those equations and their uniqueness proof. The degree lower bound and the full-round reachability argument are new.",
+        "priority_evidence": "Opened 2026-12-21T08:23:06Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2268",
+        "title": "Exact degree frontier for EthLib Keccak theta column-parity GKR constraint: cubic optimal, quadratic impossible away from characteristics 2, 3, 5",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "The degree-three lower bound there concerns one five-input parity relation with an explicit parity coordinate. The model here removes such auxiliary coordinates and allows arbitrarily many equations to cooperate at different positions.",
+        "priority_evidence": "Merged 2026-12-19T12:32:47Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2548",
+        "title": "Exact constraint-degree frontier for the pinned Keccak chi row-parity wire: cubic constraint exists, no quadratic constraint in any field with 30 nonzero",
+        "authors": [
+          "matian33"
+        ],
+        "relationship": "Analyzes the six coordinates of chi output parity. Here the inverse-chi window and both entire theta columns appear together. The induction works in every characteristic other than two, including three and five.",
+        "priority_evidence": "Merged 2026-12-20T12:48:44Z."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L35-L108",
+        "title": "EthLib Keccak bit model",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Use the actual column, theta, rho offsets, pi, chi, iota and round in the theorem and the proof of local realizability.",
+        "priority_evidence": "Pinned revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared parity-wire degree results, the signed trace layouts, the active queue and the EthLib bit model. No credited brick states the needed degree bound for this 16-coordinate round relation. Reuse the equations of my pending #3109 as disclosed source."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/window-bound.json",
+    "reproduce": "Run pnp check research/submissions/window-bound.json --lean using the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the polynomial restriction lemma, degree obstruction by signed differences, the rotation separation and port realizability lemmas, and the simultaneous lower bound. Reused my signed gates and round-uniqueness lemmas from #3109 for the upper bound."
+  },
+  "limitations": "This is a sharp lower bound on local total degree. The coordinate set, signed encoding, absence of extra variables, and deterministic conjunction of zero tests are fixed. Different layouts, cross-window polynomials and extra witnesses are outside the model. There is no runtime or end-to-end sumcheck claim."
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact confusion-coefficient spectrum of one EthLib Keccak round: fiber size 0 or 2^(1600-r), image 2^r, every r in [2,1280] attained (formal)",
+  "claim": "Stated over pinned EthLib Keccak declarations round, State, ROUNDS. For every round index ir and input difference a there is a rank r<=1280 (r=0 iff a=0; r>=2 for a nonzero, so rank one never occurs) such that every fiber of A |-> round ir (A xor a) xor round ir A has cardinality 0 or exactly 2^(1600-r), the image has exactly 2^r output differences, and the sum of squared fiber sizes -- 2^3200 times the confusion coefficient (collision probability of two output differences in direction a) -- is exactly 2^(3200-r). Moreover every r with 2<=r<=1280 is attained by a nonzero direction, so the confusion spectrum 2^(-r) has no gaps: maximum 1/4, minimum 2^(-1280), all intermediate values attained. Contribution.keccak_round_confusion_coefficient_exact_spectrum.",
+  "novelty": "First exact full-round confusion-coefficient spectrum: uniform fiber size, exact image cardinality and exact squared-fiber sum for every direction, with forbidden rank one and attainment of every rank 2..1280. Prior merged work covers chi-row DDT/confusion values and one-round boomerang spectrum, not the first-derivative fiber/confusion spectrum of the full round.",
+  "prior_art": [
+    {
+      "reference": "Merged keccak-round-boomerang-spectrum-frontier",
+      "relationship": "Boomerang (second-order) counts 0 or 2^k for one round. This card is the first-derivative confusion coefficient: fiber uniformity, image size, squared-fiber sum and rank attainment."
+    },
+    {
+      "reference": "Merged keccakbits-chi-differential-spectrum-law",
+      "relationship": "Chi row DDT entries in {0,2,4,8}. This card lifts to the full round (lambda+chi+iota) over all 320 rows and arbitrary directions with exact spectrum."
+    },
+    {
+      "reference": "Closed PR #1271 (one-round differential probability at most 1/4)",
+      "relationship": "Only the maximum differential probability bound, not merged. This card gives exact fiber/image/confusion values for every direction and attainment of all ranks."
+    },
+    {
+      "reference": "Closed PR #2265/#1474 (chi-row confusion coefficient)",
+      "relationship": "Single chi row only, not merged. This card is the full 1600-bit round spectrum."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] differential cryptanalysis: exact confusion coefficient / derivative fiber spectrum of one round.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-25: research-branch tree (1682 entries) has no confusion slug; GitHub PR search in MuncleUscles/keccak-proving for confusion coefficient/spectrum, fiber cardinality round, derivative image found only chi-row confusion (closed #2265/#1474), one-round DP bound (closed #1271), boomerang spectrum and chi DDT law (merged, distinct)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-confusion-coefficient-exact-spectrum.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-confusion-coefficient-exact-spectrum.json; locally Lean 4.36.0 lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the one-round confusion-coefficient spectrum target after duplicate search over merged slugs and open+closed PR keyword search, derived the row-rank fiber uniformity and rank attainment, and formalized the proof in Lean."
+  },
+  "limitations": "One round only; multi-round confusion/differential hulls are not classified here."
+}

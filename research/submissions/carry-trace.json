@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One carry-corrected sumcheck for every chi gate in a batch of EthLib Keccak-256 hashes",
+  "claim": "Let E have characteristic 2130706433 and q = 2130706433^5 elements. Assign every bit position of every round of every padded Keccak-256 block in a family of byte messages to a channel in a table of 2^n rows of 16 channels. The deterministic checks bind each triple to theta, rho and pi of the incoming state, remove iota from the declared next state, link all blocks from zero through the squeeze, and check the carry digits at the widths of #429. CarryTrace.result proves that one wrong digest implies acceptance on at most (4n+50)/q of the independent uniform tapes for any layout, any fixed linked tables, any legal fixed carry witnesses and any causal prover. This is at most 2^(-146) for n ≤ 64. Conversely, every injective layout admits tables, witnesses and a prover passing every tape when the digests agree with EthLib. The interactive part checks one 47-coefficient polynomial and one n-round cubic sumcheck, ending at three exact table evaluations and a public weight.",
+  "novelty": "The closest result, #429, constructs honest carries and bounds one weighted guard conditional on disagreement with its honest value. It leaves the binding and checking of those witnesses to the backend. I prove that a wrong output bit disagrees after correction for every legal submitted witness, using a no-wrap argument in characteristic 2130706433. Two multilinear tests from #210 compress that fixed discrepancy before the prover chooses a coefficient list. I construct honest coefficients, then prove a causal cubic sumcheck from their evaluation to three multilinear openings. The error numerator is (4+n)+46+3n. The trace proof extends any correct padded computation to an injective layout and recovers the actual EthLib digest from a correct linked table, even when soundness allows slot sharing. All rounds share the same interactive check, with no separate union bound per round, block or message.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/429",
+      "relationship": "Use the exact 171-bit layout, honest witnesses and conditional 46-point guard estimate. Prove soundness for every legal fixed witness and continue through sumcheck to whole padded hash batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Apply the first-claim bound to the four channel coordinates and to the row coordinates. This charges n+4 before the coefficient message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2871",
+      "relationship": "My earlier proof follows reverse layers with signed bits and no trace oracle. Here a fixed trace and a parity correction let one packet cover every block and depth. I adapt the history and counting argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "My earlier block trace uses nine column openings and degree five. This proof uses different wires, Boolean carries, the pinned 16-way masks and a degree-three sumcheck on packed values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1162",
+      "relationship": "This proof of segmented odd-field GKR uses a signed quadratic layer. Here the verified nonlinear operation is the packed guard with odd-field correction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/427",
+      "relationship": "The parity witness and its value bound, in the dependency closure of #429, yield a no-wrap argument for legal lists of any prescribed channel width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "The two pinned tables in the closure of #429 define the 16-channel encoding and projection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "The one-round root count bounds each adaptive cubic message after the coefficient evaluation."
+    }
+  ],
+  "research_direction": "I-D. Bind the 47-coefficient Annex C product to padded 24-round EthLib traces over the quintic KoalaBear field.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/429",
+        "title": "I-D: bind the weighted Keccak χ guard to a 171-bit carry correction and its challenge bound",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Use the exact 171-bit layout, honest witnesses and conditional 46-point guard estimate. Prove soundness for every legal fixed witness and continue through sumcheck to whole padded hash batches.",
+        "priority_evidence": "Merged 2026-12-09T13:49:37Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+        "title": "leanVM's Keccak GKR proof, its first challenge: a wrong output word survives at most k/|E| points, and grinding_bits(k) reaches 125 bits",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Apply the first-claim bound to the four channel coordinates and to the row coordinates. This charges n+4 before the coefficient message.",
+        "priority_evidence": "Merged 2026-12-07T23:28:56Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L16-L166",
+        "title": "leanVM packed verifier",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use the pinned tables and the polynomial product structure. The trace link removes iota in bits and the guard applies a checked odd-field parity correction.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L417-L423",
+        "title": "EthLib bit and byte sponge equality",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Relate the 24 rounds on every padded block to the concrete Keccak-256 digest via keccak256_eq.",
+        "priority_evidence": "Pinned revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Read the pinned Rust and EthLib code and the #429 proof closure, #210, #1162 and my #2636 and #2871. Compared the published bricks, Keccak index and open PRs including #95 on circuit reduction, #1222 on uncorrected projection and #3038 on quadratic rounds. This result concerns the carry-corrected trace protocol and its concrete error bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/carry-trace.json",
+    "reproduce": "Run pnp check research/submissions/carry-trace.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-429-fb7abf2efef3-1ac3c951e154",
+      "use": "Apply the 47-coefficient packet theorem to the full table of chi operations for the 24-round padded traces.",
+      "importance": "Its corrected mask identity and 46-challenge bound let us handle messages chosen after the cell and channel weights, with checked carries fixed before either."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Detect a disagreement in the corrected output table by two rounds of multilinear contraction.",
+      "importance": "This bounds the probability of overlooking a single inconsistent channel even when every cell has independently supplied binary carry witnesses."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved carry separation, two-stage compression, coefficient completeness, adaptive cubic sumcheck and both directions of the layout and padded digest link. Independently replayed a deterministic subfield transcript over instrumented pinned Rust traces."
+  },
+  "limitations": "This is a trace protocol for the odd field. The three input tables contain binary embeddings evaluated at the packet challenge. Fixed trace access, deterministic wiring, Boolean and length checks on the 171 carry digits per row and exact openings are explicit obligations. These may be expensive. The theorem covers the public-coin interaction with 2n+5 independent draws. It makes no runtime, PCS, Fiat-Shamir, zero knowledge or direct equivalence claim for the segmented Rust verifier."
+}

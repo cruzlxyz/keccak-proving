@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact conflict frontier for EthLib programmed-permutation overlay: fresh query abort chance is programmed over remaining",
+  "claim": "Exact conflict probability of the pinned EthLib programmed-permutation overlay (EthLib.Cryptography.LazyPermutation.overlayLazyOracle and ProgrammedCache.Conflict, the Fersch-Kiltz-Poettering programming simulator behind sponge indifferentiability), for every finite state type A and every conflict-free programmed cache c whose lazy cache holds exactly its relayed pairs, with no hypotheses on the numbers of programmed or relayed pairs. (1) A fresh forward query, one whose query is absent from the cache, creates a conflict with probability exactly p / (|A| - r), where p is the number of programmed pairs and r the number of relayed pairs. (2) A fresh inverse query, one whose answer is absent from the cache, creates a conflict with exactly the same probability p / (|A| - r). Hence the abort chance of the programmed simulator on a fresh query is pinned exactly in both directions: the favourable answers are precisely the programmed answers (respectively queries), which are disjoint from the relayed ones in a conflict-free cache, and the fresh answer is uniform over the |A| - r values outside the relayed answers (respectively queries). For Keccak-256, A is the 1600-bit state, so a fresh simulator query aborts with exact chance p / (2^1600 - r).",
+  "novelty": "New exact frontier for the programmed-permutation conflict event. Upstream EthLib proves only the inequality prEvent_overlayLazyOracle_conflict_le, bounding the conflict chance of an arbitrary query by p / (|A| - r), plus domination-until-conflict theorems; no upstream theorem states the exact value, and the inequality does not decide it, since a cached query has conflict chance zero while the bound is positive whenever a programmed pair exists. Deleting that bound, the exact classification remains: on a fresh query in either direction the chance equals p / (|A| - r) exactly, with both directions proved by counting the favourable values. The mechanism is new: programmed answers are proved disjoint from relayed answers (and programmed queries from relayed queries) in a conflict-free cache by induction on the cache, the conflict event on the support of the fresh uniform draw is identified with hitting the programmed set, and a uniform draw outside the relayed set hits a disjoint favourable set with chance exactly its count over the remaining values. This is the exact abort probability of the programming simulator used in tight sponge indifferentiability, not a bound-arithmetic restatement.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.ProgrammedPermutation: ProgrammedCache.Conflict, overlayLazyOracle, ProgrammedCache.relayed, prEvent_overlayLazyOracle_conflict_le, dominatedUntilBad_overlayLazyOracle, dominatedUntilBad_programPermImpl",
+      "relationship": "Upstream defines the programmed cache, the overlay oracle and the conflict event, and bounds the conflict chance above by p / (|A| - r). This bundle proves the chance is exactly p / (|A| - r) on every fresh query in both directions, which no upstream theorem states."
+    },
+    {
+      "reference": "EthLib upstream Proofs.LazyPermutation: uniformOutside, uniformFrom, prEvent_uniformFrom_eq_countP, lazyPermOracle",
+      "relationship": "Upstream provides the lazy permutation and uniform draws outside a used list with a countP formula. Here those are combined with the programmed/relayed disjointness to evaluate the conflict event exactly; the disjointness and the event identification are new."
+    },
+    {
+      "reference": "Fersch, Kiltz, Poettering, CCS 2016, Game G2 (programmed permutation Pi_S / relayed Pi_O), cited in the pinned module header",
+      "relationship": "The source game whose abort lines are the conflict event. The paper bounds abort probabilities; this bundle pins the exact fresh-query abort chance in the pinned EthLib formalisation."
+    },
+    {
+      "reference": "Our credited PR #2618 keccak256-duplex-indiff-bound-exact-frontier (900 points) and closed PR #3820 keccak-one-call-zero-advantage-exact-frontier (jury merit rejection)",
+      "relationship": "Different families: #2618 is the duplex indifferentiability bound function frontier, #3820 was a zero-advantage endpoint classification of the one-call games. This bundle is the exact nonzero abort probability of the programmed simulator overlay, with no duplex bound and no advantage game."
+    }
+  ],
+  "research_direction": "EthLib programmed permutation overlay exact fresh-query conflict probability frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin 212d502f predates this contribution; ProgrammedPermutation.lean blob at the pin matches the local copy.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing overlayLazyOracle, ProgrammedCache.Conflict and ProgrammedCache.relayed.",
+        "title": "EthLib Cryptography Proofs ProgrammedPermutation (pinned Policy v7 stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-24 12:5x CST. (1) Credited keccak-proving slugs (423): no programmed/overlay/lazy-permutation slug. (2) Evidence index credited entries: ProgrammedPermutation, overlayLazyOracle, ProgrammedCache, TaggedLazyPermutation all 0 hits. (3) GitHub search in MuncleUscles/keccak-proving: overlayLazyOracle 0, ProgrammedCache 0, programmed-permutation 0, conflict-probability 0 PRs. Nearest occupied territory checked and avoided: overwriteBlock frontier has open PR #3901; duplex bound and zero-advantage are our own credited/rejected families, disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-programmed-permutation-conflict-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-programmed-permutation-conflict-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact fresh-query conflict probability of the pinned EthLib programmed-permutation overlay in both directions, including programmed/relayed disjointness in a conflict-free cache and the exact uniform-draw hitting probability, anchored directly to overlayLazyOracle and ProgrammedCache.Conflict. Local lean --trust=0 verified in assembled verifier form, axioms propext/Classical.choice/Quot.sound, source zero import lines, namespace Contribution explicitly closed, triviality probe 0/2."
+  },
+  "limitations": "Exact fresh-query conflict probability for a conflict-free cache whose lazy cache holds its relayed pairs only; cached queries (chance zero) and multi-query abort accumulation are not classified, and no sponge indifferentiability bound is reproved."
+}

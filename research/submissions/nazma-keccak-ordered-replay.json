@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact round cost of ordered Keccak GKR witness reads",
+  "claim": "With the Keccak GKR segment starts retained as immutable checkpoints and one mutable round state, an ordered stream of boundary reads is served exactly by letting fixed-checkpoint reads leave the mutable state intact. For every other read, replay from the later valid source among the mutable state and nearest preceding checkpoint. This returns the canonical EthLib state at every requested boundary, including the native Keccak-f[1600] output at depth 24. Lean proves the exact minimum round count over schedules that may interleave restores, forward steps and reads, and proves that preserving the mutable state never costs more than overwriting it at every read.",
+  "novelty": "The theorem models arbitrary ordered reads and repeats against fixed immutable segment starts, with one separately mutable replay state. A read of an immutable checkpoint can leave the mutable state in a different segment. The lower bound permits arbitrary intervening moves, including moving the mutable state before a checkpoint read. At depth 8, the ordered boundary requests 6, 16, 7 and 24 need 15 round steps versus 21 for the overwrite-at-each-read schedule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L123-L176",
+      "relationship": "The stable GKR prover commits states at segment starts and excludes the terminal output from those commitments. The model takes those committed boundary values as immutable inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L387-L413",
+      "relationship": "The proof uses the pinned EthLib round and proves that the boundary recurrence at 24 is the native eight-round-chunked permutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3261",
+      "relationship": "The credited result analyzes arbitrary eviction and several writable slots for a full descending pass. This result fixes immutable segment starts and handles arbitrary read order with one mutable cursor and direct checkpoint reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1896",
+      "relationship": "That proposal chooses pre-chi checkpoint placements and groups known requests by run. This proof keeps the existing segment starts and proves an exact cost for reads served in their supplied order."
+    }
+  ],
+  "research_direction": "Keccak GKR witness generation and exact Keccak-f[1600] replay work for fixed segment starts.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Between consecutive reads that require the mutable state, any restore can only select an immutable checkpoint. The last valid starting point bounds how far the intervening forward steps can travel. Direct checkpoint reads need no changes to this mutable-state movement log."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nazma-keccak-ordered-replay.json",
+    "reproduce": "Run pnp check research/submissions/nazma-keccak-ordered-replay.json --lean with the Keccak Optimization Policy v7 Lean 4.36.0 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4031a9a45aB4759e6A4Ce80A754c77A658bDd532",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Nazma Akter (GitHub nazma87786), with Codex assistance selecting the target, proving the replay invariant and checking the Lean bundle."
+  },
+  "limitations": "This is a whole-state forward replay model for one honest permutation trajectory. Immutable values are assumed to be the correct segment starts. The cost counts whole-round evaluations and treats checkpoint reads and restores as zero round work. The theorem does not measure copy cost, checkpoint creation cost, wall-clock time, or the cost of converting a boundary state into the prover's sliced pre-chi witness layout."
+}

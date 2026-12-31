@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp degree-8 weighted zerocheck of all 24 EthLib Keccak-f rounds from raw bits: degree-7 impossibility, 16-bit and 5-read compression",
+  "claim": "Over any finite field F of odd characteristic ((2 : F) != 0) and order q >= 9*n*2^128, fix m raw 25-state Boolean traces (38400*m <= 2^n) and any injection of the 38400*m round sites into {0,1}^n. KeccakInverseChiZerocheck.result (self_defs = 0) proves three coupled results anchored to native EthLib.Cryptography.Hash.Keccak.{rounds, keccakF}: (1) Unconditional degree-8 sharpness: over every odd-characteristic field, any multilinear polynomial of total degree <= 7 in the 16 supporting signed bits of a single inverse-chi/theta round site that vanishes on all valid tuples must vanish on all tuples with y_1 = 0 (including all 2^14 invalid tuples with y_1 = 0), and at degree <= 6 must vanish identically on all 2^16 Boolean tuples. (2) Universal odd-char degree-8 weighted zerocheck with 16 signed single-bit reads: one degree-8 gate on 16 single-bit reads vanishes on {0,1}^n iff every call matches native EthLib rounds ending at keccakF, uses 8 message scalars per fold (8*n + 16 total scalars < 17*n + 34 in #5054 and < 23*n + 3 in #5022 for all m >= 1; 144 vs 306 vs 371 at n = 16), passes honestly, and bounds every causal cheating strategy by 9*n/q <= 2^-128. (3) 5-affine-read compression at sharp degree 8: whenever (630 : F) != 0 (char(F) not in {2,3,5,7}, including KoalaBear^5), a fixed 5x16 matrix over {-1,0,1} compresses the 16 bit reads into 5 affine reads with the same degree-8 gate bound, exact EthLib keccakF characterization, completeness, and 9*n/q <= 2^-128 adaptive soundness, reducing total scalar communication to 8*n + 5 (133 scalars at n = 16, strictly below 17*n + 34 and 23*n + 3 for every n >= 1).",
+  "novelty": "Inverting chi on the 5-bit output row S_{r+1} instead of expanding forward chi over three 11-bit theta parities of S_r cuts per-site bit support from 34 (#5054) to 16 (one 11-bit lambdaSupport parity plus one 5-bit post-iota row). Balancing the signed inverse-chi factor g(v_1..v_4) of degree 4 against a 4+8 split of the 12 remaining signed bits lowers the weighted zerocheck gate degree from 17 (#5054) and 23 (#5022) to 8, halves the adaptive soundness constant from 18*n/q to 9*n/q, and is proved unconditionally sharp via Fourier-pair cancellation and an exact 8x8 linear elimination valid over every odd-characteristic field. For char(F) not in {2,3,5,7}, replacing (y_3, y_4) with their signed difference w = y_4 - y_3 via 1 - 2((!y_3) && y_4) = 1 - w - w^2 and folding the 4-bit and 8-bit parity groups into centered even univariate interpolants 3*P_4(s+2) and 315*P_8(s+4) compresses 16 reads to 5 affine reads at the same sharp degree 8 while vanishing automatically at all-zero padding sites.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+      "relationship": "Establishes degree-17 weighted zerocheck of 24 EthLib Keccak-f rounds from raw bits using 34 signed single-bit reads (17*n + 34 scalars, 18*n/q soundness). Using inverse-chi on the output row we lower the degree from 17 to sharp 8, cut single-bit reads from 34 to 16 (8*n + 16 scalars) over all odd-char fields, further compress to 5 affine reads (8*n + 5 scalars) for (630 : F) != 0, halve soundness error to 9*n/q, and prove degree-7 impossibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+      "relationship": "Establishes degree-23 unweighted sumcheck on raw trace bits with 3 affine reads (23*n + 3 scalars, m < p). Our weighted zerocheck lowers degree from 23 to 8 and total scalars from 23*n + 3 to 8*n + 16 (16 single-bit reads) or 8*n + 5 (5 affine reads) without a batch cap from char(F), at the cost of uniform random weights z."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5037",
+      "relationship": "Uses binary-field quartic residuals on 3-round checkpoints over large prime-degree binary extensions. We work over odd-characteristic fields (e.g. KoalaBear^5) directly on raw round-boundary Boolean traces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "Proves non-negative eq-free degree-3/4 sumchecks on separate chi and theta layers over KoalaBear^5. Here a single degree-8 gate checks adjacent raw round states with no intermediate theta or chi witness layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5033",
+      "relationship": "Establishes packed (c, d) Pareto frontier for 24-round EthLib.keccakF Gruen sumchecks using auxiliary packed columns. Here no auxiliary intermediate tables are committed beyond the 25 raw round-boundary states."
+    }
+  ],
+  "research_direction": "Sharp low-degree weighted zerocheck for full 24-round EthLib Keccak-f[1600] from raw Boolean state traces",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Checked open and merged PRs on MuncleUscles/keccak-proving (including #5054, #5022, #5037, #5033, #5031, #4989) and ethpq.org/bricks.json for raw-bit Keccak-f[1600] zerocheck and inverse-chi degree bounds; found no prior degree-8 raw-bit zerocheck, no 5-read degree-8 affine compression, and no degree-7 impossibility theorem.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Degree-17 weighted zerocheck of all 24 EthLib Keccak-f rounds from raw bits",
+        "relationship": "Direct baseline for weighted raw-bit zerocheck of 24 EthLib Keccak-f rounds; we strictly improve degree (17 -> sharp 8), reads (34 -> 16 or 5), communication (17*n + 34 -> 8*n + 16 or 8*n + 5), and soundness (18*n/q -> 9*n/q), and add the matching degree-7 lower bound.",
+        "priority_evidence": "Prior credited PR merged to MuncleUscles/keccak-proving:research."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Keccak-f[1600] sumcheck on raw trace bits: degree 23 and p-1 calls per unweighted KoalaBear batch",
+        "relationship": "Unweighted raw-bit sumcheck baseline (degree 23, 3 reads, 23*n + 3 scalars); our weighted zerocheck cuts communication strictly for every nonempty batch.",
+        "priority_evidence": "Prior credited PR merged to MuncleUscles/keccak-proving:research."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "title": "EthLib.Cryptography.Proofs.Hash.Keccak.{Linear, Rounds}",
+        "relationship": "Provides the pinned native Keccak-f[1600] definitions (State, lambda, lambdaSupport, chi, iotaWith, round, rounds, keccakF) and bit-level linearity lemmas reused directly.",
+        "priority_evidence": "Pinned upstream library in Policy v7."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-invchi-deg8-zerocheck.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-invchi-deg8-zerocheck.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed the inverse-chi degree-8 raw-bit zerocheck gate, the 5-read affine compression using w = y_4 - y_3 and centered even parity polynomials, and the Fourier-pair degree-7 impossibility proof; formalized and verified all proofs in Lean 4.36.0 across all six independent kernels."
+  },
+  "limitations": "Assumes fixed Boolean round-boundary traces, exact multilinear oracle reads at the terminal challenge r, and independent uniform field challenges z and r. Scalar budget counts sumcheck message scalars plus terminal read answers only and does not model PCS commitment/opening cost, Fiat-Shamir transformation, prover wall-clock time, or multi-block pad10*1 sponge absorption. The degree-7 impossibility holds for single-site polynomials in the 16 supporting raw bits; the 5-read compression additionally requires (630 : F) != 0 (i.e. char(F) not in {2,3,5,7})."
+}

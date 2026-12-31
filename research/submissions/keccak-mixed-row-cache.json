@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR product cache stays optimal with all mixed operands available",
+  "claim": "For the pinned four-round skip, the product challenge boundary requires a private cache alphabet of size at least |F|^705 even when the decoder receives the published polynomial and all mixed operands. The bound assumes spanning binary task weights, nonzero weights on the 64 positions of the first lane, normalized low weights and exact binary entries on at least 47 evaluation points. MixedRowCache.result proves the coefficient-level bound. The same Lean source includes the evaluation-space equivalence and a matching cache of 15 difference polynomials.",
+  "novelty": "The earlier minimum allowed no additional input-dependent side information. Here four fixed partners from the native embedding span every coefficient, using four positions for each of the sixteen packs. The other operands can vary while remaining constant within each half, so they cancel on all 65 mixed faces. The construction realizes every difference table on one fixed public-and-mixed fiber. This rules out cache savings from reusing the complete mixed-operand stream.",
+  "limitations": "The task weights must span the extension field by binary subset sums. The result models the honest product-to-skip handoff and permits arbitrary finite cache encoders. Reading raw pack vertices beyond the mixed observation is a different interface. The exact statement bounds persistent information at this boundary. Peak memory and runtime are outside its scope.",
+  "research_direction": "Sharp storage for the native Keccak GKR product and four-round skip handoff",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs",
+      "relationship": "Defines the mixed operands and binary entries consumed after the product evaluation challenge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2972",
+      "relationship": "Provides the 705-coefficient difference cache and its lower bound without additional input-dependent side information."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+      "relationship": "Gives the complementary bound for retaining mixed evaluations after the product challenge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Establishes the 47-dimensional product span of the pinned binary basis. Here four fixed partners are sufficient."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs",
+        "title": "Stable Keccak GKR mixed and binary skip",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the mixed operands and binary entries consumed after the product evaluation challenge.",
+        "priority_evidence": "Public before this contribution on 27 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2972",
+        "title": "Optimal cache size across the GKR product challenge",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Provides the 705-coefficient difference cache and its lower bound without additional input-dependent side information.",
+        "priority_evidence": "Public before this contribution on 27 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+        "title": "Exact storage cost of four GKR skip rounds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Gives the complementary bound for retaining mixed evaluations after the product challenge.",
+        "priority_evidence": "Public before this contribution on 27 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+        "title": "Pinned RMFE embedding and projection",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Establishes the 47-dimensional product span of the pinned binary basis. Here four fixed partners are sufficient.",
+        "priority_evidence": "Public before this contribution on 27 December 2026."
+      }
+    ],
+    "discovery_basis": "Compared the credited product cache and mixed-round cache results against the two native witness passes. Derived a single-lane fixed-observation family using a separately checked four-partner span."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-mixed-row-cache.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier for research/submissions/keccak-mixed-row-cache.json at Lean 4.36.0. The selected theorem is MixedRowCache.result."
+  },
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin set the Keccak Proving research direction. Codex developed the mathematical construction, Lean proof and independent replay.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Pinned source review, Lean proof and independent arithmetic replay"
+    }
+  }
+}

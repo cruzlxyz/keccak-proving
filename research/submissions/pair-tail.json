@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two openings suffice for the Keccak beta fold, including at zero local weight",
+  "claim": "Let k be the sum of the pinned sixteen instance weights and a the local weight. Send u=t1 and v=t2 before beta. Given the pending sumcheck value z, compare z-a(k+u)v+ak beta(u+beta v) against ak times the next contraction on the actual round input bits. True openings give equality for every beta. The three honest openings are evaluated on EthLib pi(rho(theta(A))) for arbitrary input states. No division is required, including at a=0. If z is false, at most two beta values give a true next claim. For N suffix tapes and at most r accepting suffixes on each false next claim, at most 2N+(|K|-2)r tapes accept. For nonzero a, every exact deterministic encoder on the fixed-z triple fiber needs at least |K| squared messages to answer the scaled fold.",
+  "novelty": "Replace the triple in #142 with a polynomial whose constant term is derived from z and the pair. Use #138 to identify its comparison with the Keccak linear transpose and #271 for nonzero k. Prove the full acceptance equivalence, the adaptive suffix count and a two-coordinate lower bound by recovering each pair from three evaluation points. This saves one 16-byte element per layer. Zero local weight needs no exceptional message. The carried scale can be applied to the next contraction as one scalar.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Use the actual round transpose identity in Gkr.gkr_layer. The evaluated sixteen lane weights form an additive packing functional. This gives the true next contraction of the input state for every beta."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+      "relationship": "Take the native verifier weights at the product challenge and instantiate the nonvanishing mass result. The new step keeps the mass as a multiplier on a homogeneous claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+      "relationship": "Bounds the beta loss for three claimed openings. The new protocol transmits only t1 and t2. Its quadratic constant is derived from the pending sumcheck value without dividing, including at zero local weight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/155",
+      "relationship": "Counts the one-layer game with a triple fixed before the beta draw. The new proof lets an arbitrary continuation depend on beta and bounds its accepting suffixes without charging a suffix twice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3088",
+      "relationship": "Reuse my rho offset correspondence. The new argument identifies Gkr.lin on the 1600 wires directly with the EthLib bit model and changes the terminal protocol."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3120",
+      "relationship": "My separate #3120 compresses a 47-scalar linear product before s and restores the original transcript. Here the check is nonlinear, beta is later, and the next claim is scaled. The protocols are analyzed separately."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L155-L198",
+      "relationship": "Use the native kappa, weighted chi equation, beta powers and transposed input claim. The proposed change defers the position check to the next scaled comparison."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L57-L68",
+      "relationship": "The prover sends all three openings before beta. The proposed interactive message is the last two entries."
+    }
+  ],
+  "research_direction": "I-D. Shorten the final message of each packed Keccak layer with a proof of the interactive error contribution and its behavior under composition.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+        "title": "Completeness of one layer of leanVM's packed Keccak GKR on the pinned round: the projection check and the folded claim with transposed weights",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Use the actual round transpose identity in Gkr.gkr_layer. The evaluated sixteen lane weights form an additive packing functional. This gives the true next contraction of the input state for every beta.",
+        "priority_evidence": "Merged 2026-12-06T03:52:17Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+        "title": "I-D: prove the native Keccak packing weight is invertible at every challenge",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Take the native verifier weights at the product challenge and instantiate the nonvanishing mass result. The new step keeps the mass as a multiplier on a homogeneous claim.",
+        "priority_evidence": "Merged 2026-12-07T13:19:56Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+        "title": "Soundness of the two verifier challenges of a leanVM Keccak GKR layer outside the sumcheck: 2D points for tau, 2 for beta, on the pinned round",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Bounds the beta loss for three claimed openings. The new protocol transmits only t1 and t2. Its quadratic constant is derived from the pending sumcheck value without dividing, including at zero local weight.",
+        "priority_evidence": "Merged 2026-12-06T04:40:55Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L155-L198",
+        "title": "leanVM Keccak position and beta checks",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Use the native kappa, weighted chi equation, beta powers and transposed input claim. The proposed change defers the position check to the next scaled comparison.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Read the pinned Rust prover and verifier, checked open PR titles and the evidence index, then compared the existing three-opening beta bound, weighted transpose and normalization proofs to the proposed pair protocol."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pair-tail.json",
+    "reproduce": "Run pnp check research/submissions/pair-tail.json --lean using the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-271-ac672c0d1ce2-8a337febe9c3",
+      "use": "Apply AnnexC.PackingWeight.deployed to the native sixteen packing weights at the product challenge.",
+      "importance": "Nonzero kappa makes the projected pair determine the next folded claim when the position weight is nonzero."
+    },
+    {
+      "id": "pr-138-d84b4a30ace4-15c9af301952",
+      "use": "Apply the folded-claim identity of Gkr.gkr_layer to the true three shifted openings, using the native evaluated instance weights.",
+      "importance": "This identifies the polynomial at beta with the linear transpose on the input bits of a Keccak round. The pair protocol must prove the same next claim up to a public scalar."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the scaled pair check, proved its transport through the actual Keccak transpose, its all-beta equivalence, adaptive suffix count and exact message lower bound. Reused the offset comparison from my #3088, imported #138 and #271, and tested the fold separately against the pinned Rust routines."
+  },
+  "limitations": "Interactive beta step only. The uniform challenge is fresh after the pair. The suffix guarantee is a hypothesis. The alphabet bound concerns exact replies on all triples satisfying the terminal equation at a fixed nonzero local weight, without claiming all triples arise from a fixed trace. The new transcript requires a coordinated prover and verifier change. No end-to-end soundness, Fiat-Shamir, grind or runtime claim."
+}

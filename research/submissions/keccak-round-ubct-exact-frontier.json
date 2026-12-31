@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact UBCT frontier of one EthLib Keccak round: 320-row factorization through lambda, row spectrum {0,2,4,8,32} (formal)",
+  "claim": "Stated over pinned EthLib Keccak declarations round, lambda, chi, State.bit and bitIndex. For every round index ir and directions a b c, the upper boomerang connectivity table entry of the full round (states A with round(A+a)+round(A)=b whose c-shifted outputs pull back through the round inverse to input difference a) factors exactly as the product over all 320 chi rows (y,z) of the row UBCT entries at lambda-direction row patterns of a against row patterns of b and c. Every row factor lies in {0,2,4,8,32}, and a factor 32 forces that row input direction to vanish. Reduction: one-round UBCT probabilities for Keccak-f[1600] boomerang trails are exactly these row products over 2^1600; any round leg whose lambda direction activates a row loses at least a factor 4 in that row against the trivial 32, so trail UBCT weights are computed row-by-row from the lambda image of the input difference.",
+  "novelty": "First exact UBCT classification for a full EthLib Keccak round: exact 320-row factorization through the pinned lambda layer with iota cancellation, and sharp row spectrum {0,2,4,8,32} with the extremal value only at vanishing row direction. Distinct from the merged round boomerang (BCT) spectrum, which counts two derivative conditions, and from chi-row UBCT/LBCT entries, which do not lift through lambda/iota to the full round.",
+  "prior_art": [
+    {
+      "reference": "Merged keccak-round-boomerang-spectrum-frontier (one-round BCT spectrum 0 or 2^k)",
+      "relationship": "Standard boomerang count with two derivative legs; this is the upper boomerang connectivity table (pullback condition), with exact row factorization and DDT comparison, a different table."
+    },
+    {
+      "reference": "Chi-row UBCT frontier PR #2687 (closed, not merged) and open chi-row LBCT PR #4005",
+      "relationship": "Single chi row only; this lifts through the pinned lambda linear layer and iota cancellation to all 320 rows of a full round and adds the round-level DDT bound/equality."
+    },
+    {
+      "reference": "Merged keccak-round-multiple-differential-exact-frontier and keccak-round-confusion-coefficient-exact-spectrum",
+      "relationship": "Joint-derivative injectivity and confusion coefficient of one round; neither classifies UBCT entries or their row spectrum."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] boomerang cryptanalysis: exact upper boomerang connectivity table of a full round via chi-row factorization.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-25: research tree 827 artifacts has round BCT spectrum only, no round UBCT slug; PR search boomerang/ubct shows chi-row UBCT #2687 closed unmerged, open chi-row LBCT #4005, no full-round UBCT. Theorem name and statement searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-ubct-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-ubct-exact-frontier.json; locally Lean 4.36.0 lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the full-round UBCT target after duplicate search over merged artifacts and open/closed PRs; proved the 320-row factorization through lambda with iota cancellation and the chi-row spectrum {0,2,4,8,32} via cyclic representatives, in Lean over pinned EthLib declarations."
+  },
+  "limitations": "One round only; multi-round UBCT/trail composition and attainability of each row value at round level are not classified here."
+}

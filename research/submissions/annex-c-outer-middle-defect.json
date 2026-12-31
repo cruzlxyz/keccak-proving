@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Annex C outer table defect and joint verifier-message soundness for split-state Keccak",
+  "claim": "For pinned EthLib Keccak-f[1600] 12+12 split-state batches, encode each of the first 25 words faithfully into a characteristic-two field with the seven-bit little-endian selector indices of Annex C. At a fixed table point τ, a wrong middle or output word vector allows at most q^8−(q−1)^8 accepting (a,r_seg) tapes, even with c_st chosen after all challenges. A wrong committed midpoint in any row allows at most q^(k+8)−(q−1)^(k+8) accepting full startup tapes, with arbitrary output vector chosen after τ but before the selectors. The same joint-message theorem includes the input word MLE at addresses 48+v, v<27, and the affine public-input test in r_m. If any of the middle/output vectors, any indexed input word, or either endpoint of the public-input affine test differs, at most q^9−q(q−1)^8 ≤ 8q^8 tapes of (a,r_seg,r_m) satisfy all three checks. This is an exact finite counting form of the 8/q bound for the one verifier message in Annex C §C.7 under fixed pre-message word vectors.",
+  "novelty": "Closest prior #3922 proves adaptive split-state GKR conditional on a nonzero folded middle defect and excludes the outer table point case. Credited #439 proves an analogous fixed-table initial opening for the older padded verifier with five lane coordinates and fixed independent output table. The new theorem connects the newer seven-selector layout and actual pinned EthLib half-rounds to output vectors chosen after τ and the adaptive c_st, then proves the complete joint-message bound including input weights at 48+v and the affine public-input test drawn without intervening prover message. The proof counts all nine-coordinate tapes simultaneously, establishes the product tightening and derives the explicit 8/q bound. Generic tensor and affine counting helpers are adapted from #432 and are not claimed as new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3922",
+      "relationship": "Credited 12+12 split-state proof, explicitly excludes the outer middle defect case; its r_seg argument at fixed scalars is lifted here to actual committed state words and sampled table and selector coordinates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/432",
+      "relationship": "Licensed finite tensor support and affine counting helpers adapted; the earlier theorem concerns packed channel openings over KoalaBear and a beta fold, not committed midpoint failure with adaptive output claims."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/242",
+      "relationship": "Credited fixed middle-lane witness and multilinear batch distance for the older d322 padded replay; the present theorem uses the newer seven-coordinate word selector and adaptive output/middle-share equations, not a new generic batch distance."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/doc/leanvm/body/c-keccak-gkr.tex",
+      "relationship": "Annex C §C.7 'The other case, in leanVM' gives H(τ,a), a seven-coordinate word selector and a segment fold G(a,r_seg); the theorem verifies the committed midpoint and output part of its 8/q bound with exact product-form tightening."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "Pinned actual Keccak State, State.lane, State.ofLanes and rounds supply the concrete word separation and split-state relation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/439",
+      "relationship": "Older padded-verifier fixed-table segment/lane opening on five lane coordinates; closest initial-opening analogue. The new seven-selector result allows output claims depending on τ and additionally handles adaptive middle share, input addresses 48+v, and the simultaneous public-input challenge."
+    }
+  ],
+  "research_direction": "Challenge I-D: close Annex C outer defect and simultaneous nine-coordinate verifier-message soundness",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/432",
+        "title": "Prove the joint distance of leanVM's packed Keccak openings over KoalaBear",
+        "authors": [
+          "MuncleUscles (Edgars and Codex, as attributed in record)"
+        ],
+        "relationship": "Licensed CC0-1.0 OR MIT OR Apache-2.0 finite tensor support and affine-distance proof helpers adapted from the credited artifact; new code connects them to committed actual midpoint, word selection, and adaptive middle share.",
+        "priority_evidence": "Credited PR #432, head 1c5b0cd45f1106a8cc6277ae5034e265472a44f6."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3922",
+        "title": "Exact 12+12 split-state Annex C Keccak-f[1600] GKR",
+        "authors": [
+          "sankalpk"
+        ],
+        "relationship": "The stated limitations identify the specific missing outer case and the r_seg equations; no prior result is claimed as new.",
+        "priority_evidence": "Credited Dec 25; head fe7323cf2f46b987e643cb008ef319e2b7f9c486."
+      }
+    ],
+    "discovery_basis": ""
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-outer-middle-defect.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-outer-middle-defect.json --lean against pinned Keccak Policy v7 and Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "DikaCream selected the research direction; AI assistance developed and formalized the state-linked outer startup and adaptive share theorem. Adapted #432's permissively licensed counting helpers are explicitly credited."
+  },
+  "limitations": "Assumes faithful encoding of the 25 lane words and fixed commitments before τ. At each τ the actual and claimed word vectors and affine public-input endpoints are fixed before the joint verifier message; input and output words are abstract vectors (for the specified tables, zero pad unused addresses). The scalar share equivalence permits c_st chosen after the message. The bound concerns the first/middle share, input-word and affine public-input equalities, not concrete enforcement of all run layouts, later GKR layers, terminal slice sumcheck, ring switching, PCS binding or Fiat-Shamir."
+}

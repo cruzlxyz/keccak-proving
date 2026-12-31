@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak two-query collision optimum: all adaptive strategies exact bound, max-fibre attains (formal)",
+  "claim": "KecTwoQueryOptimum.result: in the upstream one-call permutation game, for every encoding e:M->A, output o:A->D and three messages with pairwise distinct encodings, N=|A|>=3, every adaptive strategy that makes two forward queries to encodings of the three messages (second query adaptive on the first answer, repeat allowed) and returns one of the three pairs has collisionAdvantage at most B/N! where B=(N-3)! * sum_{y1} sum_{y2!=y1} (if o y1=o y2 then N-2 else max(F y1)(F y2)-1), F fibre size; and the max-fibre fallback attains B/N! exactly. Uniform fibres size f: optimum chance exactly (f-1)(2N-f-2)/((N-1)(N-2)); Keccak one-block N=2^1600 f=2^1344 about 2^-256, so the credited fallback is already optimal there; non-uniform fibres gain strictly (3+1 at N=4: optimum 1 vs fallback 3/4).",
+  "novelty": "Three-proof (a)+(c). Credited #4690 limitations state exact: \"The exact value is for the stated two-query fallback adversary in the one-call permutation abstraction with three pairwise distinct encodings and N>=3; it is not an upper bound over all two-query adversaries and does not treat multi-block Keccak-256 beyond the one-call abstraction.\" Question-type change from one named fallback adversary exact value to classification of the optimum over ALL adaptive two-message-query strategies in the upstream collisionAdvantage game (two forward queries to the three encodings, second adaptive, return one of three pairs): exact optimum B/N! with B=(N-3)! sum_{y1} sum_{y2!=y1} h(y1,y2), h=N-2 on a shared fibre else max(F y1)(F y2)-1, attained by the max-fibre fallback. Priced consequence: uniform fibres size f optimum chance exactly (f-1)(2N-f-2)/((N-1)(N-2)); at Keccak one-block N=2^1600, f=2^1344 about 2^-256, so no adaptive two-message-query search beats the credited fallback there, while non-uniform fibres gain strictly, fibre sizes 3+1 at N=4 optimum chance 1 against fallback 3/4. Duplicate search 2026-12-27 totals 18/6/0/3/0 incomplete=false; nearest credited #4690 one-adversary slice, nearest rejected #4665 one-call extraction optimality merit0 (different question).",
+  "prior_art": [
+    {
+      "reference": "Merged PR #4690 two-query birthday collision search in https://github.com/MuncleUscles/keccak-proving",
+      "relationship": "Exact value for one named fallback adversary; states it is not an upper bound over all two-query adversaries. This bundle classifies the optimum over all adaptive two-message-query strategies and proves attainment."
+    },
+    {
+      "reference": "Closed unmerged PR #4665 one-call optimality in https://github.com/MuncleUscles/keccak-proving",
+      "relationship": "Forward/inverse one-call extraction optimality, merit-rejected; different object and question from two-query collision-search optimum over all strategies."
+    }
+  ],
+  "research_direction": "Exact optimum law for adaptive two-query collision search in the one-call Keccak permutation game, closing credited #4690 all-adversaries limitation.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "keccak-proving track repository",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Track repository; credited #4690 limitation quoted exact in novelty; root states property using upstream collisionAdvantage and forward declarations.",
+        "priority_evidence": "Duplicate search 2026-12-27 totals 18/6/0/3/0 incomplete=false on measured candidate; nearest credited #4690 one-adversary slice."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Keccak permutation and sponge parameters behind the one-block N=2^1600, f=2^1344 pricing.",
+        "priority_evidence": "FIPS 202 predates this contribution."
+      }
+    ],
+    "discovery_basis": "Anchor written before build 2026-12-27: credited #4690 limitation quoted, all-strategy optimum classification, priced uniform-fibre chance. Built locally first, canonical 16300, evidence modelled about 30300, triviality pred 0/2, compile exit 0 unwrapped and checker-wrapped, axioms propext/Classical.choice/Quot.sound, imports 7, duplicate search only on measured candidate. Root states property using upstream collisionAdvantage and forward declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-query-collision-optimum-exact-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-two-query-collision-optimum-exact-frontier.json --lean (no dependencies; KecTwoQueryOptimum.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, proof and record produced by an AI agent for the wallet holder, who directed the submission. No dependencies."
+  },
+  "limitations": "Message-query model stated in root: two forward queries to encodings of three fixed messages, second adaptive, return one of three pairs; inverse queries, queries outside the three encodings, randomised strategies and multi-block Keccak-256 beyond the one-call abstraction are outside the stated model. Keccak pricing is the N=2^1600 uniform-fibre instantiation of the exact optimum."
+}

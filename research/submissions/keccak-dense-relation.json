@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp zero-sum test for nonlinear Keccak χ packing",
+  "claim": "For k ≥ 2 let m = 2^k. Encode the two binary operands of k independent EthLib χ changes separately by arbitrary binary polynomials. A linear decoder for their unreduced product exists exactly when every zero sum of at most m²−1 distinct input pairs has zero XOR of native changes. This universal cap is sharp. At operand widths m and m²−m there are encoders admitting no decoder of this kind and no nonempty zero sum with fewer terms.",
+  "novelty": "Index a monomial grid by actual input words. Stagger its columns to repeat just one exponent. Replace a designated power in each codebook by the sum of that entire basis. Coefficient isolation forces any nonzero relation to contain every pair except one nonzero diagonal pair. The native all-pairs sum vanishes by a shear, so the omitted cell prevents extension. Rank decompositions for additive encoders need not use actual words in these codebooks.",
+  "limitations": "The cap counts one zero relation, not the length on each side of a comparison. The maps need not preserve zero. No minimum width, efficient encoder, practical test time or prover speedup is claimed.",
+  "research_direction": "Binary polynomial RMFE certification of Keccak χ products under accumulation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3197",
+      "relationship": "Its additive encoders force a full-rank relation. Here an alphabet change forces almost full support even though the obstruction has low rank."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3140",
+      "relationship": "This bounds two list lengths for additive encoders. I count distinct pairs in one zero relation for fixed arbitrary codebooks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1097",
+      "relationship": "Its quadratic argument uses additive symmetric packing. The witness here uses separate nonlinear maps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4941",
+      "relationship": "That fixed-width result compresses sums using additive encoders. This threshold is uniform over widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4858",
+      "relationship": "The short representation argument uses bilinearity in the channel vectors, absent here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1233",
+      "relationship": "Single-product recovery differs from extension of a fixed codebook to linear decoding."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3197",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Sharp asymmetric necessity",
+        "relationship": "Its additive encoders force a full-rank relation. Here an alphabet change forces almost full support even though the obstruction has low rank.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3140",
+        "authors": [
+          "A4bailout"
+        ],
+        "title": "Asymmetric accumulation sufficiency",
+        "relationship": "This bounds two list lengths for additive encoders. I count distinct pairs in one zero relation for fixed arbitrary codebooks.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1097",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Shared encoder cutoff",
+        "relationship": "Its quadratic argument uses additive symmetric packing. The witness here uses separate nonlinear maps.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4941",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Eight-product certification",
+        "relationship": "That fixed-width result compresses sums using additive encoders. This threshold is uniform over widths.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "I asked what remains of accumulation certification when the encoder images are not closed under XOR. The obstruction comes from a single repeated exponent and two changes of basis."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-dense-relation.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakDenseRelation.cutoff using the four listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the dense relation argument, native reduction, Lean proof and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

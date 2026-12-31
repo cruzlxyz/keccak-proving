@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact cubic part forty-two of three pi-separated EthLib Keccak chi layers",
+  "claim": "For pinned EthLib Keccak, let F A be bit 0 of lane (0,0) after three pi-separated chi layers chi(pi(chi(pi(chi A)))), and let D L A be the iterated finite difference of F along the input positions L at height 0. The cubic part of F has exactly 42 monomials: exactly 42 triples of distinct input positions have third finite difference D [p,q,r] at the zero state true, counted in lexicographic order of their position indices x*5+y. Thus the trilinear monomial count grows 0, 4, 42 over one, two and three pi-separated chi layers, supplying the exact trilinear inventory size to the trilinear RMFE packing consumer and the AND-depth lower-bound ladder for fused chi layers.",
+  "novelty": "Exact cubic monomial count of the output bit of three pi-separated pinned EthLib chi layers: exactly 42 triples of distinct input positions have nonzero third finite difference at the zero state. This is the trilinear rung of the RMFE packing consumer for fused chi layers, a different axis from algebraic degree and from the quadratic part: it fixes exactly how many trilinear monomials a packing of the three-layer composition must realise, where two layers have only four.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3615, exact balanced trilinear RMFE width three for Keccak chi^2 cubic monomials (closed), and credited second-keccak-chi-trilinear-cubic-rmfe-frontier",
+      "relationship": "Two chi layers with four cubic monomials and their packing width; three pi-separated layers, the exact 42-monomial cubic part and its 16-position support are not stated."
+    },
+    {
+      "reference": "keccak-proving PR #1109, exact second-iterate Keccak chi cubic cancellation and trilinear cross-share RMFE width frontier (closed)",
+      "relationship": "Second chi iterate cubic cancellation; pi-separated three-layer composition and its complete cubic monomial list are not covered."
+    },
+    {
+      "reference": "keccak-proving PR #3115, exact degree-four frontier of pi-separated Keccak chi layers: four cubic monomials, 15-term ANF (closed)",
+      "relationship": "Two pi-separated layers and degree four; the third layer cubic part with 42 monomials is not stated."
+    },
+    {
+      "reference": "keccak-proving PR #3890 degree-eight and PR #3891 quadratic rank twelve of three pi-separated chi layers (open, same author)",
+      "relationship": "Top algebraic degree and quadratic part of the same fused output bit; the cubic monomial count forty-two is a different axis and is not stated there."
+    },
+    {
+      "reference": "keccak-proving PR #1674, exact Gowers U3 frontier of second Keccak chi iterate via trilinear third derivative (open)",
+      "relationship": "U3 norm of the second iterate; exact cubic monomial inventory of three pi-separated layers is not covered."
+    }
+  ],
+  "research_direction": "Exact cubic part forty-two and trilinear support of three pi-separated pinned EthLib chi layers for the trilinear RMFE consumer.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "title": "EthLib Keccak Steps (pinned)",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Steps.lean",
+        "relationship": "Pinned upstream declarations chi, pi, piSource, laneIndex, State.lane and State.ofLanes used in the statement; get_chi, get_pi, State.lane_eq_get, State.get_ofLanes and laneIndex_val used in the proof; no theorem is copied.",
+        "priority_evidence": "EthLib pinned at commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving policy."
+      }
+    ],
+    "discovery_basis": "Three-check 2026-12-24: credited slugs cubic/trilinear hits are chi-cubic-iota-chain, cubic-reader-*, second-keccak-chi-trilinear-cubic-rmfe-frontier (two layers), pi-separated/chi3/cubic-part 0 hits; bricks index pi-separated/chi3/trilinear/cubic part 0 hits (cubic 13 generic); GitHub read-only search: in:title pi-separated only #3890/#3891 open (degree/quadratic, same author) and #3535/#3426/#3115 closed two-layer, in:title trilinear nearest #3615 closed chi^2 cubic width and #1674 open second-iterate U3, \"cubic part\" chi only #3615/#1875/#3352/#3156/#894. Re-scan on claim day."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pi-separated-chi3-cubic-part-forty-two-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-pi-separated-chi3-cubic-part-forty-two-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6eB9B9740909d4349882d8549Bdda130dB985431",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored formal proof with human direction: candidate selection, duplicate scan, proof and submission."
+  },
+  "limitations": "Pi-separated chi layers only (chi-pi-chi-pi-chi, no theta/rho/iota), output bit at lane (0,0) height 0 and finite differences at height 0: exact cubic monomial count (42) only, with no claim about full-round Keccak-f, other output bits, other ANF degrees, the explicit monomial list, or a complete RMFE width or multiplicative-complexity bound by itself."
+}

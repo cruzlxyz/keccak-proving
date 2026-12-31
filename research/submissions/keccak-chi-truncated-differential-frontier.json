@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact truncated-differential frontier of EthLib Keccak chi layer: single-bit weight cap 3, counts 8/16/8, 3t growth",
+  "claim": "For the pinned EthLib KeccakBits model (EthLib@212d502f), the output difference of one chi layer under input difference A at state s is chi s xor chi (s xor A), and a truncated differential trail is priced by the Hamming weights of these differences over the 320 chi rows. In any row carrying a single differing bit, the output difference has weight 1, 2 or 3 for exactly 8, 16 and 8 of the 32 row states respectively, never weight 4 or 5; that differing bit is forced in the output, and an output differing bit can only come from input differences at its own position or the next two row positions. Hence a layer whose rows each carry at most one differing bit grows from t active rows to output weight at most 3t, and 3 is attained already in a single row. A full row difference has odd output weight 1, 3 or 5 with exact counts 10, 20, 2; a weight-four row difference has count 4 at output weight 1, count 4 at output weight 4 and never output weight 5. Every nonzero row difference has total output weight over the 32 row states in {64, 80, 96} (mean output weight 2, 5/2 or 3), the minimum 64 holding iff the row difference is a single bit, and no single output-weight class contains more than 20 of the 32 row states. Over the whole layer the output weight lies between the number t of active rows and 5t, and is zero iff the input difference is zero. These are the exact weight-growth caps and forbidden truncated transitions of the nonlinear Keccak layer, the quantities truncated differential cryptanalysis is priced in.",
+  "novelty": "New exact truncated-differential classification of the EthLib Keccak chi layer: single-bit row output-weight distribution 8/16/8 over weights 1/2/3 with weights 4 and 5 forbidden, forced-bit and three-position support containment, sharp layer growth cap 3t for row-single-bit input differences, full-row odd-weight counts 10/20/2, weight-four counts 4/4/0, mean output-weight spectrum {2, 5/2, 3} with minimum iff single-bit, output-weight class cap 20/32, and layer weight between t and 5t active rows. Fresh dedup 2026-12-25: truncated differential has 0 submission/artifact slugs and 0 open or merged PR titles among 4240 PRs (257 open, 938 merged) on research head f001f02f; multiple-differential, second-iterate DDT, truncated-impossible and single-bit-fault neighbours are distinguished below. No open or merged result states this weight distribution, the 3t cap, or the mean-weight spectrum.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving merged #3791 Exact multiple-differential frontier of EthLib Keccak chi; merged #4188 Exact differential frontier of the chi second iterate (row DDT spectrum)",
+      "relationship": "Those price exact output differences and joint derivatives (which output difference occurs, with what multiplicity). This prices only the truncated data an attacker keeps: output Hamming weight distributions per row input weight, forbidden weights, mean weight, and the resulting layer weight-growth caps 3t and 5t, none of which the exact-difference spectra state."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #3781 Three-round Keccak truncated impossible differential; merged #3097 chi XOR-differential spectrum and 1-bit fault derivative support; open #4234 single-bit fault weight range through one Keccak round",
+      "relationship": "Those concern multi-round truncated impossibility, fault derivative support, and weight range through a full round with the linear layer. This is the exact one-chi-layer truncated frontier for every row input weight 1, 4 and 5 with full counts, the mean-weight spectrum over all nonzero row differences, and sharp active-row growth caps."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #4212 linear-differential connectivity frontier of the chi layer; open #4233 multiple linear approximation frontier of two chi layers",
+      "relationship": "Those price mask-versus-difference and three-boundary linear correlations. This prices the complementary truncated-differential quantity: how much output difference weight one nonlinear layer can create from a given input difference weight, with exact forbidden transitions."
+    }
+  ],
+  "research_direction": "Keccak proving: exact truncated-differential weight frontier of the chi layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits State, theta, rho, pi, chi, iota, round",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned definitions characterized here; no @[simp] on these declarations upstream.",
+        "priority_evidence": "Upstream definitions pinned and claimed only as the object characterized; no priority for EthLib itself is claimed."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] round step mappings.",
+        "priority_evidence": "Normative reference only."
+      }
+    ],
+    "discovery_basis": "Truncated differential of one chi layer, computed row-wise: the layer output difference restricts to each of the 320 independent chi rows, so layer weight is the sum of row output weights and active-row caps follow from the row classification; the row weight distributions, counts and mean-weight spectrum are a finite check over the 32 row differences reflected to bit tuples, and support containment/forced bit are proved directly from the chi row formula. Fresh dedup 2026-12-25 via github_api read-only: research head f001f02fddc6c37b26f5ccc37bd176ce4d7b1081, tree 1722 paths not truncated, 856 submissions, 820 artifacts, no bricks path; truncated differential slug 0 and open-or-merged PR title 0 among 4240 PRs (257 open, 938 merged), differential/truncated-impossible/single-bit-fault neighbours distinguished in prior_art. Canonical measured 20031 bytes, leaf triviality 0/24, exact artifact isolated compile exit 0 with axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-truncated-differential-frontier.json",
+    "reproduce": "Run pnp check on the submission with pinned Policy v7 tools; locally the same source checks under Lean --trust=0 against a faithful pinned-signature stub with axioms only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCe7b1e13069F6Fab7a16719e7905b72b15f8115E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Keccak cap-2 slot fill 2026-12-25: dedup, formalization, canonical measurement, packaging."
+  },
+  "limitations": "One chi layer with no linear layer between; no full-round, sponge, or multi-round truncated trail claim."
+}

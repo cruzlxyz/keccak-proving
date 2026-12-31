@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak-256 on sparse windows with shared selectors and a guaranteed saving for fixed address bits",
+  "claim": "A single chronological XOR/AND circuit computes q EthLib Keccak-256 digests from one n-byte register. Offsets a_t and lengths l_t have s and d affine bits. Each full N-byte window must fit. Hash the first min(l_t,N) bytes of each window, including Ethereum padding and all 24 rounds per block. Start with positions 0 through N−1 and, at each address bit, propagate only possible shifts. For each varying selector at level i and demanded position p, form the pair of functions (2^(i+1) floor(a_t/2^(i+1)) + p, bit i XOR its value at a common reference input). The routing budget R counts eight ANDs per distinct pair per level. Let H_i count distinct functions floor(a_t/2^i) whose low bit varies. Let G_i sum the weights 2^j of bits j < i that have one fixed value across all jobs and inputs. I prove R + 8 Σ_i H_i G_i ≤ 8 Σ_i H_i (N + 2^i − 1), the full-strip routing budget in #3544. This gives strict savings whenever some H_i G_i is positive. Add 36,992 + 38,656 floor(N/136) + 9N + d per varying effective length, or 38,400 (floor(b/136)+1) − 1,408 for constant effective length b.",
+  "novelty": "The rectangular router in #3544 spends gates across unreachable gaps and separates opposite selectors even when they share both parents. I propagate finite demand sets, normalize the selector while retaining a job-specific base wire, and build one bank of products shared across requests. For the comparison I prove all demands lie in a common translated interval. Fixed ones translate its start, while both fixed ones and fixed zeros reduce its width. Its product with the old high-address classes covers every new key. This proves a quantitative saving even without counting extra collisions of normalized keys. For example, take N = 136, eight starts 1024*(x XOR t) + t for t = 0 through 7, and a common three-bit x. The inequality guarantees 113,792 fewer routing ANDs. Counting the distinct keys gives 13,408 instead of 211,728. These numbers evaluate the general formulas separately from the Lean proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3544",
+      "relationship": "Closest construction. It allocates a full strip of N + 2^i − 1 bytes per varying high-address function. Here the demand can be disconnected and different high addresses can share one product. I adapt the byte extraction and digest transfer proofs from that submission."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+      "relationship": "The direct credited dependency supplies the full private-length sponge on a virtual register. Substitution transfers its nonlinear inputs into the new shared gate bank."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "SharedSponge.single provides an affine substitution argument. I retain the generalization from #3544 that allows prior products in the virtual register. Here sharing takes place among variable-address products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "Transitive dependency through #2571. Lord-Bogdanoff supplies the chronological affine bank and simultaneous product extension, and the 24-round sponge construction uses the decoder from #284."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/106",
+      "relationship": "Studies the cost impact of witness positions for given layouts. Here the offset varies within one circuit as part of the input."
+    }
+  ],
+  "research_direction": "I-B. Multiplicative upper bounds for batches of complete variable-offset Ethereum Keccak-256 computations.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3544",
+        "title": "One Keccak-256 circuit for variable offsets and lengths with shared address selection",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Closest construction. It allocates a full strip of N + 2^i − 1 bytes per varying high-address function. Here the demand can be disconnected and different high addresses can share one product. I adapt the byte extraction and digest transfer proofs from that submission.",
+        "priority_evidence": "Public PR #3544 opened on 2026-12-22. Its statement is the baseline in the present comparison."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+        "title": "One EthLib Keccak-256 circuit for a private binary byte length across any number of rate blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "The direct credited dependency supplies the full private-length sponge on a virtual register. Substitution transfers its nonlinear inputs into the new shared gate bank.",
+        "priority_evidence": "Public PR #3284 opened on 2026-12-21."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+        "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "SharedSponge.single provides an affine substitution argument. I retain the generalization from #3544 that allows prior products in the virtual register. Here sharing takes place among variable-address products.",
+        "priority_evidence": "Public PR #2571 opened on 2026-12-19."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Transitive dependency through #2571. Lord-Bogdanoff supplies the chronological affine bank and simultaneous product extension, and the 24-round sponge construction uses the decoder from #284.",
+        "priority_evidence": "Public PR #784 opened on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "I compared the research tree, credited Keccak bricks, open research PRs and related closed PRs. The closest result is #3544. Its circuit theorem consumes the full-strip budget, so I reuse its digest transfer argument in source form and invoke #3284 directly. I make no priority claim about multiplexers in isolation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-sparse-windows.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-sparse-windows.json --lean under the Keccak Proving v7 policy. The selected theorem is SharedReads.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3284-dc6ef9ba1bcf-27e72a64b781",
+      "use": "Instantiate PrivateLength.result on a virtual register after constructing the sparse shared router, then transfer the products and the digest to the original register.",
+      "importance": "This supplies the complete dynamic pad, absorption, all 24 rounds per block and selected 32-byte result for nonlinear window data."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the sparse routing and selector sharing construction, proved the translated interval and quantitative savings bound, adapted digest transfer from #3544, and checked the gate counts independently."
+  },
+  "limitations": "These are circuit upper bounds with free affine operations, constants and fanout. The saving compares two bounds, not minimal circuit sizes. Dense layouts may tie. Equality of functions is global. Propagating shifts independently can overestimate demand for correlated bits. No gas, wall time, zero-knowledge, security or optimality claim is made."
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Optimal degree three for one row check on three additive columns in a 24-round EthLib Keccak-f sumcheck",
+  "claim": "Over each finite field of characteristic two and size q at least 52 times 2^128, three XOR-additive coordinates a,b,c of a five-bit input and proposed output satisfy ab(a+b)+c = 0 exactly on the chi graph. No polynomial of total degree at most two separates that graph on any three additive coordinates, even when every coordinate mixes both rows. For any fixed Boolean EthLib trace, pack the rows after lambda and the next rows after undoing iota. All 7680 checks pass exactly for the 24 native transitions, which give the keccakF endpoint. Any injection into 13 address bits with zero padding gives individual degree at most three. With a uniform mask followed by 13 independent uniform draws, each causal cubic message has zero mask-weighted endpoint average. Compare the sum of its evaluations with the cubic on three exact multilinear reads. Completeness is perfect and the acceptance probability on an incorrect trace is at most 52/q and at most 2^-128.",
+  "novelty": "Four legal singleton rows have legal pair sums exactly at nonadjacent positions. A separating quadratic would induce an alternating form with a nonsingular four-by-four path minor in three coordinates. For attainment, search over polynomial pairs gives five vectors whose cubic polar values vanish on nonedges and are independent on edges. Coefficient recovery and polynomial root counting specialize all weights simultaneously without requiring a subfield of size 32. An additive correction accounts for the diagonal and linear terms.",
+  "limitations": "Optimality concerns a single fixed scalar row equation on three XOR-additive coordinates over the stated fields. The sumcheck assumes exact access to the specified transformed columns fixed before sampling. It does not price authentication or improve the best communication bound. The proof covers the permutation, excluding padding and Fiat-Shamir.",
+  "research_direction": "Full-round interactive Keccak-f verification with a sharp degree bound for additive packing",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4971",
+      "relationship": "The unary degree-nine theorem uses independent input and output codes over the field of size 2^140. Its two cubings already give a cubic with a second input U^4 there. I give a construction uniform in large binary fields, and a lower bound allowing arbitrary mixing of both rows in all three coordinates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4517",
+      "relationship": "The A,P,D,H representation bounds product width with a Frobenius branch. Its 28-scalar protocol has better communication. My lower bound is for total degree in three fixed additive coordinates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5033",
+      "relationship": "The odd-characteristic packing results include three columns at degree four. The field assumption and code class differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5079",
+      "relationship": "I reuse our weighted fold, causal counting and native row infrastructure, including local adaptations for Boolean traces. The new proof concerns the packed polynomial and its obstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4908",
+      "relationship": "The two lanes depend on verifier weights and use 26 field elements. This is a different terminal test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1091",
+      "relationship": "Counts simultaneous binary equations on ten bits. Here one field equation receives three additive coordinates."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4971",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Unary packing",
+        "relationship": "The unary degree-nine theorem uses independent input and output codes over the field of size 2^140. Its two cubings already give a cubic with a second input U^4 there. I give a construction uniform in large binary fields, and a lower bound allowing arbitrary mixing of both rows in all three coordinates.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4517",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Eight-address sumcheck",
+        "relationship": "The A,P,D,H representation bounds product width with a Frobenius branch. Its 28-scalar protocol has better communication. My lower bound is for total degree in three fixed additive coordinates.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5033",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Packed frontier",
+        "relationship": "The odd-characteristic packing results include three columns at degree four. The field assumption and code class differ.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5079",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Parity elimination",
+        "relationship": "I reuse our weighted fold, causal counting and native row infrastructure, including local adaptations for Boolean traces. The new proof concerns the packed polynomial and its obstruction.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "The unary degree question led to a three-coordinate test and a search for a polynomial construction uniform across binary fields."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cubic-columns.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakCubicColumns.result using the ten listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived and formalized the cubic packing and lower bound and adapted our #5079 sumcheck and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

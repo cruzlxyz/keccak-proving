@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Walsh spectrum of the two-round Keccak chi-lambda-chi bit: three magnitudes, exact signed counts (formal)",
+  "claim": "For the pinned EthLib KeccakBits model, let lam = pi o rho o theta, signDot M s = prod_{x,y,z} (-1)^{M[x,y,z] AND s[x,y,z]}, and for a flip pattern kappa : Fin 5 -> Bool and complement c let outF kappa c s be the chi bit at (0,0,0) computed from the row y_x = lam(chi s)[x,0,0] with y xor kappa fed to chi and the result xored with c; walsh kappa c M = sum_s signDot M s * (-1)^{outF kappa c s} is the unnormalised Walsh transform over all 2^1600 input masks M. Contribution.result proves the exact spectrum for every kappa and c: |walsh kappa c M| takes only the values 0, 2^1569, 2^1579, 2^1589 (normalised correlations 0, 2^-31, 2^-21, 2^-11), attained by exactly 2^1600-2^20-2^41-2^60, 2^60, 2^41 and 2^20 masks respectively. At the rounds-0,1 flip pattern kappa = e_0, c = false the signed spectrum is exact: walsh = +2^1589 for 523776 masks, -2^1589 for 524800, +2^1579 and -2^1579 for 2^40 masks each, +2^1569 for 2^59-2^29 masks and -2^1569 for 2^59+2^29 masks. The artifact also proves round 1 (round 0 s) at bit (0,0,0) equals outF e_0 false (lam s) for every state s, identifying this as the two-round output bit precomposed with lambda. Arithmetic consequences of the spectrum (not separate conjuncts) are Parseval, nonlinearity 2^1599-2^1588, Fourier L1 norm 2^29+2^20+2^9 for the normalised transform, and Gowers U2 fourth power sum_M (walsh/2^1600)^4 = 2^-24+2^-43+2^-64.",
+  "novelty": "Survey 2026-12-25 (research head bff6d8c1, 842 credited submission files, 255 open PRs): Walsh work on this track is the credited two-round Walsh frontier (maximum correlation 2^-11 at bit (0,0,0) for chi-lambda-chi, extremal masks only), the credited chi-layer Walsh defect law and chi-row spectral dichotomy, the credited three-round Walsh coset spectrum on a 128-state coset, the credited four-round zero-correlation hulls for CP-kernel masks, and open PR #1044 (Walsh census of the third chi iterate) and #1674 (Gowers U3 of the second chi iterate). No exact full Walsh spectrum, magnitude counts or signed counts for a two-round Keccak output bit over all 2^1600 masks is credited or open. The spectrum, term magnitudes, mutual exclusivity, counts and sign asymmetries were computed independently in Python by row-factorised dynamic programming over the 25 active chi rows before formalisation, and the same counts were obtained at several output positions.",
+  "prior_art": [
+    {
+      "reference": "Merged research submission keccak-two-round-walsh-frontier-ethlib",
+      "relationship": "Exact maximum two-round correlation 2^-11 at bit (0,0,0) for chi-lambda-chi with extremal-mask characterisation. New here are the complete spectrum: only three nonzero magnitudes, exact counts at each magnitude for every iota flip pattern, and exact signed counts at the rounds-0,1 pattern."
+    },
+    {
+      "reference": "Merged research submission keccak-chi-layer-walsh-defect-law",
+      "relationship": "Walsh defect law for one chi layer. Here chi-row Walsh values are composed through lambda transpose masks G_v for v in {1,3,5,7} and the four resulting terms are shown mutually exclusive, giving the two-round spectrum."
+    },
+    {
+      "reference": "Merged research submission keccak-three-round-walsh-coset-spectrum",
+      "relationship": "Exact Walsh spectrum of a three-round bit restricted to a 128-state coset. Here the spectrum is over the full 1600-bit mask space for the two-round bit."
+    },
+    {
+      "reference": "Merged research submission keccak-four-round-zero-correlation-frontier",
+      "relationship": "Zero-correlation hulls for CP-kernel input masks against single-bit outputs up to four rounds. Here all masks are classified by exact correlation magnitude at two rounds, including the zero class count."
+    }
+  ],
+  "research_direction": "Walsh spectra and linear cryptanalysis of reduced-round Keccak-f[1600]",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-two-round-walsh-frontier-ethlib.json",
+        "title": "Exact two-round Keccak Walsh correlation frontier at output bit (0,0,0) for EthLib chi-lambda-chi: maximum 2^-11",
+        "authors": [
+          "unknown"
+        ],
+        "relationship": "Establishes the maximum correlation and row-factorised Walsh formula shape for the same chi-lambda-chi bit; the full spectrum, mutual-exclusivity argument, counts and signed counts here are new and proved independently in the artifact.",
+        "priority_evidence": "Credited and merged on research before 2026-12-25 (survey head bff6d8c1)."
+      }
+    ],
+    "discovery_basis": "The chi bit h(y)=y0+(1+y1)y2 has Fourier expansion supported on masks v in {1,3,5,7} with coefficients +-1/2. Writing v.y as a dot product of G_v=lambda^T(row mask v) with chi(s) factorises each of the four Walsh terms over the 320 chi rows. The G_v row patterns (explicit table gPat, verified against the lambda support lists) show the four terms have magnitudes 2^1590, 2^1580, 2^1580, 2^1570 or vanish, and two witness rows (0,19) and (0,21) force at most one term to be nonzero for any mask. Counts and sign sums then factorise row by row: allowed row-mask counts 1/4/16 and sign sums 1/2/4 by pattern class."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-round-walsh-spectrum-frontier.json",
+    "reproduce": "Replay Contribution.result. two_sgn_outF is the four-term Fourier expansion; signDot_gMask identifies each term with the lambda-transpose mask gMask v (gMask_coeff is a finite coefficient check against lambda support lists); termT_eq factorises each term over the 320 chi rows; rWpat_props, allowed_card and row_sign_sum are finite chi-row Walsh tables checked by list computation over the 32 row patterns (rWpatN); termT_abs, termT_exclusive (witness rows (0,19),(0,21)), termT_count and termT_sign_sum give magnitudes, exclusivity, counts and sign sums; magnitude_counts and signed_counts assemble the spectrum (counts stated as Nat.card of mask subtypes in Spec, converted from filter cards by cS_eq_filter); two_round_identity identifies the rounds-0,1 bit with outF e_0 false composed with lambda."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9203a15542B2EF852097742d9759BDc7f23DA5e1",
+    "contributions": "Discovery of the three-magnitude Walsh spectrum and signed counts via row-factorised Python computation, the mutual-exclusivity witness-row argument, exact count/sign-sum factorisation, independent verification at several output positions, and the Lean formalisation; agent directed by Ahtisham0.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The spectrum is proved for the chi-lambda-chi output bit at (0,0,0) for every iota flip pattern kappa and complement c in the pinned EthLib bit model, with signed counts at kappa=e_0, c=false; the artifact identifies the rounds-0,1 output bit with outF e_0 false precomposed with lambda, but transferring the mask spectrum through the lambda-transpose bijection to masks of the two-round bit itself is not formalised here. Other output bits, three or more rounds, multi-bit output masks and the sponge/digest are not covered. Equivalence of the bit model with the lane implementation is upstream EthLib, not reproved."
+}

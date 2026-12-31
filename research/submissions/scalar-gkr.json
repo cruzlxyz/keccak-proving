@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Scalar messages for 24 signed EthLib Keccak rounds with interactive error below 2^-141",
+  "claim": "Over any field of size q = 2130706433^5 with two nonzero, construct a signed encoding, 33 input routes, round signs and one gate computing the actual EthLib round. For arbitrary injective labels of the 1600 positions, their 11-bit addresses and the 33 ports, an output fingerprint and 24 layers of scalar sumcheck accept the correct 1600-bit output with probability one. For any different output every adaptive strategy has acceptance probability at most 11343/q < 2^-141. The prover sends eleven univariate polynomials of degree at most 34 and 33 field values per layer. All 289 independent draws are scalar, including one after the 33 values. The final check reads only the public input state.",
+  "novelty": "Interpolate the weighted round sign and each input route separately on the 2048-point Boolean cube. The public weight is zero on all unused positions. The product of the weight and the signed gate has individual degree at most 34. After the eleven reductions, transpose the wiring and use a fresh power combination of the 33 evaluations to carry a single scalar claim into the previous state, including repeated input indices. The proof derives the nonzero polynomial events from false claims and proves perfect completeness and an adaptive probability bound through the 24-layer fold. The initial polynomial costs 1599/q and every layer costs at most (11*34+32)/q. No intermediate state table or oracle for such a table is part of the verifier game.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "The signed field equality is used at every indexed round. This replaces the predecessor table message and random full-table linear functional by eleven scalar sumchecks and a single reduction of 33 evaluations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "The polynomial equality bound supplies the probability estimate for each fresh draw. Here the success probability may depend on all earlier draws, and the polynomial degree and the honest continuation are derived from the gate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3028",
+      "relationship": "My multi-block protocol shares challenges across blocks but still transmits full predecessor tables. The new reduction addresses one permutation and eliminates those tables from the transcript."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+      "relationship": "A 72-layer reduction with a sumcheck over a batch. Here one layer handles a complete round and the sumcheck ranges over 11 position coordinates of one state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/159",
+      "relationship": "Proves a soundness ledger for the leanVM schedule. Here an odd-field verifier game defines its messages, public transitions, and final check on the input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/487",
+      "relationship": "Analyzes an unpacked affine-claim verifier and binary-field transcripts. This construction arithmetizes the complete round by 33 signed reads and explicitly derives the next weight vector in an odd field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3038",
+      "relationship": "Bounds the quadratic chi discrepancy game. The degree here includes the parity products and the public weight, and the proof derives nonidentity from a false incoming scalar."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "Checks quadratic constraints over committed signed traces. This protocol uses a backwards reduction with no committed intermediate trace."
+    }
+  ],
+  "research_direction": "I-D. Eliminate intermediate state messages in the signed odd-field GKR protocol for a single Keccak-f[1600] permutation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+        "title": "Signed Keccak-f[1600] over KoalaBear^5: sharp 48-challenge error for a full-table sumcheck reduction",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "The signed field equality is used at every indexed round. This replaces the predecessor table message and random full-table linear functional by eleven scalar sumchecks and a single reduction of 33 evaluations.",
+        "priority_evidence": "PR head 17a5216e7f386e33d7297d40e5f5ca0b1497adf6."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "The polynomial equality bound supplies the probability estimate for each fresh draw. Here the success probability may depend on all earlier draws, and the polynomial degree and the honest continuation are derived from the gate.",
+        "priority_evidence": "PR head 06ecc1b9e3add8320333fe06746672a0a17d9cb3."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L112",
+        "title": "EthLib bit-level Keccak-f[1600]",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem uses the indexed round function and its 24-round fold on all input states.",
+        "priority_evidence": "EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L84-L106",
+        "title": "leanVM Annex C, layer reduction",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The backwards claim schedule motivates this single-permutation odd-field variant. Annex C uses binary packing and a different round polynomial.",
+        "priority_evidence": "leanVM revision d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Compared the signed, batch, unpacked and committed-trace GKR contributions with open and indexed submissions. Applied the two snapped theorems to a position sumcheck and a transposed scalar continuation, and checked a separate quintic-field implementation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/scalar-gkr.json",
+    "reproduce": "Run pnp check research/submissions/scalar-gkr.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Instantiate SignedWalk.sharp at the current state and specialize its round equality to an arbitrary position in the signed gate.",
+      "importance": "Identifies the gate table with the signed EthLib round and closes the induction over the actual permutation."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply Contribution.result to two distinct bounded-degree polynomials over the entire field, and integrate over the conditional continuation probabilities.",
+      "importance": "Controls the initial fingerprint, all 264 polynomial messages and all 24 combinations of 33 port values."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, constructed the signed position sumcheck, proved the wiring transition and adaptive soundness through all 24 rounds and tested a separate implementation over a quintic field."
+  },
+  "limitations": "One public-input permutation with a fixed candidate output before the first draw. The field operations, cardinality and uniform independent challenges are assumptions. The result is an upper bound. It does not prove optimality, succinct verifier time, binary RMFE packing, the full sponge, a commitment opening, Fiat-Shamir security or conformance to the packed Annex C transcript. The independent numerical replay is a local test."
+}

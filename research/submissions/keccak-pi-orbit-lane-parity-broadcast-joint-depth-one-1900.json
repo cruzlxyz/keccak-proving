@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint depth-one AND frontier of plain and pi-orbit lane-parity-broadcast Keccak chi: 1900 gates, all 300 lane pairs once",
+  "claim": "The quadratic coefficients of all 1900 target bits are linearly independent: the 1600 plain EthLib chi output bits, and 300 parity-broadcast gates. Gate s, for s in Fin 300, reads chi after lane-parity broadcast after pi^(s/25) at lane (gateX s, gateY s), bit 0, where lane-parity broadcast replaces each lane by all ones if the lane has odd parity and by zero otherwise. The two lane parities feeding the chi product of gate s run over all 300 unordered lane pairs exactly once as s varies: the pi iterates k = 0 to 11 give the 12 sign classes of nonzero difference vectors in the 5 by 5 lane grid, 25 pairs each. Independence is stated in the root theorem as: every Bool coefficient family whose xor-sum of coefficient-and-quadratic-coefficient vanishes at every input pair is identically false, where the quadratic coefficient is the second derivative at basis states. Each target bit is also one product of two linear Bool forms xor a linear Bool form. Hence a depth-one AND bank for the two families needs at least 1900 products and 1900 suffice. Extraction is triangular: each parity gate has a private cross-slice monomial, one bit in each of its two lanes at slices 0 and 1, which no plain gate contains since plain monomials sit in one slice; plain gates are then extracted by their usual private monomials.",
+  "novelty": "Lane-parity broadcast is the xor of the 64 rotations of each lane read as a constant lane, a singular rotation-symmetrization feeding chi, and the pi orbit of the broadcast layout enumerates every lane pair exactly once. Live search found no lane-parity-broadcast chi frontier and no 1900 joint frontier. Distinct from credited joint chi after pi-rho and rho-pi PR 4089 and open chi plus chi after pi PR 1966, which permute bits and keep one monomial per gate, while broadcast gates have dense quadratic parts, the product of two full lane parities with 4096 monomials each. Distinct from column-parity broadcast PR 3511, which is a commutation criterion for column parity, and from the theta-decomposition joint frontier PR 4158, whose parity family is column parity C[x] at 320 gates. The root genuinely uses EthLib chi, pi, State.bit and bitIndex with Fin indices and Bool coefficients, no ZMod coordinate model.",
+  "limitations": "Depth-one quadratic-part frontier for the two stated families. The parity-broadcast gates are auxiliary seam gates from rotation symmetrization of the pi layouts, not standard round outputs alone, and no unrestricted multi-round AND lower bound is claimed. Only pi iterates 0 to 11 are used; iterates 12 to 23 repeat the same 300 lane pairs.",
+  "research_direction": "Keccak-specific GKR and sumcheck wiring reductions and multiplicative circuit bounds for the pi and chi layers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4089",
+      "relationship": "Credited joint AND frontier of chi-after-pi-rho and chi-after-rho-pi, 3200 gates; bit permutations with one monomial per gate, no lane-parity broadcast and no dense parity products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1966",
+      "relationship": "Open joint depth-one frontier of chi and chi after pi, 3200 gates; single pi layout, no broadcast and no pi-orbit pair enumeration."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3511",
+      "relationship": "Column-parity broadcast commutation criterion; different parity, no joint AND frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4158",
+      "relationship": "Open theta-decomposition joint frontier with column-parity-fed gates; different singular layer and different extraction monomials."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4089",
+        "title": "Exact joint AND frontier of EthLib Keccak chi-after-pi-rho and chi-after-rho-pi",
+        "authors": [
+          "unknown"
+        ],
+        "relationship": "Credited predecessor shape for pi layouts feeding chi; no dependency, different broadcast mechanism.",
+        "priority_evidence": "Public evidence index entry for PR 4089 in the keccak-proving repository, read live this run."
+      }
+    ],
+    "discovery_basis": "Direct enumeration of the lane pairs feeding chi after lane-parity broadcast after pi^k for k = 0 to 11 showing all 300 unordered lane pairs exactly once, with a recovery map from difference sign class and midpoint, replayed in Python and formalized in Lean over EthLib State, pi and chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pi-orbit-lane-parity-broadcast-joint-depth-one-1900.json",
+    "reproduce": "Replay PiParity.pi_parity_frontier in the artifact source with the listed imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Produced by an AI coding agent run by the PR author, the contributor of record. The agent enumerated the pi-orbit lane pairs, built the recovery certificate, and formalized the joint frontier against EthLib pi and chi."
+  }
+}

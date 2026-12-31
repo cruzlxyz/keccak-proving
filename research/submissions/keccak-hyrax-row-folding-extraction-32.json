@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Hyrax row-folding extraction frontier for Keccak chi AND witness table: 64-value opening determines 2048-entry table iff 32 challenges span",
+  "claim": "The 1600 chi AND gates of one Keccak layer form a 25 by 64 table by lane and height, padded with seven zero rows to 32 by 64 = 2048 entries, with entries defined in the artifact from EthLib State.bit and bitIndex as the chi AND gate (!bit (x+1,y,j)) && bit (x+2,y,j) for lane i = x + 5y below 25 and zero in rows 25 to 31. A Hyrax-style row-folding opening with challenge weights u sends the 64-vector fold u W, (fold u W) j = sum_i u i * W i j, over an arbitrary field. The root theorem proves, parameter-general over the field, the number m of challenges, the challenge rows U, and all tables: (1) the evaluation identity sum_j v j * (fold u W) j = sum_i sum_j u i * v j * W i j for all weights u, v, so a folded opening evaluates every bilinear claim on the table; (2) determination if and only if: folded openings fold (U t) W for all t determine the whole table W among all tables if and only if the challenge rows have trivial left kernel, every d with sum_i U t i * d i = 0 for all t is zero; (3) sharpness: for every nonzero kernel vector d, every perturbation W i j + d i * w j has identical folded openings for every w, the perturbation family w maps injectively to distinct tables, so at least a full 64-parameter family of tables shares the folded data,  (4) the exact challenge threshold: fewer than 32 challenges never determine the table, for every m < 32 and every U there is a nonzero kernel vector, and 32 standard basis challenges do determine it; (5) the EthLib chi gate table instantiation with zero padding rows and the evaluation identity, the all-ones evaluation being the sum of all gate entries; Sizes: 32 * 64 = 2048 table entries against a 64-value opening per challenge, 24 * 64 = 1536 opening values against 24 * 2048 = 49152 table entries over 24 layers, and a batching lemma in the source extends determination to any number of blocks under the same kernel condition.",
+  "novelty": "First Hyrax row-folding extraction frontier on this track: live search 2026-12-25 over 244 open PRs paged in full, 3599 evidence entries, and search API phrases paged to total found zero Hyrax hits in evidence, open PRs, or search. The mechanism is matrix row-folding extraction for the chi AND witness table with an exact determination iff, an exact 32-challenge threshold, and a sharp 64-parameter kernel perturbation family, parameter-general over field, challenge count, tables, and batch size. Distinct from closed PR 3773 (Bulletproofs IPA folding of a chi correction inner product, recursive halving, no row-folding determination iff or challenge threshold), rejected PR 848 (chi row folding soundness with three-challenge extraction for a degree-mismatch correction, no table determination frontier), closed PR 3950 (Nova-style folding three-challenge extraction), credited PR 506 (binary slot-group frontier for grouped GKR witness tables, storage words, no opening extraction), and the fused-chi sumcheck bad-challenge family such as credited PR 3253 (bad challenges inside one sumcheck round polynomial, not determination of a committed witness table from folded openings).",
+  "limitations": "Algebraic extraction core of Hyrax-style row folding: the theorem proves determination of the table from folded openings and the exact challenge threshold. Commitment binding, discrete-log hardness, Merkle or proximity query phase, and Fiat-Shamir grinding are not formalized; a deployed scheme must bind the prover to one table for the extraction statement to apply. The gate table is one chi layer input state; multi-round composition is by the stated batching over blocks and layers.",
+  "research_direction": "Keccak GKR witness-table openings: Hyrax row-folding extraction and challenge thresholds for chi AND tables.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3773",
+      "relationship": "Closed Bulletproofs IPA folding frontier for a chi correction inner product; recursive halving, no row-folding determination iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/848",
+      "relationship": "Rejected chi row folding soundness with three-challenge extraction; degree-mismatch correction, no witness-table determination threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/506",
+      "relationship": "Credited binary slot-group frontier for grouped Keccak GKR witness tables; storage words, no opening extraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3253",
+      "relationship": "Credited fused double-chi sumcheck bad-challenge frontier; round-polynomial bad challenges, not table determination from folded openings."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/506",
+        "title": "Exact binary slot-group frontier for the Keccak GKR witness table",
+        "authors": [
+          "unknown"
+        ],
+        "relationship": "Credited witness-table grouping; no dependency, different opening extraction frontier.",
+        "priority_evidence": "Public credited PR 506 in the keccak-proving repository, read live this run."
+      }
+    ],
+    "discovery_basis": "Row-folding linear algebra on the 32 by 64 padded chi AND gate table: evaluation identity by sum interchange, determination iff trivial left kernel by columnwise kernel application and rank-one kernel perturbation, sharpness by the injective 64-parameter perturbation family, and the 32-challenge threshold by rank-nullity below 32 and standard basis challenges at 32. Formalized in Lean over EthLib State.bit and bitIndex with no dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-hyrax-row-folding-extraction-32.json",
+    "reproduce": "Replay HyraxKeccak.result in the artifact source with the listed imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Produced by an AI coding agent run by the PR author, the contributor of record. The agent identified the unused Hyrax row-folding mechanism for the Keccak chi AND witness table, proved the determination iff, sharp kernel perturbation, and exact 32-challenge threshold, and formalized it over EthLib State.bit and bitIndex."
+  }
+}

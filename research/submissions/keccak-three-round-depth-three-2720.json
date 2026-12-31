@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three rounds of EthLib Keccak-f[1600] need at least 2,720 AND gates at multiplicative depth three",
+  "claim": "For every three round indices r1, r2, r3 of EthLib Keccak-f[1600] (EthLib.Cryptography.Hash.Keccak.round, any round constants), every XOR-AND circuit of multiplicative depth three with m1 stage-1 AND gates (affine operands in all 1,600 input bits), m2 stage-2 AND gates (affine operands in inputs and stage-1 gates), and m3 stage-3 AND gates (affine operands in inputs, stage-1, and stage-2 gates), whose affine outputs compute round r3 (round r2 (round r1 A)) on every 1,600-bit state A, satisfies 800 <= m1, 320 <= m2, 1600 <= m3, and 2720 <= m1 + m2 + m3. Self-contained Lean 4.36.0 theorem KeccakDepthThree2720.keccak_three_round_depth_three_and_lower_bound with zero dependencies.",
+  "novelty": "Sharpened the middle-stage lower bound for three-round EthLib Keccak-f[1600] at multiplicative depth three from 58 (keccak-three-round-depth-three-2458) to 320 AND gates, raising the total lower bound from 2,458 to 2,720 (800 + 320 + 1,600) in a fully self-contained formalization with zero dependencies. The proof proves the exact degree-1600 coefficient over axesA of the product of all 1,600 output bits equals 1 in GF(2) via a period-2 bijection and polynomial peeling: peeling 1,600 degree-8 outputs forces 160 stage-3 AND gates whose 320 stage-2-spanning factors (L3 and R3) remain degree-1280 nonzero, so a second peeling step forces at least 320 stage-2 AND gates. The 1,600 stage-3 bound follows from 25 shift-covariant distinct-slice support-tree independence certificates, and the 800 stage-1 bound follows from 25 shift-covariant essential-pair derivative certificates.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+      "relationship": "Albert Castellana proved the 2,400-gate depth-three three-round lower bound (800 stage-1 and 1,600 post-stage-1 gates). This submission is completely self-contained with zero dependencies and improves the total bound to 2,720 by proving a separate 320-gate stage-2 bound."
+    },
+    {
+      "reference": "research/submissions/keccak-three-round-depth-three-2458.json",
+      "relationship": "Prior depth-three three-round sharpening proved 58 <= m2 via Boolean-square pair-space dimension counting, giving 2,458 total AND gates. This submission raises m2 from 58 to 320 and the total from 2,458 to 2,720 using a full-product degree-1600 peeling argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/125",
+      "relationship": "Credited two-round depth-two 2,400-gate lower bound motivating separate stage operand counting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/413",
+      "relationship": "Unrestricted three-round lower bound of 1,907 AND gates for comparison with the depth-three model."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "New self-contained proof over EthLib.Cryptography.Hash.Keccak.State. The full-product axesA degree-1600 certificate via period-2 bijection, the two-step peeling argument giving 320 <= m2, the 25+25 shift-covariant support-tree certificates for 1600 <= m3 and 800 <= m1, and the Lean 4.36.0 formalization are self-contained with no imported prior records."
+  },
+  "research_direction": "I-B: sharpen the minimal-depth three-round AND lower bound by distinguishing all three multiplicative stages.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-depth-three-2720.json",
+    "reproduce": "Run pnp check research/submissions/keccak-three-round-depth-three-2720.json --lean on the pinned Lean 4.36.0 Policy v7 verifier (no dependencies). Root theorem: KeccakDepthThree2720.keccak_three_round_depth_three_and_lower_bound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ec86ff8f90f8f4eaada553c4c8a5fc5189fcaf8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalized the self-contained 2,720-gate three-round depth-three AND lower bound (800 stage-1, 320 stage-2, 1,600 stage-3), including the axesA period-2 degree-1600 theorem, two-step peeling lemma, and 25+25 shift-covariant support-tree certificates in Lean 4.36.0 over EthLib."
+  },
+  "limitations": "Applies to multiplicative depth-three XOR-AND circuits over GF(2) computing three rounds of EthLib Keccak-f[1600] (arbitrary round indices r1, r2, r3) with arbitrary affine stage-1 operands across all 1,600 input bits. Establishes a lower bound of 800 + 320 + 1,600 = 2,720 AND gates; does not tighten unrestricted-depth or deeper-circuit lower bounds."
+}

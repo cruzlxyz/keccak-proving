@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One multilinear opening for a mixed-length batch of state-only Keccak-256 traces",
+  "claim": "Take any finite indexed family of byte strings, allowing the empty family and repeated messages. Write b_i for padded block counts and B for their sum. Embed each local cube of 38,400 b_i + 256 rows, rounded up separately to a power of two, into one cube of dimension n. Store just 38,400 B state cells, embedded independently in dimension k. Both dimensions are the ceilings of the corresponding binary logarithms. The public layout works for every choice of blocks and advertised output bits. The constraints determine at most one witness, and for padded inputs the realizable digests are exactly the pointwise EthLib keccak256 values. Over a finite field of odd order q, honestly satisfied constraints pass on every tape. Fix a failing witness before the independent uniform coins. Every prefix-adaptive prover then passes on at most a (10n + 2k + 5)/q fraction of the tapes. The entire batch uses a single multilinear evaluation of this witness. For B ≤ 2^64 and q = 2130706433^5 the bound is below 2^-128.",
+  "novelty": "My #3109 leaves sixteen authentic column reads for one message. #2799 handles the older nine-column schema with a univariate mixer and one common dimension. Here the row projection on the disjoint union is transposed onto a separately padded witness cube. Public offsets, repeated references to one state bit, absent addresses and unused rows are handled by the same identity. The prover announces the sixteen values after the first sumcheck. Interpret them as a four-dimensional Boolean table. Any discrepancy survives at least (q−1)^4 fresh evaluations, giving loss at most 4/q instead of the 15/q degree bound for sixteen consecutive powers. The degree-two sumcheck then reduces the resulting assertion to one opening. A nested count composes both sumchecks, the first residual mixer and this adaptive tuple check across the whole family.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3109",
+      "relationship": "Import the per-message layout, trace uniqueness and link to EthLib. Adapt my private odd-field arithmetic and prefix counting proofs. Replace trusted terminal column evaluations with a game for the entire family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply the checked disagreement bound at each adaptive prefix and for the multilinear separation of two distinct announced tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2799",
+      "relationship": "My earlier opening argument for the nine-column trace. Generalize the sparse selector to unrelated dimensions and replace the univariate power test by a four-coordinate multilinear evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2871",
+      "relationship": "My earlier mixed-length protocol eliminates the trace oracle by following computation layers. Here all states remain available through one authenticated evaluation and both sumchecks are logarithmic in batch size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "Earlier 53,760-cell witness. The present trace retains round outputs only and applies a shared verification to all padded blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/237",
+      "relationship": "The fixed-slice opening checks a prescribed ten rounds. Here the sparse selector is derived from the actual Keccak instance family and the second degree-two sumcheck has variable dimension."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "A signed permutation layer reduction with a different terminal relation. Here all calls to the sponge, including padding and digest rows, feed one state witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "Multi-block odd-field zerocheck for a different layout. The new proof authenticates the terminal column tuple after the outer challenges for arbitrary batches."
+    }
+  ],
+  "research_direction": "I-D. Authenticate all sixteen columns of a family of Keccak traces with one evaluation, even when the constraint cube and trace cube have different dimensions.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3109",
+        "title": "feat(keccak): verify a 38,400-cell trace with only round outputs",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Import the per-message layout, trace uniqueness and link to EthLib. Adapt my private odd-field arithmetic and prefix counting proofs. Replace trusted terminal column evaluations with a game for the entire family.",
+        "priority_evidence": "Merged 2026-12-21T17:14:59Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Apply the checked disagreement bound at each adaptive prefix and for the multilinear separation of two distinct announced tables.",
+        "priority_evidence": "Merged 2026-12-06T23:58:44Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2799",
+        "title": "feat(keccak): verify nine Keccak-256 column claims with one trace opening",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier opening argument for the nine-column trace. Generalize the sparse selector to unrelated dimensions and replace the univariate power test by a four-coordinate multilinear evaluation.",
+        "priority_evidence": "Merged 2026-12-20T22:29:56Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2871",
+        "title": "feat(keccak): verify mixed-length Keccak-256 batches without a trace oracle",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier mixed-length protocol eliminates the trace oracle by following computation layers. Here all states remain available through one authenticated evaluation and both sumchecks are logarithmic in batch size.",
+        "priority_evidence": "Merged 2026-12-21T02:16:12Z."
+      }
+    ],
+    "discovery_basis": "Compared accepted Keccak proofs, the live research queue, open PRs and reusable bricks. Read the source of #3109 and #88 and compared the earlier single-message opening, mixed-length, fixed-slice and signed permutation protocols. My open #3228 uses a scalar layer traversal. Sumcheck, multilinear tests and selector transposition are standard techniques."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/batch-opening.json",
+    "reproduce": "Run pnp check research/submissions/batch-opening.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3109-179523a94109-3e6afa8e371c",
+      "use": "Use the checked 16-column sparse layout, full trace uniqueness and byte output from StateTrace.result for every member of the batch.",
+      "importance": "This fixes the exact Keccak equations and the 38,400 persistent cells per padded block before the shared verifier reads a field element."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply the univariate disagreement bound at each prefix of the two sumchecks and in the four-coordinate opening mixer.",
+      "importance": "Each adaptive prefix supplies fresh univariate polynomials. Only their agreements reduce the rejecting tape count."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I developed the disjoint row layout, independent witness addressing, four-coordinate mixer, two-stage counting proof and digest equivalence, reusing arithmetic and prover lemmas from my earlier work."
+  },
+  "limitations": "Interactive fixed-witness model with one authentic evaluation. The public routing sum can take linear work. No commitment implementation, Fiat–Shamir conversion, binary packing or claim of matching the current leanVM wire format. The numerical bound is for the specified field order. The theorem does not bound prover time, bytes or the cost of making the opening authentic."
+}

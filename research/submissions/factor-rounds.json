@@ -1,0 +1,114 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two field elements per position round in the first packed Keccak GKR layer",
+  "claim": "FactorRounds.result gives a causal two-field reply for each of eleven position challenges. The claim sums the 1,600 cyclic chi terms of the packed EthLib pi, rho, theta state. The lane factor is the five-bit equality kernel, with arbitrary word basis generator g. The final test uses chi on the same three folded state values without a weight. Every true starting claim has a strategy correct for all challenges. For any different starting value and adaptive prover, at least (q-2)^11 of the q^11 challenge vectors disagree with the true terminal value, q=2^128. For each public row and every fixed claim, any exact reply alphabet for arbitrary local affine chi triples has at least q^2 symbols. This counts only messages sent before the next challenge. The new scalar payload is 22 instead of 33 elements, saving 176 bytes at 16 bytes per element.",
+  "novelty": "Zero-extending a 25-lane kernel breaks the five-bit product. Extend the weights to all 32 lanes instead. The shifted tables already vanish there, so the starting sum is unchanged even though later partial sums differ. For each row (a,b) choose (u,v) satisfying au+bv=1. The bit rows (1,g^(2^i)) use (1,0), and the lane rows (1+l,l) use (1,1). Send vQ(0)-uQ(1) and the quadratic coefficient. The challenge update never divides by a weight and still works when either endpoint or its interpolation vanishes. I prove the full history-dependent path count, then realize every coordinate pair by one affine chi triple using the nonzero native mask sum. Three evaluations force injectivity for an arbitrary exact decoder.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/679",
+      "relationship": "Closest first-layer result. Separates lane and slice to evaluate the old at_local on 25 lanes. I replace the dummy coefficients before proving the sum so that the verifier can consume one bit factor per round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Used directly. Its selected Step 4 identity relates zero-padded shifts and weights to the actual 1,600 terms. I transfer that exact starting value across a different completion on 448 dummy positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+      "relationship": "Used directly. The unconditional native mask result gives a nonzero kappa for every packing sample. That makes the local chi interface span all quadratics for each weight row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/659",
+      "relationship": "Trims the cost of forming the same cubic message. My protocol sends an endpoint coordinate and curvature of the residual quadratic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/554",
+      "relationship": "Shares the three tables over the six low coordinates. I change the scalar transcript and its terminal equation while preserving the three folded openings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2950",
+      "relationship": "My earlier result optimizes challenge multiplications for the five lane folds. It does not factor off a public weight or change the polynomial messages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3131",
+      "relationship": "My earlier reduction at the beta step changes the final triple. Here I retain that triple and change the eleven earlier position messages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2607",
+      "relationship": "Earlier uncredited treatment of equality-factored rounds, including singular endpoints over an odd field. This uses a different affine chart, a first-claim extension and an exact alphabet bound in the native binary extension."
+    }
+  ],
+  "research_direction": "I-D. Stable leanVM Keccak GKR, first-layer position sumcheck in the native binary extension.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2024/108",
+        "relationship": "Removing a known equality factor from sumcheck is established. I apply the idea to a word basis times a truncated lane kernel and prove a division-free two-coordinate encoding.",
+        "authors": [
+          "Angus Gruen"
+        ],
+        "title": "Some Improvements for the PIOP for ZeroCheck",
+        "priority_evidence": "IACR ePrint 2024/108."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/1210",
+        "relationship": "Prior work on efficient provers with public equality factors. My bound is on the exact local answer alphabet and number of wrong-claim continuations.",
+        "authors": [
+          "Quang Dao",
+          "Justin Thaler"
+        ],
+        "title": "More Optimizations to Sum-Check Proving",
+        "priority_evidence": "IACR ePrint 2024/1210."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L245-L270",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "title": "First claim",
+        "relationship": "Lane samples weight the 25 real words. The embedding of bit z is x to the power z.",
+        "priority_evidence": "Pinned at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L155-L197",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "title": "Position tables",
+        "relationship": "All three shifted states are zero outside BITS. The existing prover also zero-pads the public weights.",
+        "priority_evidence": "Pinned at d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Searched credited bricks, the research ledger and the open queue for first-claim, position, equality and packing results. Compared the older factored-round proposal, the two sumcheck papers and the pinned Rust source. Reused #175 and #271 as formal dependencies. The extension, encoding, counting proof and local interface lower bound are proved here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/factor-rounds.json",
+    "reproduce": "Run pnp check research/submissions/factor-rounds.json --lean with the pinned keccak-proving verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-175-c3d92bc5e6b8-4fd793be23f1",
+      "use": "Use the cube-to-1600 identity of position_rounds to transfer the pinned zero-padded position claim to its factored extension.",
+      "importance": "It fixes the original cyclic addresses, zero extension and arithmetic at the boundary we change."
+    },
+    {
+      "id": "pr-271-ac672c0d1ce2-8a337febe9c3",
+      "use": "Specialize deployed to the actual weight polynomial and use its nonzero sum in the local message-size lower bound.",
+      "importance": "Surjectivity of the one-pair chi family at every packing point requires the native mask certificate."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the padded weight extension and endpoint encoding, proved the causal theorem and fixed-claim lower bound in Lean, and ran a local differential check on the pinned Rust routines."
+  },
+  "limitations": "This changes the first-layer prover and verifier together. No claim about compatibility with existing proofs, subsequent transposed weights, full proof length, wall time, Fiat-Shamir or end-to-end soundness. The count assumes the correct terminal openings and uniform independent challenges for a probability interpretation. The local minimum covers unrestricted affine triples, which need not all be reachable from valid permutations. The word basis is modeled by powers in the field. As a separate local check I compared 256 deterministic inputs with extracted leanVM d3228718 field, fold, position_round and wire routines, including 525 vanishing evaluations. All 2,816 round comparisons and 768 terminal openings passed. Those tests are supplementary and are not part of the Lean theorem."
+}

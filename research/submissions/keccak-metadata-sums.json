@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three KoalaBear sums exactly certify the Keccak round table and padding suffix",
+  "claim": "For any message size, three fixed additive sums modulo 2130706433 test all 24 round labels, 1536 iota bits and up to 136 suffix bytes against the EthLib schedule, RC and padding. Two fail even with the correct suffix. For a fixed typed witness, batching the three sums into one quadratic sumcheck claim has at most two bad challenges over an extension with at least p^5 elements.",
+  "novelty": "Center the labels in two mirrored halves. Factorial weights force nonnegative carries. Digit excess from a carry cannot cancel a wrong mask or extra suffix code after the endpoint test. Conversely, nested bit prefixes turn collisions on a symmetric digit box into legal deviations from the canonical table.",
+  "limitations": "Counts base-field sums of oriented labels, mask disagreement bits and presence-coded bytes. Assumes typed data and known length. The batching bound assumes exact sums. No commitment, interactive opening, transition check or digest proof.",
+  "research_direction": "Keccak sumcheck metadata over KoalaBear",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3685",
+      "relationship": "playfaculty verifies the same typed schedule and suffix domain via tagged products and rational interpolation. Here the count of deterministic additive sums is sharp."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5164",
+      "relationship": "My prior positive penalties concern raw permutation traces. This proof uses no trace penalty."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived target isolation from centered mixed radix, carry accounting and ordered perturbations. Compared ROM, padding and schedule PRs. The typed domain follows #3685. No proof or bundle reuse."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-metadata-sums.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakMetadataSums.result with the listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed and formalized the argument.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Discovery, comparison, proof and local checks"
+    }
+  }
+}

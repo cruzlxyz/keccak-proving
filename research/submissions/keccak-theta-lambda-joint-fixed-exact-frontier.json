@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint fixed-point frontier of EthLib Keccak theta and lambda: fixed by both iff constant state (formal)",
+  "claim": "One theorem, Contribution.keccakThetaLambdaJointFixed_exact, gives the exact joint fixed-point frontier of theta and the linear layer lambda = pi after rho after theta of pinned EthLib Keccak-f[1600]: a state A satisfies theta A = A and lambda A = A exactly when A is constant, either every lane 0 or every lane all ones. Theta alone fixes a 1281-dimensional space and lambda alone fixes four states, but jointly only the two constants survive. The mechanism is rigid: theta-fixing plus lambda-fixing gives pi (rho A) = A, so the 24 non-origin lanes lie on the pi orbit of lane 1 with cumulative rho offsets and lane 1 is invariant under rotation by 40, hence 8-periodic; the column parities C[1] and C[4] then collapse to rotl (A.get 1) 2 and rotl (A.get 1) 6, and theta fixing lane 0 forces C[4] = rotl C[1] 1, i.e. rotl (A.get 1) 6 = rotl (A.get 1) 3, whose odd offset difference forces lane 1 Boolean; every orbit lane then equals lane 1, and theta fixing lane 1 forces lane 0 to equal lane 1 as well. Both constant states are indeed fixed by theta and by lambda.",
+  "novelty": "GitHub PR title search in MuncleUscles/keccak-proving: 'theta lambda joint fixed' and 'joint fixed theta lambda' return nothing. Occupied neighbours are joint fixed points of theta-pi (open), chi-pi, chi-lambda, chi-rho and theta-rho, the pi-fixed sector where theta/lambda collapse under pi-fixing, lambda fixed points alone (exactly four states), and theta fixed points alone. None classifies states fixed by theta and lambda together. Here that joint locus is settled exactly: only the zero and all-ones constant states, via pi-rho orbit rigidity (lane 1 rotation-by-40 invariance) combined with the theta column-parity equations at lanes 0 and 1. Upstream EthLib proves the lane formulas get_theta and get_pi_rho_piTarget but no joint fixed-point classification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2113",
+      "relationship": "Exact fixed-point classification of lambda alone: exactly four states. Here the smaller joint locus with theta also fixing the state: only the two constants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1965",
+      "relationship": "Pi-fixed sector frontier: under pi-fixing, theta/lambda collapse to two constants. Here no pi-fixing is assumed; theta-fixing and lambda-fixing together force constancy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3482",
+      "relationship": "Joint fixed-point frontier of chi and lambda: constant states. Here the linear pair theta and lambda instead of chi."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 section 3.2 defines theta, rho and pi; the Keccak reference defines lambda as pi after rho after theta. No joint fixed-point classification there."
+    }
+  ],
+  "research_direction": "Exact joint fixed-point frontier of theta and lambda of EthLib Keccak: fixed by both iff constant state.",
+  "provenance": {
+    "discovery_basis": "GitHub PR-title searches: joint fixed-point pairs theta-pi, chi-pi, chi-lambda, chi-rho, theta-rho are occupied and pi-fixed sector collapse is occupied, while theta-lambda joint fixed returns nothing. Mechanism: theta A = A and lambda A = A give pi (rho A) = A; the pi orbit of lane 1 has cumulative rho offsets returning with rotation 40, so lane 1 is 8-periodic; column parities collapse to C[1] = rotl lane1 2 and C[4] = rotl lane1 6; theta fixing lane 0 gives rotl lane1 6 = rotl lane1 3, odd difference forces lane 1 Boolean; theta fixing lane 1 then identifies lane 0 with lane 1.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202 sections 3.2.1-3.2.3 define theta, rho and pi, and the Keccak reference section 2.4.1 defines the linear layer lambda as pi after rho after theta; which states both theta and lambda fix is the frontier proved here for the pinned EthLib mappings.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Definitions of theta, rho, pi and lambda; no joint fixed-point results there.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-lambda-joint-fixed-exact-frontier.json",
+    "reproduce": "Lean 4.36.0; compile bundle with listed imports (EthLib.Cryptography.Proofs.Hash.Keccak.Steps, EthLib.Cryptography.Proofs.Hash.Keccak.Permutation) in ethlib-root, lake env lean --trust=0 exit 0, no warnings, #print axioms exactly propext/Classical.choice/Quot.sound; source 23237 bytes; pnp check syntax-pass, estimatedStatementBytes 855, one verifier-timeout-risk warning (long tactic block; local bundle compile about 35s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched PR titles in MuncleUscles/keccak-proving for joint fixed points (theta-pi open, chi-pi, chi-lambda, chi-rho, theta-rho occupied), pi-fixed sector (theta/lambda collapse from pi-fixing, a different hypothesis), lambda fixed points (four states), theta fixed points, and theta-lambda joint fixed (no hits); the earlier lambda-displacement draft was abandoned because lambda fixed/affine/parity families are occupied. Selected the remaining theta-lambda joint fixed frontier, proved it from the pinned get_theta/get_pi_rho_piTarget lane formulas via the pi orbit of lane 1, its 40-rotation invariance, the column-parity collapse C[1] = rotl lane1 2 and C[4] = rotl lane1 6, and odd-shift Boolean forcing, and verified locally."
+  },
+  "limitations": "Only the joint theta-and-lambda fixed locus is classified; the four lambda-fixed states and the theta-fixed space separately are prior results and are not reproved. No statement about chi, iota, full rounds, or period-two points of lambda is claimed."
+}

@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One diagonal basis for every stable Keccak GKR tail round in 1,602 products per scored pair",
+  "claim": "Over a finite characteristic-two field, full support of the 1,600 weights gives a unique diagonal basis that makes every cycle weight one. On these rows the two actual pair scores take 1,282 nonlinear products including two squares and 320 fixed-scalar products. The theorem transports both scores, every round message, every fold, the terminal claim and the weighted EthLib chi. Above F2 no single layer of bivariate gates on linear inputs with linear bypasses can do both with fewer nonlinear gates.",
+  "novelty": "Move the weighting into the table once. Translate four factors to incorporate the linear correction, leaving one scalar per group, and pool the remaining squares across all 320 groups. Prove that the same basis commutes with challenge binding. Unlike separate per-pair factorizations this amortizes conversion independently of round depth. Transfer the joint lower bound to low and high with the correction still present.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/715",
+      "relationship": "Closest gate bound and pooling identity. Pull its joint obstruction back to actual low and high inputs, including the affine term, via an invertible linear map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Use its pinned two-score semantics and round theorem for every challenge, including r=0. Also transport its terminal case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/702",
+      "relationship": "Closest multiplication schedule. It spends 16 products per five positions on the original rows. Here one basis survives the entire tail, including all folds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/685",
+      "relationship": "Hoists affine constants and specializes equal arguments. My main savings apply to unequal pairs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/551",
+      "relationship": "Caches selected low rows. This construction changes field coordinates and preserves the width and order of each row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+      "relationship": "Derives the skip-folded table. The simulation here starts from an arbitrary such table."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L74-L76",
+      "relationship": "At kappa one, normalized evaluation on every Boolean state gives the weighted EthLib chi output."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs#L31-L217",
+      "relationship": "The stable Summand scores, padding reuse, fold loop and special evaluation at coordinate zero."
+    }
+  ],
+  "research_direction": "I-D. Reduce stable keccak_gkr post-skip field work while keeping every message, challenge and decoded position input.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/715",
+        "title": "Sharp nonlinear cost of both stable Keccak GKR tail sums across all 320 groups is 1,282 gates",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Closest gate bound and pooling identity. Pull its joint obstruction back to actual low and high inputs, including the affine term, via an invertible linear map.",
+        "priority_evidence": "Credited head 1445bbc5c88470ccd2b5d884f3f0679975a70abc."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "title": "leanVM's Keccak GKR prover, step 3 after the skip: table.rs pair and fold_rows with Sumcheck::round send the honest normalized round polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Use its pinned two-score semantics and round theorem for every challenge, including r=0. Also transport its terminal case.",
+        "priority_evidence": "Credited head 6d46411fcb618f3e72e99a9ee0d37dbe141e2307."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/702",
+        "title": "Stable Keccak GKR tail scores in 16 field products per five columns, with a sharp three-product row bound",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Closest multiplication schedule. It spends 16 products per five positions on the original rows. Here one basis survives the entire tail, including all folds.",
+        "priority_evidence": "Credited head b5c4a1bf83390022b17d513d4a96ab74d6fd629d."
+      }
+    ],
+    "discovery_basis": "Compared credited tail semantics, score optimizations, open Keccak PRs and the stable prover at d3228718. Finite-field square roots, diagonal scaling and batch inversion are standard."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/normalized-tail.json",
+    "reproduce": "Run pnp check research/submissions/normalized-tail.json --lean. Inspect basis, pieceExact, check, contracts, sharp, advance and NormalTail.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-166-6d46411fcb61-b88c467a78ba",
+      "use": "Transport the round message from a diagonally scaled table to the pinned tail polynomial, including the branch at a zero coordinate.",
+      "importance": "Gives the exact next claim for every scalar challenge and the terminal summand after undoing the change of basis."
+    },
+    {
+      "id": "pr-715-1445bbc5c884-6b638adeee33",
+      "use": "Prove the joint nonlinear gate bound for the two actual scores, including the linear correction and use of low and high as inputs.",
+      "importance": "Certifies that the scaled simulation attains the sharp two-output count while carrying the same five coordinates per group through every fold."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived and proved the shared normalization, counted evaluators and fold simulation. Implemented a pinned Rust differential harness including the published comparator by sofakingdom82."
+  },
+  "limitations": "The formal count is for scores in scaled coordinates. It excludes basis setup, conversion, folding, eq weighting, transcript work and memory traffic. Only nonlinear gates in the stated model are proved optimal. Zero weights use the original Rust path. Implementation comparisons and whole-tail timings are empirical."
+}

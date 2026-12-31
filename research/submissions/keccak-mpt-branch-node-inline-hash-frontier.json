@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Merkle Patricia branch node: inline iff payload at most 30 bytes, else 1-4 Keccak permutations by exact payload bands",
+  "claim": "Contribution.result proves the exact referencing frontier of a deployed Merkle Patricia trie branch node at the pinned EthLib stack. A branch node is a seventeen-item RLP list (sixteen child references plus the value item, empty in the hashed-key state trie); each child reference encodes in at most 33 bytes (0x80 empty, an inline node below 32 bytes, or 0xa0 plus a 32-byte hash), so the payload lies between 17 and 529 bytes and the RLP node, whose list header widens at 56 and 256 payload bytes, between 18 and 532 bytes. The node is embedded inline in its parent at zero hashing cost if and only if the payload is at most 30 bytes (RLP below 32 bytes). Once hashed, EthLib blockCount at RATE_256 gives one Keccak-f[1600] permutation exactly for payloads 31 to 133, two for 134 to 268, three for 269 to 404, and four from 405 on: the header widening shifts the rate crossings off the naive multiples of 136. Padding size is 136 - nodeLen mod 136. Every class is sharp and attained: payloads 30, 113, 145, 273 and 529 (sixteen hash-reference children, the maximal branch node at 532 RLP bytes) realize zero through four permutations respectively.",
+  "novelty": "No credited or open piece prices Merkle Patricia branch-node referencing: corpus (credited 542, open 327) and gh title searches for Patricia, trie node, branch node and compact encoding return no piece on this object. Prior Merkle pieces price the fixed 64-byte binary Merkle node (AND/depth bounds) and multi-proof permutation counts; prior pad10*1 pieces price generic length frontiers. Here the object is the seventeen-item RLP branch node with its inline-versus-hash threshold at 32 RLP bytes and header-widening rate crossings, giving exact payload bands for zero through four permutations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/404",
+      "relationship": "Credited: one-block 64-byte binary Merkle-node keccak256 AND upper bound 36,992. Different node (fixed 64-byte binary node, no RLP, no inline rule) and different quantity (AND gates, not referencing permutation bands over branch payload)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/526",
+      "relationship": "Credited: multiplicative depth five for the 64-byte Merkle-node circuit. Different node and quantity; no branch-node payload frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Credited: DAG-deduplicated Merkle multi-proof permutation bound. Prices proof verification over binary Merkle trees, not the inline/hash referencing cost of a single Patricia branch node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: generic pad10*1 padding frontier over rate and length. Here padding and blockCount are specialized to the branch-node RLP length with its 56/256 header widening and 32-byte inline threshold."
+    }
+  ],
+  "research_direction": "keccak: Merkle Patricia branch node inline/hash referencing frontier, exact payload bands.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://ethereum.github.io/yellowpaper/paper.pdf",
+        "title": "Ethereum Yellow Paper",
+        "authors": [
+          "Gavin Wood"
+        ],
+        "priority_evidence": "Appendix D defines the Merkle Patricia trie: branch nodes are seventeen-item lists, and a node whose RLP encoding is shorter than 32 bytes is embedded inline, otherwise referenced by its Keccak-256 hash.",
+        "relationship": "Defines the deployed branch node and inline-versus-hash rule priced here."
+      },
+      {
+        "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/",
+        "title": "Merkle Patricia Trie",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "priority_evidence": "Branch node has sixteen child slots plus a value slot; child references are empty, inline nodes, or 32-byte hashes.",
+        "relationship": "Confirms the child-reference encodings bounding the payload."
+      },
+      {
+        "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/",
+        "title": "Recursive Length Prefix (RLP) serialization",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "priority_evidence": "List header is one byte below 56 payload bytes, then a length-of-length prefix.",
+        "relationship": "Defines the header widening at 56 and 256 payload bytes."
+      }
+    ],
+    "discovery_basis": "RLP length arithmetic over deployed child-reference bounds: payload 17..529 (sixteen references of at most 33 bytes plus the empty value item), header one/two/three bytes across the 56/256 thresholds, inline iff RLP below 32 bytes iff payload at most 30, blockCount bands at payload 133/268/404, each class attained (30, 113, 145, 273, 529). Collision checked against credited corpus (542) and open PRs (327) plus gh title search for Patricia, trie node, branch node, compact encoding."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact Merkle Patricia branch-node inline/hash referencing frontier and permutation bands at pinned EthLib RATE_256/blockCount/padding, in Lean 4.36.0.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This prices permutation count for referencing one branch node as a function of its RLP payload; it does not formalize RLP byte content, trie insertion/proof semantics, or an AND-gate circuit bound, and the length functions encode the Yellow Paper/RLP specification rather than an EthLib trie definition (none is pinned for this object). The value item is taken empty, as in the hashed-key state trie.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-mpt-branch-node-inline-hash-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}

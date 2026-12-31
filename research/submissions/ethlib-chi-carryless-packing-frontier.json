@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact width-7 carryless polynomial packing frontier of EthLib Keccak chi vs generic width-8",
+  "claim": "Direct carryless polynomial packing over F_2[X] of the five bitwise AND channels in each row of EthLib.Cryptography.Hash.Keccak.chi has exact minimum polynomial width L = 7 (degree 6 x degree 6, 13 output words per row), strictly separating Keccak chi from five independent AND channels whose exact minimum carryless packing width is L = 8 (15 output words per row). Concretely, KeccakChiCarrylessPackingFrontier.result proves five statements simultaneously with zero self-definitions in the canonical theorem: (1) an explicit width-7 realization of all 25 lanes (1,600 bits) of pinned EthLib.Cryptography.Hash.Keccak.chi via five width-7 carryless products using exponents p = (0,1,4,5,6) and q = (0,1,5,3,6), extracting output degrees (0,2,9,8,12) where degree 9 = 4+5 = 6+3 deliberately exploits Keccak's self-annihilation identity (~~~a0) &&& a0 = 0; (2) sharp impossibility of width L = 6 for Keccak chi (every injective exponent pair over Fin 6 violates the row/column degree <= 1 self-annihilation obstruction across all 4,320 configurations); (3) constructive validity of L = 7 for chi; (4) sharp impossibility of width L = 7 for generic 5-channel AND packing (all 441 5-subset pairs of Fin 7 fail unique-sum recovery); and (5) constructive validity of L = 8 for generic 5-channel AND packing. Across all 5 rows and 24 rounds of keccakF, this proves a strict 13.3% carryless output-word reduction (99,840 vs 115,200 words).",
+  "novelty": "First exact width-frontier separation in F_2[X] carryless polynomial packing between Keccak's self-annihilating chi row and generic 5-channel bitwise AND, formalized directly over all 25 lanes of pinned EthLib.Cryptography.Hash.Keccak.chi. While prior carryless-convolution work (#4722) exhibits an accumulable 13x13 convolution bank and even-cycle RMFE work (#4645) characterizes even-length cycles, neither establishes the exact odd-width (n = 5) monomial-packing threshold L_chi = 7 < L_gen = 8 nor proves the sharp L = 6 chi lower bound and L = 7 generic lower bound together with a full 25-lane EthLib.Keccak.chi realization.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #4722 (Balanced 13-by-13 carryless convolution for an accumulable five-lane chi product bank)",
+      "relationship": "Complementary: #4722 constructs a balanced 13x13 carryless convolution for an accumulable chi product bank, whereas this work proves the exact minimum direct-packing width frontier L_chi = 7 vs L_gen = 8 (with sharp L = 6 and L = 7 lower bounds) and realizes all 25 lanes of pinned EthLib.Keccak.chi."
+    },
+    {
+      "reference": "keccak-proving PR #4645 (Exact chi even-cycle RMFE width frontier: even n>=4 chi outputs pack at width d iff n<=d)",
+      "relationship": "Complementary: #4645 solves the RMFE width frontier for even cycle lengths n >= 4, whereas Keccak's actual row width is odd (n = 5, the smallest width where chi strictly separates from generic AND in direct F_2[X] carryless packing: 7 < 8)."
+    }
+  ],
+  "research_direction": "Tight carryless polynomial and RMFE packing frontiers for EthLib Keccak-f[1600] chi rows",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited keccak-proving merged and open PRs on 2026-12-27; zero PRs prove the exact F_2[X] carryless polynomial packing width separation L_chi = 7 < L_gen = 8 for n = 5 Keccak chi rows with sharp lower bounds (L = 6 chi, L = 7 generic) and full 25-lane EthLib.Keccak.chi realization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chi-carryless-packing-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-chi-carryless-packing-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD91053D00d3838495d417C731Fed619428CEb5BE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-2.5-pro",
+      "harness": "gemini"
+    },
+    "contributions": "Original mathematical discovery, exhaustive verification, and Lean 4.36.0 proof directly over pinned EthLib@212d502f; zero self-definitions; audited across all 5 external kernels, canonical pp.all byte budget, axioms, and triviality."
+  },
+  "limitations": "The lower bounds apply to direct monomial-slot carryless polynomial encodings over F_2[X] (where each input lane occupies a single monomial slot X^{p_i} or X^{q_i} and each output is read from a single product coefficient); general multi-slot linear F_2-RMFEs over extension rings or nonlinear encoders may achieve different trade-offs."
+}

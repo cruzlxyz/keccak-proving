@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Spartan and Spark for multi-block EthLib Keccak-256: adaptive sumcheck and equality-table soundness",
+  "claim": "SparseSponge.result states the interactive verifier as a game. Each natural-number challenge sum counts uniform challenge tapes. Each supremum chooses a prover message after the preceding challenges and before the next sum. The assignment z is fixed at the start. For a coordinate representation of three rank-one constraint matrices, let m, n and k count rows, columns and stored occurrences. The address maps need not be injective. Boolean labels of widths s, t and u embed those sets into cubes of sizes 2^s, 2^t and 2^u. Unused labels contribute zero. For a finite field of size q and characteristic p, require m+n <= p and every read timestamp plus one < p. The optimal score on a satisfying assignment is T = q^(2s+t+u+3). Otherwise, score times q is at most T times (4s + 2 + 2t + 3u + 3(m+n+2k) - 1).\n\nThe outer check weights the row residual by the multilinear equality polynomial and uses cubic sumcheck. A fresh scalar r batches the three claimed evaluations with weights 1, r and r^2 before the quadratic column sumcheck. Spark uses cubic sumcheck on the k occurrences. The prover fixes both read vectors before its u challenges and the two memory challenges. The verifier checks products over the m+n addresses and 2k accesses against the dynamic equality tables.\n\nFor each padded block count B the same matrices work for every message of that size. Over every field, with the initial state, constant and EthLib padded bits fixed, the equations hold exactly for the bits of EthLib keccak256 and a unique field encoding of a Boolean trace. There are m = 154688B + 256 rows and n = 155776B + 1857 columns. When 2 is nonzero, k = 735126B + 768. The verifier above uses those matrices. A different digest makes every proposed witness subject to the soundness bound. The theorem constructs GF(2130706433^5), proves its order and verifies the address and timestamp ranges through 25 blocks. At ceiling binary widths, the proved multiplier times 2^128 fits the field order through 24 blocks and exceeds it at 25. The score for a false claim therefore satisfies score times 2^128 <= T through 24 blocks.",
+  "novelty": "The sparse occurrence set serves three purposes in the proof: it indexes the actual Keccak coefficients, the last sumcheck and both read vectors. This connects the nonzero count to the error of the composed verifier. The argument handles adaptive openings between sumchecks and binds reads to tables that change with the preceding transcript. The same gate equations force Boolean traces in characteristic two and in odd characteristic without a bitness assumption on the witness.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2019/550",
+      "relationship": "Setty describes the Spartan constraint reduction and the Spark sparse evaluation method. This proof models their algebraic checks with power batching and fixed vector openings."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2023/1216",
+      "relationship": "Setty, Thaler and Wahby describe read-only offline memory checking in Lasso. We fix the read order at each address and prove product balance by shifting the timestamps."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "EthLib defines keccak256, blockCount and the round constants. We connect the bit trace to the lane implementation using absorbBlocks_ofLanes and outputByte_eq_squeeze from https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean"
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d636b014590542a769863e9bd4cc7bac05305b12/research/submissions/keccak-trace-zerocheck-exact-soundness.json",
+      "relationship": "Proves a weighted cubic zerocheck for a permutation trace. Here its terminal values become claims in a second sumcheck rather than exact inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b354a5ba6da7d5a38d5eaa7466c751ed2dc4a882/research/submissions/koalabear-keccak256-trace-zerocheck-exact-soundness.json",
+      "relationship": "Uses signed bits and one zerocheck for the sponge. This construction uses zero and one, sparse matrix openings and a separate read check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4060bba22fa49573fc926ff9c52ae62837d0d6f0/research/submissions/keccak256-lasso-offline-memory-frontier.json",
+      "relationship": "Proves the offline memory bound for lookups. Here the addresses come from matrix occurrences. Earlier random points determine the table values, and the read vectors also enter the cubic sparse sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1a04e24b58fdb67481254f33c67040dc6cdcb500/research/submissions/keccak-nonlocal-r1cs-19680.json",
+      "relationship": "Gives a binary rank-one constraint lower bound. We construct explicit matrices for a padded sponge and verify their multilinear evaluations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/2d46d8d276c0daa8c7ec7d2bc26af6c8dbc12a0d/research/submissions/sliced-chi-implicit-r1cs.json",
+      "relationship": "Studies witness sharing for binary chi gates. We also account for absorption, parity, round constants and digest rows."
+    }
+  ],
+  "research_direction": "Interactive verification of sparse rank-one constraints for all 24 Keccak rounds per padded block",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I checked the track brief, related merged work and open titles. The protocol ideas come from the cited work. The Lean composition, wiring, counts and field specialization are original to this contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-spartan-spark-sparse-r1cs-soundness.json",
+    "reproduce": "Run pnp check on this submission with --lean using the pinned Policy v7 image and Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the sparse sponge encoding and formalized the adaptive game, memory check and field specialization with AI assistance."
+  },
+  "limitations": "This is a public-coin algebraic game with fixed vectors and exact openings. It does not implement a polynomial commitment scheme, prove extraction or zero knowledge, or apply Fiat-Shamir. The verifier evaluates the memory products directly. The result gives no timing or succinctness guarantee. The 25-block comparison concerns the upper bound, not the actual error. The characteristic restriction applies to the memory check, not the circuit equivalence."
+}

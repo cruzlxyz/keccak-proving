@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR word-window weights: exact boundary sweep with native shift-feedback and joint claim preservation",
+  "claim": "For the unified Keccak GKR verifier’s 36 output-word and 27 input-word windows, replace the direct per-bit weighted window scatter by a per-slot boundary event sweep. At a start inject weight*x^to; at the end remove weight*x^(to+len) in characteristic two, and advance the accumulator by x at every step of a touched span. The kernel-checked result proves pointwise equality with the direct formula for every slot and bit, and equality of the complete word-weighted claims on a native EthLib Keccak state and arbitrary spare words, for all weight lists (including missing entries treated as zero). It also proves the algebraic generator feedback identity g*(low+carry*g^63)=g*low+carry*(g^4+g^3+g+1) under the native modulus relation. The exact decoded plans formally count output 2,112 mixed products in the direct expression versus 20 boundary products; input 589 versus 32. Native replay additionally measures the dense span lengths of 1,600 and 429 cheap generator shifts respectively. The counts apply to the specific schedule, not a lower bound. The updated weights are exactly those consumed by the existing opening reduction, without modifying its sumcheck or transcript.",
+  "novelty": "The stable GKR output evaluator in #4834 and #3606 concerns instance-wise MLE contraction and was superseded by the current unified opening. #3326 concerns opening several claims together; #676 optimizes between-layer next weights. None of those handles the input/output word-window adapters weights_of in the current verifier. We factor overlapping bit windows across arbitrary word weights by processing the boundary events once, rather than multiplying each position by a monomial; retain the entire native weight vector, including spare slots. The 74 packed layout records are extracted from the Rust public Window functions and checked against the exact Lean plans. Independent native Rust 1.100.1 testing builds the actual verifier crate from leanVM@10faa2fc, compares 695,552 output/input weight entries across every prefix and four weight modes, 650,000 generator progression checks, and 256 complete weighted word claims. Isolated local median speedup 29.99x output and 8.32x input including setup and allocation. This is a small but reusable verifier adapter improvement, not a whole-proof performance claim.",
+  "limitations": "Only the actual 74 windows and arbitrary weights on those windows are accounted in the numerical profile. The generic proof is algebraic over a characteristic-two field with the stated generator relation, not a machine-code refinement. The current native Rust verifier revision is newer than the Keccak track’s EthLib kernel baseline; the theorem directly uses the pinned EthLib State interface, and the replay separately invokes the actual native input/output weight and word-window functions at the cited leanVM revision. The selected feedback identity covers polynomial arithmetic; it does not prove Rust compiler correctness. Benchmark is the isolated weight generator, excludes the rest of verification and does not assert speedup for whole proofs. No security-level change, soundness bound, or absolute circuit lower bound is claimed.",
+  "research_direction": "I-D Keccak GKR unified opening: exact word-window weight generation with boundary events and shift-feedback evaluation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/keccak.rs",
+      "relationship": "Native output/input WordWindows tables and weights_of helper used directly in the replay, plus unified GKR opening consumer."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/field.rs",
+      "relationship": "Native K/E arithmetic and four-feedback-bit generator shift; Rust tests explicitly verify scalar multiplication and recurrence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "The pinned native State and lane getD interface appearing in the claim preservation theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3326",
+      "relationship": "Prior unified input/committed-output claim opening; this contribution optimizes the word-window weights fed to it, not the opening argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4834",
+      "relationship": "Prior exact padded output evaluation costs on instance columns, not the new word-window adapters."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Prior rank/weight-table optimization between Keccak rounds, not word-window boundary generation."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the actual recent verifier and GKR claim wiring after declining an obsolete output evaluator. Identified a polynomial-basis interval sweep for the linear window-scatter map; proved the recurrence, claim equality, native table costs and generator feedback, then tested the actual native verifier functions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-window-sweep.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-window-sweep.json --lean. Extract the Rust replay between the marked Lean comment delimiters; use the native leanVM source at commit 10faa2fcad8ff4b03b049d722e8d1549497084e7. Compile its crates/verifier/src/lib.rs using rustc 1.100.1 --edition=2024 --crate-name verifier --crate-type=rlib -C opt-level=3 -o libverifier.rlib, then compile the replay with --extern verifier=libverifier.rlib and run."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived and checked the boundary sweep and shift-feedback theorem, exact native window plan operation bounds and preservation of both weighted claims, with direct native reference replay. Prior GKR opening and EthLib state definitions attributed."
+  }
+}

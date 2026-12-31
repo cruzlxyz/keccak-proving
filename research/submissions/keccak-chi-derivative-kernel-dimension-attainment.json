@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Every intermediate derivative-kernel dimension of the EthLib Keccak chi layer is attained: attained dimensions are exactly [320,1600] minus {1599}",
+  "research_direction": "Exact attained derivative-kernel dimension spectrum of the pinned EthLib Keccak chi layer",
+  "claim": "Contribution.result proves that the set of attained derivative-kernel dimensions of the pinned EthLib Keccak chi layer is exactly {k | 320 <= k <= 1600 and k != 1599}. The derivative in direction e is deriv e a = chi (a xor e) xor chi a, and kcardState e counts the inputs a at which this derivative equals its value at zero. PR #5067 proved that every direction has kcardState e = 2^k for some such k, that k = 1599 is impossible, and that both extremes occur, and its limitations state that attainability of intermediate dimensions other than the extremes is not claimed. This contribution closes that gap. The proof keeps #5067's row decomposition: the layer kernel is the product of the 320 row derivative kernels, and each row contributes dimension 1, 2, 3 or 5. Explicit row directions realize each of those dimensions: the zero direction has dimension 5, the weight-one direction has dimension 3, an adjacent weight-two direction has dimension 2, and the all-ones direction has dimension 1. For a prescribed deficit d = 1600 - k with d <= 1280 and d != 1, a block assignment of these four row directions realizes total deficit d, hence dimension k. The construction is algebraic: it assigns independent row directions and sums their kernel dimensions.",
+  "novelty": "PR #5067 determined the possible derivative-kernel dimensions of the chi layer, including the gap at 1599 and both extremes, and explicitly did not claim that every intermediate admissible dimension occurs. This contribution proves that missing attainment statement and packages it as the exact set equality between attained dimensions and [320,1600] \\ {1599}. The argument is a row-direction assignment using the dimension set {1,2,3,5} already isolated by #5067, not a new spectrum of a different map. It is an algebraic structure theorem about the derivative of the pinned chi layer. Closed #5116 studied two consecutive chi layers and was not credited. Full-round attainment results such as #1725 concern different spectra.",
+  "limitations": "The statement is for the derivative of the chi layer itself, matching the scope of #5067, not for the full Keccak round after the linear layer. It identifies which kernel dimensions occur, and does not count how many directions realize each dimension. The inverse chi layer is not treated. No claim is made about differential trails across multiple rounds.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5067",
+      "relationship": "Proved that the chi-layer derivative kernel has size 2^k with 320 <= k <= 1600 and k != 1599, and that both extremes occur. Its limitations state that attainability of intermediate dimensions other than the extremes is not claimed. This contribution proves that every remaining admissible dimension is attained."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Supplies the pinned bit-level Keccak state and chi declarations used by #5067 and reused here, so the derivative kernel is the same object."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-derivative-kernel-dimension-attainment.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-chi-derivative-kernel-dimension-attainment.json --lean with the pinned Policy v7 tools."
+  },
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted research and Lean 4 formalization: proved that every derivative-kernel dimension of the pinned EthLib Keccak chi layer in [320,1600] except 1599 is attained, by assigning row directions of dimensions 1, 2, 3 and 5 across the 320 rows and summing the resulting kernel dimensions."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Derived from the row decomposition in credited PR #5067, whose limitations leave attainability of intermediate derivative-kernel dimensions open. The four row dimensions {1,2,3,5} are realized by explicit row directions, and every admissible total dimension is assembled by a block assignment of those directions.",
+    "sources": [
+      {
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits (pinned EthLib@212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Pinned bit-level Keccak state and chi declarations used to define the derivative kernel.",
+        "priority_evidence": "EthLib@212d502f defines chi and State, not the attained derivative-kernel dimension spectrum."
+      },
+      {
+        "title": "PR #5067 exact derivative-kernel spectrum of the Keccak chi layer",
+        "authors": [
+          "keccak-proving contributor of PR #5067"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5067",
+        "relationship": "Establishes the possible dimensions and the gap at 1599, and leaves intermediate attainability unclaimed.",
+        "priority_evidence": "The credited limitations of #5067 say attainability of intermediate dimensions other than the extremes is not claimed."
+      }
+    ]
+  }
+}

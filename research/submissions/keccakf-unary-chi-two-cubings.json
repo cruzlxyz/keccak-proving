@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Packed Keccak-f[1600] sumcheck: two cubings attain the optimal unary chi degree of nine over independent binary encodings",
+  "claim": "Let K be any finite field of order q = 2^140. Let E and D map five-bit rows into K and take XOR to addition. Assume D is injective. If a univariate polynomial P satisfies P(E(x)) = D(chi(x)) for every row x, then P has degree at least nine. Some pair of injective XOR-additive encodings attains degree nine. For some z with z^5 + z^2 + 1 = 0, interpret a five-bit word as the sum of z^j over its set bits, starting at bit zero. Sum the columns selected by the row bits from [3,17,26,5,12] for E and [10,30,8,14,19] for D. These codes attain the bound with g(u) = (u^3 + 1)^3 + 1.\n\nFix any injection of the 7,680 triples (round, row, bit position) into the 13-bit cube. In a trace S of 25 states, U packs the row after lambda on the current state with E. V packs the row after undoing iota on the next state with D. Pad both columns with zeros. The equations g(U) = V at every address hold iff every state is the corresponding round prefix of S[0] and S[24] = keccakF(S[0]).\n\nWrite U~ and V~ for the multilinear extensions. Draw a uniform mask r in K^13. Before each fresh t_i the prover sends m(i,e) for e in {1,2,3,4,6,8,9}, using only r and earlier t values. After t the prover sends a before a fresh beta. Accept iff g(a) + beta*a - (V~(t) + beta*U~(t)) equals the sum of m(i,e)*(t_i^e - r_i) over i and e. This uses 92 prover scalars and one exact linear opening of the two columns. Valid traces admit a strategy that always passes. For any fixed invalid trace and any such strategy, at most 131*q^26 of q^27 tapes pass, with 131*2^128 < q.",
+  "novelty": "The input and output need not share a basis. The two encodings turn all five output checks into one scalar equation without a witness for the intermediate cube. The lower bound allows different images and assumes injectivity only for the output code. Injectivity of the input code follows automatically in the proof from injectivity of the output code and EthLib chi. Flipping coordinate zero gives the same output difference on eight rows but not on a ninth. Translation cancels the leading term of P, so degree at most eight would force that difference everywhere. For the trace check, the expansion u^9 + u^6 + u^3 leaves only seven nonconstant powers on an affine line. Interpolating the remaining Boolean endpoints preserves this support. Counting tapes one coordinate at a time charges one mask value and nine challenge values per coordinate, then one final value for a false report.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c9d9ee0f27e23de9eea7bf0be69c352b8fb07c89/reports/pr-3976-2615ce380ebe-fd84e102d986.json",
+      "relationship": "This archived proposal studies a common normal basis over GF(32) and reports minimum degree 20 in that class. Independent input and output encodings change the optimization problem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1ca76ec612b573dc9077aea38a0457016a156a77/research/submissions/keccak-pi-separated-fused-chi-gkr-line-degree-nine-ethlib.json",
+      "relationship": "Degree nine there describes a line through two chi layers separated by pi. Here it is the optimal univariate degree for one entire five-bit row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a233d46d3fab449794e082e23d3ad9b87cf075cc/research/submissions/keccakf-eight-address-frobenius-row-sumcheck.json",
+      "relationship": "This full-trace check uses quadratic products and a Frobenius branch. Its product-width bound does not optimize the degree of a gate on one packed input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/eec961218473ceb277ebb028fbab9a30d98e50b3/research/submissions/keccakf-quotient-row-sumcheck.json",
+      "relationship": "The quotient test uses two lanes with a different terminal equation and fewer prover scalars. The present optimum concerns unary degree, not message count."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean",
+      "relationship": "The lane conversion and chi and iota compatibility proofs link the row equations to the executable permutation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "The prefix composition and round factorization lemmas supply the transition from one packed step to all 24 rounds."
+    }
+  ],
+  "research_direction": "Progress toward I-D: a 24-round Keccak-f[1600] sumcheck with soundness error below 2^-128 over GF(2^140), not the full Annex C reduction over KoalaBear^5.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The search covered Keccak proving records and artifacts through research commit ed0fcbdcb508b69a7e3ace182199a8e07b56d1c3, the proposal screen of open titles, and 4,191 archived reports through c9d9ee0f27e23de9eea7bf0be69c352b8fb07c89. We checked unary chi, GF(32) bases, packed row sumchecks and the EthLib Keccak proofs at 212d502f4cdecf59985e427a7c31e5a623be5416. The search found no matching pair of encodings with this lower bound and full-trace protocol. The external literature search was not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-unary-chi-two-cubings.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-unary-chi-two-cubings.json --lean with the pinned Keccak verifier. The exported theorem is PackedChi.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the paired codes and formalized the degree bound, trace equivalence, honest messages and adaptive soundness count with AI assistance."
+  },
+  "limitations": "The optimum is for a single univariate polynomial between injective XOR-additive codes. It is not a bound on AND gates, communication or running time. The field contains GF(32), unlike GF(2^128). The interactive check assumes a fixed trace, fresh independent uniform challenges and an exact opening. It excludes authentication costs and does not verify a commitment scheme, a Fiat-Shamir transform, a deployed verifier or the padded hash."
+}

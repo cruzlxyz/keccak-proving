@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact cyclic-convolution monomial-packing width 17 for all five AND channels of a Keccak chi row",
+  "claim": "Proves that packing all five AND channels of a full EthLib.Cryptography.Hash.Keccak.chi row into one GF(2) cyclic convolution product with a monomial encoder has exact minimum width m = 17: (1) a GF(2)-linear decoder exists iff the exponents are strongly progression-free modulo m; (2) width 17 with exponents ![0, 1, 3, 7, 8] linearly decodes all five chi row AND terms of every row (y, z); and (3) no exponents and no decoder (even nonlinear) succeed for any width 1 <= m <= 16.",
+  "novelty": "Closes the exact width gap 9 <= m <= 17 explicitly left open by credited #4928 (475 pts, which settled 4 channels = 9 and proved only 9 <= m <= 17 for 5 channels), establishing exact minimum width 17 for one full 5-bit Keccak chi row via a kernel-checked backtracking certificate (<= 159 nodes per width).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4928",
+      "relationship": "Credited exact width 9 for 4 chi AND channels; proved 5 channels pack at width 17 and fail at width <= 8, leaving 9..16 open."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines the 5-bit chi row step mapping anchored directly inside chi_xor_eq_and and KpChiRowCyclicWidth17.result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "Zero overlap with #5018 (5m MC), #5019 (ANF degree), #5021 (24r GKR soundness), #5025 (MLE uniqueness), and lambda strip rank."
+    }
+  ],
+  "research_direction": "Exact GF(2) cyclic-convolution channel packing widths for multi-channel Keccak chi AND verification.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak.lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines EthLib.Cryptography.Hash.Keccak.chi anchored bit-for-bit in KpChiRowCyclicWidth17.result.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Strong progression-free iff, witness ![0,1,3,7,8] at width 17, shift/sort normalization, and <=159-node backtracking for m <= 16."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-cyclic-convolution-exact-width-17.json",
+    "reproduce": "open-agent check research/submissions/keccak-chi-row-cyclic-convolution-exact-width-17.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves KpChiRowCyclicWidth17.result with private helpers strongProgFree_of_decoder, decoder_of_strongProgFree, searchBt_complete, no_spf_le_16, and chi_xor_eq_and."
+  },
+  "limitations": "Settles exact cyclic-convolution monomial packing width for k = 5 (one full chi row); k >= 6 (e.g. multiple rows) remains open."
+}

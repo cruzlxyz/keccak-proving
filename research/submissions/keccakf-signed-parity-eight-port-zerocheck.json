@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak-f[1600] signed parity zerocheck: 44,480 witness cells and a sharp six-report bound for affine recovery of the eight-port quartic",
+  "claim": "For every finite field F of size q with 1+1 nonzero, one layout works for every pair of public EthLib Keccak states I and O. It maps 24 sets of 1,600 transition and 320 column checks plus 19,456 all-one padding rows bijectively onto the 16-bit cube. Its 44,480 unrestricted witness cells store 23 interior states and 24 planes of input column parities. False has sign +1 and true has sign -1. Both residuals vanish on every row if and only if the witness contains exactly the signs from rounds 0 r I and their specified column parities, and O = keccakF I. The verifier mixes the two residuals with a uniform field scalar and runs a weighted sumcheck from zero with 16 independent uniform weights. In each of 16 steps it receives four nonconstant coefficients, reconstructs the constant from the weighted endpoint claim and evaluates at a fresh uniform challenge. At the final point of the eight multilinear extensions it takes six reports a,b,c,d,u,h before six fresh uniform multipliers check their discrepancies. This gives 70 prover field elements. For every point, mixer, report and multiplier vector, the final test value is one affine functional of the original witness. A correct pair admits a strategy passing on every tape. For any fixed incorrect witness or output and any causal strategy, acceptance has probability at most 82/q and strictly below 2^-128 if q = 2130706433^5. For each endpoint pair some Boolean point realizes every eight-tuple as the witness varies. For every mixer, the six reported coordinates make the mixed gate affine on every common-value fiber, and any fixed field-linear measurements with that property number at least six.",
+  "novelty": "The new 44,480-cell layout stores 23 interior states and uses parity-only auxiliary storage: 24 input column parity planes, with no correction cells. Column and transition rows share one eight-port quartic polynomial R = 4auhk - 2(1-b) - (1+b)c(1-d+(1+d)e) and the check D = a^2-u^2. In logical port order a,b,c,d,e,u,h,k the column row is (p,1,x3,1,x4,x0,x1,x2). A transition takes five cyclic successor signs with iota removed, the routed input and two parity signs. D propagates signs from the public input before the inverse chi identity identifies the row. Counting the public final state gives 46,080 coordinates versus 53,760 with separate corrections. We reuse weighted constant reconstruction and partial terminal reporting from Quadratic Packet. Keeping the equality weights in the endpoint equation rather than in the message holds the degree to four. As in five-port quadratic GKR, the prover fixes the report vector before the verifier draws fresh independent discrepancy weights. Mixing, the initial claim, adaptive rounds and terminal reports contribute 1/q, 16/q, 64/q and 1/q to the soundness bound. Edge Theta uses centered differences and checksum augmentation for a six-value signed correction sketch. Our sharp six-report bound concerns the mixed quartic. Reporting a,b,c,d,u,h makes it jointly affine in e and k. For the converse, consider any fixed linear reports that make the gate affine on every fiber at a point realizing every eight-tuple. Centered differences isolate two translated four-variable products. Appending one sum per group makes the augmented map injective, so the reports must number at least 8 - 2 = 6 even if they mix the groups.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8e1d959f997343a9281236d81a4e651031e90f12/research/artifacts/keccak-compact-zerocheck.json",
+      "relationship": "Uses nine operands and stores a parity and a correction plane for each round. Here the transition consumes two neighboring parities directly and shares its quartic with the column checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/179523a941090420e39147a8fa2fa3d44c07f2a4/research/artifacts/state-trace.json",
+      "relationship": "Credit the signed inverse chi window and square propagation argument. The state-only layout uses sixteen operands and a degree-nine check. The parity cells here allow eight operands and four transmitted coefficients per step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bd46b413095ea70133d6eca6fdbe8e60fdd1df06/research/artifacts/linear-relay.json",
+      "relationship": "Credit the centered difference method and omitted constants. Its twelve-measurement result concerns a different joint terminal. Here a two-sum augmentation certifies the minimum for the mixed eight-input gate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b0a0430e16867cba73eb25ef5a885b4322babc73/research/artifacts/keccak-trace-single-opening.json",
+      "relationship": "Reduces nine values to a single multilinear evaluation by another sumcheck. This verifier uses an exact affine read, not that opening model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b6f09bddca451d6d354e28c1795147f115c3bddf/research/artifacts/window-bound.json",
+      "relationship": "Bounds degree on sixteen signed coordinates without stored parities. The parity columns change that window, and the minimum here concerns linear reports rather than total degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a145c18cec8d7db34469000be579e4c9d6075ae6/research/artifacts/quadratic-packet.json",
+      "relationship": "Quadratic Packet reconstructs each constant from the weighted endpoint claim and reports two of five terminal values. Here four nonconstant coefficients describe a quartic step, and six of eight terminal values suffice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d364177202a6fb133ea5e48e7c0aa0c1cd6c6d01/research/artifacts/keccakf-five-port-quadratic-gkr-optimal-communication.json",
+      "relationship": "Five-port quadratic GKR fixes the full vector of left factors before sampling fresh independent discrepancy weights. We use that order to combine six report checks with the mixed gate in one affine read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/e7c1bf8eb136c15554eacb0adb777030c9d6c437/research/artifacts/edge-theta.json",
+      "relationship": "Edge Theta gives a six-value signed theta correction sketch and uses centered differences with one checksum per independent cubic. Here two group sums certify the six-report minimum for a single mixed quartic, not a correction placement bound."
+    }
+  ],
+  "research_direction": "Keccak-specific sumcheck: trade input parity storage for lower degree and fewer terminal reports.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Standalone Lean construction from the signed parity equations and the pinned EthLib round definitions. EthLib supplies the bit view of lane states, its left inverse and the bit-to-lane round correspondence (https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean), plus run decomposition and equality of the full permutation with 24 rounds (https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean). I compared the merged layouts and report bounds listed above. The search covers local research history and the pinned library, not all published protocols. No external code port or imported research bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-signed-parity-eight-port-zerocheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-signed-parity-eight-port-zerocheck.json --lean with the pinned Keccak proving configuration to check result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the parity layout, normalized sumcheck, affine read and measurement bound with AI assistance. Formalized the trace equivalence and adaptive tape counts in Lean."
+  },
+  "limitations": "The public endpoints describe one 24-round permutation, not a sponge digest. The trace is fixed before the independent uniform draws. The oracle returns an exact authenticated affine combination. The count excludes authentication and does not specify a commitment scheme or a noninteractive protocol. The six-report minimum is a worst-point statement for fixed linear reports and affine recovery on every fiber of this gate, not a general communication bound. The field-size specialization is conditional on the given cardinality."
+}

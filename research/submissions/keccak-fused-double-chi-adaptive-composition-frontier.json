@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Fused double-chi Keccak GKR composition frontier: 12 cubic layers lose to 24 quadratic, 128-bit thresholds 4877 vs 81 (formal)",
+  "claim": "Contribution.result machine-checks the fusion-depth frontier for the deployed 24-round Keccak schedule (EthLib.Cryptography.Hash.Keccak.ROUNDS, EthLib 212d502f) in a binary challenge field. A false-claim gap polynomial in each layer has nonzero endpoint sum; the prover may choose it adaptively after seeing the full challenge history. The single-chi schedule of 24 quadratic layers has at most 2^24 accepting challenge tuples, attained when the challenge set contains distinct a, b with a+b != 1 (endpoint sum 1+a+b). The fused double-chi schedule of 12 cubic layers has at most 3^12 accepting tuples, attained when the challenge set contains distinct a, b, c with 1+(a+b+c)+(ab+ac+bc) != 0. The exact 128-bit challenge-set thresholds are 81 for the single-chi schedule and 4877 for the fused schedule, and at every challenge-set size at least two the fused accepting-tuple error is strictly larger, so halving the layer count by fusion strictly loses soundness at fixed challenge-set size.",
+  "novelty": "The credited arbitrary-degree characteristic-two frontier prices one fused double-chi round and states expressly that it does not price adaptive multi-round composition or the full 24-round GKR schedule. Here both schedules are composed adaptively over the deployed 24 rounds, the characteristic-two attainability conditions are composed with them, and the exact 128-bit thresholds 81 versus 4877 plus the strict soundness loss from fusion are derived. The credited endpoint-authenticated composition prices weighted quadratic rounds with a prescribed endpoint root, and merged PR #3253 prices one odd-characteristic fused quartic round; this prices the binary-field fusion-depth choice between quadratic and cubic layers with no endpoint authentication, composed over the full schedule.",
+  "limitations": "The model is the false-claim gap-polynomial abstraction of the credited one-round frontiers: quadratic for one chi layer, cubic for a fused double-chi layer in characteristic two. It does not model the multilinear extension, folding or PCS opening checks, Fiat-Shamir, grinding, or odd-characteristic fused rounds, and attainment is by explicit root-set gap polynomials rather than a full-layer prover strategy against a specific verifier implementation.",
+  "research_direction": "Keccak GKR/sumcheck layer-fusion depth versus adaptive soundness in binary challenge fields",
+  "prior_art": [
+    {
+      "reference": "Credited exact bad-challenge frontier for arbitrary-degree characteristic-two Keccak chi sumcheck rounds, anchored on the pinned fused double-chi cubic",
+      "relationship": "One round in isolation; limitations expressly do not price adaptive multi-round composition or the full 24-round schedule. Here 12 fused cubic layers and 24 quadratic layers are composed adaptively with exact thresholds."
+    },
+    {
+      "reference": "Credited Keccak chi quadratic sumcheck in characteristic two: exact bad-challenge frontier is 2, or 1 for complementary-pair challenge sets",
+      "relationship": "One quadratic round; two bad challenges attained iff a pair has sum different from 1. Here that condition is composed over 24 layers and compared with fusion."
+    },
+    {
+      "reference": "Merged PR #3253: Exact four bad challenges for a fused double-chi Keccak GKR sumcheck round, sharp",
+      "relationship": "Odd-characteristic fused double-chi round is quartic with four bad challenges, one round in isolation. Here the binary-field fused round is cubic with three bad challenges, composed adaptively over 12 layers against the 24-layer quadratic schedule."
+    },
+    {
+      "reference": "Credited adaptive endpoint-authenticated Keccak GKR composition: exact 24-layer tuple frontier",
+      "relationship": "Weighted quadratic rounds with a prescribed endpoint root, frontier at most 2 per layer. Here no endpoint authentication; the choice priced is quadratic 24-layer versus fused cubic 12-layer schedules."
+    },
+    {
+      "reference": "Credited Keccak GKR challenge entropy budget: exact adaptive frontier (2/q)^min(t,m), attained",
+      "relationship": "Seed-derivation entropy for quadratic layers. Here fresh challenges per layer and the fusion-depth tradeoff."
+    },
+    {
+      "reference": "EthLib pinned Keccak round count (Cryptography/Hash/Keccak.lean, EthLib 212d502f)",
+      "relationship": "Defines ROUNDS = 24, the deployed schedule length both compositions run over; upstream states no fusion-depth soundness frontier."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-fused-double-chi-adaptive-composition-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-fused-double-chi-adaptive-composition-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak refill 2026-12-25 after #4254 RMFE claim and #4258 chi-residual preclaim: in-policy GKR/sumcheck soundness lane, conformance/system framing, no hardness, allocation, AND-cost, RMFE or chi-residual mechanism. Corpus fetched 2026-12-25T00:46Z (613 credited/257 PRs); GitHub all-state search for fused double-chi composition returned no record; slug absent from research."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

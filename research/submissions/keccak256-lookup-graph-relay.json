@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak-256 circuits for four private edits using paths of differences between templates",
+  "claim": "Each public request (i,A,B,C,D) selects one private 96-byte template and one entry in each of four shared private eight-byte tables. Copy entries A,B,C,D to offsets 8,88,48,0. A single chronological circuit returns all 32 bytes of every requested EthLib Keccak-256 digest for all private input assignments. It includes padding and all 24 rounds. Each binary AND takes affine combinations of input bits and earlier gates over ZMod 2. Affine operations, wiring, fanout and constants are free.\n\nFor eight templates fix any bipartite graph E on the C and D indices containing every requested pair. Choose F ⊆ E that still connects the endpoints of each edge in E. Any spanning forest works. With N distinct requests, K = |E| and L = |F|, GraphCert.result gives an upper bound of\n\nmin(36,992 N, 1,043,222 + 52,061 K + 127,275 L + 33,792 N).\n\nThe statement expresses reachability by quantifying over binary relations that contain F and close under the three-corner rule. It retains the general direct bound for any template count and the 844,754 + 33,792 N option for one template.\n\nThe same theorem proves a concrete case. Take all i,A,B and let C,D be in the same quartet, with D equal to C or its cyclic successor within that quartet. This gives two cycles of length eight and no complete rectangle. K = 16, L = 14, N = 8,192. The bound is 280,482,112 ANDs. The kernel checks the numerical inequality g + 134,478 ≤ 280,616,590 for the circuit cost g.",
+  "novelty": "The new step is to follow a path of differences between templates after fixing the two front indices. The path can pass through an intermediate pair for which neither template has a requested product. A graph rule on the products themselves would need an extra mixed term. Trails.shift proves that the mixed term cancels in the difference when both front indices are active. Trails.along carries the difference along a whole walk. Trails.sound adds the actual endpoint on the reference template only at the end. GraphBatch.supply, GraphBatch.schedule and GraphBatch.linearPrice turn those facts into a bound depending only on K and L. This also handles a graph with no four-cycle.\n\nIn our #4595, two edited indices on a single template admit forest sharing for individual product positions. Our #4926 and #4944 provide the four-edit machinery, cross-template terms, seven aligned product identities and row exchange. The explicit #4944 group price takes occupied rows or projections built from a row and column reference. Here the all-four sector needs K + 7 L rows across the templates. A contributing sector without the mixed term needs 8 L. On the two cycles these counts are 114 and 112, compared with 128 and 120. All 64 front groups see the same 128 triples. Changing either reference leaves all eight labels occupied on each side and removes at most four edges from the mixed part, so it cannot recover either decrease. The mask weights for the two differences are 1,029 and 15,009. The total change is 1,029 × 14 + 15,009 × 8 = 134,478.",
+  "limitations": "This is an upper bound for a specific input family. The circuit model charges binary ANDs only. The result makes no optimality, gas or runtime claim. The old implementation already removes redundant rows during elimination and also meters 280,482,112 gates on the two cycles. This proof reduces the guaranteed cost before that elimination. The older ceiling 280,616,590 comes from evaluating #4944's formula separately. Its derivation and the comparison across reference labels are outside the theorem. The general price assumes an edge cover of the requests and a path witness. Finding a small such pair of sets is separate. Sparse batches may benefit more from other bounds.",
+  "research_direction": "Give explicit AND-gate budgets for the complete Ethereum Keccak-256 outputs of a public batch of private messages.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4944",
+        "title": "Keccak-256 circuits for uneven private batches with separate projection sets for 64 index pairs",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4944 at commit 2b9c16f0e5b511f93c479e7167b3f16b50c3d0d3 on 2026-12-28.",
+        "relationship": "We reuse substantial Lean source from our pairwise projection construction, including the projection compression, exchange, mask identities and circuit implementation. Its explicit pairwise price supplies the numerical comparison. The new proof replaces its projected group budget with a graph witness spanning template differences."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4595",
+        "title": "Sharing early products along a forest of requested pairs in a full Keccak-256 circuit",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4595 opened on 2026-12-26.",
+        "relationship": "Our two-edit construction for a single template already uses forest paths. Its product rule motivates this work. We add a different walk invariant across templates when a mixed term survives, for four independent edits and the full batch of digests."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4926",
+        "title": "Sharing Keccak-256 products across private templates in one circuit for arbitrary request sets",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4926 opened on 2026-12-28.",
+        "relationship": "We reuse the earlier cross-template circuit construction, support masks and product identities through #4944. The new price depends on the requested C,D graph and its path cover."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4608",
+        "title": "A shared 139,256,786-AND circuit for 4,096 full Keccak-256 digests with four private edits",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4608 opened on 2026-12-26.",
+        "relationship": "Directly supplies Four.result, the one-template guarantee and projection and wiring machinery used to establish correctness and pricing for the new multi-template schedule."
+      }
+    ],
+    "discovery_basis": "Comparing the occupied-pair price with executable row reduction exposed a gap on disconnected cycles. We derived the template difference identity, tested it on simple cycles without rectangular subgraphs and then proved a uniform price for arbitrary bipartite path covers."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4944",
+      "relationship": "We reuse substantial Lean source from our pairwise projection construction, including the projection compression, exchange, mask identities and circuit implementation. Its explicit pairwise price supplies the numerical comparison. The new proof replaces its projected group budget with a graph witness spanning template differences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4926",
+      "relationship": "We reuse the earlier cross-template circuit construction, support masks and product identities through #4944. The new price depends on the requested C,D graph and its path cover."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4608",
+      "relationship": "Directly supplies Four.result, the one-template guarantee and projection and wiring machinery used to establish correctness and pricing for the new multi-template schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/425",
+      "relationship": "Identifies the nine-bit displacement between lanes 14 and 16 in the first round for CREATE2. The rotation alignment is prior work. In the present batch the offset between aligned operands can involve private bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/777",
+      "relationship": "Uses the aligned operands for short inputs with fixed local bits. Here the local corrections can be private. The proof controls dependence on the lookup indices after combining products and also handles the second round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4595",
+      "relationship": "Our two-edit construction for a single template already uses forest paths. Its product rule motivates this work. We add a different walk invariant across templates when a mixed term survives, for four independent edits and the full batch of digests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "The affine sponge construction and continuation lemmas are imported transitively through #4608. They preserve earlier products while completing each requested digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "The chronological circuit model, affine bank and final digest readout are imported through #2571 and #4608."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-lookup-graph-relay.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-lookup-graph-relay.json --lean. Inspect GraphCert.result, GraphBatch.linearPrice and TwoCycles.result. For the numerical case retain all 16 edges except (3,0) and (7,4). Each omitted edge is joined by a path of seven retained edges. Evaluate 1,043,222 + 52,061 × 16 + 127,275 × 14 + 33,792 × 8,192. The earlier price is 55,710 + 3,736,816 + 33,792 × 8,192."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4608-d3e312d31d3b-ba71839a7dc7",
+      "use": "Reuse the mask algebra, early wiring, digest machinery and Four.result from #4608. The existing Joint.optimize function invokes the single-template theorem through Joint.single and provides the direct schedule.",
+      "importance": "Four.result gives the inherited single-template guarantee used by the proof. Its circuit primitives and mask algebra also support the construction of the new eight-template circuit."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the template difference relay, the graph pricing proof and the two-cycle witness. We reuse substantial code from our earlier #4944 and #4926. The single-template forest idea comes from #4595. The formal import is #4608, with #2571 and #784 transitive. The alignment idea follows #425 and #777."
+  }
+}

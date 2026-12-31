@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Check packed Keccak-256 chi without a product packet: 2n+17 prover scalars and one linear read",
+  "claim": "Let F have characteristic p = 2130706433 and order q = p^5. For each n, result gives one family Q of scalar queries, linear on all field tables for fixed challenges and final report. The same Q works for every byte message and every injection of its 38400 sites per padded block into 2^n rows of 16 channels. The Boolean trace starts at zero, absorbs each padded 1088-bit block after the previous permutation, and ends with a 32-byte squeeze. Each site in each of the 24 rounds records three cyclic neighbors after theta, rho and pi, and the next bit with iota undone. In each row, X,Y,Z are the 24-bit XOR encodings of the three input columns. K is the ordinary sum of the 16 embedding vectors. For channel d, take the integer sum of the coefficients of KX+(K+Y)Z selected by projection mask d. A valid digit table D gives its 14 binary digits in F. Fix the trace and D before sampling. Require digit zero to equal the declared output bit and entries above the carry width to be zero. The width is 1 at channels 0 and 15, 13 at 1 and 12 elsewhere, leaving 171 field entries per row. Draw n+8 initial field elements r. Starting at c=0, take n+8 pairs (a,b), each chosen from r and the earlier fold challenges. On fresh u update c to c-w(a+b)+u(a+ub), with w the corresponding r coordinate for the first n steps and 1/2 thereafter. Take a report v before the last draw beta. Accept if c+beta*v equals one exact Q read of the lifted X,Y,Z and D. This uses 2n+17 prover scalars and 2n+17 independent uniform draws. Every message and fitting layout admit a linked trace, valid digits and replies passing every tape for the EthLib Keccak-256 digest. For any linked trace meeting the digit boundary conditions, a wrong digest or any invalid digit gives q times the accepting tape count at most (3n+25)q^(2n+17) for every adaptive strategy. The acceptance probability is below 2^-147 for n<=64. At n=16 the cost is 49 scalars and the bound is 73/q. The 171 free carry entries exclude 16 fixed low bits and 37 zero-padding entries.",
+  "novelty": "Instead of asking for the 47 coefficients and checking their polynomial at another challenge, contract the masks first. The last eight initial draws give two sets of four-coordinate multilinear weights mu and lambda, for channel and digit. The Hankel matrix H[a,b] = sum_d mu[d] M_d(a+b) depends only on the index sum. Use 24 triples (Y_a, lambda_0 (HZ)_a, lambda_0 K_a (H(X+Z))_a), 224 triples (D, -mu_d lambda_l D, mu_d (lambda_l-lambda_0 2^l)D) and eight zero triples. Summing UV+W over triples (U,V,W) puts the decoding discrepancy at digit zero and subtracts D(D-1) at every digit. The fixed low bit makes cancellation at zero impossible. The proof checks all mask basis pairs and the integer bounds, so zero residuals mean precisely Boolean digits of the correct total, whose low bit is chi. Eight half weights turn the slot sum into an average. This gives one sequence of quadratic folds over rows and slots. With tildes denoting multilinear evaluation at the fold point, Q returns v V~ + W~ + beta U~. Setting beta to V~ cancels v, so a false final claim can pass at most one beta. Counting continuations gives losses n+8, 2(n+8) and 1 in units of 1/q. Against carry-fold at n=16, the prover sends 49 rather than 99 scalars and the bound is 73/q rather than 132/q. The trade is four more draws and a general linear read instead of four evaluation reads. Quadratic-packet https://github.com/MuncleUscles/keccak-proving/blob/54d5c994c9e42aefb4a8652d4fd1067b5f546dfe/research/submissions/quadratic-packet.json uses one opening on the same field via signed equations over 92,160 witness cells per block rather than Hankel-contracted Annex C carries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/carry-fold.json",
+      "relationship": "Carry-fold checks carries and products for a message family with a 47-word packet, four triples, n+4 pairs and four reads. Here the Hankel contraction removes the packet by applying the weighted projection masks directly to the factors. We check one message and require an injective layout in both directions. Scaled-layer https://github.com/MuncleUscles/keccak-proving/blob/878d63b55321ad1c6f3ca70febddd0c963783aa1/research/submissions/scaled-layer.json pairs char-2 drop-scalar's 46-scalar binary codec (not carry-fold) with multilayer GKR soundness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/carry-audit.json",
+      "relationship": "Carry-audit checks arbitrary field digits with a cubic audit alongside a product packet check. Here 24 contracted product terms and 224 digit terms occupy slots of one quadratic sumcheck. Same-wallet https://github.com/MuncleUscles/keccak-proving/blob/6743bb55827e4a71e3d05162bbd564accead2833/research/submissions/keccakf-row-advice-product-slot-threshold.json gives (3d+1)/q (there d=k+13 in char 2, here d=n+8 yields (3n+25)/q). Distinct contribution is Hankel contraction and digit construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/carry-trace.json",
+      "relationship": "Carry-trace links padded blocks to the EthLib digest with legal carries and a packet. Here we recover the rounds and block fold from linked sites and also check for malformed field digits. The imported keccak256_eq connects the lane implementation to the bit model: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L416-L422 Packed chi projection: https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/LayerSum.lean#L106-L120."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/annex-c-weighted-chi-guard.json",
+      "relationship": "The guard establishes the 171-bit allocation and odd-field carry interpretation. We check sufficiency directly from the masks. We retain the leanVM prover's XOR embedding for X,Y,Z but use ordinary integer sums for K and the masked totals instead of carryless arithmetic: https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Prover/KeccakLayer.lean#L59-L110 Same mask-basis parity law: https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L171-L174."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/keccak256-private-transcript-single-query-sumcheck.json",
+      "relationship": "Our earlier submission under the same wallet already uses a terminal announcement a before beta and the query beta A + a B + C on masked columns. Here a is v and the three values are U~, V~, W~. The new steps are the Hankel contraction and unified digit-slot reduction, not the terminal query. Drop-scalar 1fd30b40 (https://github.com/MuncleUscles/keccak-proving/blob/1fd30b407db607770dc6ae79f00864e5b6edeed9/research/submissions/drop-scalar.json) compresses 47 coeffs to 46."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/position-relay.json",
+      "relationship": "Position Relay already uses quadratic coefficient pairs followed by one left-factor report and a fresh linear challenge. We use that sequence to fold rows and slots rather than the 1600 bit positions. Projection swap https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/keccak-gkr-verifier-projection-swap.json rearranges evaluation rather than eliminating the packet."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/keccak-layer-batching.json",
+      "relationship": "The chi handoff proves that for a false claim the one-message terminal residual vanishes at most once. We use this singleton challenge bound for the final 1/q term. Annex C instead batches three openings with a quadratic in beta after normalized pack rounds and cubic position rounds: https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L30-L156 Odd-field digits and no-wrap: https://github.com/MuncleUscles/keccak-proving/blob/cdab26a756ecf5e22aa1e9b13a4e00583ef18328/research/submissions/annex-c-sharp-carry-widths.json."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ef4c68989b0a3edfd6e3e4bbe1abf8146e1fb6da/research/submissions/leanvm-rmfe-tables.json",
+      "relationship": "The RMFE tables result already proves the binary decoding law: projecting the carryless product of two embeddings gives bitwise AND. We recheck the basis products to recover chi from the parity of integer totals. Lines 35 to 44 of the leanVM verifier supply the little-endian masks. It reads the product before sampling its evaluation point: https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L25-L130"
+    }
+  ],
+  "research_direction": "I-D. Reduce communication in the packed Keccak chi sumcheck while checking field-valued carries and the padded EthLib digest.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The starting question was whether the public projection masks could act on the two factors before any product message. The construction pairs that contraction with digit slots and a final affine check. The Lean proof is standalone, with no imported submission or external proof port. The comparison covers the pinned Annex C description, the cited merged work and a search of open Keccak submissions. It is not a claim of global priority for sumcheck, matrix contraction, the masks or the carry widths."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-annex-c-hankel-packet-free-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-annex-c-hankel-packet-free-sumcheck.json --lean with the pinned Keccak verifier. The exported theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the packet-free check and formalized the mask contraction, digit characterization, linked EthLib trace, honest replies and adaptive tape count with AI assistance."
+  },
+  "limitations": "This is an interactive protocol over an odd-characteristic field, not a field substitution in the characteristic-two Annex C verifier. The layout must fit one padded message. Trace wiring, the declared low bits and zero padding are deterministic conditions. The verifier gets one truthful linear combination of fixed lifted coefficient and digit tables, not a read of raw XOR inputs or an authenticated multilinear opening. The scalar count excludes trace data, commitments and opening proofs. The theorem does not implement a commitment scheme, Fiat-Shamir or zero knowledge, or bound running time. At n=16 the layout accommodates 27 padded blocks."
+}

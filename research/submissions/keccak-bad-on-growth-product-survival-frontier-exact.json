@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact product survival frontier for EthLib bad-on-growth: lazy-permutation bound strictly beats the union bound",
+  "claim": "Sharp product-form survival frontier for the pinned EthLib bad-on-growth bound behind the one-block Keccak-256 collision and preimage advantages (EthLib.Cryptography.LazyPermutation.lazyPermImpl and PermCache, with step bounds from badOnGrowthBy_lazyPermImpl feeding prEvent_bad_lazy_le). (1) For every finite state type A, every permutation-oracle computation oa whose lazy-permutation run from the empty cache ends with at most Q cache entries, every bad-cache predicate false on the empty cache, and every output/input collision-set bound F, K for newly bad entries, Pr[bad final cache] + prod over i < Q of (1 - min ((F i + K i) / (|A| - i)) 1) <= 1. For Keccak-256, A is the 1600-bit state, so the survival probability of a good run is at least the exact product over the Q growth steps. (2) The product form dominates the upstream union bound for every per-step bound eps and every interval: 1 <= prod (1 - min (eps i) 1) + sum eps i. Hence the bound prEvent_bad_lazy_le feeds into the Keccak-256 one-block advantages is improved from one minus a sum to an exact survival product; the bundle also proves the domination is strict whenever two steps have eps in (0,1).",
+  "novelty": "New sharp form of the pinned bad-on-growth estimate. Upstream EthLib proves only the union bound BadOnGrowthBy.prEvent_bad_le (Pr[bad] <= sum of per-step eps) and its lazy-permutation instance prEvent_bad_lazy_le; no upstream theorem states a product survival bound, and the union bound does not imply it, since the product bound is strictly stronger whenever two steps have eps in (0,1). Deleting the upstream bound, the frontier remains: a potential/charge argument weights each good final state by the survival product over its remaining steps, proving the general product bound for every bad-on-growth implementation and instantiating it to the lazy permutation with the exact (F i + K i)/(|A| - i) step bounds, plus domination over the union bound as an exact classification. This tightens the security-bound frontier behind the one-block Keccak-256 collision/preimage advantages, not a restatement of a pinned function or a zero-endpoint classification.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.BadOnGrowth: BadOnGrowthBy, BadOnGrowthBy.prEvent_bad_le, BadOnGrowth.prEvent_bad_le",
+      "relationship": "Upstream defines bad-on-growth implementations and bounds the bad-event probability by the union-bound sum of per-step eps. This bundle proves the sharp product survival form Pr[bad] + prod (1 - min eps 1) <= 1, which no upstream theorem states and which strictly improves the sum form."
+    },
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation: badOnGrowthBy_lazyPermImpl, prEvent_bad_lazy_le, collisionAdvantage_le, preimageAdvantage_le",
+      "relationship": "Upstream instantiates the union bound for the lazy permutation and feeds it into the one-block Keccak-256 collision and preimage advantage bounds. Here the same step bounds (F i + K i)/(|A| - i) are carried through the product survival form instead, a strictly tighter frontier for the same advantages."
+    },
+    {
+      "reference": "Our credited PR #3955 keccak-programmed-permutation-conflict-exact-frontier (150 points) and credited PR #2618 keccak256-duplex-indiff-bound-exact-frontier (900 points)",
+      "relationship": "Different families: #3955 is the exact fresh-query conflict probability of the programmed-permutation overlay, #2618 the duplex indifferentiability bound function. This bundle is the product survival form of the bad-on-growth estimate, with no programmed cache and no duplex bound."
+    },
+    {
+      "reference": "Closed PRs #316 and #179 in MuncleUscles/keccak-proving (product/survival keyword hits)",
+      "relationship": "Unrelated closed work on verifier-round bounds and adaptive soundness across batches; neither states a bad-on-growth or product survival bound. Disclosed for completeness of the duplicate check."
+    }
+  ],
+  "research_direction": "EthLib bad-on-growth exact product survival bound strictly improving the union bound for lazy permutation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin 212d502f predates this contribution; BadOnGrowthBy and prEvent_bad_lazy_le are present at the pin.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing BadOnGrowthBy, lazyPermImpl and the union-bound estimate this bundle sharpens.",
+        "title": "EthLib Cryptography Proofs BadOnGrowth and OneCallPermutation (pinned Policy v7 stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-24 19:0x CST. (1) Credited keccak-proving slugs (423): bad-on-growth, badgrowth and survival all 0 hits. (2) Evidence index credited entries (793): BadOnGrowth, prEvent_bad, survival, bad-on-growth, product-survival all 0 hits. (3) GitHub search in MuncleUscles/keccak-proving: BadOnGrowth 0, prEvent_bad_le 0, bad-on-growth 0, slug 0 PRs; product-survival keyword hits only unrelated closed #316/#179, disclosed in prior_art. Nearest families avoided: programmed-permutation conflict (our credited #3955), duplex bound (our credited #2618), zero-advantage endpoint (closed #3820)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-bad-on-growth-product-survival-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-bad-on-growth-product-survival-frontier-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the sharp product survival form of the pinned EthLib bad-on-growth bound for the lazy permutation with (F i + K i)/(|A| - i) step bounds, and domination over the upstream union bound, anchored directly to lazyPermImpl and PermCache; the general bad-on-growth product bound and strictness lemma are proved in the bundle. Local lean --trust=0 verified in assembled verifier form, axioms propext/Classical.choice/Quot.sound, source zero import lines, namespace Contribution explicitly closed, triviality probe 0/2, estimated statement 3775B."
+  },
+  "limitations": "Product survival bound for bad-on-growth implementations and its lazy-permutation instance with the pinned step bounds; no new collision or preimage advantage value is claimed, and the exact bad-event probability itself is not classified."
+}

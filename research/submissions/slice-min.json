@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The six optimal coordinate orders for the final Keccak GKR input opening",
+  "claim": "Take the transposed Keccak weights, write their segment-scaled blocks to the prover slots from offset zero and contract with the slot weights and 64 arbitrary slices. This is the verifier scalar before mu(low) in leanVM d3228718. At any fixed positive segment count, just two unit queries per lane suffice for the lower bound. Any larger query family has the same optimum. For every finite field and every permutation of the six slice coordinates, SliceOrder.result proves a necessary and sufficient product budget in a read-once model. Each step gets its fresh t via a bank of products t times encoded state entries. Fixed-t transitions and fixed-query readouts preserve equality of state differences. Start from the 40 rho and successor offsets. Scan the order backwards. For stride d = 2^i, charge the size of the current set minus one per complete d-cycle inside it, then add all predecessors modulo 64. The total ranges from 280 to 319. Exactly the six orders ending in 2,1,0 achieve 280. Exactly the 120 orders ending in 5 cost 319. Bit zero is least significant.",
+  "novelty": "My #2710 constructs the 280-product pass in one order. Here even an arbitrary state representation that only answers the scalar query has to pay the full cost for its order. Apply #241 to transfer every prover slot write to the opening identity in #2710. With segment zero selected, a unit lane and two choices of slot isolate the corresponding rotation and its successor. Zero and one continuations propagate these observations backwards. Equal stage encodings force equal observed edge differences. Delete one edge per complete cycle. On inputs supported on the remaining addresses those differences distinguish every input, so counting field tuples proves the lower bound. Conversely the missing product on a cycle is the negative sum of the others. Lean verifies the recurrence for all orders via a subset table. In #1184 both operands are equality kernels and coordinate pairs arrive together. Here one operand is unrestricted slice data and there is no prescribed intermediate output.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2710",
+      "relationship": "Apply my earlier full scalar equality, correlation identities and EthLib rotation pin. Replace the single concrete pass by a sharp budget theorem for all read-once orders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+      "relationship": "Apply the checked slot_weights contraction to every slice z. Its block writes connect the output of the prover to the verifier scalar at arbitrary positive segment counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1184",
+      "relationship": "Closest order lower bound. Its two structured operands have paired challenges in characteristic two. Count arbitrary slice data through individual coordinate products and scalar queries here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Reuse the transposed weight definition and 40 shifts via #2710. The input opening receives a free 64-vector instead of a second equality kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/695",
+      "relationship": "Use OpenFold.row and the segment coefficient identity through #2710, with the slot offset fixed to zero."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/709",
+      "relationship": "The 94-product construction combines two equality kernels. It cannot substitute an arbitrary announced vector for one of the two kernels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2955",
+      "relationship": "My earlier sparse slot sumcheck result optimizes messages before the final weighted row. Here the query is the scalar contraction after that stage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3050",
+      "relationship": "My prior two-stage argument concerns beta in the next-layer weights. This proof handles six coordinates with arbitrary continuation order and cyclic dependencies."
+    }
+  ],
+  "research_direction": "I-D. Minimize products with the six equality coordinates when contracting arbitrary slices at the Keccak GKR verifier input opening.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2710",
+        "title": "feat(keccak): fuse the final GKR input opening in 380 products for two segments",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Apply my earlier full scalar equality, correlation identities and EthLib rotation pin. Replace the single concrete pass by a sharp budget theorem for all read-once orders.",
+        "priority_evidence": "Merged 2026-12-20T19:19:23Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+        "title": "leanVM's Keccak GKR opening slot_weights: each segment's 1600-bit block lands at its slots, and the verifier's row contracts the slot kernel against it",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "Apply the checked slot_weights contraction to every slice z. Its block writes connect the output of the prover to the verifier scalar at arbitrary positive segment counts.",
+        "priority_evidence": "Merged 2026-12-07T20:52:30Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L184-L299",
+        "title": "leanVM verifier weights and slot accumulation",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use the outer product, linear transpose and segment-scaled row in the definition of the target scalar.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L44-L57",
+        "title": "leanVM prover slot writes",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use the segment loop and contiguous writes into the slot table. Apply the unit queries to entries of that table.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Read #241, #2710 and its dependencies, #709 and #1184 alongside the prover and verifier loops. Compared the Keccak verifier routines, open submissions, accepted index and bricks. Extended my earlier explicit upper bound by studying which state differences a scalar query can observe."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slice-min.json",
+    "reproduce": "Run pnp check research/submissions/slice-min.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2710-a0a918c52c17-13a597055dcf",
+      "use": "Apply SliceOpening.result to the full pinned verifier contraction. Use its reusable correlation expansion with arbitrary slice data to recover each required output shift by lane and slot choices.",
+      "importance": "Anchors the optimum to the actual Keccak verifier scalar, so a candidate may choose any state encoding without being told to emit a list of correlations."
+    },
+    {
+      "id": "pr-241-627b137748c8-928d42cc82bb",
+      "use": "Apply the slot_weights identity to the transposed 1600-bit weights and contract the resulting written slots with arbitrary announced slices.",
+      "importance": "Connects concrete segment block writes on the prover side to the fused scalar on the verifier side. The product bound covers the full slot layout."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, linked the slot layout to the verifier and proved scalar isolation, continuation reachability, the finite-field injection and matching schedule. Constructed and verified the subset table, classified the extrema and independently enumerated all 720 permutations."
+  },
+  "limitations": "Only products with fresh slice coordinates in this model are counted. State size, encoding, decoding, processing the other weights and final readout are free. The initial state depends only on the slices. Readout gets the final state and independent weight queries. The query family must include the 50 stated tests. They use unit vectors obtainable at Boolean equality points with beta zero. No assertion about actual transcript sampling is needed. Earlier access to weights, rereading coordinates or nonlinear readout may change the cost. No bound on total verifier work, latency or the cost of proving the permutation is claimed."
+}

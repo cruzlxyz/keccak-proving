@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Binary polynomial RMFE width: a 4^(s+1)/s^2 intercept at every slope (2s+1)/(s+1)",
+  "claim": "For all natural k and d, take additive maps E from k bits to polynomials over GF(2) and R back to k bits. Suppose every E(u) has degree below d, meaning its coefficients vanish at all indices j >= d. For any k Keccak states let b_j be the vector of bits at column j in a common row y and bit position z. Write 1 for the all-ones vector and take column indices modulo 5. The following two conditions are equivalent. (1) For every batch, column x, row y, bit z and state i, the EthLib chi output bit at (x,y,z) of state i is component i of b_x + R(E(1 + b_(x+1)) * E(b_(x+2))). (2) For every pair of k-bit vectors u,v, R(E(u) * E(v)) = u * v componentwise. Here polynomial multiplication uses the full unreduced product. If the componentwise recovery law holds, then for every natural s, s^2 (2s+1) k <= s^2 (s+1) d + 4^(s+1).",
+  "novelty": "At the same slopes, the intercept drops from order 4^s/s in the projective-place bound to 4^(s+1)/s^2, an asymptotic saving of a factor of order s. The proof counts active readers simultaneously at the least width that could violate a fixed slope. Work on polynomial subspaces where rank-one product readers separate nonzero inputs by their squares. Dividing out a common factor preserves separation without selecting new coordinates. Minimality forces every active reader onto a divisor of weight 2f-1 with dimension loss f <= s. For each small factor a maximal tight multiple covers every reader sharing that factor. With no small factor the divisor is irreducible, and the residue field admits at most three active readers on the projected space. Intersect the resulting test kernels to bound the entire dimension at a first violation. The identity s L_s = k + (s+1)L_(s-1), with L_s = (2s+1)k - (s+1)d, then closes induction across slopes. The intercepts 3, 9, 25, 56, 126 and 294 for s = 1 through 6 are private induction bounds, not part of the exported theorem. At s = 8 the bound requires d >= 61440 for k = 32768.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/submissions/asymptotic-binary-packing-rate.json",
+      "relationship": "Setting t = 2s and dividing its finite bound by two already gives the same slope family, with the weaker intercept (2s+1)C(2s). The improvement here is in the intercept, not the slopes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/submissions/projective-place-packing-bound.json",
+      "relationship": "Gives the same slopes by tracking odd projective places during shortening. The present proof counts simultaneous conditions at a minimal violation rather than accumulating charges during elimination."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/submissions/effective-packing-rate.json",
+      "relationship": "Proves matching order 4^s/s estimates for the earlier explicit intercept, not for the optimal width. The smaller intercept here comes from changing the width argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/artifacts/exact-binary-packing-64.json",
+      "relationship": "Uses tight divisors and inverse multipliers for a finite width theorem through 64 channels. I use those ideas and prove the needed field case directly by evaluating multipliers on a single vector. The slope induction requires neither its bounded-channel hypothesis nor its finite census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/submissions/sharp-five-to-three-packing-law.json",
+      "relationship": "The linked proof's cover_fives already uses a maximal tight divisor to cover all tight quintics in the (31,49) case. Here the simultaneous census groups readers by small factors at every slope and counts the remaining readers by irreducible degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/submissions/cubic-reader-packing-obstruction.json",
+      "relationship": "Introduces the polynomial kernel and rank loss argument. Here shortening acts on separating subspaces and the proof derives the kernel by minimizing a relation on the product window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/submissions/chi-span-nullity.json",
+      "relationship": "Varies two neighboring bits at one chi position to obtain all operand pairs. The equivalence here covers all positions with additive maps. The width improvement is separate from that input argument."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L159-L162",
+      "relationship": "Provides the bit equation for chi. The proof uses it to relate recovery from a single binary polynomial product to the actual output bit of each state."
+    }
+  ],
+  "research_direction": "Unrestricted input width bounds for binary polynomial reverse multiplication-friendly embeddings (RMFE) of Keccak chi products",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the reader-compression recurrence across consecutive slopes via simultaneous tight-divisor counting, with the forward bridge from extension-coefficient RMFEs (https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/artifacts/kp-extension-coeff-binary-poly-rmfe-frontier.json). Finite-channel precedents distinct from our uniform all-slope induction: mixed-place reader bound (https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/notes/mixed-place-reader-bound.md), tight-divisor width bound using divisor shortening and the gcd/lcm codimension inequality (https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/notes/tight-divisor-width-bound.md), exclude-37-width-59 (https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/artifacts/exclude-37-width-59.json), trinomial-unit-32-at-52 (https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/artifacts/trinomial-unit-32-at-52.json), rmfe32-no-width-51 (https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/artifacts/rmfe32-no-width-51.json), cubic-reader-capacity-eleven (https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/artifacts/cubic-reader-capacity-eleven.json), and keccak-poly-rmfe-k64-lower-107 (https://github.com/MuncleUscles/keccak-proving/blob/823b7245746a5db532ab037f22b613df0a625d1d/research/artifacts/keccak-poly-rmfe-k64-lower-107.json). Search limits: reviewed merged submissions at base 823b7245 and cached open PRs, which may omit unindexed notes or external literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/binary-rmfe-tight-reader-width-envelope.json",
+    "reproduce": "Run pnp check research/submissions/binary-rmfe-tight-reader-width-envelope.json --lean with the pinned track configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed the dimension count, formalized the width induction and connected the packing law to EthLib chi with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The model uses one shared additive encoder and an additive decoder over GF(2). It counts coefficients of each input, not the product. The slope interpretation requires s >= 1. At s = 0 the inequality is vacuous. The factor-of-s saving is asymptotic, not uniform. At s = 4 the exported intercept is 64 versus 63 in the earlier projective-place bound. This is a necessary width, not an optimal intercept, a matching construction or a runtime estimate. Exported floor(4^(s+1)/s^2) is weaker than or tied with the projective-place intercept I(s) for s in {1,2,3,4,5,6}, first beating I(s) at s=7 (1337 vs 1338) and giving d>=61440 vs 61403 at s=8, k=32768. Neither the 32-channel nor 64-channel optimum improves."
+}

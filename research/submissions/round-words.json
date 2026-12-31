@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three initial words and 59 per round for adaptive Keccak-256 verification without boundary states",
+  "claim": "For any field E of size q = 2130706433^5 with 2 nonzero, any injection of 1600 positions into the 11-bit cube and any numberings of E and E^24, one network works for all byte messages. Reduce three uniform 64-bit words modulo q for the digest and each new group of 59 modulo q^24 for a round. Reveal decoded coordinates one at a time. Both maps have full support and each width is minimal for full support in its own unit. With N padded blocks this uses 1416N+3 words. A budget W admits full support in this grouping iff the byte length is below 136 times floor((W-3)/1416), with saturating subtraction. The EthLib keccak256 digest admits probability one. For every wrong digest and N at most 28602, every legal adaptive strategy accepts with probability at most (65537/65536)(4512N+255)/q, strictly below 2^-128.",
+  "novelty": "Represent the legal polynomial and port responses by payoffs on exactly 576N+1 decoded draws. I prove equality of their uniform averages with the probability set of #3221, including early stops. A quotient injection bounds the weight of a whole round for every nonnegative payoff. Tensoring that inequality avoids assuming independent coordinates after reduction. The resulting concrete word counts and cumulative error apply through the original block limit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+      "relationship": "My signed sponge proof supplies the full network and ideal adaptive field game. I transport both directions to causal strategies on fixed-length tapes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Use the byte count and padding theorem to invert the support constraint for an arbitrary word budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Signed round identity and finite average, inherited through #3221."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Single draw polynomial bound inherited through #3221."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3412",
+      "relationship": "My compact alphabet game fixes block states before sharing randomness across blocks. Here the verifier never receives those states."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L12-L28",
+      "relationship": "Annex C sets the 24-round relation. I study an odd-characteristic interactive alternative."
+    }
+  ],
+  "research_direction": "I-D. Give the signed Keccak GKR verifier a fixed word budget with a proved error bound over KoalaBear^5.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+        "title": "feat(keccak): check the full sponge with scalar messages and no boundary states",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My signed sponge proof supplies the full network and ideal adaptive field game. I transport both directions to causal strategies on fixed-length tapes.",
+        "priority_evidence": "Credited head 506469ed15030c55b231129aa55fa2265907e058."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+        "title": "Exact pad10*1 frontier of pinned EthLib Keccak padding: fiber is length mod rate, support is first/last byte only, pad size is rate times blockCount (formal)",
+        "authors": [
+          "songyu776"
+        ],
+        "relationship": "Use the byte count and padding theorem to invert the support constraint for an arbitrary word budget.",
+        "priority_evidence": "Credited head 0448935fafc05a2db26b053dc6ac032e10574f02."
+      }
+    ],
+    "discovery_basis": "Checked the credited index, bricks, research PRs and pinned Annex C. Modulo sampling itself is standard."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/round-words.json",
+    "reproduce": "Run pnp check research/submissions/round-words.json --lean. Inspect exact_game, fiber, both, capacity, budget, transfer and RoundWords.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3221-506469ed1503-bf1aa11ef4ff",
+      "use": "Transport the adaptive signed sponge game from field averages to a verifier drawing a fixed number of raw words.",
+      "importance": "It supplies the shared network, perfect honest strategy and 4512N+255 ideal-field bound for all padded byte messages."
+    },
+    {
+      "id": "pr-2674-0448935fafc0-3c3184b95e58",
+      "use": "Use the exact byte interval and padded block count from Contribution.result in the inverse budget theorem.",
+      "importance": "The capacity criterion covers every raw byte length, including empty messages, exact multiples of 136 and the final shared padding byte."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved causal game correspondence, sampling and word bounds, the inverse capacity criterion and the end-to-end result."
+  },
+  "limitations": "Independent uniform raw words. Future decoded coordinates remain private. Minimality is per fixed full-support unit. No global bit optimum, Fiat-Shamir, binary RMFE, runtime or implementation equivalence claim."
+}

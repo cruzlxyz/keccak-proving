@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak-f quadratic affine-cover GKR: optimal fixed layout supporting arbitrary linear output weights (19 prover scalars/round for 1 state, 2k+19 for 2^k states)",
+  "claim": "For every finite characteristic-two field of size q >= 4 with decidable equality and every natural k, the theorem gives two public-coin verifiers for batches of 2^k EthLib keccakF computations. Each machine is fixed before the public states or prover choices. It draws k+11 scalars, then runs 24 rounds. In each round the prover sends two scalars before each of d scalar draws and s scalars before a fresh s-vector. The final field test is affine under bitwise XOR of the input and output batches. With d = k+7 and s = 5 this costs 2k+19 prover scalars per round, or 456 total for one state. Honest outputs have a strategy accepted with probability one. For any wrong batch and any adaptive strategy, acceptance is at most 1 - (1-1/q)^(k+35)(1-2/q)^(24(k+7)), at most (49k+371)/q. For k <= 64 it is below 2^-128 if q >= 2^140. At q = 2^128 and k <= 64, two fresh passes both accept with probability below 2^-232 even when the second strategy depends on the first tape. The second layout, d = k+8 and s = 3, has the same cost, perfect completeness and wrong-output bound 1 - (1-1/q)^(k+35)(1-2/q)^(24(k+8)). For either layout, every round and every linear output weight, a sum of 2^d address functions of the actual pre-chi bits gives the weighted round result. Each address is s products of linear forms plus an affine term, with bilinear polar and a full affine graph cover of at most q^s cells. Conversely, for any round, suppose 2^d functions on pre-chi field vectors have bilinear polars and full graph covers by at most q^s affine cells each. If their sum agrees on all actual states with the all-ones round contraction, each polar has rank at most 2s and their sum has rank 1280 times 2^k. Hence 2^d s >= 640 times 2^k and 2d+s >= 2k+19, with equality exactly at those two layouts.",
+  "novelty": "The new result combines a grouped terminal test, a full adaptive game and a matching communication converse. A row compiler treats zero pivots separately and replaces the square by a linear term only on bits. The compiler places two products per row in 640 times 2^k distinct slots and fills unused slots with zeros. It places the affine remainder at one address. It folds the table with two coefficients per address bit, then receives the entire vector of left factors before drawing independent weights. Composition of the resulting linear form with the EthLib support map implements the transpose. A bounded continuation carries the rejection estimate through the output opening, all rounds, the input check and adaptive repetition. For the converse, the largest graph cell has small codimension. The polar vanishes on its direction, which bounds its rank. Boolean agreement suffices to determine all polar columns and the row-constant kernel.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f1554f25a2bbee6f00bb45332663cd98bac600a5/research/submissions/keccak-unpacked-gkr-exact-adaptive-rounds.json",
+      "relationship": "Lord-Bogdanoff established exact adaptive soundness for the unpacked eleven-fold, single-opening protocol. This is the 23-scalar comparator, not a proof dependency. Here five simultaneous openings follow seven folds for one state. No tight error claim is made."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1445bbc5c88470ccd2b5d884f3f0679975a70abc/research/submissions/keccak-batch-tail.json",
+      "relationship": "The merged tail evaluation pools squares for full-support weights. I also credit Albert Castellana for the known two-products-plus-square weighted chi row mathematics. The factorization is not a novelty claim. This verifier handles zero weights and folds only after Boolean specialization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/53f7bfbc734b1043572e5148729a0f3b22f9b2e3/research/submissions/position-relay.json",
+      "relationship": "The position relay treats a single terminal product on a packed layer. The converse here combines arbitrary quadratic addresses with a rank bound for affine covers across all instances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/63940f3977a2ccc6de24fc19067b8c83557a726e/research/submissions/keccak-chi-row-weighted-sum-two-products.json",
+      "relationship": "Albert Castellana's submission was closed without merging for overlap with keccak-batch-tail. His cross-row polar-rank argument already gives the 640-product lower bound for the all-ones chi sum on one state, even when additive maps mix rows and squarings are free. Here the construction also handles zero weights, the adaptive verifier checks all 24 rounds, and full-field affine covers yield the communication optimum 2d+s = 2k+19 rather than a product count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/27411b04c88c3b34d700be141345d95191a6e2a5/research/submissions/column-gkr.json",
+      "relationship": "The merged column-gkr verifier checks the full EthLib keccak256 sponge in three signed stages over KoalaBear^5, an odd-characteristic field, at 118 prover scalars per round. Here the 5-port and 3-port layouts check 2^k Keccak-f permutations over characteristic two at 2k+19 scalars per round, not the sponge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bd46b413095ea70133d6eca6fdbe8e60fdd1df06/research/submissions/linear-relay.json",
+      "relationship": "The merged linear-relay converse shows that the three fixed signed terminals need 12N linear measurements for N independent copies. Here the converse varies both the address width d and the terminal width s. It minimizes 2d+s over quadratic addresses with full-field affine covers, not just the measurements at fixed terminals."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "The pinned bit equations for lambda, chi and iota connect the table and its transpose to the lane implementation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "The run composition and keccakF identity identify the reverse induction with the actual permutation."
+    }
+  ],
+  "research_direction": "Prover communication in public-coin sumcheck reductions for the full EthLib Keccak-f permutation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original grouped address protocol and communication lower bound with independent Lean proofs on the pinned libraries. The known row mathematics and protocol comparisons are credited separately. The comparison is limited to the inspected track records and pinned library, not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-five-port-quadratic-gkr-optimal-communication.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-five-port-quadratic-gkr-optimal-communication.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the grouped verifier, formalized the adaptive bounds and proved the affine-cover communication optimum with AI assistance."
+  },
+  "limitations": "The cost counts prover field elements only, with two coefficients per address bit and s terminal values. Each cell must lie in the graph over field inputs, not only binary inputs. This does not bound unrestricted interaction, AND circuits, verifier work or wall-clock time. The protocol uses public states and fresh independent uniform challenges. It is not a sponge, commitment, Fiat-Shamir or Rust implementation result."
+}

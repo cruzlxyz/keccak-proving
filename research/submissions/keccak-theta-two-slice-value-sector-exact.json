@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-slice-value sector frontier of EthLib Keccak theta: preserved iff pattern difference constant or zero column parity (formal)",
+  "claim": "For slice patterns P and Q, theta of pinned EthLib KeccakBits preserves the two-slice-value sector for every state whose 64 slices each equal P or Q if and only if the pattern difference P xor Q is a constant pattern or has zero column parity in every column. Theta mixes slice z with the column parities of slices z and z-1, so the four combinations of consecutive slice choices give output patterns B, B xor E, B xor F and B xor E xor F; two of them coinciding forces E = 0 (constant difference), F = 0 (zero column parity), or E = F, and E = F forces zero column parity because the resulting five column-parity equations over Z/5 have only the zero solution. Conversely a constant difference kills E and makes F constant, and zero column parity kills F, so in both cases only two output slice patterns occur.",
+  "novelty": "Frontier connection: theta is the diffusion step of every Keccak-f[1600] round and the only step mixing consecutive slices, through column parities of slices z and z-1. A two-slice-value state is a compressed state description with only two distinct 25-bit slice patterns across all 64 slices. This gives the exact boundary of that compression under theta: preservation for all such states holds exactly when the pattern difference is constant or column-parity-free, so the surviving compressed descriptions are exactly the constant-difference pairs and the zero-column-parity pairs. Prior credited work classifies two-lane-value sectors under theta (constant lane difference) and two-sheet-value sectors under theta; neither classifies slice patterns, whose condition is governed by column parity of the pattern difference and the Z/5 parity equation system.",
+  "prior_art": [
+    {
+      "reference": "credited PR #4565 exact two-lane-value sector frontier of EthLib Keccak theta (preserved iff lane difference constant) and credited theta two-sheet-value sector #4585; in-judging iota/rho two-lane-value sectors #4602/#4613",
+      "relationship": "Lane values (25 lanes taking two 64-bit values) and sheet values, governed by lane difference constancy and round-constant/rotation conditions. This candidate is slice patterns (64 slices taking two 25-bit patterns) under theta: the exact condition is constant pattern difference or zero column parity of the difference, proved by the four-combination pigeonhole over consecutive slice choices rather than a lane-value argument."
+    },
+    {
+      "reference": "open PR #2586 exact depth-two AND frontier of the Keccak chi-theta-chi slice (25 second-layer gates) and closed chi-theta-slice AND frontier submissions",
+      "relationship": "AND-gate counts for chi-theta-chi on one slice. This candidate does not count gates; it classifies, for each pair of slice patterns, exactly when theta preserves the two-slice-value sector."
+    },
+    {
+      "reference": "submission keccak-slice-period-sector-and-exact-frontier and keccak-two-slice-integral-frontier in novelty_index",
+      "relationship": "Slice-period sectors and integral properties over two slices. A two-slice-value state need not have slice period or integral structure, and the classification here is over pairs of slice patterns and column parity of their difference, not over periods or integrals."
+    },
+    {
+      "reference": "open PR #4498 OR-separable sector census (dual rectangle iff, chi preserves, theta/pi/rho/lambda/iota expel)",
+      "relationship": "Separable/rectangle state shapes expelled or preserved as shapes. A two-slice-value state need not be separable, and the classification here is over pattern pairs, not state shapes."
+    }
+  ],
+  "research_direction": "Keccak theta slice mixing: exact two-slice-value sector preservation frontier on pinned EthLib KeccakBits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib KeccakBits theta/column: theta output slice z is the slice-z pattern xored with column parities of slices z and z-1. Writing each slice as P xor (e_z and D) with D = P xor Q, the output slice is B xor (e_z and E) xor (e_{z-1} and F) where E = D xor shifted column parity of D and F = shifted column parity of D. A witness state with slice choices 0,0,1,1,0 realizes all four (e_z, e_{z-1}) combinations at z = 1,2,3,4, so preservation forces two of B, B xor E, B xor F, B xor E xor F to coincide. E = 0 makes D constant (column parity of a y-independent pattern is its row bit, and the shift cycles all five columns), F = 0 is zero column parity, and E = F gives column parities c_x = c_{x-1} xor c_{x+1} on Z/5, whose only solution is zero. Dedup 2026-12-27: novelty_index (refreshed 2026-12-26 15:15 CST, about 10h old, docs 8273) compound 0 for thetaTwoSliceValueSector and for two-slice-value/slice-pattern queries; GitHub PR title search in MuncleUscles/keccak-proving: 'two-slice value' 0, 'slice-value sector' 0, 'slice pattern theta sector' 0, 'two-slice theta' only open #2586 chi-theta-chi slice AND frontier (diffed below); credited slugs checked in scoreboard (theta two-lane #4565, theta two-sheet #4585, chi row #2035) with no slice-pattern sector."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-two-slice-value-sector-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-theta-two-slice-value-sector-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x180016a26a881e18dD2596750D6C788690e901CB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Single exact iff classification of when theta of pinned EthLib KeccakBits preserves a two-slice-value sector, via the four-combination pigeonhole on consecutive slice choices and the Z/5 column-parity equation system; trivial ratio 0."
+  },
+  "limitations": "Classifies preservation of a two-slice-value sector by theta only; does not classify rho/pi/chi/iota or full-round preservation, three-or-more slice patterns, or two-lane/two-sheet value sectors."
+}

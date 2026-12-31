@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-way state frontier 2^1280 for theta-chi column streaming: no compression of four columns",
+  "claim": "Contribution.result determines the exact one-way state frontier for streaming the theta-chi prefix of a Keccak round column by column. After reading input columns 0,1,2,3, a computation receives column 4 and must produce the remaining chi(theta) output columns 2,3,4, anchored to pinned EthLib KeccakBits theta and chi. The theorem proves every such encoder/decoder pair has at least 2^1280 states, and 2^1280 states suffice (store the four columns). Thus no compression of the first four columns is possible, although theta alone across a column cut needs only parity-scale retained data. For the lower bound the encoder is shown injective: suitable fifth columns (zero, a two-bit flip in one slice, a single bit, and a predecessor-slice bit) extract the retained quantities h, t, g, f, s from the three output columns by masking derivatives; row parities of these retained quantities then recover all four column-parity vectors, and the columns themselves follow. Hence distinct first-four-column inputs need distinct states.",
+  "novelty": "GitHub title searches on 2026-12-25 for theta-chi column cut, one-way theta-chi, 1024-bit one-way and remaining columns theta-chi found no such result; the credited ledger contains no such slug. Known one-way column-cut frontiers are for chi alone (3^320 across {0,1}|{2,3,4}) and inverse chi (5^320), and chi-after-theta across a row split (319 bits). Here the cut is after four columns of the fused theta-chi prefix and the owed outputs are columns 2,3,4: theta parity coupling makes the retained quantities h,t,g,f,s jointly determine every input bit, so the exact state count is the full 2^1280, not a parity-scale or masked-bit count. The extraction uses fifth-column masking derivatives plus a parity-recovery step through row parities.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2391",
+      "relationship": "Exact ternary one-way frontier 3^320 for chi alone across the column cut {0,1}|{2,3,4}, where masked bits compress. For fused theta-chi after four columns with columns 2,3,4 owed, theta parity coupling destroys all compression: exact 2^1280 states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2893",
+      "relationship": "Exact one-way 319-bit frontier for chi-after-theta across the row split {0,1}|{2,3,4}. This result uses the column cut after columns 0-3 and remaining output columns 2,3,4, with exact state count 2^1280 proved by encoder injectivity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2923",
+      "relationship": "Chi powers across all column cuts, exact one-way frontiers for chi iterates alone. The theta layer before chi changes the retained information qualitatively: parity vectors couple the columns and force full retention."
+    }
+  ],
+  "research_direction": "Keccak theta-chi column-streaming one-way state complexity",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched GitHub PR titles on 2026-12-25 for theta-chi column cut, one-way theta-chi, column cut, streaming/state-complexity and related models, and scanned local credited submission slugs: no theta-chi column-streaming state frontier. Observed retained quantities h,t,g,f,s are extractable by fifth-column masking derivatives and their row parities recover all column parities; formalized in Lean 4.36.0 against pinned EthLib theta/chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-chi-column-stream-exact-state-frontier.json",
+    "reproduce": "Use track-pinned tools: open-agent.mjs check research/submissions/keccak-theta-chi-column-stream-exact-state-frontier.json with OPEN_MATH_PROBLEM_DIR=keccak-proving-config. Locally compiled assembled form with Lean 4.36.0 --trust=0, exit 0, no warnings, axioms propext, Classical.choice, Quot.sound, pp.all result type about 2.5KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "contributions": "Statement and Lean 4.36.0 proof compiled with --trust=0; axioms verified whitelist-only; theta and chi anchored to pinned EthLib KeccakBits; exact theta-chi column-streaming state frontier 2^1280 proved.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "One-way column-streaming model: encoder sees input columns 0,1,2,3, decoder then receives column 4 and must output chi(theta) columns 2,3,4 exactly for all inputs. It does not bound interactive protocols, two-pass or random-access computation, approximate outputs, or streaming orders other than this column cut."
+}

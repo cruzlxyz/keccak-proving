@@ -1,0 +1,48 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: limitation census of merged keccak-proving records, anti-duplication search across MuncleUscles/keccak-proving (open and merged), exhaustive Python census of all 64 affine gating forms at all 5 chi positions against the brute-force one-gate function set, Lean formalization compiled with --trust=0 on GitHub Actions, and this record. The one-gate/two-gate formulation and cubic-coefficient extraction pattern follow the merged triple-input-sum record #2643, whose wider-affine limitation this closes; the complete 64-form classification, the support locus {i+1,i+2} for the one-gate collapse, and the eight explicit one-gate forms are new here.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "Exact AND frontier for every affine-gated Keccak chi output, closing the limitation recorded in merged keccak-proving PR #2643 verbatim: 'Gating by wider affine input forms, joint readout of several gated outputs, and cross-row products are not priced here.' For one chi row over GF(2), chi(x)_i = x_i + (1 + x_{i+1}) x_{i+2}, and every affine gating form L_p(x) = (sum_j p.1 j * x_j) + p.2 (all 64 forms), Contribution.result proves the complete classification of the total AND-gate cost (affine/XOR free, counted from the raw row input) of chi(x)_i * L_p(x), for every position i: the gated output is zero iff p = 0; it costs at most one AND gate (affine plus a product of two affine forms) iff the gating support is contained in {i+1, i+2}, i.e. L_p is one of 0, 1, x_{i+1}, x_{i+2}, 1 + x_{i+1}, 1 + x_{i+2}, x_{i+1} + x_{i+2}, 1 + x_{i+1} + x_{i+2}, so the seven nonzero such forms cost exactly one gate and no other affine form collapses; and it always costs at most two gates (chi correction term first, gating product second), with exactly two gates iff the support is not contained in {i+1, i+2}, covering the remaining 56 forms. The lower bound is exact cubic ANF coefficient extraction: for j outside {i+1, i+2} the coefficient of x_{i+1} x_{i+2} x_j in the gated output equals the gating coefficient p.1 j, while every one-gate function has vanishing cubic coefficients. This prices every wider affine input form left unpriced by #2643, including all single-input, input-pair-sum and triple-input-sum gates as special cases of one support criterion. The statement is baseline-only (let-bound Aff/One/Two/hh predicates, no candidate-defined names) and anchored to the pinned EthLib Keccak chi by its first-row lane equation. Canonical statement size replica-measured at about 27999 bytes of 32768.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-chi-affine-gated-output-and-frontier.json",
+    "kind": "formal",
+    "reproduce": "Lean: pnp check research/submissions/keccak-chi-affine-gated-output-and-frontier.json at pin da044c0f and compile the artifact source with its imports prepended against EthLib / Lean 4.36.0 with --trust=0 (GitHub Actions inescz-cyber/ethpq-compile-check run 50712894770, candidate slot wave2-keccak-monomial, axioms [propext, Classical.choice, Quot.sound], canonical statement bytes replica-measured about 27999/32768). Witness witness.py exit 0: brute-force one-gate function set (9984 functions) classifies all 5*64 gated outputs as 5 zero, 35 exactly-one-gate, 280 exactly-two-gate, and the cubic coefficient equals the gating mask bit outside {i+1,i+2} in every case."
+  },
+  "kind": "lemma",
+  "limitations": "Scope is one chi row, one gated output at a time, total AND gates from the raw row input with affine/XOR free, gating by an affine form of the same row. Joint readout of several gated outputs, cross-row products, gating by non-affine forms, and theta/rho/pi/iota composition are not claimed. Hosted six-checker preflight still has to pass after the PR opens.",
+  "novelty": "Search-first 2026-12-21, MuncleUscles/keccak-proving live: exact slug files absent on the research branch (404); 'chi affine product AND' 0 results; 'wider affine' 2 results (merged #2643 triple-input-sum products, whose limitations field verbatim leaves wider affine input forms unpriced, and #2541 one-mux frontier, a different gate model); 'affine gated chi' nearest neighbours are #2643 (triple-input-sum gate only, exactly two gates at every offset), merged #2786 (distance-two input pair product, nonlinear gate), closed-unmerged #2663 (adjacent input pair product) and #2808 (adjacent triple input product), and open #2883 (chi output times theta column parity, a cross-row form), #2992/#2993/#2994 (joint GF(32) Frobenius row, correct-state row, row decimation). None prices gating by an arbitrary affine form of the same row. Here all 64 affine forms at every position are classified by one sharp support criterion: collapse to one gate iff support inside {i+1, i+2} (7 nonzero forms), exactly two gates for the other 56, with the cubic coefficient of x_{i+1} x_{i+2} x_j equal to the gating coefficient at j as the exact obstruction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2643",
+      "relationship": "Merged exact AND frontier for chi output gated by a triple input sum (exactly two gates at every offset); its limitations field verbatim leaves wider affine input forms unpriced. This result prices every affine gating form and finds the one-gate collapse locus support inside {i+1,i+2}."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2786",
+      "relationship": "Merged exact AND frontier for chi output times a distance-two input pair product. Different gate: nonlinear product of two inputs, not an affine form; no all-affine classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2883",
+      "relationship": "Open exact AND frontier for chi output times a theta column parity. Different scope: cross-row parity form, one form per column offset, not the 64 same-row affine forms."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream EthLib Keccak chi declaration used as the anchor conjunct."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Limitation-closure sweep of merged keccak-proving records: #2643's limitations sentence on wider affine input forms was the closable gap. Exhaustive Python census over all 64 affine forms and 5 positions against the brute-force one-gate set found the support locus {i+1,i+2} and the 5/35/280 split before formalizing; live search returned no all-affine gating record. Proof compiled --trust=0 on GitHub Actions before submission.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Keccak chi AND complexity: all affine gating forms, one-gate collapse locus",
+  "schema_version": 3,
+  "title": "Exact AND frontier for every affine-gated Keccak chi output: one gate iff gating support inside {i+1,i+2}, else exactly two (formal)"
+}

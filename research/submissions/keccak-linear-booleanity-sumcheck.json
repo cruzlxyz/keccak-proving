@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact linear-plus-Booleanity arithmetization frontier for Keccak-f[1600] (chi, XOR3, XOR5) and single-opening degree-3 batched sumcheck over EthLib",
+  "claim": "KeccakLinearBooleanitySumcheck.result (self_defs = 0) establishes four coupled results anchored to native EthLib.Cryptography.Hash.Keccak.keccakF: (1) Complete sharp linear-plus-Booleanity frontier for Keccak chi(x0, x1, x2) = x0 XOR (!x1 AND x2) across every field F of arbitrary characteristic c = ringChar F: impossible for all (k, r) when c = 2; impossible at k = 1 auxiliary bit for all r over every field; achievable at (k = 2, r = 2) when c = 3 while (k = 2, r = 1) is impossible over every 3-element field (GF(3)); in characteristic c = 5, k = 2 is unconditionally impossible for every r (characteristic-5 anomaly) while (k = 3, r = 2) succeeds; and for every field with c not in {2, 3, 5}, a single linear equation with two Boolean auxiliary bits (k = 2, r = 1) certifies chi. (2) Complete sharp linear-plus-Booleanity frontier for Keccak theta parities XOR3 and XOR5 across all fields: for XOR3, k = 0 is impossible whenever c != 2, k = 1 is impossible when c = 3, and (k = 1, r = 1) succeeds whenever c not in {2, 3}; for XOR5, k = 1 is impossible whenever c != 2, k = 2 is impossible when c = 5 (matching the characteristic-5 anomaly), and (k = 2, r = 1) succeeds whenever c not in {2, 3, 5}. (3) Explicit zero-cross-multiplication 24-round EthLib.keccakF linear-plus-Booleanity system: fixed sparse matrix row : {0,1}^17 -> Fin 8 -> {0,1}^18 x Z with entries in [-4, 2], constant vector c0 in [-3, 0], transparent input/output selector io : {0,1}^17 -> Option (Bool x Fin 1600), canonical witness canon, and injection active : Fin 216640 -> {0,1}^18 such that over every finite field F with ringChar F not in {2, 3, 5, 7} (including KoalaBear^5), canon(s) is Boolean and satisfies all 2^17 linear equations for (s, keccakF s), while any Boolean witness w satisfying the 2^17 equations for (s, s') forces s' = keccakF s and uniquely determines all 216,640 active wires. (4) Single-opening 18-round degree-3 batched sumcheck with zero witness-witness cross-multiplications: batching Booleanity and sparse linearity into eq(tau, r)*w_mle(r)*(1 - w_mle(r)) + gamma*V(sigma, r)*w_mle(r) - 2^-18*gamma*rhs_mle(sigma) = tsum(r, p(r)) requires 3 field elements per round (54 round scalars plus 1 single MLE opening w_mle(r) = 55 total scalars), passes honestly for all challenges (sigma, tau, gamma, r), and proves unconditional causal adaptive soundness count*|F| <= 73*|F|^54 (error <= 73/|F|) for arbitrary (even non-Boolean) prover witnesses w whenever s' != keccakF s, yielding > 148-bit soundness over KoalaBear^5 (73 * 2^148 < 2130706433^5).",
+  "novelty": "Classifies the exact minimum number of Boolean auxiliary bits k and linear equations r needed to certify each nonlinear/parity Keccak-f[1600] primitive (chi, XOR3, XOR5) purely by linear equations plus Booleanity across all field characteristics, uncovering the characteristic-5 anomaly where k = 2 fails for both chi and XOR5 regardless of the number of equations (proved via complete affine-hull/rank-1/rank-2 case analysis over F5) and the characteristic-3 equation gap for chi ((k = 2, r = 1) fails over GF(3) while (k = 2, r = 2) succeeds). Compiles all 24 rounds of native EthLib.Cryptography.Hash.Keccak.keccakF into a single 8-sparse linear-plus-Booleanity system (216,640 active wires, 87,680 active rows, coefficients in [-4, 2]) with zero witness-witness multiplication gates, enabling a single-opening 18-round degree-3 batched sumcheck (54 round scalars + 1 MLE opening) whose adaptive soundness bound 73/|F| holds unconditionally even against non-Boolean witness tables w without separate Booleanity subprotocols.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5073",
+      "relationship": "Establishes a sharp degree-8 weighted zerocheck of 24 EthLib Keccak-f rounds directly from raw round-boundary Boolean bits (16 single-bit reads or 5 affine reads, 8*n + 5 = 133 scalars at n = 16, assuming fixed Boolean round-boundary traces). Here we trade auxiliary Boolean witness wires for pure linear-plus-Booleanity constraints with zero cross-multiplications, dropping sumcheck degree from 8 to 3, terminal openings from 5-16 to 1 single MLE opening, total communication to 55 scalars (54 + 1), and enforcing Booleanity inside the same batched sumcheck against arbitrary non-Boolean witnesses w, alongside the exact characteristic-dependent (k, r) frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5064",
+      "relationship": "Uses split-carry lookup tables (30-entry table, 4,608 reads) for quadratic Keccak-f[1600] sumcheck. Our linear-plus-Booleanity encoding eliminates lookup tables and cross-multiplications entirely using only 8-sparse linear rows with coefficients in [-4, 2] and one degree-3 single-opening batched sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+      "relationship": "Establishes a degree-17 weighted zerocheck on raw bits with 34 single-bit reads. We eliminate high-degree multivariate gates altogether in favor of degree-3 single-opening batched sumcheck over sparse linear + Booleanity constraints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+      "relationship": "Establishes a degree-23 unweighted sumcheck on raw trace bits with 3 affine reads. Our batched linear-plus-Booleanity sumcheck achieves degree 3 and 1 terminal opening with 73/|F| adaptive soundness over arbitrary fields of char not in {2, 3, 5, 7}."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "Proves eq-free degree-3/4 sumchecks on separate chi and theta layers over KoalaBear^5 using cross-layer witness products. Here all 24 rounds (theta, rho, pi, chi, iota) are compiled into one sparse linear system plus Booleanity checked by a single degree-3 single-opening sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5033",
+      "relationship": "Establishes the packed (c, d) Pareto frontier for 24-round EthLib.keccakF Gruen sumchecks using packed auxiliary columns and multi-column openings. Our approach commits one Boolean wire table with zero cross-multiplications and a single terminal MLE opening."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3745",
+      "relationship": "Proves 26,880-bit two-quadratic-rounds-per-checkpoint witness size and sharp one-hint row limit for EthLib keccakF using quadratic gates. Our theorem studies the strictly weaker pure linear-plus-Booleanity gate model (zero cross-multiplications) and pins down its exact characteristic-dependent frontier for chi, XOR3, and XOR5."
+    }
+  ],
+  "research_direction": "Linear-plus-Booleanity arithmetization frontiers and zero-cross-multiplication single-opening sumchecks for full 24-round EthLib Keccak-f[1600]",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Checked open and merged PRs on MuncleUscles/keccak-proving (including #5073, #5064, #5054, #5033, #5022, #4989, #3745, #2151) and ethpq.org/bricks.json; found no prior characterization of the linear-plus-Booleanity (k, r) frontier across field characteristics (including the characteristic-5 anomaly for chi and XOR5) and no prior zero-cross-multiplication single-opening degree-3 batched sumcheck for all 24 native EthLib.keccakF rounds.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5073",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Sharp degree-8 weighted zerocheck of all 24 EthLib Keccak-f rounds from raw bits: degree-7 impossibility, 16-bit and 5-read compression",
+        "relationship": "Prior raw-bit degree-8 zerocheck over EthLib.keccakF; contrasts directly with the linear-plus-Booleanity zero-cross-multiplication single-opening degree-3 regime studied here.",
+        "priority_evidence": "Prior credited PR merged to MuncleUscles/keccak-proving:research."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5064",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Keccak-f[1600] quadratic sumcheck: sharp split-carry lookup curve and 4,608 reads with a 30-entry table",
+        "relationship": "Lookup-based quadratic sumcheck baseline; our construction eliminates lookup tables via sparse linear-plus-Booleanity rows and a single MLE opening.",
+        "priority_evidence": "Prior credited PR merged to MuncleUscles/keccak-proving:research."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "title": "EthLib.Cryptography.Proofs.Hash.Keccak.{Linear, Rounds}",
+        "relationship": "Provides the pinned native Keccak-f[1600] definitions (State, lambda, chi, iotaWith, round, rounds, keccakF) and bit-level linearity lemmas reused directly.",
+        "priority_evidence": "Pinned upstream library in Policy v7."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-linear-booleanity-sumcheck.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-linear-booleanity-sumcheck.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Proved the complete characteristic-dependent linear-plus-Booleanity (k, r) frontier for Keccak chi, XOR3, and XOR5 (including the char-5 impossibility at k = 2 and GF(3) impossibility at (k = 2, r = 1)), constructed the 8-sparse 24-round EthLib.keccakF linear-plus-Booleanity system (216,640 active wires, 87,680 active rows, entries in [-4, 2]), and proved completeness and unconditional <= 73/|F| causal adaptive soundness for the single-opening 18-round degree-3 batched sumcheck in Lean 4.36.0 across all six independent kernels."
+  },
+  "limitations": "The 24-round EthLib.keccakF linear-plus-Booleanity system and single-opening batched sumcheck require ringChar F not in {2, 3, 5, 7} (satisfied by KoalaBear^5 and all larger primes) and use 216,640 active Boolean wires (padded to 2^18 = 262,144) and 87,680 active linear rows (padded to 2^17 = 131,072) per permutation call rather than raw round-boundary traces alone. The interactive sumcheck model assumes exact multilinear oracle access to w_mle(r), verifier evaluation of the fixed sparse matrix MLE V(sigma, r) and public I/O MLE rhs_mle(sigma), and independent uniform field challenges (sigma, tau, gamma, r); it does not model PCS commitment/opening cost, Fiat-Shamir transformation, prover wall-clock time, or multi-block pad10*1 sponge absorption. The (k = 2, r = 1) impossibility for chi in characteristic 3 is proved for 3-element fields (GF(3)) rather than proper extensions of GF(3)."
+}

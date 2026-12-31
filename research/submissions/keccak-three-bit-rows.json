@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three Boolean witnesses per row for a quadratic sumcheck of 24 EthLib Keccak chi layers",
+  "claim": "Fix 24 Boolean input and output state pairs. All satisfy EthLib chi iff three Boolean witnesses per row can make one unweighted quadratic sum zero. This uses 23,040 witness bits instead of 38,400 raw carry bits in #5064. For any ordering of the 7,680 rows and 512 fixed padding rows, the 13-round sumcheck over a field of size 2130706433^5 has perfect completeness. On incorrect layers every fixed witness and adaptive prover succeeds on at most a 2^-128 fraction of uniform tapes given exact terminal evaluation.",
+  "novelty": "Jointly choose eight possible labels and a single quadratic penalty on the ten row bits and three label bits. A binary encoding of carry patterns alone would leave a nonlinear decoder inside the check. Here the labels can differ for inputs with the same carry pattern. Integer separation and a no-wrap bound transfer to a field sum with an adaptive root count.",
+  "limitations": "Counts raw Boolean columns only. No optimality, lookup, runtime or total cost comparison. Requires fixed Boolean tables and exact terminal values. Checks chi layers independently, excluding round linkage, commitments, Fiat-Shamir and the sponge.",
+  "research_direction": "Quadratic sumcheck for Keccak chi with fewer Boolean witness columns",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "Uses the chi input and post-chi bits, proves an obstruction without advice and gives a cubic check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5064",
+      "relationship": "Quadratic sumcheck with five Boolean carries per row. Its six reachable patterns allow lookup compression. I compare raw bit columns only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5164",
+      "relationship": "My earlier result studies a different higher-degree check of raw round transitions. No penalty or proof reused."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared quadratic penalties, witness and lookup results. Discarded experiments encoding #5064 carries. Started from random labels on all inputs, varied them against a quadratic feasibility objective and solved for integer coefficients. My separate local moment lower bound motivated the question. No construction or proof reused."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-bit-rows.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakThreeBitRows.result with the listed pinned imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived the label and penalty construction and formalized the soundness and native transfer.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, numerical search, exact certification and Lean validation"
+    }
+  }
+}

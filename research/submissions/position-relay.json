@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A 23-scalar position check for arbitrary packed Keccak GKR weights",
+  "claim": "For a field of order q = 2^128 in characteristic two, take arbitrary public weights, folded pack coefficients summing to one, and sixteen EthLib states per pack. Starting at the actual 1600-position claim on their packed pre-chi values, eleven causal messages of two scalars each and one additional scalar give a single claim on the input states. For the correct value one strategy makes every challenge vector produce a true input claim. For any false value and any adaptive replies, at least (q-2)^11 (q-1) of the q^12 challenge vectors leave a false claim. On the unrestricted terminal interface c + a b = z the exact message alphabet has size q when every message admits an affine-closed set of triples.",
+  "novelty": "Place each weight inside the linear term and the left factor before folding. This keeps the Boolean sum and lowers the degree at every position, even after a transpose destroys the initial product form. Send the left factor once. Combine its consistency test with the remaining linear relation by a fresh scalar. Two inverse cyclic shifts with different coefficients give the new weight vector. Specialize the checked packed transpose to turn the test into a claim on actual round inputs. The lower bound uses diagonal triples. A cell with two such points must also contain a point outside the graph, so it cannot be an exact cell. No linearity of the encoder is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3299",
+      "relationship": "My earlier check factors the initial public weight and keeps three terminal openings. It requires product weights and authentic terminal values. This proof works for any weight table, changes which factors are folded and derives a new claim on pre-theta inputs using one terminal scalar."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3131",
+      "relationship": "Direct dependency. The earlier protocol sends two values after a cubic sumcheck and uses a quadratic beta fold. I apply its checked packed transpose at beta zero to the combined weight vector of the new affine test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Direct dependency. The zero-padding and cyclic shift identity gives the precise 1600-term starting claim. I prove equality there, without claiming equality between different off-cube extensions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "The checked packed transpose and position coordinates underpin the state representation. This proof combines the left and right shifted tests with different public weights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/659",
+      "relationship": "Computes the transmitted coefficients of the original cubic more cheaply. My quadratic check changes the wire format and the next weight vector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+      "relationship": "Two-field messages are standard for quadratic product sumcheck. This proof derives a quadratic for arbitrary weights in a previously cubic Keccak position check and carries the result through the actual linear map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3335",
+      "relationship": "My signed odd-field protocol also uses the running claim in a terminal check. The present native binary protocol uses the packed state, two different cyclic shifts and an affine-cell lower bound allowing nonlinear encoding."
+    }
+  ],
+  "research_direction": "I-D. Reduce the position sumcheck and transition into the next packed Keccak GKR layer of the pinned stable prover.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L109-L114",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "title": "Annex C, position claim and linear map",
+        "relationship": "Replace the position polynomial and terminal test while preserving a weighted input claim.",
+        "priority_evidence": "Pinned at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L154-L197",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "title": "Position prover",
+        "relationship": "Keep the initial 1600 terms, extend to 2048 positions, and bind weighted linear tables.",
+        "priority_evidence": "Pinned at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L155-L199",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "title": "Position verifier",
+        "relationship": "Derive one input claim under the transpose from the new terminal response and public weights.",
+        "priority_evidence": "Pinned at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/transcript.rs#L215-L266",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "title": "Sumcheck transcript",
+        "relationship": "The cubic position check consumes three transmitted scalars per coordinate. The replacement consumes two.",
+        "priority_evidence": "Pinned at d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Reviewed the Keccak brick index and research queue for position sumchecks, packed folds, transposes and terminal reductions. Compared the closest first-layer protocol, pair terminal and signed relay, then checked the pinned Rust layer and verifier. The general sumcheck method is established."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/position-relay.json",
+    "reproduce": "Run pnp check research/submissions/position-relay.json --lean using the pinned Keccak verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-175-c3d92bc5e6b8-4fd793be23f1",
+      "use": "Apply the original padded claim identity before moving weights into the first two linear tables.",
+      "importance": "The verifier changes the off-cube extension while keeping the original 1600 summands and cyclic wiring."
+    },
+    {
+      "id": "pr-3131-c506ecb8643f-8e8495c9ee96",
+      "use": "Apply the zero-beta transpose for the new combined weight vector to the 16 real EthLib state channels of each pack.",
+      "importance": "This gives the next claim on pre-theta inputs for arbitrary weights without assuming either the terminal openings or an external transpose law."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, I derived the three weighted tables and combined transpose, proved the boundary identities, adaptive count and affine-cell optimum, and compared a local Rust implementation with pinned routines."
+  },
+  "limitations": "This interactive binary-field replacement covers the position and terminal stages. It assumes the incoming pack and segment reduction has already produced the stated weights and compares the output to the true input claim. An honest delivery of a true input claim is distinct from the rest of the protocol checking it. No KoalaBear conversion, Fiat-Shamir, proof-of-work, runtime or full protocol security claim. The alphabet bound concerns free triples and affine-closed cells. Both prover and verifier would need the new transcript."
+}

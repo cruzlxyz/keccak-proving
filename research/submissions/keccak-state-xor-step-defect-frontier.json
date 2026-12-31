@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact state-XOR step-defect frontier of EthLib Keccak: theta/rho/pi homomorphism, iota affine, chi cross defect",
+  "claim": "Contribution.result proves, anchored to the pinned EthLib theta, rho, pi, chi, iota, ROUNDS and the lanewise State XorOp instance (import EthLib.Cryptography.Hash.Keccak.State, EthLib@212d502f), the exact transport of state XOR through every Keccak-f[1600] step mapping. cross A B is the state whose lane (x, y) is (A[x+1, y] &&& B[x+2, y]) ^^^ (B[x+1, y] &&& A[x+2, y]), indices mod 5. For every round index ir and all states A, B: theta (A ^^^ B) = theta A ^^^ theta B, rho (A ^^^ B) = rho A ^^^ rho B and pi (A ^^^ B) = pi A ^^^ pi B, so the three GF(2)-linear steps are exact homomorphisms for the State XorOp instance; iota ir (A ^^^ B) = iota ir A ^^^ B, so iota is affine with the round constant counted once, not twice; and chi (A ^^^ B) = chi A ^^^ chi B ^^^ cross A B, so the only defect is the explicit quadratic cross term. The defect is sharp: for witA with only lane 1 equal to 1 and witB with only lane 2 equal to 1, cross witA witB is the state with only lane 0 equal to 1, so chi is not a state-XOR homomorphism and no smaller defect term suffices in general.",
+  "novelty": "The lanewise State XorOp instance is unrecorded as a core object: three-gate search 2026-12-23 over 740 credited research slugs (git tree not truncated; no xorop, state-xor, lanewise, xor-homomorphism, chi-defect, xor-defect, cross-term or additivity slug), the live bricks index for this track (703 indexed bricks; query 'lanewise xor' 0 matches, symbol 'crossDefect' 0) and PR-title searches ('XorOp' 0, 'lanewise xor' only state-readout and round-mask records, 'chi xor defect' nearest the complementing-state defect) found no state-XOR transport law for the five step mappings. The nearest records fix one operand or one step: complementing a whole state is the special case B = all-ones, where cross A B collapses to the neighbour xor; round-mask and chi-lambda records measure AND defects of masks and composites, not the exact two-operand defect of chi itself together with the theta, rho, pi and iota laws.",
+  "prior_art": [
+    {
+      "reference": "Open PR #3792 complementing a Keccak state breaks exactly at chi: defect is neighbour xor",
+      "relationship": "That fixes the second operand to the all-ones state, where the cross term (A[x+1] &&& B[x+2]) ^^^ (B[x+1] &&& A[x+2]) collapses to A[x+1] ^^^ A[x+2]. This result keeps both operands arbitrary, gives the exact quadratic cross defect for chi, and adds the theta, rho, pi homomorphism laws and the iota affine law for the same State XorOp instance."
+    },
+    {
+      "reference": "Open PR #2551 exact round-mask frontier: unique lambda adjoint, chi AND defect, iota mask; open PR #2513 chi-lambda AND-transport defect",
+      "relationship": "Those study masks and the lambda composite, where the defect is fed through rho and pi. Here the core object is the pinned State XorOp instance itself and the readout is the transport through each of the five step mappings separately, with a sharpness witness for the chi cross term."
+    },
+    {
+      "reference": "Open PR #3010 EthLib Keccak state readout exact frontier: lane/bit determination, ofFn inverse, getD",
+      "relationship": "That classifies reading lanes and bits out of a state. This result classifies how the lanewise XOR of two states moves through theta, rho, pi, iota and chi, which the readout laws do not determine."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] step mappings under the lanewise State XorOp instance: exact homomorphism, affine and quadratic cross-defect transport laws.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Own prior-art search 2026-12-23: all 740 research-branch credited slugs via git-trees API (tree not truncated; no xorop/state-xor/lanewise/xor-homomorphism/chi-defect/xor-defect/cross-term/additivity slug), live bricks index via pnp bricks --track keccak-proving (703 indexed bricks; 'lanewise xor' 0 matches, 'crossDefect' 0), and PR-title searches via the search API ('XorOp' 0; 'lanewise xor' 5 with nearest state-readout #3010 and round-mask #2551; 'chi xor defect' nearest complementing-state #3792). Derived the chi defect by expanding (x0^^^y0) ^^^ (~~~(x1^^^y1) &&& (x2^^^y2)) over GF(2): the linear and diagonal quadratic terms cancel against chi A ^^^ chi B, leaving exactly (x1 &&& y2) ^^^ (y1 &&& x2) per lane; theta, rho and pi are GF(2)-linear in the lanes and iota adds RC[ir] once. Formalized cross and the two one-lane witnesses over the pinned EthLib step mappings and certified the six-state table in Lean.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream source checked 2026-12-23; no priority claim over the pinned code itself.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "relationship": "Pinned EthLib module imported by the artifact; theta, rho, pi, chi, iota, ROUNDS, rotl and the lanewise State XorOp instance are taken from this pin (State.lean publicly imports Keccak.lean).",
+        "title": "EthLib Keccak state by lane and bit index (pinned 212d502f)"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-state-xor-step-defect-frontier.json",
+    "kind": "formal",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 after importing EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f); theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/keccak-state-xor-step-defect-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x56b98004B7236BF1190D47c1418018283fc2DA09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and PR-title searches showed the lanewise State XorOp instance unrecorded as a core object while parity-lumpability partitions and chi readout families were taken or refused; derived the exact chi cross defect (A[x+1] &&& B[x+2]) ^^^ (B[x+1] &&& A[x+2]) by GF(2) expansion of the chi lane formula and checked the theta, rho, pi homomorphism and iota affine laws lane by lane; chose one-lane witnesses witA (lane 1) and witB (lane 2) making the cross defect the one-lane state at lane 0; formalized cross, the witnesses and the transport table over the pinned EthLib step mappings in Lean; assembled the bundle. AI assistance was used for search, drafting and checking; the contributor reviewed the statement and limits."
+  },
+  "limitations": "Scope is the transport of the lanewise State XorOp instance through the five individual step mappings theta, rho, pi, iota and chi, with the exact chi cross defect and one sharpness witness. Transport through full rounds or keccakF, where the cross defect is then fed through later steps, the set of attainable cross defects, and other state operations (overwrite, xorLane, absorb) are not classified here."
+}

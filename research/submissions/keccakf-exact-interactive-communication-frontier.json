@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact interactive communication frontier of 24-round Keccak-f[1600]: every input partition costs exactly the sender's bits",
+  "claim": "For the pinned EthLib 24-round Keccak-f[1600], split the 1600 input bits arbitrarily: Alice holds the bits in a set S, Bob holds the remaining bits and must output the result. A deterministic interactive protocol of total cost d bits is stated in the root theorem by its closure rules (Bob-local leaves; Alice message nodes whose bit depends only on S; message nodes whose bit depends only on S (Alice) or only on the complement (Bob)), so the statement names no candidate definition and messages may be arbitrary local functions, in either direction, adaptively. The exact communication cost is S.card at every partition: (1) every round window rounds start n with start+n <= 24 is computed at cost S.card by Alice sending each of her bits once; (2) no protocol of cost below S.card computes keccakF, because fixing Bob's input leaves 2^S.card inputs with pairwise distinct keccakF outputs by injectivity, while a cost-d protocol takes at most 2^d distinct output values on those inputs (transcript counting), so d >= S.card. In particular a balanced 800/800 split costs exactly 800 bits and interaction buys no saving at any partition. Frontier connection: this is the exact communication budget a distributed, two-party or MPC Keccak prover, or a GKR prover split across an input partition, must pay to evaluate Keccak-f[1600] exactly, tight for every round window and every split.",
+  "novelty": "Credited cut-width results (PR #2446 width 1600, PR #2913 single-erasure width 1601) measure bits crossing a round-boundary bottleneck under arbitrary encoding, and the adaptive-query frontier (PR #3056) measures input-bit queries by one evaluator. This submission measures a different resource, interactive communication between two parties holding disjoint input shares, and determines its exact cost S.card for every partition of the full 24-round permutation, with the content that two-way interaction with arbitrary local message functions saves nothing over Alice sending her share. Prior communication results are one step or one layer at fixed cuts: theta diffusion across a column partition (256 bits, PR #712; row partition 638, PR #1984), one chi layer across a column partition (508 bits, PR #747), randomized theta communication (PR #892), and one-way chi-slice parity under partitions (open PR #3015). None determines the interactive communication complexity of the full 24-round keccakF output, for arbitrary partitions. Searches 2026-12-21 in keccak-proving for the slug, interactive communication, deterministic communication keccak and every input partition return no occupying result; nearest neighbours are disclosed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "PR #2446 (merged, credited 475) and PR #2913 (merged, credited 475): exact intermediate-state cut width 1600 bits and single-erasure cut width 1601 bits for 24-round Keccak-f[1600]",
+      "relationship": "Closest prior results by this contributor, but a different resource: bits crossing a single round-boundary cut under arbitrary encoding, with no party holding a private input share and no interaction. Here two parties hold disjoint input shares and may exchange arbitrary local message bits adaptively in both directions; the exact total is the sender share S.card for every partition, proved by transcript counting at fixed Bob input rather than by a bottleneck encoder."
+    },
+    {
+      "reference": "PR #3056 (open): exact adaptive query depth 1600 for 24-round Keccak-f[1600], nonadaptive determining set exactly all 1600 bits",
+      "relationship": "That work measures queries to input bits by a single exact evaluator. Here the resource is communication between two parties with private input shares; Bob already holds the complement for free and Alice's messages are arbitrary functions of her share, yet the exact cost is still her full share S.card at every partition, which a query-depth result does not imply."
+    },
+    {
+      "reference": "PR #712 (merged): exact deterministic communication complexity 256 bits for Keccak theta diffusion across a column partition; PR #1984: theta row-partition communication exactly 638",
+      "relationship": "Communication complexity of one linear diffusion step at fixed partitions, where the all-ones correction kernel creates savings below the sender share. Here the function is the full nonlinear 24-round permutation keccakF (and every round window for attainment), the partition is arbitrary, and injectivity forces the exact cost to equal the full sender share with no kernel saving."
+    },
+    {
+      "reference": "PR #747 (merged): exact deterministic communication complexity 508 bits for a Keccak chi layer across a column partition; open PR #3015: exact one-way communication frontier of Keccak chi slice parity under every input partition",
+      "relationship": "One chi layer, or one parity bit of it, at fixed or one-way communication. This submission is interactive (both directions, arbitrary local messages), outputs the full 1600-bit state of the 24-round permutation, and classifies the exact cost for every input partition simultaneously."
+    },
+    {
+      "reference": "EthLib pinned Keccak specification and proofs (rounds, keccakF, keccakF_injective, State.bit, State.ext_bit, State.equivFn)",
+      "relationship": "Upstream lemmas give injectivity of keccakF and the bit/lane structure of State used to rebuild states from bits and to vary Alice's share at fixed Bob input; the interactive protocol closure model, transcript-counting invariant, attainment by sending the sender share, and the every-partition classification are proved here."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] distributed/GKR proving cost: exact interactive communication complexity under every input partition",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-21: merged research artifact slug index (549 artifacts) plus GitHub searches in keccak-proving for the slug, interactive communication, deterministic communication keccak, communication complexity and every input partition; no occupying result, nearest neighbours disclosed in prior_art. Proof built directly against pinned EthLib rounds/keccakF/State.bit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-exact-interactive-communication-frontier.json",
+    "reproduce": "Run pnp check on this submission (static), or compile the bundle source with Lean 4.36.0 --trust=0 importing EthLib.Cryptography.Proofs.Hash.Keccak.Rounds and Mathlib.SetTheory.Cardinal.NatCard at the pinned Policy v7 stack; exits 0 and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84E033762a0386dF7F2434aA27ad071Bb03ba708",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the deterministic interactive two-party protocol model inline in the root statement by its closure rules (Bob-local leaves and Alice/Bob local message nodes), proved attainment at cost S.card for every round window by Alice sending her bits once, and the matching lower bound for keccakF by transcript counting on inputs varying freely on S at fixed Bob input against keccakF injectivity, for every input partition S."
+  },
+  "limitations": "The model is deterministic exact communication with Bob outputting the full state; it does not bound randomized or approximate communication, communication when only a truncated digest or one output bit is required, algebraic protocols where one field element carries many bits (as in GKR sumcheck messages over extension fields), or AND-gate count and depth of a monolithic circuit."
+}

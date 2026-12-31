@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak-256 with 12,800 committed cells per padded block, two quadratic sumchecks and one affine opening",
+  "research_direction": "Interactive Keccak-256 verification with fewer committed states and one authenticated affine read",
+  "claim": "For every finite field of characteristic two and size q and every byte length L < 2^64, put B = floor(L/136)+1 and n = ceil(log2(12800B)). The theorem gives one query for all messages of length L, proposed 256-bit digests and assignments of 12800B field elements. The correct record stores the 1600 bits after rounds 3, 6, ..., 24 of each padded block. Each block absorbs its bytes into the previous output, starting from zero. The correct digest is the bit string of executable EthLib keccak256. When L mod 136 = 135 the first padding byte is 129.\n\nThe exported verifier starts at zero and runs two sumchecks of n quadratic folds each. After each check the prover announces a pair, b then c, before two fresh challenges. The verifier adds their dot product to the folded claim, first to start the second check and then to compare with one exact read. For fixed challenges (m,x,r,y,s), write Q(b,c) for the entire read as a map on data. It is jointly field-affine in the record, zero-extended padded bits and digest bits, with XOR as addition on encoded bits. For all pairs and field scalars t, Q(b+t b',c+t c') = Q(b,c) + t (Q(b',c') - Q(0,0)) pointwise on every data vector. Thus the offset and every data weight are jointly affine in the four announced scalars. The proof constructs such a query using two internal sumcheck tables for the virtual values U and H.\n\nThe prover sends 4n+4 field elements before the read. Correct data admit a strategy that always passes. For any other fixed record or digest, every adaptive strategy passes on at most a (5n+3)/q fraction of uniform challenge tapes. On two fresh tapes the bound is ((5n+3)/q)^2 even if the second strategy depends on the first tape. For L = 0, 64 or 135 the triple (n, elements, error numerator) is (14,60,73). For L = 136 it is (15,64,78). Since n <= 71, the error is below 2^-128 at q = 2^137 and the two-pass error is below 2^-238 at q = 2^128.",
+  "novelty": "The depth-8 checkpoint work already gives inverse-chi recovery and general meeting schedules. Position Relay already announces a left factor and uses a fresh challenge to relay an affine claim. The contribution here is a virtual cut inside each three-round interval. Two quadratic sumchecks and one affine read check all eight triples per block together across the padded EthLib keccak256 computation, using 12,800 cells per block without committed hints.\n\nIn the proof, U is the first round output of a triple and T is the recorded output with the last iota removed. In each cyclic row set R_j = 1 + T_(j+1). Testing R_j(R_j+1) = 0 forces every T entry to be a bit before inverse chi is used. The same R_j multiplies the readback term containing H_j = (1 + T_(j+3)) T_(j+4). This rotation and the transposed linear step fit the meeting, Booleanity and digest checks into two products per address. The first sumcheck and relay leave an affine claim on U, H and the data. The second table places the offset at one address and eliminates both U and H through their defining products. Its right factors are independent of b, so the second announcement c introduces no b times c term in the exported query.\n\nThe adaptive soundness bound (5n+3)/q covers the entire hash. The numerator counts one for mixing equations, n for masking addresses, 4n for the two sumchecks and two for the relays.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/afc6bd0ec07f99c4629656b30538754445a00fea/research/submissions/kp-ethlib-keccak-depth8-checkpoint-layer-circuit.json",
+      "relationship": "The depth-8 checkpoint construction gives inverse-chi recovery, general forward and backward meeting schedules, and a Toeplitz check for the chained sponge. Here every third output is recorded over a field. The verifier checks rotated Booleanity and reduces all triples together rather than optimizing replay depth or bank count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/afc6bd0ec07f99c4629656b30538754445a00fea/research/submissions/position-relay.json",
+      "relationship": "Position Relay announces the folded left factor before a fresh challenge and combines its consistency test with the remaining affine claim for packed Keccak positions. Here each relay handles two left factors. The first passes a claim on virtual U and H to the second sumcheck, and the second leaves a single read on the data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/afc6bd0ec07f99c4629656b30538754445a00fea/research/submissions/quadratic-packet.json",
+      "relationship": "This one-opening protocol packs signed equations into interpolation channels and uses 92,160 witness cells per block. The present construction uses eight post-triple states, no channel interpolation and two virtual values per address. Its opening is a general affine form, not a single multilinear evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/afc6bd0ec07f99c4629656b30538754445a00fea/research/submissions/state-trace.json",
+      "relationship": "This odd-field check records 38,400 cells per padded block and uses degree nine. The present characteristic-two protocol records 12,800 and uses two quadratic checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/afc6bd0ec07f99c4629656b30538754445a00fea/research/submissions/keccak-chi-two-hint-degree2-gkr-and-one-hint-frontier.json",
+      "relationship": "The paired-round relation stores 26,880 bits with two hints per row. Here the row product is virtual and Booleanity is checked on arbitrary field entries. The two sumchecks cover triples in every padded block and bind the public digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/afc6bd0ec07f99c4629656b30538754445a00fea/research/submissions/keccak-ccs-high-degree-folding-frontier.json",
+      "relationship": "Forward composition of three rounds there gives degree eight. The two virtual branches here permit degree two per sumcheck without storing either branch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/afc6bd0ec07f99c4629656b30538754445a00fea/research/submissions/keccak-full-lambda-chi-gkr-wiring-tensor-cp-rank.json",
+      "relationship": "The coordinate tensor bounds and per-round GKR protocol address a single permutation. Here all padded blocks share two address reductions, and the cost measured is the number of recorded field elements, not the rank of a wiring tensor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak.lean",
+      "relationship": "The imported Linear, Rounds and BitsSponge modules listed here supply the bit equations, round identities and byte interface. The proof extends the linear wiring to field entries and connects the checkpoint equations to executable keccak256."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "An independent formalization of the three-round composition and its two sumcheck tables. The cited checkpoint schedules and position relay are precedents for the meeting and announcement techniques, not imported proof bundles. The comparison covers the cited research snapshot and pinned EthLib definitions, not the full literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-three-round-virtual-cut-quadratic-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-three-round-virtual-cut-quadratic-sumcheck.json --lean with the pinned Lean 4.36.0 image. The exported theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and formalized the three-round composition, rotated Booleanity check, elimination of both virtual values, query affinity and adaptive bounds for the executable hash with AI assistance."
+  },
+  "limitations": "The exported theorem fixes the fold and relay rules and requires an affine query in each of two groups: all data together and both announcements together. It does not require a unique implementation or expose the two internal tables. Data weights can depend affinely on the announcements, and dependence on the challenges is unrestricted. The proof constructs the tables using U and H. The record, public message and proposed digest are fixed before independent uniform challenges and stay fixed across both passes. The final read is exact. No commitment scheme, authentication cost, noninteractive transformation, privacy guarantee or runtime bound is supplied. The cell count excludes transient prover memory."
+}

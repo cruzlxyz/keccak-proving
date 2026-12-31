@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Bertoni Lemma-5 capacity frontier: one capacity bit strictly helps iff 1<=N<2^(c+1), bound halves",
+  "claim": "Selected theorem SpongeCapacity.result, over the pinned EthLib indifferentiability declarations spongeExact and spongeBound (EthLib.Cryptography.Proofs.Indifferentiability), the exact Lemma 5 term and closed-form equation (6) charge of Bertoni-Daemen-Peeters-Van Assche for a sponge of rate r and capacity c. For every r, c, N: (1) spongeExact r (c+1) N <= spongeExact r c N; (2) spongeExact r (c+1) N < spongeExact r c N iff 1 <= N and N < 2^(c+1); (3) spongeBound r (c+1) N * 2 = spongeBound r c N exactly; (4) spongeBound r (c+1) N < spongeBound r c N iff 1 <= N. So one extra capacity bit buys a strictly smaller exact indifferentiability advantage bound exactly in the non-saturated regime, and the closed form prices that bit at exactly a factor of two at every cost. Mechanism: each Lemma 5 factor increases with capacity (cross-multiplication reduces to M*((i+1)-i/2^r) > 0), strict already at the first factor, with saturation pinning both terms at 1 from 2^(c+1) on; the closed-form charge has denominator 2^(c+1).",
+  "novelty": "Checked 2026-12-23, three gates. Bricks 4594 spongeExact/spongeBound hits: equality frontier #3025, overcharge deficit #3430, Keccak-256 saturation #2208, rate sensitivity #3236, generic-bound twice #3237, our credited exp sandwich #2429; none states capacity monotonicity, its strictness frontier, or exact halving of the closed form. GitHub fresh search spongeExact+capacity and spongeBound+capacity on keccak-proving returns only those neighbours plus deployment-ratio instances (#2865 Keccak-512 vs 256 at fixed parameters, #2209/#2533 nontriviality thresholds); no open or merged PR states the general one-bit capacity frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3236",
+      "relationship": "Closed rate-sensitivity frontier in the rate parameter. This submission is the capacity parameter: strict decrease iff 1<=N<2^(c+1), plus exact halving of the closed form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2865",
+      "relationship": "Closed fixed-parameter Keccak-512 versus Keccak-256 deployment ratio. This submission is the general two-parameter one-bit capacity classification for every rate, capacity and cost."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Indifferentiability spongeExact_le_spongeBound (pinned EthLib)",
+      "relationship": "Upstream proves only exact <= closed form at equal capacity. Capacity monotonicity, its strictness frontier and exact halving are new here."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, On the indifferentiability of the sponge construction, Eurocrypt 2008, Lemma 5 and equation (6)",
+      "relationship": "Source of the exact product term and closed-form charge; the capacity-bit sign classification formalized here is not in the pinned EthLib development."
+    }
+  ],
+  "research_direction": "Tight sponge indifferentiability: exact capacity-bit frontier of the Bertoni Lemma 5 term over pinned EthLib spongeExact/spongeBound",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Pinned EthLib spongeExact/spongeBound; factorwise capacity increase by cross-multiplication, saturation at 2^(c+1), closed-form denominator doubling. Three-gate dedup 2026-12-23 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-capacity-monotone-exact-frontier.json",
+    "reproduce": "At EthLib root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle import (EthLib.Cryptography.Proofs.Indifferentiability) + artifact source; theorem SpongeCapacity.result, no sorry/native_decide/bv_decide. Then pnp format both JSON files and pnp check the submission with OPEN_MATH_PROBLEM_DIR=tools/config-keccak-proving."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks full-text and open/merged PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI)."
+  },
+  "limitations": "This classifies one capacity bit of the Lemma 5 exact term and closed form for general rate/capacity/cost; it does not reprove sponge indifferentiability itself and does not improve asymptotic security levels."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "11,520 auxiliary bits for an unweighted quartic sumcheck of 24 EthLib Keccak theta layers",
+  "claim": "For 24 fixed pairs of Boolean states, every output equals EthLib theta of its input if and only if some assignment of 11,520 bits makes one unweighted sum zero. This saves 3,840 raw auxiliary bits against the two parity tables for theta in #4989. Each of the 17 gate inputs sums at most five bits at fixed addresses. For any ordering of 3,840 slots and 256 padding positions the 12-round sumcheck over a field of characteristic 2130706433 and size 2130706433^5 has perfect completeness. On incorrect layers every fixed assignment and adaptive prover succeeds on at most a 2^-128 fraction of uniform tapes given exact terminal evaluation.",
+  "novelty": "Omit all odd-offset column parities. Each such column enters two different corrections. A single shared bit certifies that both three-bit sums formed from the two destinations and their other source parities have the parity of the omitted five-bit column. The joint quartic separates these triples while remaining nonnegative for either value of the bit. Two further bits certify each retained even column. Row agreement and cyclic coverage recover all 38,400 output bits.",
+  "limitations": "Counts raw Boolean auxiliary positions for the theta layers only. Inputs and outputs are fixed Boolean tables. Requires independent uniform challenges and exact terminal reads. No optimality, total communication improvement, lookup, runtime, full permutation linkage, commitment, Fiat-Shamir or sponge claim.",
+  "research_direction": "Soundness-preserving theta reduction with shared Boolean parity certificates",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5171",
+      "relationship": "My concurrent chi result also uses numerical fitting and standard sumcheck. Its quadratic checks a different relation. No chi labels, gate, coefficients or proofs are reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "Part 3 uses P_mid and C_col, each with 24 × 5 × 64 Boolean positions per call. I compare only the theta portion with fixed Boolean inputs and outputs, undoing the rho and pi reindexing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4829",
+      "relationship": "Factors theta through a degree-five parity layer. I target unweighted quartic sumcheck on fixed Boolean tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5164",
+      "relationship": "My earlier raw round check uses degree fourteen and no intermediate theta outputs. The present layer check has different inputs and a different cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5079",
+      "relationship": "My signed cubic round construction uses unrestricted field witnesses and multiplicative consistency. This result concerns Boolean advice for an unweighted sum."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the paired constraints from the two uses of each odd column in native theta. Searched symmetric degree-four polynomials and joint binary labels on the three populations. Lean checks the integer coefficients, native wiring and adaptive sumcheck directly. Standard sumcheck and numerical linear algebra only. No imported research bundles."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-twin-parity.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakTwinParity.result with the listed pinned imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived the paired parity certificate and formalized the soundness and native transfer.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, numerical search, exact certification and Lean validation"
+    }
+  }
+}

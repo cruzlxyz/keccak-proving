@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: sharpening of the merged lambda wiring tensor interval [40,73] from both ends. Upper: exact signed 72-term decomposition found by shared-term accounting over the 40 depth slices (unique rank-dropping shared pair in the enumerated pool, third slice dropped by their sum), sign lift to the integers so it holds over every commutative ring, formalised by expanded-entry aggregation against the 275 wiring codes. Lower: tight-flattening inverse-matrix argument plus a rank-one hole minor forcing a square-zero coordinate, so 1 would be a sum of nilpotents over any nontrivial commutative ring. Terminal weighted-depth extension shown to share the same minimum; Lean formalisation and this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "Contribution.result sharpens both ends of the merged Keccak lambda wiring tensor interval. Grouping coordinates as X=(x,ax), Y=(y,ay), Z=(z,az), the tensor T is the singleton bit of EthLib pi(rho(theta)) at output (x,y,z) for input (ax,ay,az); in characteristic two it contracts against input bits to the exact EthLib lambda bit for every state and position. Over every nontrivial commutative ring there is a minimum coordinate-separable term count n with 41 <= n <= 72: a sum of r products of separate X, Y and Z functions equals T if and only if r >= n, and the same n governs the terminal extension L that sums the input depth az against an arbitrary 64-entry weight vector, the evaluator form a Keccak GKR layer reduction checks. The upper end is an explicit signed 72-term decomposition valid over every commutative ring: seventy slice-local terms plus two terms shared between depth slices {3,56} and {36,56}, whose sum also drops slice 56, beating the optimal 73-term box partition (each coordinate pair determines its depth offset uniquely, so no box partition beats the slice rank sum 73). The lower end beats the tight flattening bound 40: with exactly 40 terms the 40 used depth offsets force the factor matrices to be mutual inverses, every coordinate product is then determined by its label, and at the witness positions (0,0), (4,0), (4,1) labelled by offset 0 with hole (0,1) the rank-one minor forces a coordinate whose square is zero; the diagonal entry 1 would be a finite sum of nilpotents, impossible in a nontrivial ring. Hence no 40-term decomposition exists over any nontrivial commutative ring, including rings with nilpotents where a field argument does not apply.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-lambda-wiring-tensor-rank-interval-41-72.json",
+    "kind": "formal",
+    "reproduce": "Lean: pnp check research/submissions/keccak-lambda-wiring-tensor-rank-interval-41-72.json and hosted preflight; artifact imports EthLib KeccakBits, Rounds, Linear, BitsPermutation and Mathlib.Tactic in the bundle imports array, no sorry, no native_decide, namespace Contribution closed by exactly one end Contribution. The 72 signed terms expand to 327 signed entries: 301 positive codes are exactly the 275 wiring codes plus the 26 negative codes, checked in Lean by sorted-list equality; the wiring codes are checked against the closed-form lambda predicate slice by slice. The lower bound checks the 40 representative positions against the 40 used offsets and the three witness positions by finite decision, then applies the inverse-matrix and nilpotent-sum argument. Compile GitHub Actions run 51914348261 lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "kind": "lemma",
+  "limitations": "The exact minimum inside [41,72] remains open; neither 71 nor 42 is settled here. The bounds count coordinate-separable products for the lambda wiring tensor and its weighted-depth terminal extension only, not field operations, gates, memory or runtime, and the saving over the merged 73-term evaluator is one product per round; the fused chi-lambda evaluator and the GKR soundness degree are unchanged. This record does not reprove the 24-round GKR protocol of the merged record; it sharpens the wiring-cost interval that protocol's terminal evaluator uses.",
+  "novelty": "Search-first 2026-12-26 via GitHub API on keccak-proving: lambda CP rank returns only merged #4441, whose interval is [40,73] with the exact minimum inside either interval stated open in its limitations; tensor rank lambda 72 and tensor rank lambda 41 return no relevant record; nilpotent tensor and shared term lambda return no relevant record. Neither endpoint here is in #4441: its flattening ranks (25,25,40) give 40, not 41, and its construction merges two offset pairs for 73 terms, not a signed 72-term decomposition. The shared pair used here is the unique saving pair in the enumerated rank-dropping pool over the 40 depth slices, and the lower bound needs the nilpotent step because over a general commutative ring only the square of the forced coordinate vanishes.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #4441 Keccak-f[1600] coordinate GKR wiring tensor CP rank (merged)",
+      "relationship": "Establishes the lambda and fused chi-lambda wiring tensors, flattening ranks (25,25,40), interval [40,73] with a common minimum for the terminal extension, and the 24-round GKR consumer; its limitations state the exact minimum inside either interval is open. This record sharpens the lambda interval to [41,72] and keeps the same terminal-extension minimum, without reproving the protocol."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned bit-level theta/rho/pi mappings whose singleton wiring bit defines the tensor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned executable lambda that the tensor contracts to in characteristic two."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Interval sharpening of merged #4441. The tensor has 275 entries over 40 used depth offsets; slice ranks sum to 73 and box partitions cannot beat 73 because each coordinate pair carries at most one offset. Enumerating all rank-one terms that drop a slice rank (341 candidates) and all pairs found a unique pair with total saving one: shared terms on slices {3,56} and {36,56} whose sum drops slice 56; a sign assignment then lifts the GF(2) decomposition to an exact integer decomposition, hence every commutative ring. For the lower end, tightness of the 40 flattening forces inverse factor matrices at 40 terms; a hole minor at offset 0 then forces a square-zero coordinate and 1 as a sum of nilpotents. Anti-duplication searches returned only #4441 for the lambda CP rank terms.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "KeccakBits.lean at 212d502f: theta, rho, pi bit mappings and rhoOffset table used in the closed form.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Pinned frontier definitions for the wiring tensor.",
+        "title": "Keccak bit-level step mappings"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Merged PR #4441: lambda wiring tensor interval [40,73], terminal extension with common minimum, exact minimum inside the interval stated open.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+        "relationship": "Merged record whose stated open interval this record sharpens from both ends.",
+        "title": "Keccak-f[1600] coordinate GKR wiring tensor CP rank"
+      }
+    ]
+  },
+  "research_direction": "Keccak GKR wiring-table costs: exact coordinate-separable term counts for lambda and its terminal evaluator",
+  "schema_version": 3,
+  "title": "Keccak lambda wiring tensor rank interval sharpened to [41,72] over every nontrivial commutative ring, same minimum for the GKR terminal evaluator"
+}

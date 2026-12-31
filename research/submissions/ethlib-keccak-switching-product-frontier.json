@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp product-form switching frontier for Keccak permutation queries",
+  "claim": "For any two-sided permutation game of query bound Q over the Keccak state space of size 2^1600 and any event P, the lazy-permutation world probability is at most the independent-answers world probability of P with the bad flag still down, plus 1 - prod_{i<Q}(1 - i/2^1600). This product switching error equals the upstream union-bound term C(Q,2)/2^1600 if and only if Q <= 2; for every Q >= 3 it is strictly smaller, so the switch step of tight sponge indifferentiability loses no union-bound slack beyond two queries.",
+  "novelty": "Upstream EthLib prEvent_lazyPermImpl_le_indepPermImpl and prEvent_real_le_funImpl prove only the union bound C(Q,2)/|S| for the switch step. This result proves the product-form error 1-prod_{i<Q}(1-i/2^1600) for the same lazy-versus-independent event over the Keccak state space, and the exact frontier: it equals C(Q,2)/2^1600 iff Q<=2 and is strictly smaller for Q>=3. Different event and accounting from the sponge capacity-collision bound (#3273), duplex hash collisions (#3130), spongeExact/Bertoni threshold frontiers (#3025/#3236/#3237), duplex relabelling, seeded-duplex challenges, shadow-book capacity collisions and rooted-path freshness, which evaluate or sharpen other terms. Three-gate search 2026-12-22: indepPermImpl/lazyPermImpl/prEvent_lazyPermImpl PR searches 0.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/IndependentAnswers.lean prEvent_lazyPermImpl_le_indepPermImpl, badOnGrowthBy_indepPermImpl, dominatedUntilBad_indepPermImpl (EthLib 212d502f)",
+      "relationship": "Upstream union bound C(Q,2)/|A| for the same lazy-versus-independent switch, via bad-flag probability at most sum of per-step rates; no product survival form, no equality frontier."
+    },
+    {
+      "reference": "EthLib Proofs/Sponge/Switch.lean prEvent_real_le_funImpl (EthLib 212d502f)",
+      "relationship": "Real-versus-function sponge switch with the same C(N,2)/|S| union term; consumes the upstream bound rather than sharpening it."
+    },
+    {
+      "reference": "Sponge capacity collision sharp frontier (open #3273), duplex hash-collision sharp birthday (credited #3130), spongeExact thresholds (merged #3025, open #3236/#3237), duplex relabel (merit-rejected #3110), seeded-duplex (credited #2978), shadow-book CapCollision (merit-rejected #2837), rooted-path freshness (merit-rejected #2961)",
+      "relationship": "Capacity-collision accounting, hash-side birthday bound, Bertoni bound evaluation, relabelling invariance, seeded programming, shadow-book collisions and path freshness; none sharpens the permutation switch term itself."
+    }
+  ],
+  "research_direction": "Keccak sponge indifferentiability: sharp product-form permutation switching bound with equality frontier Q<=2",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "PR search 2026-12-22 indepPermImpl/lazyPermImpl/prEvent_lazyPermImpl total 0, re-scanned before signing; hunt record candidates/keccak-reserve-hunt-20261222-0322.md.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/IndependentAnswers.lean",
+        "relationship": "Pinned upstream lazy-versus-independent union bound C(Q,2)/|A| whose product-form sharp version this result adds; import anchor module.",
+        "title": "EthLib Proofs/IndependentAnswers.lean at pin 212d502f: independent answers until a collision"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Signatures verified in local pinned EthLib 212d502f checkout; anchored proof compiled against its oleans, 2026-12-22.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/StateSpace.lean",
+        "relationship": "Pinned Keccak state space with card_state : FinEnum.card State = 2^1600, fixing the switching denominator.",
+        "title": "EthLib Proofs/Hash/Keccak/StateSpace.lean at pin 212d502f: Keccak state space cardinality"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-22: PR search repo:MuncleUscles/keccak-proving indepPermImpl 0, lazyPermImpl 0, prEvent_lazyPermImpl 0, product bound indep 0 (re-scanned before signing, same result); spongeExact/spongeBound/duplexIndiffBound/keccak256Cost/Hasher/squeeze512 axes occupied (open #3236/#3237/#2430/#805/#3142), chi differential/boomerang/nonlinearity/algebraic-immunity/integral axes occupied. Pinned EthLib 212d502f signatures verified in local pinned checkout and by anchored compile exit 0 (axioms propext/Classical.choice/Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-switching-product-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-switching-product-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the permutation-switching family after the three-gate check showed indepPermImpl/lazyPermImpl/prEvent_lazyPermImpl unoccupied in open and merged PRs while sponge capacity collision (#3273) and duplex hash collision (#3130) are taken and shadow-book/rooted-path/relabel families are merit-rejected. Proved a product-form survival bound for the bad-flag process (charging the i-th fresh answer at cache size i, giving prod_{i<Q}(1-i/2^1600)) in place of the upstream union bound, coupled it to the lazy-versus-independent domination, and proved the exact equality frontier against C(Q,2)/2^1600: equality iff Q<=2, strict for Q>=3 via a real gap of at least 2/(2^1600)^2. AI assistance used for search and drafting; machine-checked anchored proof."
+  },
+  "limitations": "Statement is the switch step (uniform permutation versus independent answers) feeding tight sponge indifferentiability for keccak256; it does not by itself restate the full real-versus-ideal advantage and does not sharpen the capacity-collision term (in flight as #3273). Anchored proof compiled locally against EthLib 212d502f oleans (lean --trust=0, axioms within propext/Classical.choice/Quot.sound, 2026-12-22); hosted Lean remains decisive. Merit risk medium: the gain over the upstream union bound is second-order for small Q; counterweight is the exact iff frontier Q<=2 and strict improvement for all Q>=3, i.e. the product form is the sharp switching error, matching the Bertoni-style product accounting the upstream file notes it does not claim."
+}

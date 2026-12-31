@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unified (m-1)-layer binary-field Hybrid MitM-GKR for 24-round EthLib Keccak-f[1600], zero-Booleanity reversal, and 4N+1/2N+1 read frontiers",
+  "claim": "KeccakMitmGkr.result (self_defs=0, stmt_bytes=32,676 B) over pinned EthLib.Cryptography.Models.KeccakBits.{State, permutation, index, xy, zcoord, rhoOffset, roundConstantBit} proves four coupled results for all finite binary fields F (CharP F 2, |F| >= 3) and batch sizes 2^k:\n\n1. Sparse weight-11 linear-layer adjoint and unified m-segment Boolean MitM equivalence: Over F, the weight-11 sparse operator lamT satisfies the exact inner-product adjoint sumSt(lamF(A)*B) = sumSt(A*lamT(B)) for all states A, B. For every divisor m | 24 with m >= 2 (s = 24/m segments, N = s - 1 intermediate states), s24 = permutation s0 iff there exist N Boolean intermediate states satisfying the m-segment MitM identity lamF(fwdF(m-1, m*t, seg_t)) = chiInvF(iotaF(m*(t+1)-1, seg_{t+1})) for all t in Fin s.\n\n2. Zero-Booleanity algebraic reversal (GF(2^2)/GF(2^4) vs GF(2^3)) and bidirectional cascades: Both chiRow and chiInvRow satisfy single-coordinate Boolean rigidity (Boolean row output plus one Boolean input forces all five inputs Boolean). Exact modular obstructions separate the two directions: 3 | (|F|-1) admits an all-non-Boolean v with chiInvRow(v) = 0, whereas 7 | (|F|-1) admits an all-non-Boolean u with Boolean chiRow(u). Over GF(4), GF(8), and GF(16), the two directions reverse cleanly (forward chi injectivity on GF(4)/GF(16) despite 3 | |F|-1; backward chiInv injectivity on GF(8) despite 7 | |F|-1), yielding full m-segment equivalence with zero Booleanity checks on all intermediate field states mid : Fin (s-1) -> StF.\n\n3. Unified (m-1)-layer Hybrid MitM-GKR protocol with >180-bit (GF(2^192)) and >116-bit (GF(2^128)) adaptive soundness: For every m | 24 (m >= 2), Stage 0 runs a gamma-batched degree-(3,4) two-phase sumcheck fusing chiInv and lamMle, followed by rem = m - 2 beta-batched degree-(2,3) virtual GKR layers folding gkrKer' and chi3 down to V1'. Honest instances admit a prover passing every challenge tape; any invalid out != permutation o inp and any adaptive prover accept on at most err(m, k) * |F|^(2k + 22 + (m-2)*(k+12)) tapes, where err(m, k) = 2*m*k + (s + 54) + (m-2)*(3*s + 32). For all k <= 64 and all m | 24 (m >= 2), err(m, k) * 2^180 < 2^192 and err(m, k) * 2^116 < 2^128.\n\n4. Exact decoupled terminal-read symplectic frontiers (4N+1 and 2N+1): For every 3 <= m <= 12 with m | 24 and N = 24/m - 1, the Stage-0 chiInv boundary V0c' has exact adaptive linear-query frontier 2d + r = 4N + 1 (achievable for every d <= 2N with r = 4N + 1 - 2d, and no adaptive linear-query scheme achieves 2d + r < 4N + 1), while the Stage-(m-2) forward boundary V1' has exact frontier 2d + r = 2N + 1 (achievable for every d <= N with r = 2N + 1 - 2d, and no adaptive linear-query scheme achieves 2d + r < 2N + 1).",
+  "novelty": "Unifies the full spectrum of binary-field 24-round Keccak-f[1600] MitM and GKR architectures across every divisor m | 24 (m >= 2) — interpolating continuously from 12-segment flat MitM zerocheck (m=2, 11 midpoints, 1 layer) through hybrid MitM-GKR (m=3,4,6,8,12) to zero-midpoint 23-layer MitM-GKR (m=24) — in one end-to-end verified interactive protocol with concrete >180-bit (GF(2^192)) and >116-bit (GF(2^128)) adaptive soundness. Original proof steps: (a) unified m-segment MitM equivalence via the sparse weight-11 lamT adjoint; (b) exact algebraic reversal of binary-field zero-Booleanity between forward chi (7 | |F|-1 obstruction, injective on GF(4)/GF(16)) and backward chiInv (3 | |F|-1 obstruction, injective on GF(8)), driving bidirectional zero-Booleanity cascades across all m | 24; (c) unified (m-1)-layer Hybrid MitM-GKR completeness and causal adaptive soundness across both Stage-0 chiInv and rem = m-2 virtual GKR layers; and (d) exact symplectic adaptive linear-query read frontiers 2d + r = 4N + 1 (Stage-0 chiInv) and 2d + r = 2N + 1 (Stage-(m-2) forward) decoupling the two boundaries for every 3 <= m <= 12, m | 24.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Models.KeccakBits (pinned EthLib@212d502f)",
+      "relationship": "Provides the canonical 24-round Keccak-f[1600] specification (State, permutation, index, xy, zcoord, rhoOffset, roundConstantBit) to which our adjoint, m-segment MitM equivalence, zero-Booleanity cascades, Hybrid MitM-GKR protocol, and symplectic read frontiers are directly anchored."
+    },
+    {
+      "reference": "keccak-proving PR #4762 (12-fold MitM EthLib Keccak-f[1600] zerocheck, merged a165347a)",
+      "relationship": "PR #4762 handled the fixed m = 2 (12-segment, 11-midpoint) flat MitM zerocheck and coupled 34 vs 67 terminal-read frontier. This work generalizes to all divisors m | 24 (m >= 2) with an explicit (m-1)-layer Hybrid MitM-GKR protocol, proves the GF(4)/GF(16) vs GF(8) zero-Booleanity algebraic reversal and cascades, and establishes exact decoupled Stage-0 (4N+1) and Stage-(m-2) (2N+1) symplectic read frontiers for all 3 <= m <= 12."
+    },
+    {
+      "reference": "keccak-proving PR #3922 (Annex C 12+12 binary RMFE-16 GKR) and PR #4773 / #4780 (odd-characteristic signed KoalaBear^5 zerocheck and GKR)",
+      "relationship": "PR #3922 studied fixed 12+12 binary RMFE-16 GKR while PRs #4773/#4780 studied odd-characteristic signed ({+1,-1}) KoalaBear^5 arithmetization. This work covers all binary-field (CharP 2) divisors m | 24 in a single Hybrid MitM-GKR protocol with >180-bit GF(2^192) and >116-bit GF(2^128) soundness, binary zero-Booleanity reversal, and exact decoupled read-complexity frontiers."
+    }
+  ],
+  "research_direction": "Unified binary-field Hybrid MitM-GKR for 24-round EthLib Keccak-f[1600], binary zero-Booleanity reversal, and symplectic read frontiers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived and formalized from scratch in Lean 4.36 over pinned EthLib.Cryptography.Models.KeccakBits. Constructed the sparse weight-11 lamT adjoint, unified m-segment MitM equivalence (m | 24, m >= 2), single-coordinate chi/chiInv rigidity, 3 | (|F|-1) and 7 | (|F|-1) non-Boolean counterexamples, exact GF(4)/GF(8)/GF(16) zero-Booleanity reversal and bidirectional cascades, unified (m-1)-layer Hybrid MitM-GKR completeness and causal adaptive soundness (>180-bit on GF(2^192), >116-bit on GF(2^128) for k <= 64), and exact decoupled symplectic adaptive linear-query frontiers 4N+1 (Stage-0) and 2N+1 (Stage-(m-2)) for all 3 <= m <= 12, m | 24. Verified locally under Lean 4.36 --trust=0 -DwarningAsError=true (22.7s), Policy v7 (self_defs=0, artifact=252,228 B, source=247,713 B, stmt_bytes=32,676 B, proof.ndjson=142.5 MB, 2,650,141 nodes, bundle_hash=679fdce5106048d4098c8425648fbc80e314e2fdfeab4e0a2bb5761491bb345c, statement_hash=ce2cec6f63774613a81c6ca255a83469fd7f1f1b71317065315e4bdeb28ed738), and all six independent kernels (leanchecker 25.8s, leanchecker-paranoid 31.0s, lean4lean 33.2s, nanoda_bin 8.6s, con-leche 26.2s, con-ron 28.8s)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-mitm-gkr-frontier.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-mitm-gkr-frontier.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated and mechanized the sparse weight-11 lamT adjoint, unified m-segment Boolean MitM equivalence for all m | 24 (m >= 2), GF(4)/GF(16) vs GF(8) zero-Booleanity algebraic reversal and cascades, unified (m-1)-layer Hybrid MitM-GKR protocol with >180-bit (GF(2^192)) and >116-bit (GF(2^128)) causal adaptive soundness, and exact decoupled Stage-0 (4N+1) and Stage-(m-2) (2N+1) symplectic terminal-read frontiers; verified locally under Policy v7 (self_defs=0, stmt_bytes=32,676 B) and all six independent kernels."
+  },
+  "limitations": "Proves exact algebraic equivalence, binary-field zero-Booleanity rigidity/obstructions/cascades, information-theoretic interactive Hybrid MitM-GKR completeness and adaptive soundness over arbitrary finite binary fields (with explicit >180-bit GF(2^192) and >116-bit GF(2^128) bounds for k <= 64), and exact decoupled symplectic linear-query read frontiers. Outer polynomial commitment openings (WHIR/FRI/Basefold/Binius) of the terminal evaluations and Fiat-Shamir compilation are orthogonal and handled by the outer proof system."
+}

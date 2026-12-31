@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Common-mode error class of Keccak chi row: identical residual errors on m+1 outputs iff m AND gates (EthLib-anchored)",
+  "claim": "Selected theorem S.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), citing State.getD.eq_1..eq_25. For one chi row O i s = x_i xor (not x_{i+1}) x_{i+2} on 5-bit inputs, P m c g a e is the gate-span form of an XOR-AND approximator with m AND gates (affine part plus m shared arbitrary gate functions read out per output). SyncC counts the largest common-mode error class: 1 plus the maximum over anchors i of the number of other outputs j whose residual error P_j xor O_j is identical to P_i xor O_i on all 32 row inputs. The theorem proves SyncC (P m c g a e) <= m+1 for every m and approximator; for 1<=t<=5, some m-gate approximator has t <= SyncC iff t <= m+1; for each k<=4 some k-gate approximator has SyncC exactly k+1; and a separating 1-gate approximator has SyncC = 2 with outputs 0 and 1 sharing identical residual error, while exact on no output and with every output's residual error non-affine. So each AND gate buys at most one more output locked to a common residual error, staircase 1,2,3,4,5.",
+  "novelty": "Triple dedup 2026-12-25: research-branch credited ledger (816 submission slugs, tree not truncated, research f5dbd5df); common-mode, synchron, identical-error, error-class, same-error, equal-error, error-equality, shared-error, common-error all 0 slugs. Slug contents on research branch 404 (submissions and artifacts). Open PRs: 272 titles scanned (max #4123); the same terms all 0, error neighbours are constant-error mask #4103, error-interaction-pair #4098, bijective capacity #4095 (distinguished below). PR search (open+closed): chi \"common-mode\" error 0; chi synchron 0; chi \"error class\" 1 unrelated fused chi-theta readout card; chi identical error hits are inverse-chi/theta/GKR/syndrome cards, none prices identical residual errors across chi-row outputs. Quantity is the largest class of outputs sharing one identical residual error, priced against AND-gate count; no prior card prices this quantity.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-constant-error-mask-exact-and-frontier (open #4103)",
+      "relationship": "Prices output parity masks under which the residual error is constant (frontier 2^m). Distinguished: no mask or parity is counted; outputs are grouped by identity of their whole residual-error function, frontier m+1, and the separating witness shares one non-affine error between outputs 0,1 while exact on no output."
+    },
+    {
+      "reference": "keccak-chi-error-interaction-pair-exact-and-frontier (open #4098)",
+      "relationship": "Prices input-coordinate pairs along which the residual error has no quadratic interaction in any output (frontier 5+m). Distinguished: no input pair or second difference is counted; equality between different outputs' residual errors is priced."
+    },
+    {
+      "reference": "keccak-chi-bijective-capacity-exact-and-frontier (open #4095) and keccak-chi-rotation-equivariant-capacity-exact-and-frontier (credited #4032)",
+      "relationship": "Price exact-input counts under a permutation constraint (11/13/16/20/24/32) and under rotation symmetry (12/20/32). Distinguished: no exact input is counted and no constraint or symmetry is imposed; the priced object is common-mode residual-error class size."
+    },
+    {
+      "reference": "keccak-chi-affine-corrected-output-exact-and-frontier (rejected #4081) and exact-component form (rejected #3556)",
+      "relationship": "Price coordinate outputs whose residual error is affine, resp. zero. Distinguished: here the shared residual error may be any non-affine function and is compared across outputs, not against zero or affineness; the separating 1-gate witness has a size-2 class with every output error non-affine and no exact output."
+    },
+    {
+      "reference": "keccak-chi-affine-component-exact-and-frontier (credited #3487)",
+      "relationship": "Prices output masks L whose component L.P of the approximator is affine. Distinguished: no output mask or component is priced; coordinate outputs are classified by identity of residual error, with exact class-size frontier m+1."
+    },
+    {
+      "reference": "keccak-chi-minimax-error-exact-and-frontier, keccak-chi-derivative-image-exact-and-frontier (credited #3633), keccak-chi-jacobian-rank-diameter-exact-and-frontier (credited #3917), keccak-chi-exact-subcube-dimension-exact-and-frontier (credited #3994)",
+      "relationship": "Price worst error weight, derivative-image size, Jacobian rank diameter and exactness on a coordinate subcube. Distinguished: no error magnitude, derivative word, derivative matrix or restriction set is measured; identical-error output classes are counted against gates."
+    },
+    {
+      "reference": "keccak-chi-error-essential-variable / error-periodicity forms (rejected #4004, #3479)",
+      "relationship": "Price coordinate dependence and translation periods of the residual error. Distinguished: no input coordinate or period is priced; the comparison is across the five outputs at fixed input, grouping identical residual errors."
+    }
+  ],
+  "research_direction": "Keccak chi row common-mode error class AND frontier: identical residual errors on 1,2,3,4,5 outputs versus AND gates 0,1,2,3,4.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "If outputs j and i share identical residual error, their second differences along chi's quadratic edge of j agree, so the readout difference b(c.)j xor b(c.)i dotted with gate second differences recovers the Kronecker delta over the class; hence class members other than the anchor are independent in the m gate readout and SyncC <= m+1. Sharpness: gate t computes gg t xor gg k read out only on output t, locking outputs 0..k to the common error gg k, padded with dummy gates; plus a separating 1-gate witness with SyncC = 2, outputs 0,1 identical error, no exact output, every error non-affine."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-common-mode-error-class-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-common-mode-error-class-exact-and-frontier.json with --lean. Locally verified assembled (import Init + EthLib.Cryptography.Hash.Keccak.State + namespace wrapper + artifact source) against real pinned EthLib oleans, Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, common-mode error class thresholds and counting, Lean implementation and verification."
+  },
+  "limitations": "Gate-span model: P is the affine-readout form of an XOR-AND circuit with m AND gates of arbitrary depth/sharing; gate functions g are arbitrary, so the SyncC upper bound applies to every such circuit, while witnesses are explicit circuits padded with dummy gates. Identical residual errors are on the 5-bit row input, all 32 inputs; no claim about exact-input counts, component affineness, error weight, the full 1600-bit layer or other rounds."
+}

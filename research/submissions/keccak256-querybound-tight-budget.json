@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 query budget is tight: one counted permutation query per call forces budget at least the padded block count (136-byte rate)",
+  "claim": "Proves Keccak256QueryBoundTightBudget.keccak256With_queryBound_iff_blockCount_le: for any oracle specification, any predicate p on oracle indices, and any permutation computation that issues exactly one counted query per call (f S = query (t S) followed by a pure continuation g S, with p (t S) for every state S and every answer type nonempty), a selected-query budget B for EthLib keccak256With f msg is feasible in the IsQueryBoundP sense if and only if blockCount RATE_256 msg.size <= B, where RATE_256 = 136 is the Keccak-256 rate in bytes. The upper direction is the upstream per-block bound at one query per call; the new content is the lower direction: no budget below the padded block count suffices, because the sponge absorbs one padded block per permutation call and every call spends one counted query on every path. One block less of budget is therefore infeasible, so query-budget tables charging one permutation query per padded block (sponge indifferentiability cost accounting, prover permutation scheduling) are exact rather than merely safe.",
+  "novelty": "Checked 2026-12-26 against the credited and open corpus for this track (fetched 2026-12-26) plus gh closed/open double-check, reading the closest three in full. Credited #4378 generalizes the QueryBound charge upper bound to a commutative additive monoid with zero-query invariance, still only an upper bound. Credited #3839 gives sponge paths and dyadic query bounds. Open #805 gives an exact permutation-call count for the streaming Hasher, a one-shot count, not OracleComp budget feasibility. None proves a lower bound or budget infeasibility for keccak256With, and none characterizes the feasible budgets as exactly those covering the padded block count.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Keccak.QueryBound (isQueryBoundP_keccak256With, isChargeBound_keccak256With)",
+      "relationship": "Upstream proves only the upper bound: at most c selected queries per padded block when each permutation call makes at most c. This submission proves the matching lower bound at c = 1 for one-counted-query-per-call computations, i.e. the feasible budgets are exactly those at least the padded block count; upstream states no infeasibility result."
+    },
+    {
+      "reference": "credited #4378 (QueryBound charge bound over a commutative additive monoid)",
+      "relationship": "Generalizes the charge upper bound and adds zero-query invariance; it does not prove any lower bound. The present iff adds the independent lower-bound obstacle: budgets below the block count are infeasible."
+    },
+    {
+      "reference": "open #805 (Hasher streaming exact permutation count)",
+      "relationship": "Counts permutation calls of the streaming Hasher one-shot; it does not address IsQueryBoundP budget feasibility for keccak256With over an oracle. Different object and different conclusion."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge query cost: exact tightness of the permutation-query budget at the 136-byte rate.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/QueryBound.lean",
+        "title": "EthLib Keccak sponge query bounds",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the upstream upper bounds isQueryBoundP_keccak256With / isChargeBound_keccak256With at the pinned revision named in the track policy; this submission proves the matching lower bound.",
+        "priority_evidence": "Pinned EthLib revision named in the track policy (212d502f4cdecf59985e427a7c31e5a623be5416)."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-querybound-tight-budget.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Tightness is proved for permutation computations issuing exactly one counted query per call with nonempty answer types; it does not characterize feasible budgets for calls making zero or several counted queries, nor charge bounds over general monoids, and it counts queries only, not the cost of answering them."
+}

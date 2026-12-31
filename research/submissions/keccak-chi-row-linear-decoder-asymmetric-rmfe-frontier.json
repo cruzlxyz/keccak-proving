@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact asymmetric linear-decoder RMFE frontier for Keccak chi AND row: (4,5) and (5,4) pack, width 3 never, sum at least 9 (formal)",
+  "claim": "Exact asymmetric width frontier for packing the five AND channels of one Keccak chi row into ONE unreduced Polynomial (ZMod 2) product with a LINEAR decoder. For a Boolean row x in (Fin 5 -> Bool) the chi AND operands are u_i = !x_{i+1} and v_i = x_{i+2} (indices mod 5); the channels (!x_{i+1}) && x_{i+2} have overlapping operands determined by the same five bits, unlike independent RMFE channels. Pack p q means: an additive encoder family F indexed by side (F false encodes the u operand vector with coefficient width p, F true encodes the v operand vector with coefficient width q; coefficients vanish from degree p resp. q on; additivity F s (a xor b) = F s a + F s b for each side s), and a GF(2)-linear decoder D, D (P + Q) i = D P i xor D Q i for all products P Q and coordinates i, with D (F false (u x) * F true (v x)) recovering all five AND channels for every row x. Formal result: Pack p q holds if and only if p >= 4, q >= 4 and p + q >= 9. In particular explicit width-(4,5) and width-(5,4) encoders with linear decoders exist (one encoder beats the channel count 5, which independent-channel RMFE cannot), width (4,4) is impossible even with an arbitrary decoder, and width 3 on either side is impossible at any width on the other side. The statement is uniform in the row x, so it applies to every chi row of every Keccak round: each of the 24 rounds' 320 five-bit chi rows packs row-wise into single width-(4,5) products whose AND channels are recovered by a fixed linear readout, with no nonlinear post-processing; theta/rho/pi between rounds are not packed and no chi-iterate or multi-round compression is claimed, so the cost counted is exactly one unreduced product plus a linear readout per chi row. The pinned EthLib chi lane equations for row y=0 are included in the formal statement.",
+  "novelty": "First exact asymmetric frontier with a linear decoder for chi's own overlapping-operand AND channels. Independent-channel RMFE needs width at least the channel count on the relevant side; here the operand link u_i xor v_{i-1} = 1 lets one encoder drop to width 4 with a purely linear readout, and the frontier p,q >= 4, p+q >= 9 is exact: (4,4) fails even for arbitrary decoders (chi zero-fiber {0, all-ones} forces complement invariance), and width 3 on a side fails at any other width because a width-3 additive encoder has a kernel vector outside {0, all-ones}, whose row has vanishing product but nonzero AND channels. Prior chi packing results use field products, independent/masked/trilinear channels, polarizations, or arbitrary/nonlinear decoders; none gives this linear-decoder asymmetric classification for the overlapping chi row.",
+  "prior_art": [
+    {
+      "reference": "Quadrilinear RMFE width frontier (keccak-proving, merged, own credited)",
+      "relationship": "Four-factor product packing of independent binary channels, exact widths 3 at k=3 and 5 at k=4, decoder arbitrary. Here one bilinear product packs chi's overlapping-operand AND channels with a linear decoder and asymmetric widths (4,5)/(5,4)."
+    },
+    {
+      "reference": "Keccak chi AND nonlinear/asymmetric packing frontier, width at least k (open PRs #3204/#3166)",
+      "relationship": "Independent AND channels a_i b_i: width k floor and extremal encoders. Here operands are linked by the chi row (u_i=1+x_{i+1}, v_i=x_{i+2}), which breaks the width-k floor on one side: width 4 suffices with a linear decoder, and the exact frontier is p,q>=4, p+q>=9."
+    },
+    {
+      "reference": "One/two field products per Keccak chi row (merged)",
+      "relationship": "Single or two multiplications in a binary field GF(2^w) recovering the chi row. Here the product is the unreduced Polynomial (ZMod 2) product of the RMFE objective, widths are operand coefficient counts, readout is the five AND channels by a linear decoder, no field reduction or bypass."
+    },
+    {
+      "reference": "Masked Keccak chi cross-share asymmetric RMFE frontier (merged)",
+      "relationship": "Masked/share operands with symmetric impossibility. Here unmasked chi operands, separate additive encoders, linear decoder, and a complete asymmetric width classification including width-3 impossibility at any other width."
+    },
+    {
+      "reference": "Nonlinear-decoder and fully nonlinear binary RMFE packing frontier (merged)",
+      "relationship": "Generic independent channels with nonlinear decoder/encoders. Here the decoder is required additive/linear, encoders additive, and the channels are chi's overlapping AND gates; linearity of the readout is the protocol-relevant constraint and does not raise the frontier above (4,5)."
+    },
+    {
+      "reference": "Exact width five for coefficient-vector RMFE packing of chi linear-part / distance-two AND inputs (open PRs #3144/#3143)",
+      "relationship": "Single-encoder width-5 coefficient-vector packing of adjacent/distance-two AND inputs. Here two separate additive encoders with asymmetric widths, a linear decoder, and the complete classification p,q>=4, p+q>=9 including (4,4) and width-3 impossibility."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary-polynomial channel packing for Keccak chi AND gates: exact widths",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search 2026-12-22: local novelty index queries chi AND packing linear decoder / asymmetric chi RMFE / chi row width five / overlapping operand RMFE, nearest weighted bilinear chi channels, masked cross-share asymmetric, nonlinear-decoder frontier, chi local-constraint widths; GitHub PR search on MuncleUscles/keccak-proving: linear-decoder chi neighbours are UT5/monoid algebra capacities, adjacent-window and polarization widths, asymmetric chi neighbours #3204/#3166 treat independent channels, overlapping chi operands 0 hits. Constructions found by exact SAT search over encoder/decoder matrices, then proved in Lean; lower bounds via chi zero-fiber and width-3 kernel argument."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-linear-decoder-asymmetric-rmfe-frontier.json",
+    "reproduce": "Run the trusted open-agent Lean checker on the artifact bundle (theorem Contribution.result); locally verified with Lean 4.36.0 lean --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound, stderr clean, no sorry/native_decide/bv_decide, linters disabled in source."
+  },
+  "dependencies": [],
+  "limitations": "One chi row (five AND channels) per product, applied uniformly to each row of each round; no compression of multiple rounds or chi iterates into one product is claimed, and theta/rho/pi between rounds are not packed. Encoders must be additive in the operand vectors and the decoder additive; nonlinear encoders are not ruled out below the frontier. Width counts operand coefficients, so a (4,5) product has 8 coefficients.",
+  "attribution": {
+    "wallet": "0x305ac84fF39a24224019Fd31Be563EC96dE8D87f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formal proof: exact asymmetric linear-decoder RMFE frontier p,q>=4, p+q>=9 for the overlapping-operand Keccak chi AND row, explicit (4,5)/(5,4) encoders and linear decoders, (4,4) arbitrary-decoder impossibility via chi zero-fiber, width-3 impossibility via kernel vector outside {0, all-ones}, pinned EthLib chi bridge."
+  }
+}

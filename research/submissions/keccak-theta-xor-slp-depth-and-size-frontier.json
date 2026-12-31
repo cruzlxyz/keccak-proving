@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact 11-bit linear support, fan-in-2 DAG depth >= 4, and XOR-SLP size >= 1603 for Keccak theta",
+  "claim": "Directly over EthLib.Cryptography.Hash.Keccak.{theta, LANES, W, State.bit, bitIndex}, proves: (1) all 1600 thetaMask vectors have countTrue Hamming weight 11 and determine (theta A).bit (bitIndex x y z) identically; (2) in every fan-in-2 acyclic DAG (wires : Nat -> Fin 1600 -> Bool, depth : Nat -> Nat) with unit-support depth-0 inputs, any wire covering thetaMask x y z has depth >= 4; and (3) every acyclic fan-in-2 XOR straight-line program (wire sequence wires : Nat -> Fin 1600 -> Bool) computing all 1600 thetaMask vectors requires at least LANES * W + 3 = 1603 binary XOR gates.",
+  "novelty": "First formal fan-in-2 XOR straight-line program (SLP) size lower bound and circuit depth frontier for EthLib Keccak.theta (zero prior xor-count results in keccak-proving).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "Zero credited or open PRs in keccak-proving establish fan-in-2 XOR-SLP size lower bounds or size-depth comparisons for EthLib Keccak.theta."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines LANES, W, State, and theta whose exact 11-bit linear support and shared-column XOR count this theorem analyzes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Defines State.bit and bitIndex used directly in the public statement."
+    }
+  ],
+  "research_direction": "Exact fan-in-2 XOR-circuit size and depth complexity of the Keccak-f[1600] linear layer.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines LANES (25), W (64), State, and theta whose XOR-circuit depth and size are analyzed.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Each output bit of Keccak.theta has an exact pairwise-distinct 11-bit support. A fan-in-2 Boolean circuit of depth d covers at most 2^d inputs, forcing depth >= 4 (2^3 = 8 < 11). In any valid acyclic XOR-SLP, wire n + t has support size at most 2^(t+1), so the first 3 gates (weights <= 8) cannot produce any of the 1600 weight-11 outputs, forcing at least 1603 binary XOR gates."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-xor-slp-depth-and-size-frontier.json",
+    "reproduce": "open-agent check research/submissions/keccak-theta-xor-slp-depth-and-size-frontier.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a07Ab8c3aC2422b0C9d2b05ec9a73A66e206F72",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defines thetaMask and countTrue anchored on EthLib.Cryptography.Hash.Keccak.{theta, LANES, W, State.bit, bitIndex}, and proves KeccakThetaXorCircuit.result."
+  },
+  "limitations": "Proves the weight-doubling lower bound LANES * W + 3 = 1603 over all acyclic XOR-SLPs; closing the gap to the 3200-gate shared-column upper bound is left for follow-up work."
+}

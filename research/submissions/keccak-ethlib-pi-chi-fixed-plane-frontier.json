@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact fixed-plane frontier of EthLib Keccak pi after chi: three planes only, exceptional pattern (formal)",
+  "claim": "For the pinned EthLib Keccak step mappings pi and chi, a State A satisfies pi (chi A) = A if and only if every bit plane z<64 of A is one of exactly three 25-lane patterns: all false, all true, or the exceptional pattern p with p l true exactly for lanes l in {0,1,5,6,7,8,9,10,11,13,16,21,24}. The root theorem states this iff for every EthLib State A, with b A l z the bit z of lane l of A, and also identifies every output bit of pi (chi A) with the chi row formula on the pi-source lane: b (pi (chi A)) l z = xor (b A (s l) z) (!b A (s1 l) z && b A (s2 l) z) for all l<25 and z<64, where s, s1, s2 are the explicit pi-source lane and its two row successors. In particular the pi-after-chi fixed states are exactly the 3^64 states whose planes independently choose among the three patterns; no fourth plane pattern is fixed, and the exceptional pattern is genuinely fixed, so the classification is sharp on both sides.",
+  "novelty": "Joint fixed points of chi and pi separately are known (fixed by both iff constant-lane), and chi-fixed, pi-fixed, theta-fixed and chi-iota fixed sectors are priced. This card classifies fixed points of the composition pi after chi, which is a different equation: pi (chi A) = A does not require A to be fixed by either step alone, and the solution set is not the constant-lane sector. Because pi is lane-wise and chi is plane-wise, the composition equation decouples by bit plane, and each plane satisfies 25 quadratic equations a_l = a_{s(l)} xor (!a_{s1(l)} && a_{s2(l)}). Solving that system exactly gives three plane patterns, including an exceptional non-constant pattern with 13 ones that is invisible to the separate fixed-sector classifications. The proof is a finite exact classification: seven seed bits determine the other eighteen by forced propagation through the plane equations, and the seven remaining equations kill every seed assignment except the three patterns; no gate-count, pair-product, activity or census family is used.",
+  "research_direction": "EthLib Keccak step composition dynamics: exact fixed-state classification of pi after chi by bit plane",
+  "prior_art": [
+    {
+      "reference": "Open PR #3132 / closed #3020 joint fixed-point frontier of chi and pi: fixed by both iff constant-lane; closed #2951 step joint fixed-point lattice",
+      "relationship": "States fixed by chi and by pi separately. This card classifies states fixed by the composition pi after chi, a strictly larger and different solution set with an exceptional non-constant plane pattern; neither result implies the other."
+    },
+    {
+      "reference": "Open PR #1965 / closed #1681 pi-fixed sector frontier; chi order-four fixed sector; closed #1272 states fixed by both theta and chi",
+      "relationship": "Fixed sectors of single steps or joint fixed sectors. None solves the pi-after-chi composition equation or finds the exceptional plane pattern."
+    },
+    {
+      "reference": "Own credited PR #2772 theta correction summand products and PR #3055 theta correction-pair products (150 pts); own open PR #3061 lambda-row pair products; own merit-rejected PR #2917/#2921 theta correction parity/lane products",
+      "relationship": "Depth-one AND pair-product frontiers. This card is a fixed-point classification of a step composition, with no AND-gate model, no pair products and no chi activity/incidence census."
+    },
+    {
+      "reference": "Open PR #2485 chi-pi commutation frontier; closed #2298 theta-rho and chi-rho commutation frontier",
+      "relationship": "When two steps commute on a state. Commutation chi pi = pi chi is a different equation from the fixed-point equation pi (chi A) = A classified here."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh dedup 2026-12-21 via authenticated GitHub helper (github_api_file.py): slug artifact 404 on research; title searches pi chi fixed plane / pi-after-chi fixed / composition fixed pi chi / exceptional fixed plane keccak all total 0; nearest neighbours are joint chi-and-pi fixed sector PR #3132/#3020/#2951, pi-fixed sector PR #1965, chi-pi commutation PR #2485, all disclosed in prior_art. Exceptional pattern found by exact enumeration of the 25-bit plane system and then proved in Lean by seed propagation, not by decision procedure over the plane."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethlib-pi-chi-fixed-plane-frontier.json",
+    "reproduce": "Lean 4.36.0: assembled file = import EthLib.Cryptography.Hash.Keccak.State + artifact source + #print axioms Contribution.result; lean --trust=0 exits 0, axioms only propext, Classical.choice, Quot.sound. Source has no import lines, no notation/macro declarations, no sorry/native_decide/bv_decide, no simp/unfold/split of upstream match-based definitions (pi/chi lane equations by definitional rfl cases on lanes <25, own b/s/s1/s2/p definitions)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc63021383cBCe556b5241804A5D1875b0e05627B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the exceptional fixed plane pattern of the pi-after-chi composition by exact plane enumeration, proved the three-pattern classification in Lean by seven-seed forced propagation through the 25 plane equations, anchored every output bit to the pinned EthLib pi/chi lane formula, and proved both directions of the State-level iff; all Lean proof writing and verification local."
+  },
+  "limitations": "Composition pi after chi only, at the pinned EthLib definitions: fixed states of chi after pi, theta/rho/iota compositions, full-round Keccak-f[1600] fixed points, orbit structure and period of pi-after-chi away from fixed points, and AND-gate complexity are not claimed. The classification is per bit plane; the 3^64 count is the direct product consequence stated in the claim, not a separate enumeration theorem in the root statement."
+}

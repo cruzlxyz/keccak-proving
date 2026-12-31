@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Fused three-layer Keccak chi AND-triple sumcheck: exact seven accepting challenges",
+  "claim": "Exact soundness price for fusing three consecutive Keccak chi layers into one sumcheck claim about AND triples. A context c bundles arbitrary integer weights w(x), x=0..4, a starting EthLib KeccakBits state, a round index ir and a row (y,z). For each of the three consecutive rounds, let B_k be the pre-chi state pi(rho(theta(round^k A))) and let AND_k(x) be the chi AND term (!B_k(x+1,y,z)) AND B_k(x+2,y,z) at column x of that row. The fused claim is the weighted AND-triple sum S = sum over x=0..4 of w(x)*AND_0(x)*AND_1(x)*AND_2(x), padded with three zero-weight slots to a three-variable Boolean cube. The honest first-round sumcheck polynomial g(t), the sum over the remaining two Boolean variables of the product of the multilinear extensions of the weight table and of the six left/right operand tables of the three layers, has degree at most seven in the challenge t, satisfies the verifier identity g(0)+g(1)=S, and S equals the same weighted sum with each AND_k(x) written as chi(B_k)(x,y,z) xor B_k(x,y,z), so the priced object is the chi AND layer of three consecutive EthLib rounds. Soundness is exact at seven: any degree-at-most-seven prover polynomial p passing the verifier check p(0)+p(1)=C for a false claim C different from S can agree with g at no eight distinct integer challenges, in the form that among any eight accepting integer challenges two coincide. The bound is attained: p(t)=g(t)+t(t-2)(t-3)(t-4)(t-5)(t-6)(t-7) passes the verifier check with the false claim S+720 and agrees with g exactly at the seven challenges 0,2,3,4,5,6,7. Consumer: a GKR/sumcheck verifier that fuses three chi layers into a single AND-triple claim pays exactly seven bad challenges in the first sumcheck round, no more and no less, where a single-layer weighted AND claim pays two.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for fused AND triple sumcheck Keccak, product of AND terms sumcheck chi, three-layer fused sumcheck acceptance, AND-pair sumcheck Keccak rounds and the slug: no exact hit; nearest are the single three-round weighted AND claim (exact two), batching three separate claims, and a fused theta-chi layer. The constraint object is the fused claim itself: one verifier check forces a weighted sum of products of three AND terms, one from each of three consecutive chi layers at the same row column, and the priced quantity is the exact number of accepting challenges for a false fused claim, seven, attained by an explicit cheating polynomial. This is not batching separate claims with coefficients and not a single-layer identity renamed as GKR: the integrand is the product of the weight table with all six operand tables of the three layers, its degree in the challenge is seven, and both the soundness bound and its tightness are proved for that fused transcript.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5012",
+      "relationship": "Merged and credited: three-round Keccak chi weighted AND sumcheck, one claim over fifteen gates, exact two accepting challenges. Here the three layers are fused into one claim whose terms are products of the three AND terms at each column; the integrand has seven multilinear factors and the exact accepting-challenge count is seven."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5043",
+      "relationship": "Open, same contributor queue: batching three separate chi AND sumcheck claims with coefficients, exact two cancelling coefficients and two challenges. Here there is a single fused claim and a single prover polynomial; no batching coefficient appears and the challenge price is seven."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3396",
+      "relationship": "Open: exact 29 bad challenges for a fused theta-chi GKR sumcheck layer. Here only the chi AND terms of three consecutive rounds are fused, at a fixed row, with arbitrary column weights; the exact count is seven and tightness is by an explicit degree-seven cheating polynomial."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4893",
+      "relationship": "Merged and credited: exact AND-depth three for three Keccak rounds. Here the three rounds enter through their chi AND terms in a fused sumcheck claim; the result prices verifier soundness, not circuit depth."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2415",
+      "relationship": "Closed: quadratic Keccak chi sumcheck in odd characteristic, two bad challenges under an involution-free pair condition. Here the setting is the integer lift, the claim is a fused three-layer AND-triple sum, and tightness at seven challenges is unconditional."
+    }
+  ],
+  "research_direction": "Fused three-layer Keccak chi AND-triple sumcheck soundness: exact seven accepting challenges",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: chi step, theta/rho/pi steps, round function and state coordinates",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi and round: the fused claim is the weighted sum of products of the chi AND terms of three consecutive EthLib rounds at a fixed row, each AND term equalling chi output xor input at that gate.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Each multilinear extension is affine in the first cube variable, so the product of the weight table with the six operand tables of the three chi layers is a degree-at-most-seven polynomial in the challenge; a nonzero degree-at-most-seven integer polynomial has at most seven roots by repeated factoring at a root, which gives the soundness bound for a false fused claim. The polynomial t(t-2)(t-3)(t-4)(t-5)(t-6)(t-7) has degree seven, vanishes at 0,2,3,4,5,6,7 and equals 720 at t=1, so adding it to the honest polynomial passes the verifier check with claim S+720 and accepts exactly at those seven challenges."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fused-three-layer-chi-and-triple-sumcheck-exact-seven.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of exact seven accepting challenges for a fused three-layer Keccak chi AND-triple sumcheck: degree-at-most-seven honest polynomial with verifier identity for the weighted AND-triple sum of three consecutive EthLib rounds, soundness by a general degree root bound, and tightness by the explicit cheating polynomial g(t)+t(t-2)(t-3)(t-4)(t-5)(t-6)(t-7) with false claim S+720."
+  },
+  "limitations": "Exactness is for the first sumcheck round of the fused claim as stated: arbitrary integer column weights, a fixed row (y,z), the five columns x=0..4 padded to a three-variable Boolean cube, integer-lift multilinear extensions, and prover polynomials of degree at most seven in the challenge. No claim is made about later sumcheck rounds, other rows or full-layer claims, finite-field challenge spaces, batching several fused claims, or the security of any complete GKR protocol."
+}

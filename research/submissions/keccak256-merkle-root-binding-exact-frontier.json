@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Depth-2 Keccak-256 Merkle root binds its leaves at one-block security order",
+  "claim": "For the pinned EthLib one-block Keccak-256 over a uniform permutation of the 1600-bit state, the depth-2 Merkle root R(a,b,c,d)=N(N(a,b),N(c,d)) over 64-byte node hashes N(x,y)=H(x||y) binds its four leaf digests at exactly the one-block security order. For every adversary with at most q permutation queries, with no hypothesis on q: (1) root collision advantage at most ((q+6 choose 2)*2^1344+(q+6)*2^1088)/(2^1600-(q+6)); (2) root preimage advantage at most (q+3)(2^1344+2^1088)/(2^1600-(q+3)); (3) leaf/root cross-collision advantage, a 32-byte leaf hash equal to a root, at most ((q+4 choose 2)*2^1344+(q+4)*2^1088)/(2^1600-(q+4)), the 32/64 length gap making the reduced one-block pair distinct. The proof is an exact reduction to the pinned one-block bounds: evaluate the child nodes and output whichever one-block pair already collides, the root inputs if they differ and otherwise the colliding child pair, so the capacity term 2^1088 and rate term 2^1344 keep their one-block exponents. (4) Exact trichotomy: a root collision of distinct leaf tuples is a root-input collision, a left-child collision, or a right-child collision. (5)(6) Both levels are sharp: explicit permutations and distinct tuples realize a child-only collision and a root-only collision with distinct child pairs. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-22: the research ledger (642 keccak-proving submission slugs, tree not truncated) has no root-binding or node-hash slug; its four merkle slugs are circuit AND-count/depth and multiproof DAG, not security advantages. The live bricks index (606 keccak-proving bricks) has no collisionAdvantage, rootBinding or leafHash entry, and its one merkleRoot hit is the #178 multiproof verification. GitHub search returns 0 PRs for 'merkle collision advantage' and keccak256_merkle. The pinned EthLib OneBlock module proves one-block collision and preimage bounds but never composes the 64-byte node hash into a tree, although Policy v7 names 64-byte Merkle-node keccak256 in scope and root binding is the commitment property Merkle trees are deployed for. Neighbours are disjoint axes: #689 closed unmerged multi-block resistance from indifferentiability, #3238 iterated double-hash H(H(m)) (terminal checker-limit, unjudged on merit), #2926 single-hash second-preimage, #178 multiproof verification correctness. This is the first exact statement that a Merkle root inherits the one-block exponents with only a constant query shift, including leaf/root cross-length separation and both collision levels sharp.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/689",
+      "relationship": "Closed unmerged PR: multi-block Keccak-256 collision/second-preimage/preimage resistance composed from tight sponge indifferentiability over arbitrary-length messages. Distinct: no Merkle tree composition, no 64-byte node encoding, no leaf/root cross-collision or collision-level trichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3238",
+      "relationship": "Own PR, terminal checker-limit 0pts (canonical statement exceeded 32768 bytes, merit unjudged): double hash H(H(m)) exact bounds by reduction to the same pinned one-block bounds. Distinct composition: iterated chain digest versus binary Merkle tree root over four leaves with child-evaluation reduction and cross-length leaf/root separation; this statement is slimmed (single generic advantage definition, factored bound/query definitions) so its canonical rendering is far below the limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2926",
+      "relationship": "Open PR: second-preimage bound for the single one-block hash. Distinct: here collision, preimage and leaf/root cross-collision are for the depth-2 Merkle root, reduced exactly to the pinned bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Merged brick: DAG-deduplicated binary Merkle multi-proof verification correctness over Keccak-f[1600]. Distinct axis: proof verification algorithm versus ideal-permutation binding advantages of the root itself."
+    }
+  ],
+  "research_direction": "Keccak-256 Merkle composition security: depth-2 root binding and leaf/root separation exact advantage bounds.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/OneBlock.lean and Cryptography/Proofs/LazyPermutation.lean at pinned commit 212d502f",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock): oneBlockState, ShortMessage, keccak256_collisionAdvantage_le, keccak256_preimageAdvantage_le, oneBlockState_injective, and the LazyPermutation PermComp/forward/collisionAdvantage/preimageAdvantage model.",
+        "priority_evidence": "EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416 in the track library set; OneBlock.lean proves the one-block collision bound ((Q choose 2)*2^1344+Q*2^1088)/(2^1600-Q) and preimage bound Q*(2^1344+2^1088)/(2^1600-Q) that this reduction composes; Policy v7 objective names 64-byte Merkle-node keccak256 in scope."
+      }
+    ],
+    "discovery_basis": "A Merkle root collision must already collide at some tree level: evaluating the four child nodes lets a reduction output the root-input pair when the child pairs differ and the colliding child pair otherwise, so tree binding costs only a constant query shift and no exponent. The 32-byte leaf versus 64-byte root-input length gap gives leaf/root separation from the same bound, and explicit permutations show neither collision level can be removed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-merkle-root-binding-exact-frontier.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock]; compile source with Lean 4.36.0 against pinned EthLib@212d502f (lean --trust=0, exit 0) and check #print axioms Contribution.keccak256_merkle_root_binding_exact_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "Ideal-permutation model, depth-2 tree over 32-byte leaf digests only: no claim about deeper trees, multi-block leaves, the concrete Keccak-f[1600] permutation, or tightness of the pinned one-block bounds themselves; the bounds inherit the pinned exponents and only the composition step is exact."
+}

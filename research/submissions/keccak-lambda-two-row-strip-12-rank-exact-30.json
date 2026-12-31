@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: exact value 30 for the two-output-row strip on rows {1,2} and the no-saving dichotomy against rows {3,4} (#4867, exact 29). The 30-atom upper decomposition, the lossless private-slice peel adapted from the CC0 source of #4867, and the new equality-case lower bound: the residual slice space splits over the two row blocks (disjoint depth sets) with flattening dimension at least 4+5, and in the equality case the row-1 block is spanned by matrices u_k(gamma_k-gamma_j) of rank 0 or 2 only, so no nonzero rank-one term block can lie in it, forcing a tenth residual term; maximal-ideal reduction lifts the field case to every nontrivial commutative ring. Lean formalisation and this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "Contribution.result gives the exact coordinate-separable cost of the pair of output rows {1,2} of the Keccak-f[1600] linear layer, and with it the no-saving half of the two-row dichotomy: coupling rows {3,4} strictly saves (29 < 15+15, #4867), coupling rows {1,2} does not save at all (30 = 15+15). The object is the exact wiring tensor of the pinned EthLib lambda = pi after rho after theta (EthLib 212d502f), on singleton inputs, grouped as on the credited ladder: X = (output column, input column), Z = (output depth, input depth), Y = (row selector, input row) = Bool times Fin 5 keeping output rows 1 and 2 at once, all five output columns, all 25 input positions and the whole depth mode. In characteristic two the tensor contracts to the EthLib lambda bit at every state and position, so the object measured is the pinned linear layer itself. Over every nontrivial commutative ring this strip, and its depth-weighted GKR terminal evaluator (the consumer form a Keccak GKR layer reduction checks, #4441/#4528/#4739/#4867), need exactly 30 coordinate-separable products, while each of rows 1 and 2 alone needs exactly 15 (#4739, reproved here): no decomposition of the strip, row-mixing or not, beats the sum of its rows. The upper bound is the explicit 30-atom decomposition with coefficients 0 and +1, valid over every commutative ring; unlike rows {3,4} there is no depth coincidence and no mergeable pair of atoms. The lower bound is the new work and holds for every admissible decomposition. The twenty private X-slices are peeled losslessly exactly as in #4867, leaving five shared slices perturbed by an arbitrary element of the span of the private slices. For rows {1,2} the unitriangular certificate method of #4867 provably cannot close the last unit (no certificate sequence exists for this pair), and flattening alone also stops one short: the residual slice space splits over the two row blocks because their depth sets are disjoint, with dimension at least 4 (row-1 block) + 5 (row-2 block, five unperturbed slices) = 9, and dimension exactly 9 is attainable for a suitable perturbation. The equality case is then classified: dimension 4 of the row-1 block forces a dependency u of its five generators with all coordinates nonzero, every matrix of the block has the form u_k(gamma_k-gamma_j), hence rank 0 or 2 and never rank 1; but each term of a 9-term residual decomposition would contribute a rank-one row-1 block inside that block, so all those blocks vanish, contradicting the nonzero row-1 slices. Hence the residual needs 10 terms and the strip 20+10 = 30 over every field, and over every nontrivial commutative ring by maximal-ideal reduction. Only the pair {1,2} is settled here; the remaining pairs are open.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-lambda-two-row-strip-12-rank-exact-30.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/keccak-lambda-two-row-strip-12-rank-exact-30.json --lean. The theorem is stated over the pinned EthLib bit functions directly and has no bundle dependencies."
+  },
+  "kind": "lemma",
+  "limitations": "Only the pair of output rows {1,2} is proved. Of the ten pairs, {3,4} is #4867 (exact 29, strict saving) and {1,2} is exact 30 here (no saving); the other eight pairs remain open and no exact value is claimed for them. The single-row values 15 for rows 1 and 2 are #4739's result, reproved from its CC0 source and included so that the equality 30 = 15+15 is a theorem of this bundle, not an arithmetic remark; row 0 and its value 14 are not covered here. The unrestricted native tensor interval is untouched: neither end moves, and nothing is claimed about the whole tensor. The count is of coordinate-separable products for the strip and its depth-weighted terminal evaluator in the model of #4441 and #4528, not of XOR or AND gates, prover memory or running time; no speedup and no cryptanalytic consequence is claimed, and nothing is proved about the soundness of any protocol. The paired chi-lambda tensor is not touched. The result is about the pinned EthLib lambda only.",
+  "novelty": "Search-first 2026-12-29 via GitHub API on keccak-proving: the slug keccak-lambda-two-row-strip-12-rank-exact-30 returns no record, strip/lambda/rows search returns only #4867 (rows {3,4} exact 29, merged), #4851 and #4739 (single rows), and no open PR claims a two-row strip value for rows {1,2}. #4867 states the open case verbatim: 'Only the pair of output rows {3,4} is proved. The other nine pairs are open.' This record settles the adjacent pair {1,2} with the opposite outcome, exact 30 = 15+15, completing a saving/no-saving dichotomy for coupled output rows. The obstacle is non-routine and is not a rerun of #4867's certificate: for rows {1,2} no unitriangular depth certificate exists at all (the certificate search space is exhausted with no sequence), and the residual flattening dimension can equal 9, so both methods of the merged bundle stop at 29. Closing the last unit needs the equality-case classification of the row-1 slice block (rank 0 or 2, never rank 1), which has no analogue in #4867.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #4867 Exact rank 29 of the Keccak lambda two-output-row strip on rows 3 and 4 (merged)",
+      "relationship": "The saving half of the dichotomy and the source of the strip framework reused here with attribution from its CC0 source: same tensor, same Y = Bool x Fin 5 grouping, same lossless private-slice peel and maximal-ideal ring lift. Its unitriangular 9x9 certificate is specific to rows {3,4} and provably has no analogue for rows {1,2}; it is replaced here by the block-split flattening plus equality-case rank classification. #4867 leaves the other nine pairs open; this record settles {1,2} at exact 30, the opposite outcome from {3,4}."
+    },
+    {
+      "reference": "keccak-proving PR #4739 Exact coordinate-separable rank of each output-row strip of the Keccak lambda wiring tensor (merged)",
+      "relationship": "Single output rows: 15 on rows 1 and 2 (14 on row 0), reproved here from its CC0 source so that 30 = 15+15 is internal to this bundle; #4739 states two or more rows at once as the open case."
+    },
+    {
+      "reference": "keccak-proving PR #4528/#4441 lambda wiring tensor and GKR terminal evaluator model (merged)",
+      "relationship": "The configured consumer: the depth-weighted terminal evaluator whose coordinate-separable cost this strip value prices, and the closed form of the lambda singleton wiring bit reused here."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "After #4867 settled rows {3,4} at 29 with a depth-coincidence merge, the adjacent pair {1,2} was scanned computationally: no mergeable atom pair (upper 30), no unitriangular certificate sequence (exhaustive search), residual flattening dimension exactly 9 attainable, so both merged methods cap at 29. The block split of the residual slice space over disjoint depth sets and the equality-case classification of the row-1 block (matrices u_k(gamma_k-gamma_j), rank 0 or 2) close the last unit.",
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4867",
+        "title": "Exact rank 29 of the Keccak lambda two-output-row strip on rows 3 and 4",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Strip framework, peel and ring lift adapted with attribution from CC0 source; certificate replaced by equality-case argument.",
+        "priority_evidence": "Merged public PR #4867 carries rows {3,4} exact 29 and states the other nine pairs open."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4739",
+        "title": "Exact coordinate-separable rank of each output-row strip of the Keccak lambda wiring tensor",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Single-row values 15 for rows 1 and 2 reproved from CC0 source.",
+        "priority_evidence": "Merged public PR #4739 carries the single-row values and the source adapted."
+      }
+    ]
+  },
+  "research_direction": "Exact coordinate-separable cost of the Keccak lambda GKR terminal wiring, from single output rows to coupled rows and the unrestricted tensor.",
+  "schema_version": 3,
+  "title": "Exact rank 30 of the Keccak lambda two-output-row strip on rows 1 and 2: coupling does not save, dichotomy with rows {3,4} exact 29"
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Check all 24 EthLib Keccak-f rounds with 2240 unrestricted field cells and 2560 row equations of degree at most 64",
+  "claim": "For finite fields L and K, fix a five-element basis of L over GF(2) and an L-algebra structure on K of prime extension degree above 31. Write q = |K|. Encode each state as 320 field elements E(S), one per (y,k), by summing the basis vectors selected by the five bits along x and embedding in K. There exist seven distinct nodes in K, 320 polynomials P over K of total degree at most 64 and a polynomial Q over L of degree at most 31, fixed independently of all states and challenges.\n\nFor t from 0 through 7, F_t evaluates P on a state vector and the two public bit masks for rounds 3t and 3t+1. H_t adds the encoded mask for round 3t+2 and evaluates Q over K on each entry. Masks are EthLib iota applied to zero. For every state S and unrestricted V, F_t(E(S)) = H_t(V) iff V is the encoding of the state after three EthLib rounds from S starting at 3t.\n\nFor any states A,B and seven fixed vectors W over K, place W between E(A) and E(B). The 8 x 320 equations equating F_t on each left vector to H_t on its neighbour hold iff B = keccakF(A) and W contains exactly the encoded states after 3,6,...,21 rounds.\n\nDraw r in K, set w = r^320 and let D weight row (y,k) by r^(64y+k) and sum. Receive a polynomial g(r) of degree at most 384 before drawing z in K. Require D(F_0(E(A))) plus the sum of w^i times g(r) at node i for i = 0,...,6 to equal w^7 D(H_7(E(B))). At z require g(r)(z) to equal D(w F* - H*). F* evaluates P after coordinatewise interpolation at z of the inputs to F_(i+1) on W_i. H* applies Q after interpolating W_i plus the encoded round 3i+2 mask at the same nodes.\n\nCorrect data admit a strategy passing every pair. Otherwise every polynomial response function of r passes at most 2943q pairs, with 2943 times 2^128 strictly below q. Thus independent uniform draws give error below 2^-128.",
+  "novelty": "Two-round Moore telescoping and its GF(32) row variant test membership separately. Our three-round transition forces membership in one equation per row. Interpolate inverse chi as Q on all 32 outputs. If Q(v) = a in L, the minimal polynomial of v over L divides the nonzero Q - a. Its degree is at most 31 and divides the prime [K:L] = p > 31, so v lies in L. Degree-16 trace coordinates feed two quadratic rounds then a linear layer. Both transitions at each checkpoint share 320 interpolated coordinates up to known masks. Each row equation gets a distinct power of r, leaving at most 2559 bad seeds. At each other seed a different message of degree <= 384 matches the honest one at most 384 times.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bc5cc5c75509d0b011e40a243d2a2ee96af120b1/research/submissions/keccak-weighted-descent.json",
+      "relationship": "Same three-round cuts and prime-degree descent. GF(2^p), p > 288: 11,200 internal cells, 12,800 quartics, 14 multilinear rounds. We pack rows over GF(32^p), p > 31, for a two-challenge univariate check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/720e18b946b06d4a198dd208f4c65638045eb7cd/research/submissions/keccak-moore-telescoping.json",
+      "relationship": "Two-round cuts, 11 checkpoints. Totals include separate membership checks. Part 3 (same-lane Moore telescoping, k=8): 2,200 internal cells, 4,800 equations, degree 257, error <= 7,626/q. Part 4 (same-row GF(32), self-dual normal basis): 3,520 internal cells, 7,680 equations, degree <= 32, error <= 8,031/q. Here: any GF(2)-basis of GF(32), three-round cuts, 7 checkpoints, 2,240 internal cells, 2,560 equations of degree <= 64, error <= 2,943/q. Prime-degree descent replaces separate membership checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/82ed4f6559536648aabdb44533264eeddcc9007b/research/submissions/keccakf-paired-cell-quintic-zerocheck.json",
+      "relationship": "Same-wallet two-challenge interpolation of unrestricted packed checkpoints: 8,800 internal cells, 19,200 quintics, degree-55 message. Our three-round split with inverse chi and descent raises the bound to 384."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d2ed87f6249b56ca4cdfd2409a216e0572fbfd2c/research/submissions/keccakf-unary-chi-two-cubings.json",
+      "relationship": "Same-wallet degree-9 forward chi packs native rows. We use one basis and inverse chi to recover native rows from unrestricted cells."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ce33e4b9a69a559afb6398e0b356a810df64a48e/research/submissions/keccakf-char2-zero-booleanity-cubic-air.json",
+      "relationship": "Same-wallet AIR: 17,600 internal cells, 19,200 cubics, no Booleanity tests. Row packing and descent cut both counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/83d34e593c7c5ce5d455e214fe5b588cdbe43951/reports/pr-5082-8547177f0adb-9903cecb61bb.json",
+      "relationship": "Archived GF(2^n) submission rejected on exact-vanishing grounds: 11,200 internal cells, 12,800 quartics, multilinear check. We use univariate witness interpolation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c9d9ee0f27e23de9eea7bf0be69c352b8fb07c89/reports/pr-3976-2615ce380ebe-fd84e102d986.json",
+      "relationship": "Rejected GF(32) formalization lacked 24-round equivalence and interactive soundness. We check all 24 rounds with error < 2^-128."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L135-L181",
+      "relationship": "We prove forward checks and equivalence using EthLib bit formulas for lambda, chi and iota and round composition in Rounds.lean."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] sumcheck with shared five-bit row checkpoints and exact witness evaluations",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "We build on two-challenge checkpoint interpolation, three-round cuts, prime-degree descent, binary trace coordinates and Lagrange interpolation. Descent with inverse chi of degree <= 31 avoids five bit tests. Both transitions share one 320-cell read. We used only pinned EthLib and Mathlib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-subfield-row-checkpoints.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-subfield-row-checkpoints.json --lean (Policy v7, ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10, Lean 4.36.0, EthLib@212d502f). Check SubfieldRowCheckpoints.result with listed imports and no bundle dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed checkpoints and formalized row recovery, EthLib round equivalence, completeness and challenge-pair count with AI assistance."
+  },
+  "limitations": "This interactive check needs a fixed witness, exact interpolation reads, independent uniform draws and the stated field degree. Dense messages use up to 385 coefficients. Counts do not measure bits, runtime or proof size. No authentication, Fiat-Shamir, padding or deployed verifier."
+}

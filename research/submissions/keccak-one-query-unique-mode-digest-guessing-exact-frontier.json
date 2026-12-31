@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-query digest guessing: exact unique-mode threshold frontier",
+  "claim": "Exact one-query digest-guessing optimum for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.oneCallHash and forward, the one-permutation-call abstraction behind one-block Keccak-256). Fix a message q, an encoding h into a finite type A of size N>=2, an output map o : A -> D, and let F be the largest o-fibre size. A strategy queries one point a != h q and then guesses the digest oneCallHash h o pi q by a function g of the answer. Every such strategy succeeds with probability at most F/(N-1). If two distinct digests both have fibre size F, this bound is attained (query any a != h q; guess the second modal digest when the answer lies in the first modal fibre, else guess the first), so the optimum is exactly F/(N-1), strictly above the zero-query value F/N. If instead the modal fibre is unique, every one-query strategy succeeds with probability at most F/N: the query buys exactly nothing, because answers inside the unique modal fibre deplete the only best guess. The zero-query guess of a digest d succeeds with probability exactly fibre(d)/N, attained at F/N by a modal digest. Hence a one-query strategy beats F/N if and only if the modal fibre is not unique.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage and preimageAdvantage by union bounds and has no digest-guessing game and no modal-fibre threshold. Deleting the closest credited formulas (one-query preimage/list optima governed by a prescribed fibre size f, and the two-target role-switch optimum governed by f*g) leaves an independent obstacle: the guesser chooses the target after seeing the answer, so the relevant quantity is the maximum over digests of the fibre count outside the answer, and whether the query helps at all is decided by uniqueness of the modal fibre, since depletion of a unique mode exactly cancels the N/(N-1) sampling gain while a second mode restores it in full. No prescribed-target formula contains this threshold.",
+  "prior_art": [
+    {
+      "reference": "Our credited one-query two-target role-switch optimum (PR #4804) and one-query list-preimage optimum (PR #4798, invalid on evidence limit, merit unjudged)",
+      "relationship": "Both output messages that must hit prescribed digests; success is governed by prescribed fibre sizes f, g. Here the output is a guessed digest value for a fixed message, chosen after the answer, and the governing quantity is the largest fibre with a uniqueness threshold for whether one query helps at all."
+    },
+    {
+      "reference": "Our one-query equality-test majority optimum (PR #4805, jury merit-rejected) and adaptive pair-selection collision optimum (PR #4789, credited)",
+      "relationship": "Equality-test guesses a distinguishing bit from an equality answer; pair-selection outputs a colliding pair. Here the guess is the full digest of a fixed unqueried message and the exact value is decided by modal-fibre uniqueness, a mechanism absent from both."
+    },
+    {
+      "reference": "Two-query collision optimum with max-fibre attainment (PR #4706) and upstream EthLib collisionAdvantage_le / preimageAdvantage_le",
+      "relationship": "Max-fibre appears there as an attainment device for collision search over two queries. Here F is the exact one-query guessing value itself and the new content is the unique-vs-nonunique mode dichotomy: F/(N-1) attained iff a second modal fibre exists, else the cap collapses to the zero-query F/N."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation one-query digest-guessing unique-mode frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, forward, lazyPermImpl and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation hash whose one-query digest-guessing optimum this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "lean --trust=0 verified 2026-12-28 CST in ethlib lake env in assembled form (pinned import EthLib.Cryptography.Proofs.OneCallPermutation + namespace wrapper + source, zero import lines in source, namespace Contribution explicitly closed), axioms propext/Classical.choice/Quot.sound only. Source 12035 bytes, 6 conjuncts (upper bound over all query points a != h q and guess functions, non-unique-mode attainment, unique-mode cap at F/N, zero-query exact fibre/N, zero-query modal attainment, gain iff modal fibre non-unique), triviality strong probe 0/6 (intros then rfl/trivial/decide/omega/aesop/simp_all with anchored-def unfolding fail on every conjunct). Three duplicate checks re-run live 2026-12-28 before claiming: (1) credited ledger (live evidence index, 999 credited): unique-mode/digest-guess/modal 0 hits, guessing is chi affine-guessing only; (2) bricks index: unique-mode/digest-guess/modal-fibre 0 hits; (3) GitHub repo:MuncleUscles/keccak-proving is:pr: exact slug 0, unique-mode 0, digest guessing 0, modal fibre 0, unique mode 0, guessing open 0 / merged 6 all chi affine guessing; nearest #4805 equality-test (merit-rejected), #4798 list-preimage (invalid), #4804 role-switch (credited), #4706 max-fibre collision, disclosed in prior_art. Intake cap live evidence index: creditedAllTime 20, credited14d 20, decided14d 54, cap 9, penalty streak 2/8, no lockout, no duplicate own claim. pnp estimateBundleRisks (da044c0, noSelfDefs+ethlibLint): estimatedStatementBytes 930, rawSpecBytes 186, bundleBytes 12379, estimatedEvidenceBytes 15809 of 65536, reachableDefinitions [], no warnings. Canonical proxy pp.all of Contribution.result type measured 11780 bytes, well under 32768."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-query-unique-mode-digest-guessing-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-query-unique-mode-digest-guessing-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact one-query digest-guessing optimum: F/(N-1) upper bound over all query points and guess functions, attainment iff a second modal fibre exists, collapse to the zero-query value F/N under a unique modal fibre, exact zero-query fibre law, and the gain-if-and-only-if-non-unique-mode threshold."
+  },
+  "limitations": "The optimum is over deterministic one-forward-query strategies that query a point other than the target message encoding and guess its digest, in the one-call permutation abstraction with N>=2; randomized strategies are mixtures of these but are not formalised, and inverse queries, repeated queries and guessing digests of several messages are outside the statement. Querying the target encoding itself trivially reveals the digest and is excluded by a != h q."
+}

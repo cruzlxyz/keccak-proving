@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] sumcheck on raw trace bits: degree 23 and p-1 calls per unweighted KoalaBear batch",
+  "claim": "Let p = 2130706433 and let K be any finite field with decidable equality, characteristic p, and size q = p^5. Put n = 16 + k.\n\nFirst, there exist alpha in K, univariate polynomials L11, L12 over K, and a trivariate polynomial G over K such that L11.natDegree <= 11, L12.natDegree <= 12, L11(i) = i mod 2 for naturals i <= 11, L12(i) = i mod 2 for naturals i <= 12, a + alpha*b + alpha^2*c != 0 for all naturals a, b, c < p not all zero, G.totalDegree <= 23, and G(u, v, w) = a*(1 - c) + alpha*a*b + alpha^2*(a*b + (1 - b)*c - a*c) with a = L12(u), b = L11(v), c = L11(w).\n\nSecond, take naturals 1 <= m < p and k <= 31, and maps encS from 16-bit strings to Option (Fin ROUNDS x Fin 5 x Fin 5 x Fin 64) and encI from k-bit strings to Option (Fin m) such that every round site and every call index has a unique preimage (so m <= 2^k). For any W : Fin m -> Fin (ROUNDS + 1) -> State, define the table on (x, y) to be (0, 0, 0) on padding, and at site (r, x0, y0, bz) and call i set S = W i r, T = W i (r + 1), jh = bitIndex (x0 + h) y0 bz, and H(jh) = sum of S.bit over lambdaSupport jh, outputting (H(j0) + (iota r T).bit j0, H(j1), H(j2)) in K. Call W good when every W i t = rounds 0 t (W i 0) and W i ROUNDS = keccakF (W i 0). Define minRej by Nat.rec and sInf over univariate polynomials P over K with natDegree <= 23 as the minimum rejecting tapes over causal provers that, after observing r in K^16, fold the n = 16 + k coordinates with weights (1 - r_j, r_j) on site bits and (1, 1) on call bits, send P matching the claim at the weighted endpoints before each draw t in K, fold triples by (1 - t)*U_0 + t*U_1, and compare with the gate function g(u, v, w) = G(u, v, w) at the leaf. Then all 38400 unweighted site sums of g vanish iff W is good, good traces have zero rejecting tapes over K^(16 + n) (summed over masks r in K^16), non-good traces have at least (q - 1)^16 * (q - 23)^n rejecting tapes, some non-good Wbad attains exact equality, and (q^(16 + n) - (q - 1)^16 * (q - 23)^n) * 2^144 < q^(16 + n).\n\nThird, for every m >= 2^22 there exist Wgood and Wbad of m calls where Wgood satisfies all 24 rounds and keccakF, its first 2^22 inputs are distinct, Wbad matches Wgood for t < 24 and all bits j != 0 of t = 24, Wbad flips bit 0 of t = 24 for i < 2^22 and matches Wgood for i >= 2^22, yet every Q in 1601 variables over K of total degree <= 22 has the same sum on the 1600 raw penultimate bits and bit 0 of iota 23 of t = 24.\n\nFourth, for any site function f, any two 25-state traces T1, T2, and any site s, summing f s T1 over p identical copies equals zero and equals summing f s T2.",
+  "novelty": "This construction removes per-instance random weights by summing prime-subfield indicator counts separated by 1, alpha, and alpha^2 into an extension-field gate value while masking only the 16 site coordinates. With public input and output states, only the 23 interior Boolean states per call need to be supplied as witness, with no auxiliary parity, carry, post-theta, or post-lambda columns.\n\nAt each site, the three lambdaSupport bit counts lie in 0..11, and adding the iota-adjusted successor bit puts the first count in 0..12. Parity interpolation yields degree 12 and 11 polynomials whose gate evaluates to three {0, 1} coefficients separated by 1, alpha, and alpha^2. Fewer than 2*p^3 roots are excluded in K of size p^5, so alpha exists. For m < p, each site sum of the three {0, 1} indicators stays below p, preventing cancellation modulo p.\n\nFor degree optimality, the EthLib lambda supports at bit indices 0, 64, and 128 are pairwise disjoint. Setting bit 85 in support 128 fixes its parity to 1, while varying all 22 bits in supports 0 and 64 makes the adjusted successor bit their complemented parity. By rounds_injective and finiteness, every penultimate state lifts to a valid input. Any monomial of degree <= 22 involving the successor bit omits at least one of the 22 bits, so toggling it swaps the good and bad sums.\n\nThe exact count (q - 1)^16 * (q - 23)^n follows by induction on the fold recurrence: a nonzero degree-23 difference leaves at least q - 23 non-roots, and a vanishing polynomial on 23 points including one Boolean endpoint attains the bound. Flipping bit 0 of round 24 of call 0 leaves one nonzero site sum surviving on (q - 1)^16 masks. Soundness uses the binomial difference bound and (16 + 23*47)*2^144 < p^5.",
+  "limitations": "This theorem models fixed Boolean traces supplied before verifier sampling (without formalizing a commitment scheme), independent uniform field draws, and exact affine openings of the three folded raw-bit counters. It does not prove a polynomial commitment scheme, a Fiat-Shamir non-interactive transform, sponge padding, or a binary Annex C circuit theorem. The capacity ceiling at m = p states the characteristic-p collapse of p identical unweighted summands without any degree bound, and does not rule out weighted batching or distinct-call encodings above p - 1. The degree-23 lower bound applies to collections of per-site sums with identical summands across instances, one adjusted successor bit per site, and no auxiliary witness columns. The result is a formal proof-library theorem on the pinned EthLib Keccak specification, not a change to executable hashing.",
+  "research_direction": "Full 24-round interactive Keccak-f[1600] sumcheck on raw Boolean trace bits with exact soundness and degree optimality",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L59-L181",
+      "relationship": "Lines 59-181 define lambdaSupport and prove card_lambdaSupport, toNat_bit_lambda, bit_chi, and bit_iotaWith. This submission builds its three raw-bit affine reads, parity reductions modulo 2, and disjoint converse supports directly on these lemmas."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean#L20-L100",
+      "relationship": "Lines 24-89 prove rounds_add, rounds_one, keccakF_eq_rounds, and rounds_injective. This submission uses them to relate the 24 single-round constraints to keccakF and to lift penultimate states to valid inputs in the degree-23 converse."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/State.lean#L112-L144",
+      "relationship": "Lines 112-144 prove State.ext_bit and bitIndex_injective. This submission uses them to reconstruct full states from site-level bit equations and prove support disjointness."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L10-L90",
+      "relationship": "Lines 10-90 describe the 24-round Keccak GKR relation, packed chi layers, and normalized sumcheck convention. Here both trace endpoints are in the raw-bit trace model and unweighted addition of prime-subfield indicators separated in the extension field replaces per-instance weights with a sharp degree-23 gate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/987cbfd3cd3e7f9f17c61a3d7822fc052811c98b/research/artifacts/ethlib-keccakf-quintic-square-packed-sumcheck.json",
+      "relationship": "That square-packed sumcheck uses auxiliary column, carry, and chi slack bits for up to 1024 calls over KoalaBear^5. Here no auxiliary tables are supplied, trading higher fold degree (23) for raw trace bits and unweighted batching up to p - 1 calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b1383bceaa46ec9543178859895c0892e59e5a45/research/artifacts/keccakf-chi-logup-pole-width.json",
+      "relationship": "That LogUp construction checks chi over post-lambda rows using a 32-pole width table and tag map. Here the check reads raw trace bits before lambda and proves both the degree-23 converse and the m = p unweighted collapse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b1c81f99a23cd23059d97fa49fa42ae6c5237c8b/research/artifacts/keccakf-post-theta-cubic-batch-zerocheck.json",
+      "relationship": "That six-port cubic zerocheck targets 512 calls with unrestricted field witnesses and post-theta inputs. Here the witness is Boolean raw states with three affine reads per site and exact adaptive soundness across m < p."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f3607e82665383ecf73bec7dea43f2e42987d378/research/artifacts/keccakf-norm-fiber-time-sumcheck-single-opening.json",
+      "relationship": "That construction checks 24 rounds in characteristic two using a norm-fiber quadratic extension. Here the check works over KoalaBear^5 in odd characteristic p with unweighted addition of separated prime-subfield indicators across up to p - 1 calls."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The construction combines parity interpolation over bounded lambdaSupport sums, three-way prime-field separation in KoalaBear^5, disjoint EthLib penultimate-round supports for the degree-23 converse, and an exact normalized fold recurrence attaining (q - 1)^16 * (q - 23)^n rejecting tapes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-three-counter-additive-batch-degree-23.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-three-counter-additive-batch-degree-23.json --lean inside ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I designed and formalized the raw-bit additive sumcheck construction, exact adaptive soundness proof, degree-23 converse, and characteristic-p capacity ceiling with AI assistance."
+  }
+}

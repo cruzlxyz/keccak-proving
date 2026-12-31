@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Balanced 13-by-13 carryless convolution for an accumulable five-lane chi product bank",
+  "claim": "Two encoders of width 13, a single carryless product and a decoder on 25 coefficients implement a bank of all 25 ordered ANDs of two independent five-bit rows. XORing another product into any existing coefficient word toggles each output by its corresponding AND. A zero word decodes to zero, and taking adjacent taps on complemented and plain copies implements the pinned chi at every state coordinate. Any widths a,b satisfying this interface obey a+b at least 26, even without linearity assumptions on either encoder or decoder.",
+  "novelty": "The credited #1286 proves the general outer-product sum bound and attains the endpoints (5,21) and (21,5) here. Its limitations explicitly leave interior width pairs open. With two width-13 input ports those endpoints do not fit. I exhibit the missing central point (13,13), using sparse repeated taps and an explicit XOR readout with no spare coefficient. The lower bound is included for orientation. The accumulation law forces additivity on reachable sums, and the proof rebuilds the known size obstruction by generating arbitrary Boolean matrices with row updates. The new claim is the balanced construction and its native functional readout.",
+  "research_direction": "Keccak proving, reusable cross-lane products from one binary polynomial multiplication",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1286",
+      "relationship": "The general sum bound and the asymmetric constructions are already theirs. This supplies the balanced interior optimum at k=5, with one accumulator readout implementing the pinned chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1275",
+      "relationship": "Basis-form sum bound and endpoint packing. Equal-width necessity alone does not realize this width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1755",
+      "relationship": "Polynomial version of the endpoint and sum bound. The 13 by 13 witness needs different wiring."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4042",
+      "relationship": "One extra off-diagonal term with a diagonal interface. Here arbitrary row updates simultaneously supply all 25 taps at minimal total width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4116",
+      "relationship": "A mixed lane in addition to diagonal outputs. Does not give the balanced all-pairs accumulator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3152",
+      "relationship": "Prescribed reads from one shared two-tap encoder. My left and right encoders differ, and each output may XOR multiple coefficient positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2134",
+      "relationship": "Abstract intersection capacity. Here products must come from actual one-variable carryless multiplication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4652",
+      "relationship": "Shared-operand RMFE lower bounds. Here the shared row interface also allows all lane permutations and accumulating arbitrary products."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Keccak chi bit model",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The packed readout is proved equal to this native chi function.",
+        "priority_evidence": "Public revision 212d502f4cdecf59985e427a7c31e5a623be5416 pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and public research related to Keccak proving, reusable cross-lane products from one binary polynomial multiplication. No priority is claimed for the underlying mathematical tools. The prior-art search is limited by public indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-row-crossbar-convolution.json",
+    "reproduce": "Run pnp check research/submissions/chi-row-crossbar-convolution.json --lean with the pinned policy. Select RowBank.optimal."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex drafted the theorem and proof. Separate Codex sessions performed technical reproduction and a prior-art assessment."
+  },
+  "limitations": "The interface supports arbitrary cross-lane reads and accumulation. Bare chi requires only five products at fixed offsets and is not subject to this lower bound. Width measures input coefficients, without charging for XOR wiring. No new speed record or optimal ordinary diagonal packing is claimed."
+}

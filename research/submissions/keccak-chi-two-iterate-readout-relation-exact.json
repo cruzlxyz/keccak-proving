@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact linear-relation frontier of the two-iterate Keccak chi readout bank: rank sixteen, only relations chi = input xor correction",
+  "claim": "Rb.result proves, in Lean 4.36.0 importing EthLib.Cryptography.Hash.Keccak (pinned EthLib), with the root statement anchored to the pinned EthLib lane width W (the bit-period hypothesis is stated with W), the exact affine-relation classification of the two-iterate Keccak-f[1600] chi readout bank of one row: the constant function, the five input bits A[x,0,0], the five correction bits P[x] = (not A[x+1,0,0]) && A[x+2,0,0], the five chi output bits (FIPS 202 section 3.2.4) and the five chi-squared output bits, twenty-one Boolean functions of a periodic state in all. Every affine relation delta xor xor_x alpha_x A[x] xor xor_x beta_x P[x] xor xor_x gamma_x chi(A)[x] xor xor_x epsilon_x chi(chi(A))[x] = 0 holding for all periodic states A forces delta = 0 and, at every position x, alpha_x = gamma_x, beta_x = gamma_x and epsilon_x = 0. Hence the relation space is exactly five-dimensional, spanned by the five defining relations chi_x = A_x xor P_x, the bank has rank sixteen, no relation involves the constant or any chi-squared output, and the second chi iterate contributes five directions independent of the constant/input/correction/first-iterate bank. The proof extracts epsilon by cube xors over the cubic ANF supports of the chi-squared components, beta-gamma by square xors over the correction monomial supports, and alpha-gamma by single-bit evaluations.",
+  "novelty": "No credited record classifies the affine relations of this readout bank. Neighbouring records fix other objects: the chi-orbit XOR relation classifies state-level relations among A, chi A, chi-squared A and chi-cubed A with a single coefficient per iterate; ANF records give the monomials of chi and chi-squared components without the joint relation space of the constant/input/correction/output/second-output bank; the quadratic-functions-on-the-chi-graph span and the operand-bank dimension frontier concern other function banks and affine-form banks for AND channels; mask-readout degree records classify when a single mask readout is affine. Here the object is the full per-position coefficient relation space of the twenty-one-function two-iterate bank, classified exactly: rank sixteen, relations precisely the five chi = input xor correction triples, with the constant and all chi-squared coefficients forced to zero in every relation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2704",
+      "relationship": "Exact XOR-relation frontier of the chi orbit: state-level relations among the iterates with one coefficient per iterate, all coefficients equal. This submission classifies per-position coefficients of the constant/input/correction/chi/chi-squared readout bank of a row, where the only relations are the five chi = input xor correction triples and chi-squared never appears."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1185",
+      "relationship": "Exact algebraic normal form of chi components. ANF monomials of one component do not give the joint affine-relation space of the twenty-one-function bank or its rank sixteen."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/699",
+      "relationship": "Cubic ANF of the second chi iterate, five monomials per component. This submission uses the distinct cubic supports only as extraction cubes and proves no affine relation of the bank involves any chi-squared output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1017",
+      "relationship": "Span dimension of separate quadratic functions on the chi graph. Different bank: quadratic functions on input-output pairs, not the constant/input/correction/first-and-second-iterate readout bank and its exact relation triples."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4150",
+      "relationship": "Open operand-bank dimension frontier: affine-form banks feeding chi AND channels. Different object: operand banks for gate evaluation, not affine relations among readout functions of two chi iterates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4087",
+      "relationship": "Own earlier chi correction-pattern frontier (at most two corrections per row, zero iff constant row, independent patterns attained), terminally stopped before merit. The correction bits appear here only as five of twenty-one bank functions; the classification is of affine relations, not correction patterns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/624",
+      "relationship": "Keccak chi row has no nontrivial linear structure: constant-derivative input differences. Derivative constancy is a different property from affine relations among constant/input/correction/output/second-output readout functions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3315",
+      "relationship": "Mask-readout degree frontier of one round: affine iff mask zero, via the Hessian. Single-mask degree does not classify the per-position relation space of the two-iterate bank or force chi-squared coefficients to vanish."
+    }
+  ],
+  "research_direction": "Exact affine-relation frontier of the two-iterate Keccak chi readout bank: rank sixteen, only chi = input xor correction relations",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched GitHub open and closed pull requests in MuncleUscles/keccak-proving on 2026-12-25 via the search API: 'chi readout relation rank eleven' 0 hits, 'input correction output relation chi' 4 hits (RMFE packing and readout gate-cost records only), 'chi bank linear independence constant' 2 hits (operand-bank records), 'linear relations chi outputs' 5 hits (AND frontiers and quadratic graph span), 'relation space chi row' 7 hits (orbit XOR relation, known-relation AND costs, quadratic invariants), 'span dimension chi correction outputs' 3 hits (RMFE/Waring records). Candidate directions checked and abandoned as occupied include chi linear structures (#624), chi Jacobian defect (#816), theta minimal polynomial (#1160), chi-rho commutation (#2298), differential uniformity (#2814), and correction-pattern/column-profile families terminally rejected this week. The exact per-position affine-relation classification of the constant/input/correction/chi/chi-squared bank had no exact hit; nearest records are disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-two-iterate-readout-relation-exact.json",
+    "reproduce": "Extract the artifact source, prepend the listed imports (EthLib.Cryptography.Hash.Keccak from the pinned EthLib), and compile with Lean 4.36.0 --trust=0; theorem Rb.result, axioms propext and Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/keccak-chi-two-iterate-readout-relation-exact.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7E8D3b55B4e30C8802E484087e9990BEC76cD4a2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the two-iterate chi readout-bank relation frontier after open/closed-PR deduplication (abandoning linear-structure, Jacobian-defect, theta-minimal-polynomial, chi-rho commutation, differential-uniformity and correction-pattern directions on finding them occupied or terminally rejected), computed the bank rank sixteen and five-dimensional relation space, derived the extraction scheme (cubic-support cube xors kill chi-squared coefficients, correction-monomial square xors identify beta with gamma, single-bit evaluations identify alpha with gamma), and formalized the exact classification in core Lean with the root statement quantifying Chi and the xor-sum S by defining equations stated once and no candidate-defined names in the root."
+  },
+  "limitations": "The bank is the readout bank of one row (y = z = 0) of a state modelled as a bit function A[x,y,z] of period 5 in both lane coordinates and period W in z, with the FIPS 202 chi formula and the xor-sum over the five positions quantified in the root theorem by defining equations given once and no candidate-defined names in the root statement (candidate-local definitions occur only inside the proof). Coefficients are per-position bits for the constant, input, correction, chi and chi-squared functions. No claim is made about simultaneous relations across several rows or the full 1600-bit layer bank, about relations involving theta/rho/pi/iota readouts, or about EthLib implementation details beyond the pinned lane width W anchor."
+}

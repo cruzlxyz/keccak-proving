@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR instance evaluation with dedicated squaring attains depth three in general products",
+  "claim": "One uniform straight-line program works over every characteristic-two commutative ring. It starts with 1 and s, computes weighted EthLib chi at every bit of 16 arbitrary states via packed decoding, then takes 47 fresh coefficients and evaluates their polynomial at s. All-ones states recover the raw weights. Equal-index products are squares. The program uses 11 general products for weights and 46 for evaluation, plus 11 squares and 125 additions. General product depth is three and depth counting squares is six. Mark coefficient inputs and propagate marks by OR. Charge each general evaluator product once per marked operand. Every correct weight program needs 11 general products, every evaluator needs 46 charges, and depths three and six are necessary. Thus the joint minimum is 57 general products when charges do not exceed evaluator general products, including whenever each such gate has at most one marked input. With arbitrary coefficient mixing the theorem gives a lower bound of 34.",
+  "novelty": "Grouping binary polynomial coefficients by the odd part of the exponent makes every square invisible to the weight rank argument, even at unbounded degree. Eleven explicit row combinations give all unit vectors. For evaluation, impose one homogeneous equation per marked operand on binary input variations. Products become constant on the common kernel while squaring preserves binary variation. The final form plus those equations must distinguish all 47 coordinates. Separately, exponent popcount survives squaring and grows at most additively at a general product. The coefficient at index 31 forces three layers. Two nested scales at powers 8 and 16 attain all three new lower bounds together.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2733",
+      "relationship": "Closest previous result, also mine. Import its 17-product weight bound and six-layer lower bound counting all products. I adapt its bit-vector transport and packing lemmas. Its 63-product minimum charges squares and assumes coefficient degree at most one. It gives no separate lower bound on general multiplications."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Import the exact binary embedding, production masks and decoding theorem. Taking the sixteen states all ones recovers every raw weight from the weighted output specification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2546",
+      "relationship": "I reuse my 79-addition embedding network in sequential wire order and verify it again on the new power table. That result optimizes addition depth and treats powers as inputs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L110-L159",
+      "relationship": "The verifier evaluates 16 binary masks and the 47-coefficient product at the same challenge. The schedule reuses a single power table across these two calls."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L27-L34",
+      "relationship": "The 16 rows determine the 11 independent odd-part parities in the proof."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/field.rs#L125-L188",
+      "relationship": "E::square uses two calls to spread. A general product uses three calls to clmul. The gate model selects the square routine exactly for equal indices."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L74-L76",
+      "relationship": "The weighted result is stated for EthLib chi at every (x,y,z) on arbitrary packs of 16 states. The two neighboring lanes use the upstream xy coordinate wrap."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/multilinear.rs#L110-L112",
+      "relationship": "The verifier starts at zero and folds all 47 coefficients in reverse order. My schedule uses groups with outer exponents 0 through 22."
+    }
+  ],
+  "research_direction": "Determine how many general products the two evaluations at the Keccak layer challenge need when squares use their own field routine.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2733",
+        "title": "feat(keccak): prove tight product and depth bounds for instance evaluation",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Closest previous result, also mine. Import its 17-product weight bound and six-layer lower bound counting all products. I adapt its bit-vector transport and packing lemmas. Its 63-product minimum charges squares and assumes coefficient degree at most one. It gives no separate lower bound on general multiplications.",
+        "priority_evidence": "Credited head cea92f19884fe54d4aeefdd2d25c84ecd8e13841."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+        "title": "leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Import the exact binary embedding, production masks and decoding theorem. Taking the sixteen states all ones recovers every raw weight from the weighted output specification.",
+        "priority_evidence": "Credited head c45483b3c4b48e86b5f301c681596e9902cb67d9."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2546",
+        "title": "feat(keccak): share GKR mask sums at minimum addition depth",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "I reuse my 79-addition embedding network in sequential wire order and verify it again on the new power table. That result optimizes addition depth and treats powers as inputs.",
+        "priority_evidence": "Credited head 62b16257866777f7f67839240fc78bb2d30fe79f."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L110-L159",
+        "title": "Keccak verify_layer at the sampled point",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The verifier evaluates 16 binary masks and the 47-coefficient product at the same challenge. The schedule reuses a single power table across these two calls.",
+        "priority_evidence": "Source at d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Compared the Keccak index, bricks, pnp list, competing research titles, the pinned verifier, EthLib chi, credited packing and table proofs and my previous joint evaluator. The search covers the program and its cited implementations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/square-cost.json",
+    "reproduce": "Run pnp check research/submissions/square-cost.json --lean. See pSq, onto, weightLower, follow, required, depthLower, counts, weightProof, valueProof, calibrated and SquareCost.result. The two imports supply the production masks, decoder and all-product lower bounds."
+  },
+  "dependencies": [
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "Transcribe the actual embedding masks and use their polynomial semantics and packed chi result.",
+      "importance": "The rank certificate and the output program are specialized to these sixteen pinned masks."
+    },
+    {
+      "id": "pr-2733-cea92f19884f-34e56357d4ab",
+      "use": "Transfer the total multiplicative depth lower bound and compare to the original circuit model that also charges for squaring.",
+      "importance": "The previous depth bound also applies to the erased square tags. It certifies the minimum number of total multiplication layers."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, designed and proved the odd-part projection, binary perturbation bound, exponent-support depth law and joint schedule. Reused the credited results and addition circuit listed above and tested the compiled schedule in a local verifier copy."
+  },
+  "limitations": "Counts describe two phases of uniform arithmetic with zero for missing wires, fresh coefficients after the weights and free fanout. The result leaves the unrestricted joint minimum open. It gives no lower bound for identities special to a single finite field. Depth counts only the designated product gates. The schedule trades extra squares for fewer general products than #2733. No wall-time, machine-instruction, addition-optimality or protocol soundness claim."
+}

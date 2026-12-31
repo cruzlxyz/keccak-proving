@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Theta-mixed channel RMFE frontier: diagonal Keccak AND channels plus one mixed-lane product need width k+1 for k>=3, sharp at k=3 width 4",
+  "claim": "For RMFE packing of k Keccak chi AND channels at width d (root let P: two GF(2)-linear encoders into degree-<d polynomials and arbitrary decoders reading the 2d-1 convolution coefficients), suppose the decoders recover every diagonal AND channel x_t*y_t and also one theta-mixed channel product (x_i+x_j)*(y_i+y_j) for two distinct lanes i,j: the product of the same two-lane sum on both sides, as arises when a theta-style lane sum feeds the AND gate of the next Keccak round. Then for every k>=3 the width satisfies d>=k+1. The threshold is exact in k: at k=3 the mixed product destroys the square width that diagonal-only packing attains, and width four suffices (explicit linear decoders); at k=2 square width two still suffices for diagonal plus the mixed product. The EthLib Keccak chi lane equation is embedded in the same existential as these two sharp constructions. Downstream use: a multi-round Keccak GKR/sumcheck readout that must recover the diagonal chi AND channels of one round together with one mixed-lane AND product of the next round, where the theta linear layer has mixed two lanes into a single channel, needs RMFE width at least k+1 for every k>=3, so the width budget d*(k) for diagonal-plus-mixed readout exceeds the square width already at three channels.",
+  "novelty": "New priced quantity: one same-pair mixed-lane product (x_i+x_j)*(y_i+y_j) on top of all k diagonal AND channels, for general k, with arbitrary decoders, and an exact k-threshold (square impossible iff k>=3). This is not the diagonal-plus-one-cross-product frontier (#4042, a single off-diagonal monomial x_i*y_j, which already forces width k+1 at k=2; the mixed product expands to diagonal terms plus the polarization sum x_i*y_j+x_j*y_i, which is strictly weaker information and does allow square width at k=2, so the k>=3 threshold and its proof are different), not the diagonal-only arbitrary-decoder frontier (#3313, square width attainable at k=3; here one mixed product kills that square packing), and not the fixed five-lane chi polarization packings with linear decoder weights (#2986 diagonal and all adjacent polarizations at width seven, #3143 distance-two AND-input-sum polarizations and #3144 linear-part/adjacent-difference polarizations at width five: those price full polarization sets of a specific chi row in a coefficient-vector model, whereas here a single mixed product for general k with arbitrary decoders already forces the k+1 floor for k>=3 and is sharp at k=3). The proof classifies square-width inverse rows: monomial collision forces every row of A^{-1} to be a singleton or all-ones, while the mixed decoder forces the sum of rows i and j to be a singleton or all-ones, impossible for k>=3. No diagonal-plus-mixed-channel-product width frontier was found in the three-gate search.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4042",
+      "relationship": "Credited diagonal plus one off-diagonal cross product RMFE frontier: width k+1 for k>=2, sharp at k=3. Here the extra output is the mixed-lane product (x_i+x_j)*(y_i+y_j), whose expansion only adds the polarization sum beyond the diagonal; square width survives at k=2 and is destroyed exactly from k=3 on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3313",
+      "relationship": "Credited arbitrary-decoder RMFE width frontier for diagonal AND channels only: width k+1 for k>=4, square width attainable at k=3 with A=B. Here one additional mixed-lane product makes square width impossible already at k=3, with width four sharp."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2986",
+      "relationship": "Exact width seven for coefficient-vector packing of the Keccak chi tangent diagonal and all adjacent polarizations of a fixed five-lane row, with linear decoder weights. Here a single mixed-lane product added to general-k diagonal channels with arbitrary decoders forces width at least k+1 for k>=3, sharp at k=3 width four."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3143",
+      "relationship": "Exact width five for coefficient-vector packing of the five Keccak chi distance-two AND-input-sum polarizations. Here the priced set is all diagonal channels plus one mixed-lane product for general k in the convolution model with arbitrary decoders, with an exact k>=3 threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3144",
+      "relationship": "Exact width five for coefficient-vector packing of the Keccak chi linear-part and adjacent-difference polarizations. Here one same-pair mixed product (x_i+x_j)*(y_i+y_j) on top of the diagonal is priced for general k, not the full polarization set of a fixed chi row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3775",
+      "relationship": "Own readout-subset RMFE frontier, jury-rejected: opened-coefficient subsets. Here the decoder sees all convolution coefficients and the priced resource is the extra mixed-lane product output."
+    }
+  ],
+  "research_direction": "Diagonal Keccak AND channels plus one theta-mixed lane product (x_i+x_j)(y_i+y_j) force RMFE width k+1 for k>=3, sharp at k=3 width 4, square at k=2.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3313",
+        "title": "Arbitrary-decoder RMFE width frontier: nonlinear readout needs width k+1 for k>=4, square width forces A=B",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Credited diagonal-only width frontier; extended here by pricing one additional theta-mixed channel product, which lowers the square-width impossibility threshold from k>=4 to k>=3 and is sharp at k=3, width 4, while square width survives at k=2.",
+        "priority_evidence": "Merged contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-24: bricks index queries theta mixed channel product RMFE width, diagonal plus mixed lane AND channel packing frontier, sum of two channels product convolution RMFE and symbol Mixed.frontier all matched 0 (770 live bricks); live research tree (1630 paths, not truncated) slug scans mixed-channel/mixed_channel/theta-mixed/sum-channel-product/mixed-lane/lane-sum/mixed-product all empty (rank-one only a GKR first-claim); GitHub PR searches theta mixed AND channel packing width (0), mixed lane product convolution packing frontier (0), diagonal plus mixed product AND channels width (0), mixed channel RMFE width frontier (5, nearest triangular-matrix capacity), rank one bilinear form diagonal packing RMFE (10, nearest #2986/#2683 polarizations), polarization sum RMFE width channels (4, #2986/#2683/#3144/#3297), theta mixed channel product width (1, sumcheck batch), mixed channel product diagonal RMFE frontier (1, triangular-matrix), adjacent difference polarization RMFE width (2, #3144/#3143). Own open keccak PRs before opening: 1 (#2063 fallback, not claimed; #4042 diagonal-cross credited decided 2026-12-24T15:19:16Z merged). Cap: credited5, decided17 after #4042 credited, limit=min(50,2+round(25/17))=3, open1, headroom2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-mixed-channel-product-rmfe-width-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.LinearAlgebra.FiniteDimensional.Lemmas, Mathlib.LinearAlgebra.Dimension.DivisionRing, Mathlib.LinearAlgebra.Dimension.Constructions, Mathlib.LinearAlgebra.Matrix.NonsingularInverse, Mathlib.LinearAlgebra.Matrix.Notation], lean --trust=0; axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the theta-mixed channel product RMFE width frontier: arbitrary decoders recovering all diagonal Keccak AND channels and one mixed-lane product (x_i+x_j)*(y_i+y_j) need width at least k+1 for k>=3, with sharp width-four three-channel and square width-two two-channel constructions and the EthLib Keccak chi anchor."
+  },
+  "limitations": "Only one mixed-lane product for a single pair of lanes is priced; the mixed channel is a two-lane sum, not the full theta column-parity mixing of Keccak-f[1600], and the exact width for diagonal plus several mixed products at general k is not determined here. Sharpness of the k+1 floor is shown at k=3 (and square width at k=2); for k>=4 the floor k+1 already follows from diagonal-only packing (#3313), so the new content is the exact k>=3 threshold, the k=3 sharp construction, and the k=2 square contrast. Encoders are GF(2)-linear and decoders are arbitrary functions of the full convolution."
+}

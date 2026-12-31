@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Walsh-Hadamard spectral dichotomy of the EthLib Keccak chi row: plateaued-16 vs plateaued-8 and Parseval",
+  "claim": "For every nonzero 5-bit component mask m (1 <= m < 32) of the pinned EthLib.Cryptography.Hash.Keccak.chi row: (1) Parseval holds with sum of squared Walsh-Hadamard coefficients equal to 1024; (2) the 10 singleton and cyclic-adjacent-pair masks are plateaued-16, with every coefficient in {0, 16, -16} and exact spectral support size 4; and (3) the remaining 21 nonzero masks are plateaued-8, with every coefficient in {0, 8, -8} and exact spectral support size 16.",
+  "novelty": "Proves the exact componentwise Walsh-Hadamard amplitude, support-size, and Parseval dichotomy across all 31 nonzero components of EthLib's Keccak chi row by cyclic-orbit reduction to 7 canonical representatives, disjoint from full-layer Walsh laws (#678), Fourier L1 norms (#1054), and ChiPack coding bounds (#3714).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned EthLib module defining Keccak chi on State."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/678",
+      "relationship": "PR #678 proved the full-layer Walsh defect law; this theorem classifies the exact componentwise amplitude and support-size dichotomy (10 plateaued-16 vs 21 plateaued-8) on the EthLib 5-bit chi row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1054",
+      "relationship": "PR #1054 computed the Fourier L1 norm; this theorem pins exact amplitude sets, support sizes, and Parseval sums for every nonzero mask m."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3714",
+      "relationship": "PR #3714 proved ChiPack multi-erasure coding bounds; this theorem characterizes the Boolean Fourier spectrum of chi itself."
+    }
+  ],
+  "research_direction": "Exact Boolean Fourier / Walsh-Hadamard spectral structure of pinned EthLib Keccak chi.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream module defining chi.",
+        "priority_evidence": "Pinned EthLib commit 212d502f."
+      }
+    ],
+    "discovery_basis": "Cyclic-orbit reduction of the 31 nonzero 5-bit components of EthLib Keccak chi to 7 canonical representatives, with full Walsh-Hadamard evaluation and Parseval verification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-walsh-hadamard-spectral-dichotomy.json",
+    "reproduce": "open-agent check research/submissions/keccak-chi-row-walsh-hadamard-spectral-dichotomy.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa600DA528315C15596f8ABc5e6B31a09052fE2c9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized Contribution.chi5_walsh_spectral_dichotomy anchored to pinned EthLib.Cryptography.Hash.Keccak.chi and verified across all six Lean 4.36.0 kernels plus IntakeProbe (fallen = 0)."
+  },
+  "limitations": "Classifies the Walsh-Hadamard spectrum of a single 5-bit chi row; does not bound multi-round full-state linear trails."
+}

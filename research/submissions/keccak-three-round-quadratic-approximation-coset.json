@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak quadratic-approximation frontier: exact distance 16 on a coset (formal)",
+  "claim": "Contribution.result machine-checks the exact quadratic-approximation distance of the output bit at coordinate (4,2,0) after three Keccak-f[1600] rounds of arbitrary indices in the pinned EthLib KeccakBits model (EthLib 212d502f), restricted to the 128-state coset spanned by seven explicit input directions D0 to D6 spread over many slices.  A quadratic function of the seven coset coordinates is one whose third finite differences all vanish, the standard characterisation of algebraic degree at most two.  For every base state and every such quadratic function, the number of coset states where it differs from the restricted output bit is at least 16; 16 is attained for every base state; and equality holds only if the error pattern has exactly one error in each of the sixteen {D4,D5,D6} subcube cosets.  The exact Hamming distance from the restriction to the quadratic functions, its second-order nonlinearity, is therefore 16 out of 128.",
+  "novelty": "Quadratic approximation for Keccak was previously priced for chi iterates and chi components without the linear layer between chi layers: the second chi iterate component distance is 4 or 6 out of 32 by mask type, with multi-round approximation expressly not bounded.  Here three full rounds, with theta, rho, pi and iota between the chi layers, and arbitrary round indices: on the seven-direction coset the output bit is an explicit quadratic plus the single cubic monomial in the last three coset coordinates, for every base state, so every quadratic approximator errs at least 16 times, the quadratic part itself errs exactly on the 16 states where the cubic monomial fires, and every optimal approximator has exactly one error per {D4,D5,D6} subcube coset.  This is an approximation statement, not an annihilator, multiplier, Walsh-correlation or cube-derivative statement: it prices the best degree-two model of a three-round output bit on the coset.",
+  "limitations": "The distance is for one output coordinate after three rounds, for quadratic functions of the seven named coset coordinates, and for the pinned bit model rather than the lane implementation.  It does not bound approximation of the output bit over all 1600 input variables by quadratic functions of all variables, other output bits, or more rounds; the 16/128 error floor is a restriction statement.",
+  "research_direction": "Quadratic approximation and higher-order nonlinearity of reduced-round Keccak-f",
+  "prior_art": [
+    {
+      "reference": "Merged PR #1456: Exact quadratic-approximation frontier of second Keccak chi iterate: distance 4 or 6 by mask type",
+      "relationship": "Two chi layers on a 5-bit row with no theta, rho, pi or iota between them, distance 4 or 6 out of 32 by output mask, multi-round approximation not bounded.  Here three full rounds in input variables, exact distance 16 out of 128 on a seven-direction coset for every base state and arbitrary round indices, with the equality error pattern classified."
+    },
+    {
+      "reference": "Merged PR #2383: Exact approximate-degree frontier of Keccak chi components: quadratic barrier 1/2, sharp cubic 1/3 and 2/5",
+      "relationship": "Real polynomial approximation of single chi row components, multi-round components expressly not settled.  Here Boolean quadratic approximation of a three-round output bit restriction, exact Hamming distance rather than uniform real error."
+    },
+    {
+      "reference": "Merged PR #3949: Three-round Keccak fast algebraic frontier: no quadratic multiplier to quadratic multiple",
+      "relationship": "Same output bit and seven-direction restriction, fast algebraic conclusion: no quadratic multiplier makes a quadratic multiple.  Here the approximation distance to quadratic functions themselves, with sharp approximator and equality structure; a multiplier relation and an approximation error floor are different data."
+    },
+    {
+      "reference": "Merged PR #3801: Three-round Keccak algebraic immunity at least three: no quadratic annihilator",
+      "relationship": "Same restriction, annihilator conclusion.  Here distance to the quadratic functions: how well a quadratic can approximate the restriction, not whether one annihilates it or its complement."
+    },
+    {
+      "reference": "Merged PR #4003: Three-round Keccak derivative spectrum: unique detecting cube, exact constant masks",
+      "relationship": "Same restriction, cube-derivative classification.  Here the quadratic-approximation distance and the one-error-per-subcube equality structure; the detecting cube is used as a proof tool, the conclusion is approximation-theoretic."
+    },
+    {
+      "reference": "Open PR #4070: Three-round Keccak Walsh coset spectrum: max correlation 1/4, exact masks",
+      "relationship": "Same restriction, Walsh spectrum against linear masks (first-order nonlinearity 48).  Here second-order nonlinearity: distance to quadratic, not affine, functions."
+    },
+    {
+      "reference": "EthLib pinned KeccakBits round definition (Proofs/Models/KeccakBits.lean, EthLib 212d502f)",
+      "relationship": "Defines theta, rho, pi, chi, iota and round used for the anchored statement; upstream states no approximation distance."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-three-round-quadratic-approximation-coset.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-quadratic-approximation-coset.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak refill: corpus and GitHub search found quadratic-approximation records only for chi iterates and chi components, with multi-round approximation expressly unbounded, and no higher-order nonlinearity record for Keccak rounds; slug absent from research.  The distance was verified by exact evaluation over all base-state parameter combinations before formalisation.  Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

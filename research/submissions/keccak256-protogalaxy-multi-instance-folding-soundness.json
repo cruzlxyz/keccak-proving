@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Shared-fibre ProtoGalaxy folding for EthLib Keccak-256: 102,016 cubic rows and a sharp KoalaBear^5 cutoff at k = 42,984,699",
+  "claim": "For a false input to a (k+1)-to-1 fold, at most (n - 1 + t + d * k) * |S|^2 challenge triples in S^3 pass. For the Keccak block circuit over KoalaBear^5, the full-field bound is at most 2^-128 exactly when k ≤ 42,984,699.\n\nLet F be a finite field with decidable equality. Take n ≤ 2^t, d ≥ 1, k+1 distinct nodes ω and n row polynomials Q of degree at most d*k. Weight row i by the product of β coordinates at the set bits of i. A valid input has weighted sum e at node zero and zero residuals at every fresh node. Shift coordinate b by α * δ^(2^b) and call the resulting weighted polynomial sum G. Let L0 be the basis polynomial for node zero and Z the nodal polynomial.\n\nFor valid inputs and each δ, there is a polynomial A of degree at most t with A(0) = e. For each α there is a unique admissible K with G = A(α)L0 + ZK, so the folded check holds at every γ. An admissible K is zero or satisfies deg K + k + 1 ≤ d*k. If either input condition fails, the count holds for every finite S and every admissible choice of A after δ and K after δ and α. The check compares both sides at γ.\n\nThe same fold applies directly to 102,016 rows f on 103,616 wires. Pinning a bit state s and a 1,088-bit block b gives a unique satisfying trace. Its output encodes the 24-round permutation of absorb(s,b). Starting from zero, linking traces for the padded blocks and squeezing gives out if and only if out = EthLib.keccak256(m), for every ByteArray m. Any non-bit rate wire forces a nonzero row. When 2 ≠ 0, three distinct nodes and valid traces exist for the empty message block and the two blocks of 136 zero bytes.\n\nInterpolate the wires of an accumulator a and k fresh traces at ω. The row polynomials Q evaluate to f on this path and have degree at most 3*k. The fold uses f(a) and the fresh residuals from this same f. An incorrect accumulator error or any nonzero fresh residual gives the bound (102015 + 17 + 3 * k) * |S|^2.\n\nFor the prime p = 2130706433, 2^24 divides p - 1. The field E = GF(p^5) has cardinality p^5, and (102015 + 17 + 3 * k) * 2^128 ≤ |E| if and only if k ≤ 42,984,699.",
+  "novelty": "The shared-fibre count charges n - 1 and t once for the entire batch, not once per fresh trace. Only d*k grows with the batch size. The theorem uses one folding specification for general polynomial rows and for the same cubic residuals that certify the EthLib sponge. This gives a concrete cutoff for the shared bound without rounding the row count up to a power of two. The contribution is the count and its verified composition, not the ProtoGalaxy method itself.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Defines the bit coordinates, round operations, padding, absorption and squeezing used by the block certificate."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Connects the bit sponge to the lane implementation of Keccak-256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/6a78ede81bc68d959e625e3090aad7d863044104/research/submissions/keccak-ccs-high-degree-folding-frontier.json",
+      "relationship": "Studies characteristic two fused rounds and linearized sumcheck. Here cubic rows also work in odd characteristic and one quotient folds multiple fresh blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d2e52c14b4abd9e5dafef92b964233c913c607fa/research/submissions/keccak-chi-eq-polynomial-batching-frontier.json",
+      "relationship": "Batches one chi layer with equality weights. This theorem shifts bit products by successive powers for the residuals of whole blocks."
+    }
+  ],
+  "research_direction": "Cubic Keccak-256 block constraints and adaptive multi-instance polynomial folding",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I checked merged folding and batching work and read the pinned EthLib bit model. I derived the common good-fibre count and the cubic wire assignment for this target and wrote the Lean proofs from the pinned libraries. No submission bundle or external Lean adaptation is used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-protogalaxy-multi-instance-folding-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak256-protogalaxy-multi-instance-folding-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized the adaptive count, interpolation, circuit and sponge certificates and parameter arithmetic with AI assistance."
+  },
+  "limitations": "The theorem counts triples for exact polynomial evaluations. The probability interpretation requires independent uniform challenges from nonempty S. The sharp cutoff concerns the proved upper bound, not an optimal error probability. The theorem does not prove security for commitments, Fiat-Shamir or recursion.\n\nOnly the rows f enter the fold. The sponge certificate separately checks the input pins, padding, state links and squeeze. Cubic means that the row degree along the interpolated path is at most 3*k. The row and wire counts do not measure runtime or memory use."
+}

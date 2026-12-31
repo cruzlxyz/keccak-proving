@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Universal Moore-matrix cubic telescoping for packed Keccak-f[1600]: sharp 2^k+1 frontier, subfield dichotomy, 2,200-cell zerocheck, and F_32 deg-32 break",
+  "research_direction": "Characteristic-2 packed two-round Keccak-f[1600] zerochecks, sharp Moore-matrix telescoping degree frontiers, and finite-subfield algebraic barriers",
+  "claim": "Over every characteristic-2 field K, KeccakMooreTelescoping.result proves four results with zero self-definitions in the statement:\n\n1. Universal evaluation-level sharpness and uniqueness (all k >= 1, m >= 2): For any F_2-independent basis alpha : Fin k -> K and nonzero weight vector w : Fin k -> K, any G in K[X_0,...,X_{m-1}] evaluating to sum_j w_j prod_s x_{s,j} on all packed inputs has totalDegree >= (m-1)*2^(k-1) + 1. Equality holds iff w_j = lambda * alpha_j * Z_j(alpha_j)^(m-1) for some lambda != 0, where Z_j(alpha_j) = prod_{c_j = false} (alpha_j - sum_l c_l alpha_l). For packed Keccak chi^{-1} (m = 3), every evaluating 5-variate polynomial has totalDegree >= 2^k + 1, attained iff w_j = lambda * alpha_j * Z_j(alpha_j)^2.\n\n2. Subfield collapse vs. resurrection dichotomy: (a) For every k >= 2 and every self-dual F_{2^k}-basis inside K, all cubic telescoping weights collapse to alpha_j * Z_j(alpha_j)^2 = 1, destroying F_2-independence. (b) At k = 2, every F_4-basis collapses to w_0 = w_1, and ![1, a] yields F_2-independent cubic weights iff a^4 != a. (c) In contrast, subfield resurrection holds at k = 4 (every GF(2^(4n))) and k = 8 (every GF(2^(8n))): there exist normal bases beta^(2^j) whose cubic telescoping weights remain F_2-independent while retaining the 2-term subfield membership identity prod_c (v - lin(alpha, c)) = v^(2^k) + v.\n\n3. Unified parametric k | 64 24-round EthLib.keccakF unrestricted-cell zerocheck: For every k | 64 and F_2-independent basis alpha with F_2-independent cubic weights, there exist twelve distinct nodes tau and polynomial families P, Q of total degree <= 2^k + 1 checking all 24 rounds of EthLib.keccakF over 11 * (1600 / k) unrestricted witness cells via two-challenge Lagrange interpolation, with exact completeness and causal soundness error <= (24*(1600/k) - 1 + 11*(2^k + 1)) * |K|. Instantiating with Part 2c gives 4,400 unrestricted cells with soundness <= 9,786 * |K| (9786 * 2^128 < 2^142) at k = 4, and 2,200 unrestricted cells with soundness <= 7,626 * |K| (7626 * 2^128 < 2^141) at k = 8.\n\n4. Same-row self-dual F_32 degree-32 barrier break: Over every GF(2^(5n)) with |K| >= 2^141, packing each 5-bit chi-row via a self-dual normal basis of F_32 collapses both chi and chi^{-1} to univariate polynomials of degree <= 20 and <= 25 respectively, yielding a 24-round EthLib.keccakF zerocheck in 3,520 unrestricted cells at total degree <= 32 (strictly below the same-lane 2^5 + 1 = 33 lower bound) with soundness <= 8,031 * |K| (8031 * 2^128 < |K|).",
+  "novelty": "Generalizes the k = 2 degree-5 paired-cell protocol of PR #5085 (8,800 cells, ad-hoc a^3 telescoping) into a complete evaluation-level theory across all k >= 1 and m >= 2 via a new Moore-matrix Frobenius-polynomial proof. Proves #5085's degree 5 at k = 2 is strictly optimal and its weight vector is unique up to scalar, explains its a^4 != a requirement via a universal self-dual subfield collapse theorem, and discovers subfield resurrection at k = 4 (F_16) and k = 8 (F_256) cutting unrestricted witness cells by 2x (4,400 cells) and 4x (2,200 cells, minimizing causal soundness among divisors of 1600 at 7,626 * |K|) while collapsing membership guards to 2-term polynomials X^16 + X and X^256 + X. Further breaks the universal same-lane 2^5 + 1 = 33 floor down to degree 32 by packing each 5-bit chi-row into a self-dual F_32 normal basis where chi and chi^{-1} become univariate polynomials of degrees 20 and 25 (3,520 cells, 8,031 * |K| soundness).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a85ceca23fd6d75bc4798794a3c2cec5e874b5e6/research/submissions/keccakf-paired-cell-quintic-zerocheck.json",
+      "relationship": "PR #5085 builds the k = 2 degree-5 paired-cell zerocheck (8,800 unrestricted cells, 19,254 * |K| soundness) via a^3 telescoping with a^4 != a. We prove its degree-5 bound and weight uniqueness are sharp instances of a general (m-1)*2^(k-1)+1 Moore-matrix law, explain a^4 != a via subfield collapse, discover F_16/F_256 resurrection giving 4,400 cells (2x smaller) and 2,200 cells (4x smaller, 7,626 * |K|), and break the k = 5 degree-33 floor to degree 32 via F_32 row packing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a85ceca23fd6d75bc4798794a3c2cec5e874b5e6/research/submissions/keccak-mitm-degree3-frontier.json",
+      "relationship": "Establishes the two-round split and cubic inverse chi formulation that underpins our backward half-step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a85ceca23fd6d75bc4798794a3c2cec5e874b5e6/research/submissions/keccakf-half-trace-affine-opening-sumcheck.json",
+      "relationship": "17,600-cell cubic two-round char-2 sumcheck (k = 1). Our parametric k | 64 family and F_32 row packing reduce witness cells to 4,400 (k = 4), 3,520 (F_32), and 2,200 (k = 8)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a85ceca23fd6d75bc4798794a3c2cec5e874b5e6/research/submissions/keccak-linear-booleanity-sumcheck.json",
+      "relationship": "PR #5093 proves the odd-char linear-plus-Booleanity frontier and 24-round degree-3 batched sumcheck over EthLib.keccakF. Here we establish the characteristic-2 packed unrestricted-cell frontier and sub-degree-33 F_32 row-packed protocol."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned EthLib executable 24-round Keccak-f[1600] specification and round-splitting/linear-support lemmas directly verified by our protocols."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Developed the general Moore-matrix Frobenius-polynomial proof for sharp m-linear telescoping over char-2 fields, discovered the self-dual subfield collapse vs. non-self-dual F_16/F_256 normal-basis resurrection dichotomy, unified the parametric k | 64 24-round EthLib.keccakF zerocheck, and derived the self-dual F_32 univariate degree-20/25 chi/chi^{-1} collapse breaking the same-lane degree-33 floor. Formalized directly over pinned EthLib@212d502f and Mathlib without importing prior submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-moore-telescoping.json",
+    "reproduce": "Run pnp check research/submissions/keccak-moore-telescoping.json --lean under the pinned Policy v7 Lean 4.36.0 + EthLib@212d502f image. Selected theorem: KeccakMooreTelescoping.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the universal Moore-matrix telescoping sharpness/uniqueness theorem, subfield collapse vs. F_16/F_256 resurrection dichotomy, unified k | 64 24-round EthLib.keccakF zerocheck, and F_32 row-packed degree-32 barrier break in Lean 4 with AI assistance."
+  },
+  "limitations": "The 128-bit security bounds require |K| >= 2^142 (k = 4) or |K| >= 2^141 (k = 8, F_32), excluding single-run GF(2^128) (covering e.g. GF(2^144), GF(2^160), GF(2^192), GF(2^256)). Witness cells count internal checkpoint field elements for one 24-round permutation (not bit entropy, commitment cost, prover time, or sponge padding), and no Fiat-Shamir or PCS authentication layer is included."
+}

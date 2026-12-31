@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Sharing Keccak-256 products across private templates in one circuit for arbitrary request sets",
+  "claim": "Each request (i,A,B,C,D) selects a private 96-byte template i and overwrites bytes 8, 88, 48 and 0 with entries A, B, C and D of four shared private eight-byte arrays, respectively. All indices and the finite set of requests are public. For every assignment of the private bytes, the same circuit produces all 32 bytes of EthLib keccak256 for every requested message, including padding and all 24 rounds.\n\nFor eight templates, write N for the number of distinct requests and T for the number of occupied (i,C,D) triples. Joint.result proves an upper bound of min(36,992 N, 3,018,203 + 6,379 T + 33,792 N) binary AND gates. Each gate multiplies two affine combinations of input bits and earlier gates over ZMod 2. Constants, XOR, wiring and fanout are free. No condition on the arrangement of the T triples is needed. For example, take all A,B and all triples with (i+C+D) mod 8 at least 3. This gives T = 320 and N = 20,480, costing at most 697,119,643 ANDs.\n\nFor any number of templates, the theorem also bounds cost by a public choice of generating rows in 32 projection classes, plus 33,792 N. It includes the independent schedule and retains the single-template bound of #4608.",
+  "novelty": "Running #4608 separately repeats the early work for each template. Here low-width terms keep the template index, while wider terms can use one common reference. The proof constructs a chronological circuit from rows that span the requested projections by XOR. For eight templates it proves a bound without requiring the caller to supply any rows. In the second layer, projections needing C and D together locally can charge only occupied triples. Others can use differences along both axes.\n\nThe rotation alignment of lanes 14 and 16 is known from #425 and #777. Here the aligned products can differ by private terms. In round one, for three pairs, combine Y with X and the value of X at index D=0. The D-dependent change in Y XOR X depends only on the template and D. The first layer pays even for anchors outside the requests. In round two, four paired XORs decompose into terms each missing at least one of A,B,C. The proof prices the resulting seven changes together with the other positions and reconstructs each required wire from paid products.\n\nOn the displayed batch, eight #4608 schedules give 698,818,192 ANDs. Sharing across templates with these changes saves 1,698,549 ANDs against that bound.",
+  "limitations": "This is a constructive upper bound in the binary multiplicative cost model. It concerns one 96-byte message padded to a single 136-byte rate block per request, the stated offsets, private tables shared across templates and public indices. The explicit triple count applies to eight templates. For sparse or skewed sets, other schedules, including separate choices per template, may be cheaper. The comparison uses the same public batch and the published formula of #4608. It is separate arithmetic, with no claim of optimality, an enrolled milestone, EVM gas savings or wall-clock speed.",
+  "research_direction": "Reduce binary AND counts for complete Ethereum Keccak-256 digests across related private messages.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4608",
+        "title": "A shared 139,256,786-AND circuit for 4,096 full Keccak-256 digests with four private edits",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4608 opened on 2026-12-26.",
+        "relationship": "The closest predecessor supplies the single-template theorem, position masks, affine wiring and projection machinery. Here different templates share high-width terms and a single circuit can pay for just the occupied triples in selected projections."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/425",
+        "title": "CREATE2 addresses in at most 36,832 AND gates: the salt window's round 0 by a rank basis (EthLib keccak256)",
+        "authors": [
+          "acastellana"
+        ],
+        "priority_evidence": "Public PR #425 opened on 2026-12-09.",
+        "relationship": "Identifies the nine-bit displacement between lanes 14 and 16 in the first round for CREATE2. The rotation alignment is prior work. In the present batch the offset between aligned operands can involve private bytes."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/777",
+        "title": "Short EthLib Keccak-256 circuits: 34,915 ANDs for four bytes and five shared products at 9–15 bytes",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public PR #777 opened on 2026-12-12.",
+        "relationship": "Uses the aligned operands for short inputs with fixed local bits. Here the local corrections can be private. The proof controls dependence on the lookup indices after combining products and also handles the second round."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/542",
+        "title": "Prove all 256 Ethereum Keccak-256 suffix digests in 8,494,011 AND gates",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "priority_evidence": "Public PR #542 opened on 2026-12-11.",
+        "relationship": "Uses position-specific interpolation for a public suffix. The shared lookup arrays here contain arbitrary private bytes, so changing a public index does not specify an affine shift by a known constant."
+      }
+    ],
+    "discovery_basis": "Extended the projection masks of #4608 across private templates. Grouped product positions by coordinate support, tested schedules on full digest batches and proved the cross-lane and occupied-triple constructions in Lean. Compared the alignment against #425 and #777."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4608",
+      "relationship": "The closest predecessor supplies the single-template theorem, position masks, affine wiring and projection machinery. Here different templates share high-width terms and a single circuit can pay for just the occupied triples in selected projections."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/425",
+      "relationship": "Identifies the nine-bit displacement between lanes 14 and 16 in the first round for CREATE2. The rotation alignment is prior work. In the present batch the offset between aligned operands can involve private bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/777",
+      "relationship": "Uses the aligned operands for short inputs with fixed local bits. Here the local corrections can be private. The proof controls dependence on the lookup indices after combining products and also handles the second round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/542",
+      "relationship": "Uses position-specific interpolation for a public suffix. The shared lookup arrays here contain arbitrary private bytes, so changing a public index does not specify an affine shift by a known constant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4595",
+      "relationship": "The two-index request forest provides an earlier method for transferring products by XOR between private edits. This proof groups projections across templates and changes which product combinations are purchased."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "The affine sponge construction and continuation lemmas are imported transitively through #4608. They preserve earlier products while completing each requested digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "The chronological circuit model, affine bank and final digest readout are imported through #2571 and #4608."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/428",
+      "relationship": "Shares unchanged products for a pair of private final-byte variants. Here products can vary with multiple independent edits and still be recovered from earlier products by XOR."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-joint-projection-bases.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-joint-projection-bases.json --lean with the pinned v7 environment. Inspect Joint.result, Joint.Early.d_only, Joint.Cross.all_four and Joint.Triples.arbitrary. For the example, 8 templates times 8 choices of C times 5 allowed D values gives 320 triples. Each has 64 A,B pairs. Compute 3018203 + 6379 * 320 + 33792 * 20480 = 697119643."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4608-d3e312d31d3b-ba71839a7dc7",
+      "use": "Use Four.result in Joint.single for the single-template schedule. Reuse the masks, job coordinates, projection algebra and early-layer wiring from this bundle in the cross-template construction.",
+      "importance": "The imported projection masks constrain each product position. The single-template alternative and the inherited chronological circuit operations are used in the proof. The transitive imports are #2571 and #784."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the cross-template projection proof, the seven product transformations with private corrections, the occupied-triple bound, the full-digest Lean construction and the executable comparisons. The lane alignment appears in #425 and #777. The direct credited dependency is #4608."
+  }
+}

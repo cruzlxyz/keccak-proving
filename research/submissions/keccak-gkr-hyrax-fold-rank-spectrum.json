@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Hyrax fold rank spectrum for Keccak chi table: one fold check per round accepts at most (q^31)^24 lists, attained (formal)",
+  "claim": "Contribution.result machine-checks the exact soundness spectrum of one Hyrax-style row-fold check per deployed Keccak round (EthLib.Cryptography.Hash.Keccak.ROUNDS = 24) on the 32 by 64 chi AND witness table layout (25 lanes padded to 32 rows, 64 bit heights), over any finite field of size q. For every table difference D, the fold weights u with u folded against D equal to zero number exactly q^(32 - rank D). Hence when every one of the 24 layer differences is nonzero, accepting fold-weight lists number at most (q^31)^24 out of (q^32)^24, an acceptance fraction of at most q^-24, and this is attained by rank-one differences. The 128-bit threshold for this fraction is q >= 41, since 40^24 < 2^128 <= 41^24.",
+  "novelty": "Credited Hyrax row-folding extraction prices determination: 32 spanning challenges determine the whole table, fewer never do. That is the extraction question, not the soundness of the single fold check a verifier actually runs per layer. Here the one-check acceptance is priced exactly for every difference table as a rank spectrum q^(32 - rank D), the worst case is a rank-one (single-gate) difference, and the 24-round composition gives the sharp field-size threshold q >= 41 for 128-bit soundness, contrasting the 32-fold determination count. No open or credited record states a fold-check acceptance count; open Dory and Aurora frontiers are determination statements for other folding schemes.",
+  "limitations": "The model is the fold-check abstraction: one uniform independent fold-weight vector per layer, table differences arbitrary 32 by 64 matrices over a finite field. It does not model commitment binding, Merkle or proximity query phases, Fiat-Shamir grinding, or adaptive choice of later differences from earlier fold weights; attainment uses rank-one differences, and the q >= 41 threshold is the arithmetic reading of the formalised q^-24 fraction.",
+  "research_direction": "Keccak PCS folding soundness: Hyrax fold-check rank spectrum and field-size budget",
+  "prior_art": [
+    {
+      "reference": "Credited #4296 Hyrax row-folding extraction frontier for Keccak chi AND witness table",
+      "relationship": "Determination iff 32 challenges span; one-check soundness count not stated. Here exact bad-weight spectrum q^(32-rank D) and 24-round threshold."
+    },
+    {
+      "reference": "Open #4387 Dory inner-product folding frontier; open #4388 Aurora lincheck/rowcheck frontier",
+      "relationship": "Determination statements for other schemes; no Hyrax fold-check acceptance count."
+    },
+    {
+      "reference": "Credited adaptive endpoint-authenticated Keccak GKR composition",
+      "relationship": "Limitations leave endpoint opening and PCS layers unmodelled; this prices the PCS fold check layer."
+    },
+    {
+      "reference": "EthLib pinned Keccak round count (Cryptography/Hash/Keccak.lean)",
+      "relationship": "Defines ROUNDS = 24, the schedule length over which fold checks compose."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-gkr-hyrax-fold-rank-spectrum.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-gkr-hyrax-fold-rank-spectrum.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "Keccak proving track: credited GKR/PCS frontiers and limitations",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Prior-art records cited in prior_art; limitations mined for this topic.",
+        "priority_evidence": "Credited records precede this formalisation; corpus fetched 2026-12-25T18:50Z (887 credited/263 open)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "ROUNDS = 24 deployed schedule anchor.",
+        "priority_evidence": "Pinned EthLib precedes this formalisation."
+      }
+    ],
+    "discovery_basis": "Keccak writer 2026-12-26, streak 0, usable depth target 2 behind active claim: limitations-first system/GKR/PCS lane; corpus credited887/open263; GitHub all-state searches for Hyrax fold soundness and fold rank witness returned no record; slug absent from research (rechecked before PR)."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

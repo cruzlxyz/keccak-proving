@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact width nine for single-error correction of accumulated Keccak χ products",
+  "claim": "Use one shared binary polynomial encoder for five bits. Even for one unreduced product, recovering the five coordinate products after zero or one unknown coefficient flip requires width at least nine, allowing arbitrary encoder and decoder. At width nine an additive encoder works for every finite XOR of products. From the sum with at most one of its 17 positions flipped, recover both the clean polynomial and the five accumulated coordinate products. At any common EthLib bit position this recovers the accumulated χ changes across batches of five states.",
+  "novelty": "The nine-to-ten gap of #4196 closes even for arbitrary accumulation. The five basis polynomials have masks 22, 58, 29, 193, 323. On all 25 pair products one bank of five linear checks vanishes and distinguishes the 18 possible error patterns, while a second bank reads exactly the diagonal pairs. Bilinearity and addition transfer these two simultaneous properties to the full product span. Input distance alone would not supply either product property.",
+  "limitations": "The fault budget is one coefficient in the final sum. Both operands use the same encoding. No per-summand fault tolerance, runtime improvement or end-to-end GKR implementation is claimed.",
+  "research_direction": "Binary polynomial RMFE coefficient width for robust accumulation of Keccak χ AND channels",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4196",
+      "relationship": "Provides the diagonal Hamming lower bound and width ten via a multiplier. I independently reprove necessity for arbitrary shared encoders and close the gap with a width-nine product-span construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4054",
+      "relationship": "Known erasure positions allow a different decoding rule. Here one unknown coefficient can flip after accumulation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2309",
+      "relationship": "This earlier proposal uses pointwise multiplication and input distance. It does not protect an unreduced polynomial product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1097",
+      "relationship": "Addresses clean accumulation. Here a simultaneous parity and diagonal map corrects the entire accumulated polynomial."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4196",
+        "title": "Unknown-position single-flip correction for five Keccak chi AND channels",
+        "authors": [
+          "chongqianli7"
+        ],
+        "relationship": "Provides the diagonal Hamming lower bound and width ten via a multiplier. I independently reprove necessity for arbitrary shared encoders and close the gap with a width-nine product-span construction.",
+        "priority_evidence": "Published prior work predating this contribution at the cited reference."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4054",
+        "title": "Single-coefficient-erasure-tolerant polynomial RMFE",
+        "authors": [
+          "zvuhonftuz"
+        ],
+        "relationship": "Known erasure positions allow a different decoding rule. Here one unknown coefficient can flip after accumulation.",
+        "priority_evidence": "Published prior work predating this contribution at the cited reference."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1097",
+        "title": "Sharp universal accumulation cutoff for binary polynomial RMFE",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Addresses clean accumulation. Here a simultaneous parity and diagonal map corrects the entire accumulated polynomial.",
+        "priority_evidence": "Published prior work predating this contribution at the cited reference."
+      }
+    ],
+    "discovery_basis": "The endpoints in #4196 left width nine unresolved. I searched input subspaces by parity checks, filtered candidate readouts by nearby product pairs and solved for simultaneous parity and diagonal rows."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-accumulated-correction.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakAccumulatedCorrection.width using the four listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the product-space certificate, native reduction, Lean proof and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

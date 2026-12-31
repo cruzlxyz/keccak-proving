@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact extremal differential census of one EthLib Keccak round: impossible count and DDT maximum classification (formal)",
+  "claim": "Stated over pinned EthLib Keccak declarations round, lambda, State.bit and bitIndex. For every round index ir, the number of impossible differentials (a,b) of the full round, i.e. pairs with no state A such that round ir (A xor a) xor round ir A = b, is exactly 2^3200 - 317^320: exactly 317 of the 1024 chi-row differential pairs occur, independently in the 320 chi rows, so 317^320 of the 2^3200 pairs occur. For every nonzero input difference a and every output difference b, the DDT entry is at most 2^1598, and the maximum 2^1598 is attained for some b if and only if lambda a is a single-bit state. The mechanism is the row-rank law: a nonzero chi-row direction has derivative rank at least 2, with rank exactly 2 only for single-bit row directions, and derivative fibers are uniform of size 2^(1600-r) for total rank r.",
+  "novelty": "First exact census of the impossible differentials of a full EthLib Keccak round (2^3200-317^320) together with the exact differential uniformity 2^1598 and the classification of its maximizers as exactly the single-bit lambda directions. The credited confusion-coefficient spectrum gives the possible derivative image sizes but neither counts impossible (a,b) pairs nor classifies the maximum-DDT directions; the credited multiple-differential and UBCT frontiers classify different tables.",
+  "prior_art": [
+    {
+      "reference": "Credited keccak-round-confusion-coefficient-exact-spectrum (derivative image sizes 2^r, 2<=r<=1280)",
+      "relationship": "Spectrum of image sizes only; this counts impossible differential pairs exactly and classifies which directions attain the DDT maximum, neither of which follows from the spectrum alone."
+    },
+    {
+      "reference": "Credited keccak-round-multiple-differential-exact-frontier and keccak-round-ubct-exact-frontier",
+      "relationship": "Multiple-differential sums and the upper boomerang table; this is the ordinary one-round DDT extremal census (impossible pairs and maximum entries)."
+    },
+    {
+      "reference": "Merged keccak-four-round-impossible-differential-frontier",
+      "relationship": "Four-round impossible trail existence; this is the exact count of impossible one-round differentials over all input/output pairs."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] differential cryptanalysis: exact impossible-differential census and differential uniformity of a full round via chi-row rank factorization.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-25: research tree 845 artifacts has no extremal-differential-census / impossible-differential-count slug; PR searches for impossible differential count and maximum DDT entry count return 0 same-topic hits (only open DLCT #4285 for differential uniformity query). McCormick candidate rejected in audit: closed unmerged #2065 is the one-chi-row McCormick integrality gap, and the 24-round version was its uncoupled row aggregation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-extremal-differential-census-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-extremal-differential-census-exact-frontier.json; locally Lean 4.36.0 lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound], pp.all statement about 15.5KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the extremal differential census target after duplicate search over merged artifacts and open/closed PRs (rejecting the McCormick row-aggregation candidate); proved the 317 occurring chi-row differential pairs, the 320-row independence giving 2^3200-317^320 impossible round differentials, the DDT bound 2^1598 for nonzero directions, and the single-bit lambda classification of maximizers, in Lean over pinned EthLib declarations."
+  },
+  "limitations": "One round only; multi-round impossible-differential counts and trail composition are not classified here."
+}

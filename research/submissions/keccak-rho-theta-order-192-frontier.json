@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact order 192 of the Keccak rho-after-theta linear step: (rho ∘ theta)^192 is the identity, ^96 and ^64 are not (formal)",
+  "claim": "For every pinned EthLib Keccak-f[1600] state A, the 192-fold iterate of rho after theta fixes A: (rho ∘ theta)^[192] A = A. The exponent is exact: neither maximal proper divisor of 192 is a period, since the delta state with lane (0,0) equal to 1 and all other lanes 0 is moved by both (rho ∘ theta)^[96] and (rho ∘ theta)^[64]. Hence rho ∘ theta, the theta-rho linear sublayer of a Keccak round before pi, has exact order 192 = 64 * 3 as a permutation of the 1600-bit state space: no smaller positive exponent is the identity on all states, and 192 always is. In particular the period ceiling of the theta-rho sublayer is 192, while inserting pi to form the full linear layer lambda = pi ∘ rho ∘ theta raises the order to 1536, so pi alone multiplies the linear-layer period by eight.",
+  "novelty": "Exact orders in this ledger cover theta alone (192, credited), rho-pi (192), rho (64), pi (24) and the full linear layer lambda = pi ∘ rho ∘ theta (1536). The intermediate composition rho ∘ theta - theta diffusion followed by rho rotations, before pi - had no exact order on record, and it is not implied by any of those: theta and rho do not commute, and pi is precisely what raises the period from 192 to 1536. The proof is structural, not a matrix computation: lane parities evolve by the rotation-free theta map, whose cube is the identity, so U^3 + I (U = rho ∘ theta) lands in the image of the global-rotation difference S + I; iterating that filtration 64 times kills it because (S + I)^64 = S^64 + I = 0, giving U^192 = I, with explicit delta witnesses excluding 96 and 64.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited theta order 192 (keccak-theta-order-192-frontier; PR #1076 merged)",
+      "relationship": "Proves theta alone has exact order 192 via column-parity dynamics. This result is about rho ∘ theta: rho's lane rotations are interleaved at every step, theta and rho do not commute, and neither order statement implies the other."
+    },
+    {
+      "reference": "keccak-proving rho-pi exact order 192 (PR #886 merged; PR #465 open)",
+      "relationship": "Prices the bit permutation pi ∘ rho, which contains no theta diffusion. Rho ∘ theta contains theta at every step and no pi; the shared number 192 comes from a different mechanism (parity cube plus rotation filtration, not a 24-cycle accumulating a 40-bit rotation)."
+    },
+    {
+      "reference": "keccak-proving lambda rational canonical frontier (PR #2470 open) and lambda order 1536 (PR #917 closed)",
+      "relationship": "Classify the full linear layer lambda = pi ∘ rho ∘ theta, whose order is 1536. Removing pi drops the order by a factor of eight to 192; the lambda classification does not state the rho ∘ theta order, and the rho ∘ theta period does not imply the lambda annihilator."
+    },
+    {
+      "reference": "keccak-proving theta-rho joint fixed sector (PR #3094 open)",
+      "relationship": "Classifies states fixed by theta and by rho separately. This result classifies the period of the composition rho ∘ theta on all states, including states fixed by neither step; fixed-sector data alone does not determine the composition order."
+    }
+  ],
+  "research_direction": "Keccak linear-layer period ceilings: exact order of the theta-rho sublayer rho ∘ theta and the period contribution of pi",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh dedup 2026-12-21 against reserve5 snapshot: 600 credited submission slugs, 1210 research-tree entries, 340 open and 2727 closed PR titles (base=research); wide greps for theta/lambda/iota/rho/pi/kernel/rank/order/cycle/commutation/coincidence/fixed plus synonyms over all four files, GitHub code search for rho ∘ theta / theta ∘ rho / rho-theta-order (0 hits), and bodies of nearest open PRs #2470 (lambda rational canonical, order 1536), #3094 (theta-rho joint fixed), #3105 (theta parity kernel), #3160 (rho/pi orders) read in full. No record states the exact order of rho ∘ theta; nearest neighbours are distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-theta-order-192-frontier.json",
+    "reproduce": "Assemble import Init + artifact imports + namespace B_<hash> + artifact source (zero import lines in source) and run lean --trust=0 (Lean 4.36.0, pinned EthLib/Mathlib): exits 0, #print axioms Contribution.result is exactly [propext, Classical.choice, Quot.sound]. Revision after checker-limit proof-invalid (nanoda stack overflow) on the previous head: the filtration lemma is now proved by squaring induction on m (N^[2^m] A = D^[2^m] C, used at m=6) instead of induction on k up to 64, the 96-witness is a two-step chain (48 explicit intermediate states, each decide checks only 2 iterations), and the 64-witness is algebraic via the lane-parity pattern (Tpar^[64] = Tpar). Locally re-verified with leanexport + nanoda_bin 0.4.17: 7624 declarations checked with no typechecker errors; leanchecker also passes. Root statement is one conjunction of three parts (192-iterate identity for all states, witnesses at 96 and 64); triviality self-test 0/1 under simp."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x36A13A134494ed64476BD5AbCe91298a098914E8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target after four-gate dedup (credited slugs, research tree, open/closed PR titles, symbol code search, nearest-PR bodies), computed the order and sharpness witnesses numerically over GF(2), derived the parity-cube plus (S+I)-filtration proof, wrote the Lean proof, and verified it locally in assembled form with exact axiom list."
+  },
+  "limitations": "This classifies the period of rho ∘ theta alone on the full 1600-bit state. It does not classify the fixed-state spectrum of its iterates, the order of pi ∘ theta or theta ∘ pi (1536), or any composition involving chi or iota, and it does not by itself bound differential or linear trails through full rounds."
+}

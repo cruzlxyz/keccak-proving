@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "A carry-free integer lift of Annex C with a sharp 31-scalar Keccak-256 packet",
+  "claim": "There are 16 integer encoder rows A of length 24 and 16 integer readers D indexed by natural numbers. The low bits of A and of D at indices 0 through 46 equal the respective pinned Annex C masks. Applying reader k to the coefficient convolution of rows i and j gives 1 if i=j=k and 0 otherwise, over the integers. In every field of characteristic p=2130706433 and order q=p^5, one list P of 31 vectors of length 47 works as follows. Linear combination with P is injective and its image is exactly the common kernel of D. Every linear decoder whose image contains P needs at least 31 scalars. Encode a pack at s by summing the A polynomials at s for its true bits. Let K encode all ones and H(X,Y,W,O)=K(X+O)-2XO-(K-Y)W. Each P vector evaluates at every s to H on one fixed family of 16 messages of 136 bytes each. X,Y,W encode the first three bits at y=z=0 after theta, rho and pi on the message bits with zero capacity. O encodes the first chi bit there. For positive m and B and natural n<=64, take m packs of 16 byte strings each with B padded 1088-bit blocks. Inject all pack, block, round and bit positions into 2^n rows. Linked Boolean traces start at zero and absorb each padded block after the preceding state. Rows record three cyclic neighbors after theta, rho and pi and the next bit with iota undone for all 24 rounds. Unused rows are false. Draw an n-coordinate point r, then a scalar s, then n scalars u. The prover sends a packet depending only on r. Start c at the evaluation of its P combination at s. In round i the prover chooses a,b from r,s and past draws of u. Update c to c-r_i(a+b)+u_i(a+u_i*b). Accept if c equals H on four exact multilinear evaluations at u of the columns encoded at s. Some linked trace with all final 32-byte squeezes equal to EthLib Keccak-256 and some strategy pass every tape. For every fixed linked trace with any wrong squeeze and every such strategy, q times the accepting tape count is at most (3n+46) times the total. The fraction is strictly below 2^-147.",
+  "novelty": "Lift each basis polynomial before summing the selected channels. This changes the encoder, not the impossibility result for lifting an XOR word. The signed products recover all channels without reducing a carry. I certify the 4096 integer contractions and separate 31 cross products by integer readers giving four times the identity. The squares split the projection, so counting proves that the cross products fill the kernel. Two sparse byte patterns realize each chosen pair at a real chi site. The verifier therefore needs only 31 scalars for an exact linear residual packet: every honest kernel packet has degree at most 45 (since reader 15 selects coefficient 46), whereas a dishonest discrepancy polynomial can reach degree 46. A wrong squeeze fixes a nonzero channel table. The first point costs at most n/q in error, the fresh product evaluation 46/q, and each conditional quadratic step 2/q. Weighted endpoints work even at 0 and 1. The transcript uses 2n+31 prover scalars and 2n+1 independent uniform draws. At n=16 that is 63 scalars, compared with 99 in the four-read carry check. The packet-free digit protocol uses fewer scalars but does not remove the digits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+      "relationship": "Annex C, lines 142-181, gives a characteristic-two soundness argument and the seven residue groups. The integer maps here preserve the masks but avoid carry witnesses in odd characteristic."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean",
+      "relationship": "Lines 29-44 specify 47 coefficients and both mask lists. Lines 90-130 read the product before its evaluation point. Here the verifier expands 31 scalars into a residual, not that product."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Prover/KeccakLayer.lean",
+      "relationship": "Lines 71-110 and 208-218 form a binary chi product and send 47 coefficients. Here the lifted residual includes the claimed output and uses a signed term for XOR."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Lines 416-422 relate the bit sponge to the byte implementation. The proof uses this equality after forcing every linked state transition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/submissions/annex-c-koalabear-pinned-packing.json",
+      "relationship": "The two-channel restriction applies to lifting after binary XOR, while https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/artifacts/leanvm-rmfe-tables.json shares 29 of our 31 off-diagonal index pairs and proves full product span over GF(2). Here integer representatives of individual channels yield an odd-characteristic 4*I integer certificate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/submissions/annex-c-weighted-chi-guard.json",
+      "relationship": "This guard uses 171 carry bits per cell and a degree-46 check, while https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/artifacts/quadratic-packet.json interpolates channels and compresses the vanishing residual by nodal division before a fresh challenge. Here signed RMFE kernel maps remove the carry table without interpolation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/artifacts/carry-fold.json",
+      "relationship": "Source lines 1332-1428 combine an address check and a 47-scalar packet (and https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/submissions/drop-scalar.json gives prior projection-fiber compression and message lower bounds). For common block counts this keeps four reads and cuts 2n+67 scalars to 2n+31."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/artifacts/keccak256-annex-c-hankel-packet-free-sumcheck.json",
+      "relationship": "Source lines 934-1039 give a packet-free check using 2n+17 scalars. It keeps the digits and uses a different linear read. Here four column evaluations replace that read and no digits remain."
+    }
+  ],
+  "research_direction": "Interactive sumcheck for packed Keccak-256 over KoalaBear^5",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+        "title": "Proving Keccak by GKR",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The binary embedding gives the channel groups and product projection. The signed lift, kernel certificate and odd-characteristic protocol are distinct.",
+        "priority_evidence": "Annex C at d3228718, lines 158-181. Lines 4-6 credit the design and packing foundations."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/artifacts/carry-fold.json",
+        "title": "Fuse the packed Keccak product and carry audit into 2n+67 scalars and four reads, including the output bits",
+        "authors": [
+          "Kim Persson"
+        ],
+        "relationship": "Retain the linked Boolean trace model and four exact reads. Replace the carry and address checks with one kernel packet.",
+        "priority_evidence": "Merged research artifact at 46a3a929, source lines 1332-1428. Author commit 95a29218."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/46a3a929d1f7b725816b8798f95bba3faad19da2/research/artifacts/keccak256-annex-c-hankel-packet-free-sumcheck.json",
+        "title": "Check packed Keccak-256 chi without a product packet: 2n+17 prover scalars and one linear read",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "The adaptive counting and round traversal inform the argument here. The table, claim and final reads differ. No Hankel contraction or digit audit is used.",
+        "priority_evidence": "Merged research artifact at 46a3a929, source lines 213-460, 609-704 and 934-1039. Author commit 3f8c4c8d."
+      }
+    ],
+    "discovery_basis": "Discovery refers only to the new Lean result on the signed lift, attainable kernel and interactive check, not to the underlying binary packing, trace and counting methods credited in provenance.sources. I compared the pinned leanVM masks and product step, EthLib bit sponge, and merged research records on packing, carry checks and packet-free checks. I found no matching joint result in that search. It does not establish global priority. The proof is standalone and imports no credited bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-unimodular-annex-c-kernel-packet.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-unimodular-annex-c-kernel-packet.json --lean with the pinned Keccak proving configuration and Lean 4.36.0 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the signed certificate, packet basis, EthLib trace argument and adaptive soundness proof with AI assistance. The references identify the packing and protocol foundations."
+  },
+  "limitations": "The bound assumes the stated Boolean links and four truthful multilinear reads. It does not pay for wiring, commitments or opening proofs. It covers interactive uniform field draws, not Fiat-Shamir, a native leanVM replacement, or runtime. The minimum concerns exact linear reproduction of P only. The field basis claim does not cover characteristic two. The theorem certifies integer identities, not a determinant. For a nonempty instance, trial division through 46159 checks that p is prime. Use GF(p^5), m=B=1, n=16 and 16 empty messages. Map (j,l,h,u) to the low 16 bits of 64*(25*j+5*h+l)+u in little-endian order. The 38400 indices are distinct. Padding is 01, 134 zero bytes and 80 in hex. All channels agree, so the honest trace can send the zero packet with honest fold replies. Keeping the absorbed state but setting each round output to zero and deriving the columns as specified gives a linked trace with a zero squeeze. An independent check of the empty digest gave c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470. These instance checks are outside the theorem."
+}

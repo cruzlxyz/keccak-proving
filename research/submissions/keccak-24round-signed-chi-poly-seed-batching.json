@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Signed Polynomial-Seed Batching Across All 24 EthLib Keccak-f[1600] Chi Layers: 19,201 vs 38,400 Challenges",
+  "research_direction": "Polynomial-seed batching soundness for signed Boolean residuals of the pinned EthLib Keccak chi layer",
+  "claim": "For the full 24-round EthLib Keccak-f[1600] Boolean execution trace (25 States, 38,400 signed chi equations linked via theta/rho/pi/iota), degree-d polynomial-seed batching over any field of characteristic 0 or > 38,400 forces every moment-vanishing dishonest trace to have Hamming weight >= 2d + 2, yielding exact 1/|F| soundness for all dishonest traces of weight <= 2d + 1. Consequently, 19,201 seed challenges (d = 19,200) catch every dishonest 24-round trace and every trace whose final state T 24 disagrees with EthLib.KeccakBits.permutation (T 0), halving the 38,400-challenge threshold required for arbitrary field residuals (which we also prove can escape every degree d < 38,399 at support size <= d + 2).",
+  "novelty": "Extends PR #5145 (single-round 1,600-bit chi, 801 challenges) and PR #2024 (arbitrary-residual polynomial-seed batching) to the full 24-round EthLib KeccakBits.permutation trace of 25 States (38,400 signed chi equations). Formally binds the 38,400 signed chi residuals to EthLib.KeccakBits.round and EthLib.KeccakBits.permutation via iota involution, generalizes the univariate log-derivative support-uniqueness argument to arbitrary Fin N, proves the halved 19,201-challenge full-permutation soundness bound for both trace dishonesty and wrong final permutation output, and pairs it with the contrasting 38,400-equation arbitrary-residual finite-difference escape for all d < 38,399.",
+  "limitations": "Requires field characteristic p = 0 or p > 38,400 for the weight floor (and a finite field with p > 38,400 for exact 1/|F| soundness counts; BabyBear/KoalaBear/Goldilocks/BN254/BLS12-381 all satisfy p > 38,400, while binary fields and small prime fields p <= 38,400 are excluded). Assumes committed trace states are Boolean (T : Fin 25 -> State); Booleanity enforcement and polynomial-commitment soundness are outside this theorem. Explicit minimal-weight sharpness at d <= 3 was proved for EthLib chi in #5145 and is omitted here to stay within artifact size budgets.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #5145 (keccak-signed-chi-residual-poly-seed-batching)",
+      "relationship": "Proved the 2d + 2 univariate log-derivative Hamming weight floor and halved 801-challenge soundness threshold for a single 1,600-bit EthLib KeccakBits.chi layer. This submission generalizes the log-derivative argument to arbitrary Fin N and lifts it to the full 24-round EthLib.KeccakBits.permutation Boolean trace of 25 States (38,400 chi equations), proving the halved 19,201-challenge full-permutation threshold."
+    },
+    {
+      "reference": "keccak-proving PR #2024 (polynomial-seed batching over arbitrary field residuals)",
+      "relationship": "Analyzed polynomial-seed batching for arbitrary field residuals and established the d + 2 finite-difference escape requiring one challenge per equation. This submission pairs the signed 19,201-challenge full-trace soundness theorem with the contrasting 38,400-equation arbitrary-residual escape for every d < 38,399."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-24round-signed-chi-poly-seed-batching.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-24round-signed-chi-poly-seed-batching.json --lean with the pinned Policy v7 tools."
+  },
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted research and independent Lean 4.36.0 formalization of TraceSeedBatch.result over pinned EthLib KeccakBits.permutation, round, theta, rho, pi, chi, and iota: 24-round trace binding, parameterized Fin N univariate log-derivative weight floor, exact |F|^d accepting-seed count up to weight 2d+1, 19,201-challenge full-permutation soundness, and 38,400-equation arbitrary-residual finite-difference escape."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Closes the signed bit-difference residual gap explicitly left open in credited PR #2024's limitations (and attempted in closed size-exceeded PR #4258), using an independent elementary univariate logarithmic-derivative recurrence on shifted support polynomials prod (1 - (i+1)X) instead of multivariate symmetric polynomials.",
+    "sources": [
+      {
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits (pinned EthLib@212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Pinned bit-level Keccak state and chi declarations anchored in the theorem.",
+        "priority_evidence": "EthLib@212d502f defines State and chi, not polynomial-seed batching bounds."
+      },
+      {
+        "title": "PR #2024 Polynomial-seeded Keccak chi batching",
+        "authors": [
+          "keccak-proving contributor of PR #2024"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2024",
+        "relationship": "Credited arbitrary-residual baseline whose limitations leave signed bit-difference residuals unanalyzed.",
+        "priority_evidence": "PR #2024 limitations state that residuals constrained to signed bit differences have additional structure not analyzed there."
+      },
+      {
+        "title": "PR #4258 (closed, uncredited) Signed Keccak chi residuals halve polynomial-seed batching",
+        "authors": [
+          "gqzy1"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4258",
+        "relationship": "Prior uncredited attempt on the same signed-residual question that failed contract evidence size limits before merit review.",
+        "priority_evidence": "PR #4258 was closed at stage 1 with 'Research evidence exceeds the contract limit' and never merged or credited."
+      }
+    ]
+  }
+}

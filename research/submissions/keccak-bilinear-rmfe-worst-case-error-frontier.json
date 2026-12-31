@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact worst-case weighted-error frontier for bilinear RMFE packing of Keccak chi AND channels: least-weight sacrifice is the minimax error (formal)",
+  "claim": "Contribution.result proves, over pinned EthLib@212d502f, the exact worst-case (minimax) weighted-error frontier for bilinear packing of k EthLib Keccak chi AND channels into m packed bits with an additive decoder, for arbitrary nonnegative channel weights w and m <= k. Channels are Bool vectors and additivity is pointwise xor in each operand of the packing B and for the decoder D. There is a least-weight set s of exactly k-m sacrificed channels (minimal among all (k-m)-subsets), of weight W, such that: (1) every such bilinear packing B with additive decoder D has some operand pair whose weighted error against the chi AND channel bits (lane-0 chi output nonzero, of the state encoding (if a_t then 0 else 1) in lane 1 and (if b_t then 1 else 0) in lane 2, via pinned chi and State.ofFn, which equals a_t && b_t) is at least W; and (2) coordinate packing of the complementary m channels attains weighted error at most W at every operand pair. Hence the minimax weighted error equals the least sacrifice weight exactly: a uniform error budget T is achievable iff some k-m channels have total weight at most T. The lower bound is sharp, not the average-error quarter bound: at the all-ones operand the decoded error equals the input on the kernel of b |-> B 1 b, a weight-maximal kernel vector has support at least the kernel dimension k-m, so its weight is at least the least sacrifice weight. Root is baseline-only, no candidate definitions. This revision restates the same result in Bool channel encoding after the first head hit the 32768-byte canonical checker limit in ZMod 2 encoding; the canonical statement is now far below the limit.",
+  "novelty": "Downstream extension of credited merged #1760 (weighted bilinear RMFE average-error frontier for 38,400 chi AND channels), whose limitations explicitly leave worst-case error open: #1760 prices the average error at exactly one quarter of the least sacrifice weight, which only forces worst-case error at least one quarter of that weight. This record closes the worst-case metric exactly at the full least sacrifice weight, with a different obstruction (kernel support of a weight-maximal vector at the all-ones operand, not nonzero-bilinear-form row counting) and the matching coordinate-packing upper bound at every operand pair. Scout 2026-12-27, plain phrases merged+open+closed: 'worst-case RMFE', 'worst-case bilinear', 'minimax packing error', 'maximum error RMFE', 'weighted error frontier', 'worst-case error frontier', 'bilinear RMFE worst' all zero hits; 'sacrifice'/'least-weight' return only #1760 merged and #2796 closed (affine average-error, same quarter metric); 'minimax error' returns #3327 merged, a per-row quadratic-gate model (2 wrong bits at two gates for one chi row), not weighted bilinear packing into m bits; slug absent from research (404).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1760 (merged, credited): weighted bilinear RMFE average-error frontier, least-weight sacrifice, exact quarter bound",
+      "relationship": "Foundation extended here: same bilinear packing model and least-weight sacrifice set, but average error over operand pairs. Its limitations leave worst-case error open; this record proves the exact minimax frontier at the full sacrifice weight by a kernel-support obstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2796 (closed): affine-bilinear RMFE average-error frontier, affine terms buy nothing",
+      "relationship": "Closed sibling in the average-error metric with affine terms; it does not state a worst-case bound. This record is the exact worst-case frontier for bilinear (non-affine) packing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3327 (merged): exact minimax-error AND frontier of one Keccak chi row, worst input 2 wrong bits at two gates",
+      "relationship": "Different resource model: quadratic gates approximating one 5-bit chi row, unweighted. This record packs k weighted chi AND channels into m bits bilinearly with an additive decoder and prices the exact minimax weighted error for all k, m and weights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/828 (closed): noisy affine RMFE packings, normalization exactly doubles worst-case error",
+      "relationship": "Closed unmerged; about normalization of noisy affine packings, not the exact minimax weighted-error value for bilinear packing, which is proved here with matching upper bound."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Hash.Keccak.State (chi, State.ofFn, State.a0), pinned Policy v7 library",
+      "relationship": "Root is stated over pinned chi and State.ofFn: each packed channel bit is the lane-0 chi output on the state encoding its two operand bits in lanes 1 and 2, identified with a_t * b_t in the proof."
+    }
+  ],
+  "research_direction": "Exact worst-case weighted-error frontier for bilinear GF(2) RMFE packing of Keccak chi AND channels (Policy v7 territory 2)",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Extension of credited merged #1760: its average-error frontier leaves the worst-case metric open in its limitations. New argument: fix the first operand to all-ones; the error vector is b itself on the kernel of the additive map b |-> B 1 b, whose dimension is at least k-m. A kernel vector maximal for weight then support size must have support at least k-m, else a nonzero kernel vector vanishing on its support enlarges weight or support; hence its weight is at least the least weight of any k-m channels. Coordinate packing of the complement attains that weight uniformly. No proof dependency on #1760 is imported; the extension is at the statement/metric level and the proof is self-contained.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1760",
+        "title": "Weighted bilinear RMFE frontier for all 38,400 EthLib Keccak chi AND channels: least-weight sacrifice, exact average error (formal)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited average-error frontier extended to the exact worst-case frontier; limitations of #1760 leave worst-case error open.",
+        "priority_evidence": "Earlier merged and credited research PR on the same ledger."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-bilinear-rmfe-worst-case-error-frontier.json",
+    "reproduce": "pnp format + pnp check research/submissions/keccak-bilinear-rmfe-worst-case-error-frontier.json under Policy v7, then hosted preflight before signing. Locally verified 2026-12-27: assembled source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against Mathlib pin and a faithful stub of pinned EthLib Keccak State declarations, axioms exactly propext, Classical.choice, Quot.sound, root baseline-only, canonical pp.all non-whitespace about 6.2 KB (well under 32768; Bool channel encoding), triviality 0 (simp/decide/omega/rfl all fail on the root statement)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: worst-case extension of the credited average-error frontier #1760, kernel-support minimax obstruction at the all-ones operand, least-weight sacrifice set, coordinate-packing uniform upper bound, EthLib chi AND channel identification, Lean formalization with baseline-only root, plain-phrase collision scout merged+open+closed on 2026-12-27."
+  },
+  "limitations": "Bilinear packing (additive in each operand) with an additive decoder only; affine terms, nonlinear decoders and list decoding are not priced here, and the average-error frontier remains the credited #1760 quarter bound. Weights are arbitrary nonnegative integers; zero-weight channels can be sacrificed for free. The frontier is for the channel model with independent operand vectors, as in #1760, not for correlated operands inside a full Keccak permutation."
+}

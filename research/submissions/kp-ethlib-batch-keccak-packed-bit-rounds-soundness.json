@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "192 Keccak calls per mask block: a Frobenius fold and one degree-190 sumcheck with exact adaptive error for every EthLib batch",
+  "claim": "PairCheck.batch verifies B > 0 parallel 24-round EthLib Keccak-f[1600] traces over any characteristic-two field of order q = 2^192. Put J = ceil(B/192). The theorem constructs public interpolation nodes and a square-root map, proves coverage is possible, and works for every surjection from J pairs of 96 slots onto the calls. A partial pair can reuse real calls. Row zero is the input and row 24 is the claimed full state. All rows are fixed before the challenges.\n\nDraw one mask vector m with 38400 J field entries, one per pair, round and bit. The prover sends y(m), receives a uniform r, sends H(m,r) of degree at most 190, and receives an independent z. The checks are a weighted sum of H at 96 nodes equal to r y - y² and one opening equation at z, using only affine bit columns of the trace. The same mask entry weights two packed gates, once directly and once by its square root. All gates, calls and rounds share this one sumcheck.\n\nEvery canonical trace admits a prover passing every tape. For each noncanonical trace, not just a worst-case output, the minimum over adaptive provers of q times the rejection count is exactly N (q-1)² (q-190), where N is the number of masks and there are N q² tapes. IsLeast includes attainment. Thus the sharp false acceptance probability is 1 - (1-1/q)²(1-190/q). Lean proves the strict 128-bit bound by its contrapositive: acceptance on at least a 2^-128 fraction forces every trace entry to equal the corresponding EthLib rounds prefix and every output to equal executable keccakF. If an input is the state before the last permutation of a byte message, squeezing its extracted output also gives executable keccak256.",
+  "novelty": "Use even Frobenius conjugates of a normal element simultaneously as interpolation nodes and binary constraint weights. Conjugating the second half puts its errors in the odd conjugates, while the inverse Frobenius on its masks restores exactly the first half's scalar weights. Hence one nonzero bit anywhere in either half survives deterministic packing. This saves a factor two in random mask entries compared with masking the 96-slot groups separately. The skew message lets the two masked polynomials share a degree-190 weighted round rather than interpolating directly on 192 nodes (degree cap 382).\n\nThe construction binds the three affine ports to EthLib states: pull iota back from the next row and evaluate the centre discrepancy plus the product of the two chi neighbours of pi-rho-theta. The argument reconstructs every prefix through the pinned bit/lane bridge, not a postulated faithful circuit. It derives exact adaptive soundness despite arbitrary trace errors: nonzero mask functionals have equal fibres; a wrong skew claim can be repaired at exactly one r; and a scaled degree-190 discrepancy vanishing on all but one node and 95 additional points attains the root bound for each remaining claim. The counts multiply without a union bound over B or 38400. This is a new combination and specialization of existing techniques, not a claim to invent skew rounds, RMFE or sumcheck.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/affb1b99eb4d1504bf57a92ad034ac0d230954b8/research/submissions/keccak-public-batch.json",
+      "relationship": "A mixed-length public batch with reverse layers and no trace oracle. Here the witness is fixed before masking, with exact linear openings; the reduction uses a single shared weighted polynomial and gives an attained bound, not a replacement under the same access model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a09e21d73f35d86b5d4b9d9ea30e2c6c8cfdccf1/research/submissions/keccak-unpacked-gkr-exact-adaptive-rounds.json",
+      "relationship": "Exact adaptive soundness for an unpacked reverse-round verifier. Our event concerns all B fixed traces and uses paired normal-basis packs instead of successive Boolean address folds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/fc3e37e72cf76c897cab96fe79a091b69145618d/research/submissions/keccak-gkr-layer-exact-error.json",
+      "relationship": "Attainment for a different single leanVM layer, including a general split-polynomial witness. Our interpolation weights permit a direct root construction avoiding one node and a separate sharp skew step."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2018/429",
+      "relationship": "Cascudo, Cramer, Xing and Yuan: reverse multiplication-friendly embeddings. Here the product readout is evaluation at the nodes of a polynomial over the challenge field, not an optimal binary RMFE width claim."
+    },
+    {
+      "reference": "https://doi.org/10.1145/1374376.1374396",
+      "relationship": "Goldwasser, Kalai and Rothblum, Delegating Computation. This is a trace-based sumcheck reduction, not a recursive GKR delegation theorem."
+    }
+  ],
+  "research_direction": "Category 3: exact adaptive soundness of packed-bit sumcheck for arbitrary batches of full EthLib Keccak-f[1600] traces",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/main/notes/000012-pq-zcash",
+        "title": "000012-pq-zcash: batch-keccak-prover, packed-bit-rounds and keccak-layer-tower",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "MIT / CC0-1.0. ByteFieldEmbed.chi_bit in RmfeEmbedding.lean motivates packed chi; TwistedSums.lean supplies the skew-sum and weighted-round ideas; VirtualKeccak.jun_iff motivates exact recovery at junctions. This independently written extension pairs normal conjugates, supplies a single high-arity check for actual EthLib states and proves the entire adaptive count. It does not reproduce the byte constants, hidden tower, or input-only commitment.",
+        "priority_evidence": "Read-only reference revision a9d52cd52f439085d5bcb306a8c318cd258878e9, lean/short-proofs/{batch-keccak-prover,packed-bit-rounds} and lean/recursion/keccak-layer-tower."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/1038",
+        "title": "Constraint-Packing and the Sum-Check Protocol over Binary Tower Fields",
+        "authors": [
+          "Quang Dao",
+          "Justin Thaler"
+        ],
+        "relationship": "Binary-independent weights prevent cancellation of bit constraints. We use a normal basis with even and odd conjugates, combining a mask-sharing identity with a weighted Lagrange test.",
+        "priority_evidence": "IACR ePrint 2024/1038, cited in the packed-bit-rounds note."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/108",
+        "title": "Some Improvements for the PIOP for ZeroCheck",
+        "authors": [
+          "Angus Gruen"
+        ],
+        "relationship": "Univariate skip and weighted round motivation. The high-arity reduction here has a degree bound tied to the paired slot count and a matching discrepancy for every false claim.",
+        "priority_evidence": "IACR ePrint 2024/108; the batch prover and packed-bit-rounds notes discuss the skip and weighted check respectively."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak lane implementation and Keccak proof library",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned State, permutation steps, keccakF and keccak256, via Proofs.Hash.Keccak.BitsPermutation and Rounds. The packed verifier and extraction argument are new, not supplied by the library.",
+        "priority_evidence": "Policy v7 EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Reviewed the cited note sources, pinned EthLib definitions and proofs, upstream submissions and open work on Keccak batching and sumcheck. The construction combines two-way conjugate packing, an adaptive skew step and a sharp weighted test for this fixed-trace interface. No external Lean code or previously credited proof bundle is imported beyond the pinned library stack. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kp-ethlib-batch-keccak-packed-bit-rounds-soundness.json",
+    "reproduce": "Run pnp check research/submissions/kp-ethlib-batch-keccak-packed-bit-rounds-soundness.json --lean with the pinned Policy v7 verifier. The selected theorem is PairCheck.batch."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and extended the cited packing and skew-round techniques to the pinned EthLib Keccak implementation with AI assistance."
+  },
+  "limitations": "Interactive information-theoretic reduction with exact openings of a fixed Boolean trace, including the input and claimed output. The theorem counts uniform independent public tapes; a single accepted tape alone is not deterministic extraction. The prover can depend on prior challenges but cannot rewrite the trace. No commitment, opening protocol, Fiat-Shamir, transcript compression, zero knowledge or implementation benchmark is proved. The mask is dense in blocks and gates. The reduction counts two packed nonlinear products per block and gate in the terminal formula, not total runtime: evaluating the linear queries without preprocessing can still read the whole trace. The hash corollary assumes the actual pre-final-permutation state and does not verify earlier sponge calls for free."
+}

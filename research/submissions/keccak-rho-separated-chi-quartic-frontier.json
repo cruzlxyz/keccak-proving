@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact degree-four AND frontier of rho-separated Keccak chi: restricted lane bit has no cubic, quadratic X+Y*Z witness (pinned EthLib)",
+  "claim": "KeccakRhoSeparatedChiQuartic.ethlib_rho_separated_chi_quartic_frontier. Let f be the lane-a0 bit 0 of chi (rho (chi A)) in pinned EthLib, restricted to the affine slice where only input bits a2[63]=x1, a3[63]=x2, a3[2]=x3, a4[2]=x4 are free and every other input lane bit is zero; let P be the general Bool cubic in x1..x4 with 15 coefficients and Q the general Bool quadratic with 11 coefficients, both tied by hypothesis. Three exact facts hold. (1) No choice of the 15 cubic coefficients makes P agree with f on all 16 assignments, so the algebraic degree of this restricted two-chi-layer bit is at least four. (2) Explicit quadratic coefficient triples give f = Q_a ^^ (Q_b && Q_d) on all assignments, with Q_a=Q_d=x4+x3*x4 and Q_b=x2+x1*x2, so the degree is exactly four and the AND-depth of the two rho-separated chi layers on this restriction is exactly two. (3) Pinned EthLib anchor: for every state A, (chi (rho (chi A))).a0 ^^^ rotl (chi A).a0 0 = ((~~~rotl (chi A).a1 1) &&& rotl (chi A).a2 62) and (chi (rho (chi A))).a1 ^^^ rotl (chi A).a1 1 = ((~~~rotl (chi A).a2 62) &&& rotl (chi A).a3 28). The restricted ANF is x4 + x2*x4 + x1*x2*x4 + x3*x4 + x2*x3*x4 + x1*x2*x3*x4 with quartic coefficient one: rho makes adjacent second-layer chi inputs read disjoint bit slices of the first chi output, so their quadratic parts use disjoint variables and degree reaches the composition bound.",
+  "novelty": "Algebraic degree growth across Keccak rounds depends on whether the linear layer between chi layers keeps quadratic parts of adjacent chi inputs on disjoint variables. Rho is usually treated as a mere rotation, but its lane offsets 1 and 62 make adjacent second-layer chi inputs read disjoint bit slices of the first chi output, and this result proves that slice separation is exactly enough for degree four: on an explicit four-bit restriction the output bit has quartic coefficient one, no cubic computes it, and a one-AND-of-quadratics witness computes it, pinning both algebraic degree and AND-depth of the rho-separated two-chi composition. This is a different mechanism from pi lane permutation separation (own PR 3426, checker-invalid, merit not judged) and from theta mixing; no prior credited result on this track isolates the rho slice-separation degree frontier.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Keccak specification / FIPS 202 SHA-3 standard: chi and rho step mappings",
+      "relationship": "Defines the step mappings analysed here; the degree-four frontier is proved from first principles against pinned EthLib chi/rho."
+    },
+    {
+      "reference": "Quadratic functions on the Keccak chi graph span exactly degree four: dimension 31 (credited on this track, PR 974)",
+      "relationship": "Quadratic restrictions of one chi row graph. The present result is the exact algebraic degree and AND-depth of the two-layer composition chi-rho-chi on a slice restriction, not a span dimension."
+    },
+    {
+      "reference": "Pi-separated chi quartic frontier (own PR 3426, terminal invalid checker-limit, merit not judged)",
+      "relationship": "Same degree-four question for pi lane-permutation separation, stated in lane form; the present result uses rho rotation slice separation, a Bool restriction, and a fourth-finite-difference proof, and is not a repair of that family."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-separated-chi-quartic-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-rho-separated-chi-quartic-frontier.json; select KeccakRhoSeparatedChiQuartic.ethlib_rho_separated_chi_quartic_frontier. Root quantifies f, P, Q tied by hypothesis to the restricted pinned EthLib chi/rho bit and general Bool cubic/quadratic; no auxiliary definitions, match or let in root; no import lines in source; imports only EthLib.Cryptography.Hash.Keccak. Verified Lean 4.36.0 in EthLib env, assembled form (import Init + imports + namespace B_<hash> + source): exit 0, axioms [propext, Quot.sound], no sorry/native_decide/bv_decide/macro/notation/syntax; source 7892 bytes, pp.all root 13998 bytes, triviality 0/3. Lower bound: fourth finite difference kills every cubic by derivative rules; restricted EthLib bit derivative is one by concrete evaluation."
+  },
+  "limitations": "One output bit of chi-rho-chi on an explicit four-bit affine restriction; no claim about theta/iota degree growth, full-round or multi-round degree bounds, other lane bits, or AND-gate circuit lower bounds for the full permutation.",
+  "research_direction": "Keccak AND/degree frontier: rho slice separation between chi layers attains exact degree four with quartic coefficient one",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization that rho-separated chi layers have exact algebraic degree four on the stated restriction (no cubic computes the restricted bit, quadratic X+Y*Z witness, pinned EthLib chi/rho lane anchor), proved by fourth finite difference."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (repo MuncleUscles/keccak-proving, open and merged PRs, 2026-12-23) via GitHub search API: 'rho separation degree quartic' 0 hits, 'chi rho chi degree' no direct PR, theorem name ethlib_rho_separated_chi_quartic_frontier 0 hits; slug absent from credited slugs (keccak credited PR 974, PR 1177) and from the bricks/frontier index. New structural family after own pi-separated PR 3426 went terminal invalid checker-limit; not a repair of that family.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines chi and rho step mappings analysed here; degree frontier proved from first principles.",
+        "priority_evidence": "Standard definition of the Keccak step mappings; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}

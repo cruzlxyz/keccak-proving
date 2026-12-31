@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-stage cost of the stable Keccak weight update with an independent beta",
+  "claim": "Let a contain the 25 live lane weights, b be the independent beta challenge and z be any 64 slice weights summing to one. Use any field of size 2^128 and characteristic two. The target is the complete 1,600-entry next_weights vector, including the EthLib rho offsets, pi permutation and transposed theta. The coordinates before transposition are (a[x,y] + b*(a[x-1,y] + b*a[x-2,y]))*z[j].\n\nBetaWeights.result proves a budget equivalence. Suppose outputs are A(a) + B(b,z) plus a fixed linear readout of k arbitrary scalars of (a,b) and m arbitrary scalars of (a,b,z). Such a representation exists if and only if k + m ≥ 1600 and m ≥ 1575. A and B are unrestricted vector functions. All the scalars may be nonlinear. The only restriction on the first k is independence from z.\n\nThe other conjunct exhibits a product schedule at the corner. Two fixed linear maps on 25 lanes enclose one pointwise multiplication by a diagonal computed from beta. After these 25 mixed products, multiply by 63 slice weights per lane and recover slice zero by addition. This gives 25 + 1575 mixed products at two successive stages, attaining both lower bounds simultaneously.",
+  "novelty": "Credited #565 makes joint lane and beta preprocessing free. Its code still uses two variable multiplications per lane for beta batching. My earlier #2803 found 35 mixed products for the 25 lane outputs under binary factors of beta and beta squared. It explicitly leaves extension-field factors open. Here beta is separate and its coefficients can lie in the full challenge field. I diagonalize the five-cycle in each row, prove orthogonality and inversion over the challenge field and reduce the 50 products to 25. Even arbitrary joint preprocessing of beta and the slice block cannot bring the combined cost below 1600.\n\nThe new lower bound cancels A and B by differencing a live lane against a padded lane and beta against zero at the same slice. Two distinct nonzero beta values separate the first and second translates. Thus the readout span contains every transposed coordinate vector. Restricting at beta zero and applying #565 gives the second independent inequality. I construct fixed readout columns on all normalized inputs and prove exactly how many first-stage channels can be deferred.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+      "relationship": "Use normalized_rank in the slice lower bound and reuse injectivity and residual reconstruction. The additional cost of combining beta with lanes is free in that result."
+    },
+    {
+      "reference": "https://github.com/sofakingdom82/keccak-proving/blob/2e5664418468246844cdb174701b5198b15c65c2/reproduction/keccak-fused-next-weights/README.md#L13",
+      "relationship": "The companion counts 50 lane-batching and 1575 slice products, plus 94 for table construction. The patch evaluates the beta polynomial by Horner."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/591",
+      "relationship": "Factoring the weight table into lanes and slices alone repeats earlier work. Here a second transform diagonalizes the beta polynomial, with matching lower bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Avoids materializing a complete vector for a verifier consumer. Here all 1600 outputs are required."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/226",
+      "relationship": "Establishes the meaning of the transpose. We retain the complete transpose in the cost theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+      "relationship": "Relates the three openings to a correct next claim. Here the question is how to generate all its coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2803",
+      "relationship": "My earlier optimum of 35 mixed products uses binary challenge factors and a separate square. The present extension-field factors cost 25 mixed products in a model with beta-only preprocessing free."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2710",
+      "relationship": "My scalar opening theorem uses an announced vector and a final dot product. The full transposed weight vector is essential here."
+    }
+  ],
+  "research_direction": "Count scalars mixing lane weights with beta and slices for the full transposed next-claim vector in stable leanVM Keccak GKR.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "title": "Fuse the stable Keccak weight update at its exact mixed-product bound",
+        "relationship": "Use normalized_rank in the slice lower bound and reuse injectivity and residual reconstruction. The additional cost of combining beta with lanes is free in that result.",
+        "priority_evidence": "Merged 2026-12-11T21:21:08Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2803",
+        "authors": [
+          "kimpers"
+        ],
+        "title": "feat(keccak): prove a 36-product lane fold and its optimality under binary challenge factors",
+        "relationship": "My earlier lane-only result assumes binary challenge factors. Here extension-field coefficients and arbitrary scalar functions are allowed and all 1600 transposed entries are required.",
+        "priority_evidence": "Merged 2026-12-20T22:50:18Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L168-L198",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "title": "Stable verifier weight update",
+        "relationship": "Split the position into normalized slices and lanes, then use the beta sampled after the local point.",
+        "priority_evidence": "Pinned leanVM revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L216-L221",
+        "title": "EthLib Keccak rho offsets",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The result calls the pinned EthLib RHO directly for each lane.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Read the pinned code, #565, its companion cost census and the binary factor restriction in #2803. Reviewed merged weight-update and lane results in the research tree. Searched credited bricks, the track evidence index and open research PRs for the next-layer vector, lane batching, cyclic shifts, Fourier transforms and mixed costs. The finite Fourier transform itself is standard. The claim is the displayed cost region and matching spectral schedule for this specific map."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beta-weights.json",
+    "reproduce": "Run pnp check research/submissions/beta-weights.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-565-c98a5b092794-c386c2f54fdc",
+      "use": "Apply normalized_rank to the actual transposed state map for the slice-dependent part of the lower bound. Also use the injectivity and normalization lemmas certified with it.",
+      "importance": "It fixes the exact 1575 products mixing the slice table with the prepared lane weights. Here beta is a third independent input, so lane preparation must also be charged."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, extended my earlier study of binary factors in #2803. Proved the fifth-root construction, exact two-stage scalar budgets, translated-coordinate lower bound, arbitrary reallocation of channels and the independent-beta specialization of the credited normalized rank theorem. Compared the resulting formulas with extracted pinned routines."
+  },
+  "limitations": "The model charges scalars that mix the lane block with beta or slice data. It allows fixed linear operations and arbitrary preprocessing internal to each free block. Thus fixed root multiplications, beta-only work, additions and equality-table generation are outside the mixed count. These operations can be expensive on CPUs. No runtime speedup or minimum for total machine instructions follows. The full vector is required. A consumer that asks only for one dot product is outside scope. The theorem concerns the displayed mathematics of the pinned update, with arbitrary lane weights and normalized slices. Rust comparison is supplemental. No end-to-end verification of the implementation, protocol change, or new security bound is claimed."
+}

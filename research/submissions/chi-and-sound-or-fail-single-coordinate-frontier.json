@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND sound-or-fail single-coordinate frontier: one packed coordinate certifies at most 2^(k+1)-1 pairs, equality only for nonzero indicators",
+  "claim": "For packed Keccak chi AND channels through a single packed coordinate -- arbitrary encoders phi and gamma from k channels to one coordinate, combined by coordinatewise AND, and a decoder psi that may declare failure but never outputs a wrong value, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) -- for k >= 2 such a sound-or-fail packing declares success on at most 2^(k+1)-1 of the 4^k operand pairs. Success on the one fibre is at most 2^k pairs, because the union map (u,v) -> u OR v is injective there: cross pairs in the same fibre have the same AND. Success on the zero fibre forces every encoder zero to sit at the zero operand, so success is contained in the pairs with u = 0 or v = 0, of which there are 2^(k+1)-1; both fibres cannot succeed, since chiAnd takes the three values 0, e0, e1. The bound is sharp and equality is rigid: both encoders must be the nonzero indicator and the decoder must output some 0 exactly on the zero packed coordinate, certifying the AND precisely on the zero face.",
+  "novelty": "First sound-or-fail (unambiguous) packing frontier for diagonal Keccak chi AND channels on this track: global five-track PR and code searches for the theorem name, ChiPackSound1, sound-or-fail packing and unambiguous packing hit nothing, and the global bricks ledger has no sound-or-fail or unambiguous entry. The nearest neighbours decode a list of candidates at width d (#1298, closed), maximise average agreement (#1678, closed), tolerate erasures and errors jointly (#1202, closed), or recover chiAnd exactly at width k or through an XOR combiner at width 2k (#3204 merged and credited 475 points, #3166 closed merit rejected, #3282 open, same author); here the decoder must never be wrong, may fail, sees one packed coordinate, and the exact certified-pair maximum 2^(k+1)-1 and its rigid extremisers are determined, with chiAnd anchored in EthLib chi inside the core ChiPackSound1 definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1298, exact list-decodable binary RMFE frontier (closed)",
+      "relationship": "Decoder outputs a list of 2^(k-d) candidates at width d. Here the decoder outputs at most one value, must never be wrong, may declare failure, and sees a single packed coordinate; the exact certified-pair count is 2^(k+1)-1."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1678, binary RMFE average-agreement width plateau (closed)",
+      "relationship": "Approximate recovery maximising agreement fraction. Here wrong outputs are forbidden entirely and success is counted exactly, with equality classified."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1202, RMFE erasure+error joint frontier (closed)",
+      "relationship": "Exact recovery tolerating erasures and errors in the packed coordinates. Here there are no coordinate faults; the single coordinate itself is the bottleneck and the decoder may fail instead of erring."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3282, chi AND XOR-combined packing frontier (open, same author), PR #3204, chi AND nonlinear encoder frontier (merged, credited 475 points, same author), and PR #3166, chi AND asymmetric encoder frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "Exact recovery of chiAnd at width 2k through an XOR combiner or width k under the AND combiner. Here width is one and exact recovery is replaced by sound-or-fail certification on at most 2^(k+1)-1 pairs."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3124, chi AND chain-encoder frontier (closed, merit rejected 0 points, same author), and PR #3034, chi AND dense-encoder frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "Nested/laminar support and dense row-weight restrictions on encoders for exact packing. Here no encoder restriction is imposed; the restriction is one packed coordinate and a never-wrong decoder."
+    }
+  ],
+  "research_direction": "Keccak chi AND sound-or-fail frontier: one coordinate certifies at most 2^(k+1)-1 pairs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and soundness of the decoder output against chiAnd u v is the core ChiPackSound1 definition.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-22 before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks; PR search theorem name chiAnd_sound_or_fail_single_coordinate_frontier, ChiPackSound1, 'sound-or-fail packing' and 'unambiguous packing' 0 on all five tracks; five-track code search 0 for the same terms; global bricks ledger 4,334 entries theorem/ChiPackSound1/'sound-or-fail'/'unambiguous'/'single-coordinate sound'/'declare failure' 0. Same-author #3282 verified still open, #3204 verified merged (credited 475 points), #3166 verified closed merit rejected, #3124 chain and #3034 dense verified closed merit rejected.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1298",
+        "relationship": "Nearest neighbour: list-decodable packing at width d; this submission forbids wrong outputs, allows failure, uses one packed coordinate, and counts certified pairs exactly.",
+        "title": "Exact list-decodable binary RMFE frontier (closed)",
+        "priority_evidence": "Nearest neighbours list-decodable packing #1298 (closed), average-agreement #1678 (closed), erasure+error #1202 (closed), XOR-combined exact packing #3282 (open, same author), nonlinear exact packing #3204 (merged, credited 475, same author), asymmetric #3166 (closed, merit rejected, same author), chain #3124 and dense #3034 (closed, merit rejected, same author), all disclosed in prior_art; none replaces exact recovery by sound-or-fail certification through a single packed coordinate.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: replaces exact recovery at width k by sound-or-fail certification through a single packed coordinate and determines the exact maximum number 2^(k+1)-1 of certifiable operand pairs, with equality forcing the nonzero-indicator encoders, complementing the exact-width, XOR-combined, nonlinear, asymmetric and repair-locality results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-sound-or-fail-single-coordinate-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-sound-or-fail-single-coordinate-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (6,914 declarations checked, no _private.Candidate/congr_simp/splitter), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 16,387 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact single-coordinate sound-or-fail frontier for Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the core ChiPackSound1 definition: at most 2^(k+1)-1 certified pairs for k >= 2, via union-map injectivity on the one fibre, encoder-zero rigidity on the zero fibre, and the three-value obstruction to both fibres succeeding, with the nonzero-indicator construction sharp and equality classified; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Single packed coordinate, arbitrary encoders, sound-or-fail decoder, k >= 2 only. Sound-or-fail certification at intermediate widths, approximate recovery with a bounded error fraction, and list decoding are not classified; the exact 2^(k+1)-1 frontier and its equality classification are proved for width one only."
+}

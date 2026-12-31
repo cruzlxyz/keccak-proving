@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Mixing rows buys nothing: adaptive affine guessing for Keccak chi costs exactly 960",
+  "claim": "For n Keccak chi rows over ZMod 2, with the row formula anchored to the pinned EthLib KeccakBits chi step, consider adaptive strategies that query affine forms over all 5n input coordinates, with later queries depending on earlier answers, and finish with an affine readout of every output coordinate. Queries may mix rows arbitrarily. Every such strategy has depth at least 3n: a leaf cell cut by D affine equations on which an affine readout equals the chi layer satisfies 3n at most D, because the cell direction space has dimension at least 5n-D while chi being affine on the cell forces each row projection of that direction space to have dimension at most two, hence total dimension at most 2n. For the full 320-row chi layer the depth is therefore at least 960. Three nonadaptive queries per row attain the bound: asking x0, x1, x3 in each row makes every chi output an explicit affine form in the remaining coordinates x2, x4 with coefficients depending on the answers, so the exact adaptive affine guessing cost is 3n, and 960 for the full layer. Adaptivity and cross-row mixing together buy nothing over the per-row three-guess construction.",
+  "novelty": "The credited per-row result shows two adaptive affine queries cannot linearize one chi row and explicitly does not price strategies that mix rows across the full 320-row layer. Mixing is the obvious loophole: one query can carry information about every row at once, so a per-row count does not by itself give a layer bound. The new step is a global flat-dimension bound: on any affine cell where chi is affine, the polar form of the chi quadratic part vanishes on the direction space, each row projection of that space has dimension at most two (no three independent row directions are polar-orthogonal for all five adjacent pairs), and projection dimensions add, so the direction space has dimension at most 2n regardless of how queries mix rows. Rank-nullity then forces at least 3n queries on every root-to-leaf path, matching the three-per-row construction exactly at 960 for the full layer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4605",
+      "relationship": "Credited: two adaptive affine queries cannot linearize one Keccak chi row, three guesses per row are necessary in the row-local model; its limitations state it does not price strategies that mix rows across the full 320-row layer beyond the per-row obstruction. The present result prices exactly that mixing: arbitrary row-mixing adaptive queries still need depth at least 3n, 960 for the full layer, by a global flat-dimension bound, and three queries per row attain it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4545",
+      "relationship": "Credited: adaptive affine guessing linearizes inverse Keccak chi in exactly 960 guesses, three per row, below the nonadaptive 1280. That is the inverse chi layer with row-local guessing; the present result is forward chi with queries allowed to mix all rows, where the exact cost is also 960 but for the opposite reason: mixing and adaptivity cannot beat three per row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4480",
+      "relationship": "Credited: nonlocal quadratic equations for Keccak chi cost exactly four per row, 1280 for the full layer, with equations mixing rows. That prices quadratic equation systems; the present result prices adaptive affine queries with affine readout, a different model where the exact mixed-row cost is three per row, 960 total."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4607",
+      "relationship": "Credited: auxiliary variables in chi quadratic systems obey a + 7n at most 2m under unique-extension semantics. That is an equation-versus-auxiliary tradeoff; the present result has no auxiliary variables and bounds adaptive affine query depth when queries mix rows."
+    }
+  ],
+  "research_direction": "keccak: exact adaptive affine guessing cost for the full chi layer when queries may mix all 320 rows.",
+  "provenance": {
+    "discovery_basis": "The credited per-row adaptive guessing bound explicitly leaves cross-row mixing unpriced. A leaf cell of a mixing strategy is an affine subspace on which chi is affine; the polar form of the chi quadratic part must vanish on its direction space, each row projection of that space has dimension at most two, and projection dimensions add to at most 2n, while D queries leave direction dimension at least 5n-D, forcing D at least 3n. Live double collision check including closed records found no mixed-row adaptive guessing bound.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 Algorithm 4 defines the chi step row formula used here, anchored in the root statement to the pinned EthLib KeccakBits chi definition.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the Keccak chi step whose 320 rows form the layer priced here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact mixed-row adaptive affine guessing frontier for Keccak chi: EthLib KeccakBits anchor for the row formula; chi second-difference polar identity; per-row flat bound that a polar-orthogonal direction subspace has dimension at most two, by finite check over row masks; leaf-cell bound 3n at most D for D arbitrary row-mixing affine equations with affine readout, via row-projection dimension sum and rank-nullity; decision-tree bound depth at least 3n for adaptive strategies whose queries mix rows, 960 for the full 320-row layer and 3 for one row; matching upper readout formulas from the three answers x0, x1, x3 per row, giving exact cost 3n.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Queries and readouts are affine forms over ZMod 2 in the input coordinates: nonlinear queries, queries over extension fields, and guessing for other Keccak steps or multiple rounds are not priced. The bound is a worst-case depth bound for exact linearization on every input; average-case depth, randomized strategies with error, and circuit AND-gate cost are not claimed.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-mixed-row-adaptive-guessing-exact-960.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}

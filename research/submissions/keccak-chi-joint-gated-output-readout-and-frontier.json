@@ -1,0 +1,48 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: limitation census of merged keccak-proving records, anti-duplication search across MuncleUscles/keccak-proving (open and merged), exhaustive Python ANF/truth-table census over all 32 row inputs, 5 positions, 64 affine forms and 25 triple sums, Lean formalization compiled with --trust=0 on GitHub Actions, and this record. The coefficient-extraction pattern follows merged #2643, credited #3023 and cross-row #3202; the joint-readout classification (exactly 6 helpers at fixed position, exactly 20 over all positions and for the triple family, lower bounds for arbitrary helpers by coefficient-vector annihilator counting) is new here.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "Exact joint AND readout frontier for gated Keccak chi outputs, closing the joint-readout clause of the limitation recorded in merged keccak-proving PR #2643 verbatim: 'Gating by wider affine input forms, joint readout of several gated outputs, and cross-row products are not priced here.' (Wider-affine clause closed by credited #3023, cross-row clause by #3202.) Joint readout model, stated baseline-only with let-bound Aff/hh/Joint: helpers indexed by a finite type with an order, each helper a product of two affine forms in the inputs and the earlier helpers (one AND gate each, affine/XOR free), each output an affine form in the inputs and all helpers. Contribution.result proves: (1) Rank 1: at every fixed position i, all 64 affine-gated outputs chi_i * L_p are jointly read out with exactly 6 helpers (x_{i+1}x_{i+2}, x_i x_{i+1}, x_i x_{i+2}, chi_i x_i, chi_i x_{i+3}, chi_i x_{i+4}), and no joint readout with fewer than 6 helpers exists for any helper index type and order, against summed individual cost 119. (2) Rank 2: all 320 affine-gated outputs over all positions and affine forms are jointly read out with exactly 20 helpers (10 quadratic then 10 cubic monomials, indexed Fin 4 x Fin 5; the family spans exactly the degree-2..3 monomials modulo affine forms), and no joint readout with fewer than 20 helpers exists, against summed individual cost 595. (3) The 25 triple-gated outputs chi_i * (x_{i+d}+x_{i+d+1}+x_{i+d+2}) are jointly read out with exactly 20 helpers and no fewer, against summed individual cost 50; the triple family alone spans the full degree-2..3 monomial space modulo affine forms. Lower bounds hold for arbitrary helpers: ANF coefficient extraction at quadratic/cubic monomial sets (affine readout parts vanish) gives selected outputs whose coefficient vectors no nonzero weight annihilates (triangular for rank 1 and rank 2, invertible 20x20 system for the triple family), while readout coefficient vectors lie in the span of the helper coefficient vectors, and fewer helpers than selected outputs admit a nonzero annihilator by counting. Anchored to the pinned EthLib Keccak chi by its first-row lane equation. Canonical statement size replica-measured at about 28162 bytes of 32768.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-chi-joint-gated-output-readout-and-frontier.json",
+    "kind": "formal",
+    "reproduce": "Lean: pnp check research/submissions/keccak-chi-joint-gated-output-readout-and-frontier.json at pin da044c0f and compile the artifact source with its imports prepended against EthLib / Lean 4.36.0 with --trust=0 (GitHub Actions inescz-cyber/ethpq-compile-check run 50893646691, candidate slot wave2-keccak-monomial, axioms [propext, Classical.choice, Quot.sound], canonical statement bytes replica-measured about 28162/32768). Witness witness.py exit 0: ANF census over all 32 row inputs shows fixed-position 64-family span dimension 6 mod affine, basis coefficient matrix rank 6, 6-helper readout pointwise for all i, p, x; 320-family and 25-triple span dimension 20, selected 20-output coefficient matrices rank 20 for both, 20 monomial helpers with explicit readout formula pointwise; summed individual costs 119 / 595 / 50."
+  },
+  "kind": "lemma",
+  "limitations": "Scope is one chi row, joint readout of gated outputs chi_i * L with L affine (rank 1 fixed position, rank 2 all positions) and of triple-input-sum gated outputs, helpers counted as AND gates with affine/XOR free and each helper a product of two affine forms in inputs and earlier helpers. Lower bounds are stronger than the model: they rule out any readout affine in fewer arbitrary helper functions. Joint readout across rows or rounds, gating by non-affine forms other than triple sums, theta/rho/pi/iota composition and multi-round readout are not claimed. Hosted six-checker preflight still has to pass after the PR opens.",
+  "novelty": "Search-first 2026-12-21, MuncleUscles/keccak-proving live: '\"joint readout\" gated' returned 9 results, nearest being our own #3202 (cross-row products), credited #3023 (same-row affine gating, individual outputs), merged #2643 (triple-input-sum gating, whose limitations field verbatim leaves joint readout of several gated outputs unpriced), and joint chi/chi^2 readout records #1010/#1322 (whole-row chi readout, not gated-output families). Open gated neighbours #1987/#2430 price different objects (chi AND-meet joint readout, permutation-call budget). #2759 prices chi bits and pairwise products, not gated outputs. Here the joint cost of the full gated-output families is exact: 6 helpers for all 64 affine-gated outputs at fixed position (vs 119 summed individual), 20 for all 320 over all positions (vs 595) and 20 for the 25 triple-gated outputs alone (vs 50), with lower bounds for arbitrary helpers via coefficient-vector annihilator counting.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2643",
+      "relationship": "Merged exact AND frontier for chi output gated by a triple input sum; its limitations field verbatim leaves joint readout of several gated outputs unpriced. This result prices joint readout of the triple-gated family (exactly 20 helpers) and of all affine-gated outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3023",
+      "relationship": "Merged exact AND frontier for individual chi outputs gated by every affine form (one gate iff support inside {i+1,i+2}, else exactly two; summed individual cost 119 at fixed position). This result prices joint readout of all 64 at once: exactly 6 helpers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3202",
+      "relationship": "Cross-row products closing the third clause of the same #2643 limitation. Different scope: two independent rows, not joint readout on one row."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream EthLib Keccak chi declaration used as the anchor conjunct."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Limitation-closure sweep of merged keccak-proving records: #2643's limitations sentence on joint readout of several gated outputs was the remaining closable clause after #3023 (wider affine) and #3202 (cross-row). Exhaustive Python ANF census found span dimension 6 at fixed position and 20 over all positions / triple family, with explicit helper constructions, before formalizing; live search returned 9 'joint readout gated' results with no gated-output joint frontier. Proof compiled --trust=0 on GitHub Actions before submission.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Keccak chi AND complexity: joint readout of affine-gated and triple-gated outputs, exactly 6 / 20 / 20 helpers",
+  "schema_version": 3,
+  "title": "Exact joint AND readout for gated Keccak chi outputs: 64 affine-gated exactly 6 helpers, 320 and 25 triple exactly 20 (formal)"
+}

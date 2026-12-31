@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Bijective exact capacity of Keccak chi row: permutation approximator exact on 11/13/16/20/24/32 inputs iff 0/1/2/3/4/5 AND gates (EthLib-anchored)",
+  "claim": "Selected theorem S.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), citing State.getD.eq_1..eq_25. For one chi row O i s = x_i xor (not x_{i+1}) x_{i+2} on 5-bit inputs s<32, P m c g a e is the gate-span form of an XOR-AND approximator with m AND gates (affine part plus m shared arbitrary gate functions read out per output), Bij f says the 32 output words of f on the 32 row inputs are pairwise distinct (f is a permutation of the 32 row words, as chi itself is), and Ex f counts the row inputs where f equals chi at all five outputs. Bijective exact-capacity frontier: a bijective approximator with m=0,1,2,3,4 gates is exact on at most 11,13,16,20,24 of the 32 inputs respectively, and bijective witnesses (explicit AND-of-affine-form gates) attain 11,13,16,20,24 at m=0,1,2,3,4 and all 32 (equal to chi) at m=5. So requiring the approximator to remain a permutation costs no exactness at any gate count: the bijective capacity equals the unconstrained capacity 11/13/16/20/24/32, with a strict threshold at every gate count.",
+  "novelty": "Triple dedup 2026-12-24 (fresh gate audit): research-branch credited ledger (806 submission slugs, tree not truncated, research cf4c0bfe); bijective only chi-inv-and-bijection-mc and chi-layer-exact-and-bijective (exact 1600-gate cost and bijectivity of the full chi layer itself, distinguished below); permutation neighbours are joint sharing of chi with a permuted copy and bit-permutation centralizers; capacity neighbours are RMFE/sponge capacities. Slug contents on research branch 404 (submissions and artifacts). Open PRs: 280 titles scanned (max #4090); bijective/permutation titles are chi-is-a-bijection and lane-permutation results, capacity titles are RMFE/readout/rotation-equivariant (#4032, distinguished below); live affine-corrected-output #4081 prices per-output error affineness, no exact input counted. PR search (open+closed): slug 0; 'chi bijective approximator' 0; 'chi permutation approximator exact' 0; 'permutation approximator chi exact inputs' 0. Quantity is the exact-input capacity of a bijective (permutation) chi-row approximator versus AND-gate count: 11/13/16/20/24/32 for m=0..5. No symmetry constraint, exactness subcube, error-dependence mask, derivative matrix, coefficient span or configuration image is priced; the permutation constraint is part of the priced object and is shown to be free at every gate count.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-rotation-equivariant-capacity-exact-and-frontier (open #4032)",
+      "relationship": "Prices exact inputs under rotation symmetry (12/20/32 caps, symmetry binds). Distinguished: here the constraint is global bijectivity with no symmetry imposed, caps are 11/13/16/20/24/32 and the point is bijectivity is free at every gate count."
+    },
+    {
+      "reference": "keccak-chi-error-essential-variable-exact-and-frontier (closed #4004)",
+      "relationship": "Prices how many input coordinates the residual error of an unconstrained approximator depends on. Distinguished: no permutation constraint and no exactness count; here exact inputs of a bijective approximator are priced."
+    },
+    {
+      "reference": "keccak-chi-exact-subcube-dimension-exact-and-frontier (credited #3994)",
+      "relationship": "Prices the largest coordinate subcube on which an unconstrained approximator equals chi. Distinguished: exactness on a restriction set; here exact inputs are counted over all 32 inputs under the permutation constraint."
+    },
+    {
+      "reference": "chi-layer-exact-and-bijective (credited)",
+      "relationship": "Exact 1600 AND-gate cost and explicit bijectivity/inverse of the full 1600-bit chi layer itself. Distinguished: cost and invertibility of chi itself; here approximators with fewer gates constrained to stay bijective, priced by how many row inputs they exactify."
+    },
+    {
+      "reference": "keccak-chi-permutation-joint-and-sharing-frontier (credited)",
+      "relationship": "Joint AND sharing cost of a chi row together with its input-permuted copy. Distinguished: sharing between two exact copies; here one approximator, permutation constraint on its output words, exact-input capacity versus gate count."
+    },
+    {
+      "reference": "square-zero-rmfe-nonlinear-exact-capacity-one (credited)",
+      "relationship": "Capacity of square-zero RMFE packings of chi AND channels is exactly one. Distinguished: packing capacity in an algebra; here exact-input capacity of a bijective row approximator, no packing or encoder."
+    },
+    {
+      "reference": "keccak-chi-affine-component-exact-and-frontier (credited)",
+      "relationship": "Prices output masks whose component of chi is affine. Distinguished: component masks are only the proof mechanism here (Walsh magnitudes); the priced object is permutation exact capacity, no mask is counted."
+    },
+    {
+      "reference": "keccak-chi-jacobian-rank-diameter-exact-and-frontier (credited #3917)",
+      "relationship": "Prices rank of first-derivative Jacobian differences. Distinguished: derivative matrices; here no matrix is formed, bijective exact capacity is priced."
+    }
+  ],
+  "research_direction": "Keccak chi row bijective exact-capacity AND frontier: permutation approximator exact on 11/13/16/20/24/32 inputs for 0/1/2/3/4/5 gates.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dependency masks L with L.P affine form a space W of dimension at least 5-m; character sum over W bounds exact inputs by Walsh magnitudes of chi components (16 for weight-1/adjacent weight-2 masks, 8 otherwise, 32 for L=0), with the weight sum over W controlled by column vectors v_i (good masks in W are exactly #{i:v_i=0}+#{i:v_i=v_{i+1}}), giving 11/13/16/20 for m=0..3 and 24 for m=4 by one dependency mask. SAT-found explicit bijective witnesses with AND-of-affine-form gates attain every bound, so bijectivity costs no exactness. Pinned EthLib bridge cites State.getD.eq_1..eq_25."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-bijective-capacity-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-bijective-capacity-exact-and-frontier.json with --lean. Locally verified assembled (import Init + EthLib.Cryptography.Hash.Keccak.State + namespace wrapper + artifact source) against real pinned EthLib oleans, Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, bijective exact-capacity thresholds and counting, Lean implementation and verification."
+  },
+  "limitations": "Gate-span model: P is the affine-readout form of an XOR-AND circuit with m AND gates of arbitrary depth/sharing; gate functions g are arbitrary, so the capacity upper bounds apply to every such bijective circuit (in fact to every approximator, bijective or not), while witnesses are explicit AND-of-affine-form circuits. Bij is pairwise distinctness of the 32 output words on the 32 row inputs, i.e. a permutation of the 5-bit row words. One chi row only; no claim about the full 1600-bit layer, other rounds, or symmetry-constrained approximators."
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact coordinate-separable rank of each output-row strip of the Keccak lambda wiring tensor: 15 on four strips and 14 on one, over every nontrivial ring",
+  "claim": "Contribution.result gives the exact coordinate-separable cost of single output rows of the Keccak-f[1600] linear layer. The object is the exact wiring tensor of the pinned EthLib lambda = pi after rho after theta (EthLib 212d502f: bit model in Proofs/Models/KeccakBits.lean lines 44-72, rho offsets in Hash/Keccak.lean lines 216-221, lambda in Hash/Keccak/Rounds.lean lines 41-42), on singleton inputs, grouped as on the credited ladder: X = (output column, input column), Y = (output row, input row), Z = (output depth, input depth). In characteristic two the tensor contracts to the EthLib lambda bit at every state and position, so the object measured is the pinned linear layer itself. For each output row y0, the strip that fixes y0 and keeps all five output columns, all 25 input positions and the whole depth mode needs, over every nontrivial commutative ring, exactly 15 coordinate-separable products for y0 = 1, 2, 3 and 4 and exactly 14 for y0 = 0; the same minimum governs that strip's depth-weighted GKR terminal evaluator, which sums the tensor against an arbitrary weight vector over the input depth. The upper bounds are #4441's 75-tap decomposition restricted to one row, with its merge of taps (1,0,1) and (2,0,2), at offsets 43 and 44, for y0 = 0. The lower bounds, proved here, come from a square sub-matrix of the strip that is lower triangular with ones on the diagonal, its rows positions and its columns pairs of an input row and a depth, and show that this merge is the only saving inside a row. There is no hypothesis beyond a nontrivial commutative ring. The five values add to 74 while 72 products suffice for the whole tensor (#4528), so treating output rows separately costs two products more than the credited optimum and an optimal decomposition must couple rows; that comparison is arithmetic on the five values proved here and the credited 72.",
+  "novelty": "No credited record gives the exact rank of an output-row strip of the native tensor; the credited ladder (#4441, #4528, #4572, #4596) gives only the interval [60, 72] for the whole tensor. Upper bounds reused: #4441's 75-tap decomposition (15 taps per output row), restricted to one row, gives 15; its merge of taps (1,0,1) and (2,0,2), at offsets 43 and 44, gives the 14. New: the matching lower bounds, which show this merge is the only saving inside a row, and so the 74 for row-local decompositions. Also reused, with attribution: the singleton wiring bit, its closed form and the characteristic-two contraction identity are adapted from the CC0 source of #4528; the grouping of coordinates and the separable term count are the ladder's, from #4441 and #4528. #4715 proves exact rank 90 on two output-row blocks of the paired chi-lambda tensor, a different tensor whose value and elimination order do not give these strips. The technique is elementary and is not claimed otherwise: inside one row each position contributes a single separable piece, so the triangular sub-matrix meets the decomposition.",
+  "limitations": "The interval [60, 72] for the whole native tensor is untouched: neither end moves. The comparison of 74 with 72 is arithmetic on the five values proved here and the 72-term decomposition credited in #4528; it is an immediate interpretation, not a theorem of this bundle, which does not contain that decomposition. Only single output rows are covered: two or more at once are not, and the triangular sub-matrix does not extend to them, because a position can then contribute two pieces. The count is of coordinate-separable products for the strip and its depth-weighted terminal evaluator in the model of #4441 and #4528, not of XOR or AND gates, prover memory or running time, and nothing is proved about the soundness of any protocol. The paired chi-lambda tensor is not touched. No speedup and no cryptanalytic consequence is claimed.",
+  "research_direction": "Exact coordinate-separable cost of the Keccak lambda GKR terminal wiring, strip by strip and unrestricted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4528",
+      "relationship": "Closest prior work: the interval [41, 72] for the unrestricted native tensor, the 72-term decomposition our 74 is compared with, and the CC0 source from which the singleton wiring bit, its closed form and the characteristic-two contraction identity are adapted with attribution. It states nothing about strips."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4596",
+      "relationship": "Current state of the same interval, [60, 72], by parity-quotient substitution and a Koszul flattening. It leaves the exact minimum open and does not restrict the tensor to output rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+      "relationship": "Origin of the wiring tensor, the depth-weighted GKR terminal evaluator and the coordinate-separable count used here, with the first interval [40, 73], and of the 75-tap construction and the row-0 merge that give our upper bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4715",
+      "relationship": "Exact rank 90 on two output-row blocks of the paired chi-lambda tensor: the same kind of restricted exact value on a different tensor. Its value and method do not transfer to the native strips measured here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "The pinned bit-level theta, rho and pi used unchanged, together with the rho offset table whose single pair of consecutive offsets in one output row gives the strip of rank 14."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4528",
+        "title": "Keccak lambda wiring tensor rank interval sharpened to [41,72]",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Its CC0 source supplies the singleton wiring bit, the closed form in which only the depth difference matters, the characteristic-two contraction identity and small index helpers, all adapted unchanged in substance; the strip definitions and the lower bounds are new here.",
+        "priority_evidence": "Merged public PR #4528 carries the earlier interval and the source adapted."
+      }
+    ],
+    "discovery_basis": "Rebuilt the wiring tensor from the pinned step mappings in plain Python and checked the model by replaying the 72-term decomposition published in #4528 through it. Within one output row every position contributes a single separable piece, which gives 15 pieces, 14 on the row where two coincide; both the decomposition and the triangular sub-matrix were checked exhaustively at all 8,000 points of each of the five strips before formalisation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-wiring-strip-rank-exact-15-14.json",
+    "reproduce": "Run pnp check research/submissions/keccak-lambda-wiring-strip-rank-exact-15-14.json --lean. The theorem is stated over the pinned EthLib bit functions directly and has no dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the strip lower bounds"
+  }
+}

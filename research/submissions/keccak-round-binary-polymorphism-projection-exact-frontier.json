@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact binary polymorphism frontier of a pinned EthLib Keccak round: bitwise operations commuting with any round are exactly the two projections (formal)",
+  "claim": "RoundBinaryPolymorphism.result proves, anchored to the pinned EthLib Keccak round mapping (import EthLib.Cryptography.Hash.Keccak, EthLib@212d502f), the exact binary polymorphism classification of every Keccak-f[1600] round. For every round index ir, every Boolean operation f : Bool -> Bool -> Bool and every lane operation F : UInt64 -> UInt64 -> UInt64 that is bitwise given by f at every bit position, commutation with round ir at the first lane alone -- (round ir (F applied lane-wise to A and B)).a0 = F (round ir A).a0 (round ir B).a0 for all EthLib States A and B, with zero candidate-defined declarations -- holds if and only if f is one of the two projections. Constant states already force f to be self-dual, f(!a,!b) = !(f a b), because a constant state is fixed by theta, rho, pi and chi and iota XORs the nonzero round constant RC[ir] into lane a0, so reading one set bit of RC[ir] gives the self-duality equation; hence f is a projection or a negated projection. The negated projections are then excluded by a single one-lane witness (lane a0 = 1, all other lanes 0, against its complement): the complemented round output differs from the complement of the round output at bit 44, the rho rotation offset of the lane feeding chi lane a0 through pi, for every round constant. So no AND, OR, XOR, XNOR, constant, negation or other bitwise combining rule for two shares can be pushed through even one Keccak round, even reading only lane a0: exactly the two projections survive, and the frontier is sharp at a single output lane and a single round.",
+  "novelty": "Binary polymorphism (centralizer-clone) classification of a full Keccak round itself, completing the step-mapping picture: theta alone admits exactly the eight affine operations and chi alone only constants and projections, while one full round -- theta, rho, pi, chi and iota composed -- admits exactly the two projections, because iota's round constant kills the constants and a rho-offset witness kills the negated projections that self-duality alone allows. Commutation at one output lane of one round already decides it. Not a round commutation or slide law between rounds, not a lane-rotation symmetry, and not a step-mapping clone: the quantified object is a binary Boolean operation applied bitwise across two states and pushed through the composed round. Fresh searches 2026-12-21: research tree 1212 paths / 601 credited submissions, polymorphism and clone zero slugs; bricks snapshot polymorphism zero; PR searches round polymorphism keccak (0 hits), polymorphism round keccak (0 hits) and unary operation commuting round keccak (0 hits), nearest neighbours distinguished below. Root statement anchored at pinned EthLib round/State/RC/ROUNDS with zero candidate-defined declarations.",
+  "prior_art": [
+    {
+      "reference": "closed PR #1733 (Keccak chi polymorphism clone is trivial)",
+      "relationship": "Arbitrary-arity Boolean operations commuting with chi alone are exactly constants and projections. Here a binary operation commuting with a full round: the constants that chi allows are killed by iota's nonzero round constant, leaving exactly the two projections, and commutation is only required at lane a0 of one round."
+    },
+    {
+      "reference": "open PR #3106 (binary polymorphism frontier of EthLib Keccak theta)",
+      "relationship": "Binary bitwise operations commuting with theta alone are exactly the eight affine operations, including XOR/XNOR and negated projections. Here the composed round: chi and iota cut the eight affine operations down to the two projections; the proof runs through constant states and self-duality forced by RC[ir], not theta's eleven-tap form."
+    },
+    {
+      "reference": "closed PR #2690 (commutation/slide frontier of EthLib Keccak rounds)",
+      "relationship": "Rounds commute with each other iff their indices are equal. Here no second round: a binary Boolean operation applied bitwise across two states commuting with one round, classified as exactly the projections."
+    },
+    {
+      "reference": "open PR #3063 (lane-rotation frontier of pinned EthLib Keccak rounds)",
+      "relationship": "Per-lane rotation symmetries of rounds. Here no rotation table: a binary Boolean operation combining two states bitwise, classified by self-duality plus a bit-44 rho-offset witness."
+    }
+  ],
+  "research_direction": "Keccak round algebraic structure: exact binary polymorphism (projection clone) frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-21 via GitHub API: research tree 1212 paths, 601 credited submissions, polymorphism/clone/round-binary/binary-operation/commuting-operation/self-dual zero slugs; bricks snapshot polymorphism zero; PR searches round polymorphism keccak (0 hits), polymorphism round keccak (0 hits), unary operation commuting round keccak (0 hits), chi fixed point / xorLane / paddingByte / roundConstant / pi fixed / rho-pi cycle families checked and avoided as occupied, nearest neighbours #1733, #3106, #2690, #3063 distinguished. Protocol pin da044c0f7b80e61da5d03305fd5391083ab82a94, policy sha256 cd01845e6b488e69eead4c5a70610d00a97b0235ec6b57873ded7290c9ee285c per main .open-math/open.json checked 2026-12-21, pin unchanged."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-binary-polymorphism-projection-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-binary-polymorphism-projection-exact-frontier.json; artifact is a version-2 bundle with imports [EthLib.Cryptography.Hash.Keccak], source with no import lines, theorem RoundBinaryPolymorphism.result. Locally verified with Lean 4.36.0 --trust=0 exit 0 in hosted assembly form (import line + source), axioms only propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeD8989de283357ccf9E84eeAd43F0952ddb6Ab92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "The contributor (AI-assisted, model muse-spark) identified constant states as forcing self-duality of any binary bitwise operation commuting with a Keccak round through iota's nonzero round constant, found the one-lane witness whose complemented round output differs at bit 44 (the rho offset feeding chi lane a0 through pi) to exclude the negated projections, and proved the two-projection classification in Lean anchored at pinned EthLib round with zero candidate-defined declarations."
+  },
+  "limitations": "Only binary Boolean operations are classified, and commutation is stated at the first lane a0 of a single round ir (which already forces the projections; every round index is covered). Higher-arity polymorphisms of a round, operations commuting with keccakF or the sponge, step-mapping clones, round commutation/slide laws and lane-rotation symmetries are not classified. It is not a Keccak-f[1600] circuit bound or a milestone claim."
+}

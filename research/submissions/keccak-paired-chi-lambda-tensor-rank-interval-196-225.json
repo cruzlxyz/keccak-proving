@@ -1,0 +1,79 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: frontier sharpening of the paired chi-lambda wiring tensor interval from the merged [195,225] (#4603) to [196,225]. Restricting W to the 100 depth-offset pairs d12Of x0 y0 b1 b2 gives a 125x125x100 core tensor; 150 narrow pivot substitutions in batches by mode (50 X-rows of bx-ax in {3,4}, 25 second-difference Y-functionals, 25 p2p2 Z-slices, then a phi-basis contraction and 50 p1p2/p2p1 Z-slices) eliminate exactly into the residual family T3(mu,nu,lambda) (75x95x25) with arbitrary parameters. For T3 the restricted Koszul-Z kernel has dimension at most 119 for all mu,nu,lambda, so its flattening rank is at least 1081 while each separable term contributes at most 24, forcing at least 46 residual terms and 150+46=196 in total over every field; reduction modulo a maximal ideal extends this to every nontrivial commutative ring. The 225-term upper decomposition is the paired three-tap product over the 25 output positions, rederived here, the terminal extension against two independent depth weight vectors shares the same minimum, and the characteristic-two chi-after-lambda identity is proved against EthLib. Lean formalisation and this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "Contribution.result sharpens the merged paired chi-lambda frontier interval [195,225] (#4603) to [196,225]. Grouping coordinates as X=(x,ax,bx), Y=(y,ay,by), Z=(z,az,bz), the tensor W is the product of the lambda singleton bits at output lanes x+1 and x+2; in characteristic two it is exactly the quadratic part of the EthLib chi-after-lambda bit for every state and position, alongside the two linear lambda bits at lanes x and x+2. Over every nontrivial commutative ring there is a minimum coordinate-separable term count n with 196 <= n <= 225: a sum of r products of separate X, Y and Z functions equals W if and only if r >= n, and the same n governs the terminal extension K that sums both input depths az and bz against two independent 64-entry weight vectors, the paired evaluator form a Keccak GKR layer reduction checks (#4441, #4603). The lower end 196 improves the merged frontier lower end 195 of #4603 by one: restricting W to the 100 depth-offset pairs d12Of x0 y0 b1 b2, 150 narrow pivot substitutions (50+25+25+50 by mode) eliminate into the residual family T3(mu,nu,lambda) (75x95x25); the restricted Koszul-Z kernel of T3 has dimension at most 119 uniformly in the parameters, its flattening rank is at least 1081, each separable term contributes at most 24, so the residual needs at least 46 terms and W at least 196 over any field, hence over every nontrivial commutative ring by reduction modulo a maximal ideal. The upper end 225 is the previously merged paired three-tap construction value, rederived here, not a new upper bound; the exact minimum inside [196,225] remains open.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-paired-chi-lambda-tensor-rank-interval-196-225.json",
+    "kind": "formal",
+    "reproduce": "Lean trust=0 compile run 52168604164 exit 0 axioms standard sorry 0 warning 0; canonical measured run 52169120058 total 29120/32768; pnp check pin da044c0f syntax-pass."
+  },
+  "kind": "lemma",
+  "limitations": "This record sharpens only the lower end of the merged paired frontier [195,225] (#4603) by one, to [196,225]; the exact minimum inside [196,225] remains open, no lower bound above 196 and no construction below 225 is settled here, and the upper end 225 is the previously merged paired three-tap construction value, rederived, not a new upper bound. The bounds count coordinate-separable products for the paired chi-lambda wiring tensor and its two-weight terminal extension only, not field operations, gates, memory or runtime. This record does not reprove the 24-round GKR protocol of #4441/#4603; it improves by one the wiring-cost interval that protocol's paired terminal evaluator uses. One internal lemma uses set_option maxHeartbeats 1000000 (not 0) for a large case split; it does not change the statement.",
+  "novelty": "Search-first 2026-12-28 via GitHub API on keccak-proving: the slug keccak-paired-chi-lambda-tensor-rank-interval-196-225 returns no record (0 hits, 404 on the research branch), paired 196/197/200 return only unrelated closed records, and 'paired tensor rank' returns only #4775 [133,225], #4747 [131,225], #4603 [195,225] and #4579 [129,225]. Unlike the below-frontier installments #4747/#4579 and the closed, merit-rejected #4775 [133,225] (0 points, not a prior bound), this record sharpens the merged frontier itself: 196 is not in #4603 [195,225]. The obstacle is non-routine: 150 pivot substitutions landing exactly in a uniform residual family whose restricted Koszul-Z kernel is at most 119 for all parameters (flattening rank at least 1081, at most 24 per term, residual at least 46).",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #4603 Keccak paired chi-lambda wiring tensor rank interval [195,225] (merged frontier)",
+      "relationship": "The merged paired frontier this record sharpens: lower end 195 raised to 196, same tensor W, same terminal extension K with common minimum, same upper construction value 225. No code from #4603 is copied; the elimination lands in an independently defined residual family T3(mu,nu,lambda)."
+    },
+    {
+      "reference": "keccak-proving PR #4441 Keccak-f[1600] coordinate GKR wiring tensor CP rank (merged)",
+      "relationship": "Establishes the lambda and fused chi-lambda wiring tensors, the paired interval with a common minimum for the terminal extension, and the 24-round GKR consumer whose paired terminal evaluator checks the two-weight extension K governed by the same minimum here."
+    },
+    {
+      "reference": "keccak-proving PR #4747 Keccak paired chi-lambda wiring tensor rank interval [131,225] (merged)",
+      "relationship": "Below-frontier p=2 Koszul diagonal installment; method precedent for the closed-form lambda tensor, three-tap upper bound, ring lift and terminal-extension sandwich reused in form here, with the lower bound replaced by the 150-substitution elimination."
+    },
+    {
+      "reference": "keccak-proving PR #4579 Keccak paired chi-lambda wiring tensor rank interval [129,225] (merged)",
+      "relationship": "Below-frontier p=1 Koszul diagonal installment; earlier method precedent on the same tensor."
+    },
+    {
+      "reference": "keccak-proving PR #4775 Keccak paired chi-lambda wiring tensor rank interval [133,225] (closed, merit/novelty rejected, 0 points)",
+      "relationship": "Our own below-frontier p=3 installment, closed without merging and rejected on merit/novelty; named for honesty, it is not a prior bound and is not relied on. This record instead sharpens the merged frontier [195,225]."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned bit-level theta/rho/pi mappings whose singleton wiring bits define the tensor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned executable chi and lambda that the tensor contracts to in characteristic two."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Frontier sharpening after #4603 [195,225]: exact computation on the 100-offset core tensor showed 150 pivot substitutions (50 X-rows bx-ax in {3,4}, 25 second-difference Y-functionals, 25 p2p2 slices, phi contraction, 50 p1p2/p2p1 slices) landing exactly in the residual family T3(mu,nu,lambda), whose restricted Koszul-Z kernel is at most 119 uniformly (flattening rank at least 1081, at most 24 per term, residual at least 46), giving 196 over every field. Anti-duplication searches 2026-12-28 returned no record for the 196 slug and no paired 196/197/200 interval; #4775 [133,225] closed merit-rejected is named, not relied on.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "KeccakBits.lean at 212d502f: theta, rho, pi bit mappings and rhoOffset table used in the closed form.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Pinned frontier definitions for the wiring tensor.",
+        "title": "Keccak bit-level step mappings"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "PR #4603: paired chi-lambda wiring tensor interval [195,225], terminal extension with common minimum, merged frontier.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4603",
+        "relationship": "Merged frontier [195,225] whose lower end this record sharpens to 196.",
+        "title": "Keccak paired chi-lambda wiring tensor rank interval [195,225]"
+      }
+    ]
+  },
+  "research_direction": "Keccak GKR wiring-table costs: exact coordinate-separable term counts for the paired chi-lambda tensor and its terminal evaluator",
+  "schema_version": 3,
+  "title": "Keccak paired chi-lambda tensor rank interval sharpened to [196,225] over [195,225] frontier"
+}

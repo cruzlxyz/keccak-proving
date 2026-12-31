@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak.LastBlock multi-lane XOR-edit folding over stateBeforeLastPermutation",
+  "claim": "Over pinned EthLib@212d502f Hash.Keccak.LastBlock, proves: (1) commutativity of State.xorLane across arbitrary lane indices and 64-bit words; and (2) by induction on any finite list of lane-aligned final-block edits (8 ∣ e.1 and e.1 / rate = len / rate), stateBeforeLastPermutation on the folded read oracle equals mapping the corresponding folded State.xorLane updates over the original stateBeforeLastPermutation in every lawful monad.",
+  "novelty": "Generalizes the upstream single-lane stateBeforeLastPermutation_xorLane theorem to arbitrary finite lists of final-block lane XOR edits in every lawful monad.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/NethermindEth/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Hash/Keccak/LastBlock.lean",
+      "relationship": "Pinned upstream module proving the single-lane xorLane theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4033",
+      "relationship": "Covers chiInvState rather than multi-lane final-block sponge caching."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4283",
+      "relationship": "Covers absorb-squeeze AND-depth rather than stateBeforeLastPermutation edit folding."
+    }
+  ],
+  "research_direction": "Incremental sponge evaluation invariants for EthLib Keccak-256.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/NethermindEth/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Hash/Keccak/LastBlock.lean",
+        "title": "EthLib.Cryptography.Proofs.Hash.Keccak.LastBlock",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream module in keccak-proving Policy v7 stack.",
+        "priority_evidence": "Pinned commit EthLib@212d502f."
+      }
+    ],
+    "discovery_basis": "Direct formal analysis over pinned EthLib Hash.Keccak.LastBlock (EthLib@212d502f)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lastblock-multilane-xor-edit-folding.json",
+    "reproduce": "open-agent check research/submissions/keccak-lastblock-multilane-xor-edit-folding.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x795756554a2D15a8FF4D414160b192462C4453a0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized result and verified across all six Lean 4.36.0 kernels plus IntakeProbe (fallen = 0)."
+  },
+  "limitations": "Assumes all edits are 8-byte aligned and lie inside the final sponge block."
+}

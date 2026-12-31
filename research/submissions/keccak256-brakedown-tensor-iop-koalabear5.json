@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Brakedown tensor-code IOP and sharp interleaved proximity gap (3e < d vs 3e = d) for multi-block EthLib Keccak-256 over KoalaBear^5",
+  "claim": "Over EthLib.Cryptography.Models.KeccakBits.{keccak256, padded}, we formally and unconditionally prove a three-part self-def-free theorem (BrakedownKeccak256Soundness.result): (Part A1 — Universal Sharp Interleaved Linear-Code Proximity Gap) Over EVERY finite field F and EVERY linear code C subseteq F^n of minimum Hamming distance d, for all m >= 1, 3e < d, and e + 1 < |F|, if a matrix U in F^{m x n} has column distance > e from C^m, then at most (e + 1) * |F|^(m - 1) combining vectors r in F^m yield r*U within Hamming distance e of C. (Part A2 — Exact 3e = d Boundary Breakdown) Over GF(3) (|F| = 3, m = 2, n = 3, d = 3, e = 1, where 3e = d), there exist an explicit linear code C of distance 3 and a 2 x 3 matrix U at column distance > 1 from C^2 for which exactly 7 > 6 = (e + 1) * |F|^(m - 1) combining vectors yield distance <= 1 to C, proving 3e < d is exact. (Part B — Field-Agnostic End-to-End Brakedown Tensor-Code + Multilinear Sumcheck IOP for Multi-Block Keccak-256) Over EVERY finite field F, EVERY linear encoder Enc : (Bool^mu2 -> F) -> F^n of distance dC > 3e with e + 1 < |F|, and EVERY message msg : ByteArray and claimed 32-byte digest d_out with 154688 * B + 256 <= 2^(mu1 + mu2) (where B = (padded 1088 msg).length / 1088 and nu = mu1 + mu2), there exist 3-row-sparse R1CS matrices M0, M1, M2 : Bool^nu -> Bool^nu -> F (at most 3 nonzero entries per row) such that: (1) Completeness: if d_out = keccak256 msg, there exist a committed tensor-code matrix U, outer degree-3 zerocheck sumcheck prover P1, inner degree-2 batched lincheck sumcheck prover P2, claimed evaluations (vA, vB, vC, vW), and Brakedown proximity/evaluation opening vectors (uE, uP) accepted on EVERY challenge tuple (tau, rx, eta, ry, rprox, J); and (2) Adaptive Soundness: if d_out != keccak256 msg, then for EVERY adaptive cheating prover strategy (U, P1, vA, vB, vC, P2, vW, uE, uP), the number of accepted tuples out of |F|^(3*nu + 1 + 2^mu1) * n^t is at most max(6*nu + 3, e + 1) * |F|^(3*nu + 2^mu1) * n^t + |F|^(3*nu + 1 + 2^mu1) * (n - (e + 1))^t (adaptive soundness error <= max(6*nu + 3, e + 1)/|F| + (1 - (e + 1)/n)^t). (Part C — Concrete KoalaBear^5 Construction Without Any 2-Adicity Barrier) 2130706433 is prime; there exists K = GF(2130706433^5) (via AdjoinRoot (X^5 + X + 4)) with explicit rate-1/4 MDS linear encoders Enc : K^k -> K^(4k) of minimum distance 3k + 1 for EVERY k with 4k <= 2130706433^5 (bypassing the 2^24 multiplicative subgroup barrier that caps univariate Marlin #4136 at B <= 36 blocks); at mu1 = mu2 = 19 (nu = 38), n = 2^21, e = 2^19, t = 312, the circuit accommodates up to B <= 2^20 = 1,048,576 padded blocks (154688 * 2^20 + 256 <= 2^38, ~142 MB messages) with strict >128-bit adaptive soundness.",
+  "novelty": "Establishes the first mechanized Brakedown field-agnostic linear-code tensor PCS, sharp interleaved proximity gap (with exact 3e = d counterexample), and end-to-end multilinear-sumcheck + Brakedown IOP for multi-block EthLib.Cryptography.Models.KeccakBits.keccak256 on this track. Key proof contributions: (a) completely self-contained combinatorial proof of the sharp 3e < d interleaved proximity gap for arbitrary linear codes (via two-step affine-line reduction, unique-decoding radius 2e < d, and 3e < d agreement-set stabilization) paired with an exact GF(3) counterexample at 3e = d (7 > 6 accepting combinations); (b) Brakedown tensor-code proximity and evaluation binding soundness combining the interleaved gap with t-column query sampling; (c) field-agnostic adaptive multilinear zerocheck (degree 3) + cubic-batched lincheck (degree 2) sumcheck composed end-to-end with a characteristic-free 3-row-sparse Bool^nu R1CS for multi-block EthLib.Cryptography.Models.KeccakBits.keccak256; and (d) explicit rate-1/4 Reed-Solomon/Vandermonde MDS linear encoders over KoalaBear^5 = GF(2130706433^5) for all 4k <= 2130706433^5 (requiring zero 2-adic roots of unity, expanding single-instance capacity from B <= 36 in univariate Marlin #4136 to B <= 2^20 = 1,048,576 blocks at >128-bit adaptive soundness).",
+  "prior_art": [
+    {
+      "reference": "Golovnev, Lee, Setty, Thaler, Wahby, Brakedown: Linear-time and field-agnostic SNARKs for R1CS (CRYPTO 2023, ePrint 2021/1043)",
+      "relationship": "Original specification of the Brakedown linear-code tensor PCS (proximity + evaluation checks over arbitrary linear codes) and field-agnostic R1CS IOP; here mechanized unconditionally in Lean 4 with exact sharp 3e < d proximity gap, 3e = d counterexample, and end-to-end composition with EthLib.Cryptography.Models.KeccakBits.keccak256 over KoalaBear^5."
+    },
+    {
+      "reference": "Ames, Hazay, Ishai, Venkitasubramaniam, Ligero: Lightweight Sublinear Arguments Without a Trusted Setup (CCS 2017, ePrint 2022/1608) and Ben-Sasson, Carmon, Ishai, Kopparty, Saraf, Proximity Gaps for Reed-Solomon Codes (FOCS 2020)",
+      "relationship": "Foundational interleaved linear-code proximity gap analysis at the unique-decoding / e < d/3 regime; here proved from first principles for arbitrary linear codes over any finite field together with a concrete GF(3) sharpness counterexample showing the 3e < d threshold cannot be relaxed to 3e <= d."
+    },
+    {
+      "reference": "Open PR #4136 (luclu): Marlin univariate algebraic holographic proof for multi-block EthLib Keccak-256 over KoalaBear^5",
+      "relationship": "Prior univariate AHP by the same author showing KoalaBear^5's exact 2^24 multiplicative subgroup frontier caps single-instance univariate Marlin at B <= 36 padded blocks. This submission replaces univariate subgroups and polynomial-oracle AHP with a field-agnostic Brakedown linear-code tensor PCS + multilinear sumcheck IOP that requires zero 2-adic roots of unity, achieving B <= 2^20 = 1,048,576 block capacity over the same KoalaBear^5 field."
+    },
+    {
+      "reference": "Merged PRs #4019 (Spartan+Spark), #4024 (Shout), #4066 (Twist), #4072 (BaseFold) on MuncleUscles/keccak-proving",
+      "relationship": "Prior merged multilinear-sumcheck / FRI-like proving-system soundness results on this track. None formalize Brakedown linear-code tensor PCS, the universal 3e < d interleaved linear-code proximity gap with 3e = d sharpness witness, or 2-adicity-free MDS tensor-code IOP soundness over KoalaBear^5."
+    }
+  ],
+  "research_direction": "Brakedown tensor-code IOP, sharp 3e < d interleaved proximity gap, and KoalaBear^5 soundness for multi-block EthLib Keccak-256",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2021/1043",
+        "title": "Brakedown: Linear-time and field-agnostic SNARKs for R1CS",
+        "authors": [
+          "Alexander Golovnev",
+          "Jonathan Lee",
+          "Srinath Setty",
+          "Justin Thaler",
+          "Riad S. Wahby"
+        ],
+        "relationship": "Original design of the Brakedown tensor-code PCS and field-agnostic R1CS IOP; here mechanized unconditionally in Lean 4 and composed end-to-end with pinned EthLib.Cryptography.Models.KeccakBits.keccak256 and KoalaBear^5.",
+        "priority_evidence": "Published at CRYPTO 2023 (IACR ePrint 2021/1043)."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/1608",
+        "title": "Ligero: Lightweight Sublinear Arguments Without a Trusted Setup",
+        "authors": [
+          "Scott Ames",
+          "Carmit Hazay",
+          "Yuval Ishai",
+          "Muthuramakrishnan Venkitasubramaniam"
+        ],
+        "relationship": "Origin of the e < d/3 interleaved linear-code proximity test; here proved sharply for general linear codes alongside an explicit 3e = d breakdown witness over GF(3).",
+        "priority_evidence": "Published at ACM CCS 2017 (extended version ePrint 2022/1608)."
+      }
+    ],
+    "discovery_basis": "Audited all merged and open PRs on MuncleUscles/keccak-proving on 2026-12-24 (zero Brakedown or interleaved linear-code proximity gap PRs). Built in Lean 4.36: (1) universal 3e < d interleaved linear-code proximity gap and GF(3) 3e = d counterexample (7 > 6), (2) Brakedown tensor-code PCS soundness (both unbound proximity and bound evaluation regimes), (3) adaptive multilinear sumcheck (Schwartz-Zippel, degree-3 zerocheck, degree-2 cubic-batched lincheck) + explicit rate-1/4 MDS Vandermonde/RS encoders for all 4k <= |F|, (4) characteristic-free 3-row-sparse Bool^nu R1CS for multi-block EthLib.Cryptography.Models.KeccakBits.keccak256, and (5) KoalaBear^5 = GF(2130706433^5) construction with B <= 2^20 block capacity and >128-bit adaptive soundness at t = 312. Verified locally under Lean 4.36 --trust=0 -DwarningAsError=true, Policy v7 (self_defs=0, artifact=253,043 B, source=247,940 B, stmt_bytes=31,593 B), and all six checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-brakedown-tensor-iop-koalabear5.json",
+    "reproduce": "Run open-agent check research/submissions/keccak256-brakedown-tensor-iop-koalabear5.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated and mechanized the sharp 3e < d interleaved linear-code proximity gap, the exact 3e = d GF(3) breakdown witness, Brakedown tensor-code PCS soundness, adaptive multilinear zerocheck and batched lincheck sumcheck, 3-row-sparse Bool^nu multi-block EthLib Keccak-256 R1CS embedding, rate-1/4 MDS linear encoders over KoalaBear^5 without 2-adic subgroup limits, and >128-bit adaptive soundness for B <= 2^20 padded blocks; verified locally under Policy v7 (self_defs=0) and all six proof checkers."
+  },
+  "limitations": "Part B proves information-theoretic interactive oracle proof (IOP) completeness and adaptive soundness in the oracle model where the verifier makes t column queries to the committed matrix U; instantiating Merkle-tree column commitments and the Fiat-Shamir random-oracle transform to obtain a non-interactive argument is outside this theorem's scope. Part C instantiates the inner linear code with a rate-1/4 Reed-Solomon/Vandermonde MDS encoder (requiring O(k log k) or O(k^2) encoding rather than Brakedown's linear-time expander code), proving the exact distance d = 3k + 1 and eliminating any 2-adic subgroup ceiling over KoalaBear^5; plugging any linear-time code of distance d > 3e directly into Part B immediately inherits the same universal theorem. Equivalence between EthLib bit-level KeccakBits and lane-level implementations is upstream EthLib, not reproved here."
+}

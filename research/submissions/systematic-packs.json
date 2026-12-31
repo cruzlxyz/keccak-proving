@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A two-byte Keccak GKR witness with optimal separate reads and unchanged PackFold",
+  "claim": "Each of three byte readers pays for every four-bit symbol it reads. At every input the raw pack costs 12 reads. The low two embedding bytes attain eight, optimal even for nonlinear lossless recodings and adaptive readers. Four small tables recover the high byte. Lean proves full word and EthLib chi correctness, and equality of the fold table and returned values.",
+  "novelty": "After any pair of bytes is fixed, three more bits suffice to identify the input. If two readers both missed a digit at one input, varying that digit would require 16 distinct three-bit tags. The attaining recoding also transports arbitrary field weights by the inverse transpose, so no instance needs decoding in the table pass.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Use LeanVmRmfe.result to project the products of reconstructed words onto all sixteen EthLib chi bits. The new bound is for reading bytes of its fixed embedding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+      "relationship": "Apply Kf.fill_spec on both sides of the representation change to prove the entire table and the returned pair of values agree for arbitrary weights and challenges."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/191",
+      "relationship": "Specifies the original mapping of raw packs to embed_run lanes. The new witness supplies different packs to both consumers and reconstructs every bit of those same words."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/279",
+      "relationship": "ByteMap and Linear16 implement linear maps from the original inputs. This proof changes the stored basis, and the lower bound also covers nonlinear recodings and input-dependent reading."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3588",
+      "relationship": "My work on batched shuffles accumulates product coefficients downstream. Here the representation is chosen before any products, and the folding weights must change with it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3636",
+      "relationship": "My seven-product chi schedule changes the multiplications after embedding. The replay here keeps the original product schedule."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L23-L55",
+      "relationship": "The product and skip passes each need embed_run. The later fill pass instead needs weighted input bits. Only its PackFold weights change, after kappa has been computed."
+    }
+  ],
+  "research_direction": "Keccak GKR prover. Store two bytes of the pinned embedding for both product and skip, and move the inverse into PackFold.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+        "title": "leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Use LeanVmRmfe.result to project the products of reconstructed words onto all sixteen EthLib chi bits. The new bound is for reading bytes of its fixed embedding.",
+        "priority_evidence": "Head c45483b3c4b48e86b5f301c681596e9902cb67d9."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+        "title": "leanVM's Keccak GKR prover, the table after the skip: fill's PackFold rows are the skip-folded packs and its values open step 3",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Apply Kf.fill_spec on both sides of the representation change to prove the entire table and the returned pair of values agree for arbitrary weights and challenges.",
+        "priority_evidence": "Head 5e21f1b09ff7d0617140fadcdb7e0d305e92c7bd."
+      }
+    ],
+    "discovery_basis": "Compared the pack, projection, map and fold proofs with all three consumers of the saved pre-chi states. Derived the pointwise lower bound, the systematic representation and the transformed field weights."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/systematic-packs.json",
+    "reproduce": "Run pnp check research/submissions/systematic-packs.json --lean. The PR includes a standalone Rust replay from a clean archive of the pinned leanVM commit."
+  },
+  "dependencies": [
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "Use LeanVmRmfe.result to project the products of reconstructed words onto all sixteen EthLib chi bits. The new bound is for reading bytes of its fixed embedding.",
+      "importance": "Connects the concrete reconstruction to the pinned projection, for all inputs, without assuming a decoding oracle."
+    },
+    {
+      "id": "pr-193-5e21f1b09ff7-ff2a4f15ef42",
+      "use": "Apply Kf.fill_spec on both sides of the representation change to prove the entire table and the returned pair of values agree for arbitrary weights and challenges.",
+      "importance": "The bit sums needed to move the inverse to the weights describe the actual byte fold and its returned values by this theorem."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the read bound and the maps, proved their optimality and interoperability in Lean, and built and ran the three-way Rust replay on the pinned source."
+  },
+  "limitations": "The read count charges separate readers, including direct forwarding. It excludes shared multi-output reads, formation of the stored word and instruction costs. Rust tests and timing are empirical. The proof covers the word and table interfaces, without formalizing SIMD execution, protocol security or end-to-end time."
+}

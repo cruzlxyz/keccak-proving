@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Optimal product count for Keccak GKR slot messages given the running claim",
+  "claim": "Pair even and odd slots in the 64-slice sumcheck. L and R are arbitrary finite masks of (pair, slice) positions that may carry a weight on the even and odd sides. Given the running claim, the two transmitted coefficients require exactly |L ∪ R| + min(|L|, |R|) slice-by-weight products in the separated bilinear model with fixed scalar multiples of the claim free. The charged sums return both values and operation counts. The verifier update is the dot product after folding at every challenge.\n\nFor s segments the two slot tables are the actual 1600-entry writes from #241, starting at segments 0 and 1. If T ≥ 25s covers those tables and the caller weights, after any list of challenges the prefix width k is obtained by repeated ceiling halving from T. Its two masks cost exactly 64k products for the next message. T may include weighted spare slots.",
+  "novelty": "Use the cheaper parity for the constant term. Recover it from the running claim when the odd mask is smaller. Compute the leading coefficient on the union, which need not be a prefix. For the converse, encode the slice data independently of the weights. Even allowing any nonlinear encoding into m field elements and an unrestricted decoder using those elements and the weights, once fixed multiples of the running claim are removed one needs at least the displayed m. Test the decoder on coordinate weights. According to whether the free multiplier for the constant term is zero, one side determines both slices on its mask. On the rest of the union one independent coordinate remains. Inject an entire function space into the encoding to count its symbols. Every separated product circuit provides such an encoding by retaining its slice factors.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+      "relationship": "Direct dependency. Its segment writes and outside-zero theorem give the initial support of both tables, with the two different offsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/323",
+      "relationship": "Earlier zero-tail pruning proposal. It retains the even side for the constant term. Here both message computations accumulate work, the cheaper side can be odd, and a matching converse applies to all masks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/550",
+      "relationship": "Factors the verifier contraction with slot kernels. This result counts the prover products that form each slot message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1034",
+      "relationship": "Bounds the middle-state slot sumcheck error for a particular depth. This result preserves both transmitted coefficients and the next scalar at every challenge."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/open.rs#L217-L254",
+      "relationship": "The input and committed coefficients share the 64-slice layout with the caller weights. The proof propagates a support bound through arbitrary folds."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/open.rs#L311-L344",
+      "relationship": "Provides the two dense products per pair and bit, and the interpolation convention. This is the reference message."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/fiat_shamir_prover/src/transcript.rs#L82-L99",
+      "relationship": "For an ordinary round the verifier reconstructs the linear coefficient from the running claim. This allows the prover to use either parity."
+    }
+  ],
+  "research_direction": "Keccak GKR. Compute the constant and quadratic coefficients of slot_sumcheck with arbitrary weights on the committed block.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+        "title": "leanVM's Keccak GKR opening slot_weights: each segment's 1600-bit block lands at its slots, and the verifier's row contracts the slot kernel against it",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "Direct dependency. Its segment writes and outside-zero theorem give the initial support of both tables, with the two different offsets.",
+        "priority_evidence": "Signed contribution dated 2026-12-07T20:02:47Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/323",
+        "title": "Eliminate zero-weight slot products in the stable Keccak GKR input opening",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Earlier zero-tail pruning proposal. It retains the even side for the constant term. Here both message computations accumulate work, the cheaper side can be odd, and a matching converse applies to all masks.",
+        "priority_evidence": "Signed contribution dated 2026-12-07T22:06:31Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/open.rs#L217-L254",
+        "title": "Combining three opening claims at the step point",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The input and committed coefficients share the 64-slice layout with the caller weights. The proof propagates a support bound through arbitrary folds.",
+        "priority_evidence": "Source inspected at leanVM commit ce9d18fe2679781bd3e575182234dc4372b176ea."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/open.rs#L311-L344",
+        "title": "Dense slot sumcheck",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Provides the two dense products per pair and bit, and the interpolation convention. This is the reference message.",
+        "priority_evidence": "Source inspected at leanVM commit ce9d18fe2679781bd3e575182234dc4372b176ea."
+      }
+    ],
+    "discovery_basis": "Read the pinned slot opening, transcript and verifier code, checked the live proof index and competing submissions for slot computations, and compared the support, contraction, pruning and soundness results listed above. This is a focused prior-art search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-slot-products.json",
+    "reproduce": "Run pnp check research/submissions/keccak-slot-products.json --lean with the pinned Keccak Proving verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-241-627b137748c8-928d42cc82bb",
+      "use": "Apply Ksw.slot_weights to the input and committed-output weight tables in the batched slot sumcheck.",
+      "importance": "It proves the support from the actual segment writes, including the offset by one for committed outputs."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, developed the parity choice, proof of the exact information bound, counted circuit, challenge transition and support propagation. Reused #241 for the slot layout."
+  },
+  "limitations": "The lower bound is uniform over independently variable slice data and weights on the chosen masks. A specific family of correlated weights or varying the free claim coefficients with the weights is outside that bound. The count excludes maintaining the running scalar, fold updates, mask construction, additions and memory. It does not count verifier work, certify compiled Rust, establish a wall-clock improvement or prove soundness of the entire protocol."
+}

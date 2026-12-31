@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "KeccakSilentFaultRmfe.silent_fault_space_exact: let S be a nonempty set of bit positions (lane, bit) of the EthLib Keccak-f[1600] state, i.e. S : Finset (Fin EthLib.Cryptography.Hash.Keccak.LANES x Fin EthLib.Cryptography.Hash.Keccak.W), k = |S|, F a field (GF(2) for Keccak chi AND channels), K a field with F-algebra structure, E G : (Fin k -> F) -> K arbitrary encoders (not assumed linear or equal), and D : K -> (Fin k -> F) an F-linear decoder with D (E x * G y) = (x i * y i)_i for all x y: one field multiplication recovers the k coordinatewise AND channels. Call an additive fault e on the product silent if it changes no decoded AND channel for any inputs; auxiliary silent_fault_iff proves this holds iff D e = 0, so the silent-fault space is any submodule P with z in P iff D z = 0. Then exactly: (1) finrank of P plus k equals finrank F K, i.e. its dimension is finrank F K - k; (2) it is always at least k-1, witnessed by the linearly independent silent cross products E (single i 1) * G (single 0 1) for i != 0; (3) it equals k-1 if and only if the width is minimal, finrank F K = 2k-1. So every dimension of width beyond the asymmetric RMFE floor buys exactly one dimension of undetectable additive faults, no more, no less.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-rmfe-silent-fault-space-exact.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-rmfe-silent-fault-space-exact.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Abstract RMFE model over an arbitrary field F (GF(2) included) with arbitrary encoders and an F-linear decoder; a silent fault is an additive perturbation of the product value that no decoded AND channel detects, not a bit-level fault model, masking-share protocol or EthLib round wiring. No construction at minimal width is claimed: this is the exact dimension classification of the silent-fault space and its equality case at width 2k-1.",
+  "novelty": "Checked 2026-12-28 against local contrib-keccak-proving/research/submissions (388 records): no record mentions silent faults, undetectable additive faults, or a fault space for RMFE decoding (grep silent-fault/undetectable/fault-space: no hits; the silent-* records are place catalogs, unrelated). Closest work differs in mechanism and conclusion: merged asymmetric RMFE 2k-1 bounds the width below and says nothing about which additive faults on the product are undetectable or the exact dimension of that space; decoder-annihilated 2k imposes D (E x) = 0 on encoder outputs, a design constraint, not a classification of the decoder kernel as a fault space; joint AND-XOR 3k-2 adds an XOR readout; never-vanishing 2|S|+1 forbids zero encoder values. The new content is the exact three-part classification of the silent-fault space itself: dimension exactly finrank F K - k (decoder surjectivity plus rank-nullity), at least k-1 via independent silent cross products E (single i 1) * G (single 0 1), and equality k-1 iff minimal width 2k-1 -- a width-versus-undetectability tradeoff law, not a width-floor restatement: the object classified (additive faults invisible to every AND channel) and the iff are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Merged: asymmetric arbitrary-encoder RMFE width at least 2k-1. This record classifies the silent-fault (decoder-kernel) space exactly: dimension finrank-k, at least k-1, equality iff width 2k-1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-decoder-annihilated-encoder-width-2k.json",
+      "relationship": "Decoder-annihilated RMFE width at least 2k via D (E x) = 0 on encoder outputs. Here no annihilation is imposed; the kernel of D is classified as the space of undetectable additive faults."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-joint-and-xor-field-rmfe-width-3k-minus-2.json",
+      "relationship": "Joint AND-XOR RMFE width at least 3k-2 with an extra XOR readout. Here a single AND readout, and the exact dimension of faults invisible to it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-never-vanishing-encoder-width-2s-plus-1.json",
+      "relationship": "Never-vanishing chi encoders need width 2|S|+1. Zero-free encoder values; here arbitrary encoders and the silent-fault space of the decoder."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Decoder surjectivity D (E z * G 1) = z plus rank-nullity gives finrank ker D + k = finrank F K exactly. The k-1 cross products E (single i 1) * G (single 0 1), i != 0, decode to zero in every channel and are linearly independent (cancel G (single 0 1), multiply by G (single j 1), decode coordinate j), so finrank ker D >= k-1; equality holds iff finrank F K = 2k-1 by the exact dimension formula. Auxiliary silent_fault_iff: an additive fault e is invisible in all decoded AND channels for all inputs iff D e = 0.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-28.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+        "relationship": "Asymmetric 2k-1 floor and cross-product technique background; here the silent-fault space is classified exactly.",
+        "title": "Asymmetric binary field RMFE needs width at least 2k-1: two arbitrary encoders, one field multiplication, linear decoder (formal)"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-28.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-decoder-annihilated-encoder-width-2k.json",
+        "relationship": "Decoder-kernel condition D (E x) = 0 background; here the kernel itself is the classified object.",
+        "title": "Decoder-annihilated RMFE encoder needs width at least 2k: equality rigid, sharp through three channels (formal)"
+      }
+    ]
+  },
+  "research_direction": "Exact silent-fault space dimension for Keccak chi AND RMFE decoding",
+  "schema_version": 3,
+  "title": "Exact silent-fault space of Keccak chi AND RMFE decoding: dimension finrank-k, at least k-1 (formal)"
+}

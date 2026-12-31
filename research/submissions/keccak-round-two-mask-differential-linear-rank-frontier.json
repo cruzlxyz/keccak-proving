@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-mask differential-linear frontier of one EthLib Keccak round: joint parity fibers 2^1600, 2^1599 or 2^1598 by coefficient rank (EthLib@212d502f)",
+  "claim": "Exact two-mask (joint) differential-linear frontier for one full round of the pinned EthLib KeccakBits model (EthLib@212d502f). For every round index ir, input direction a and arbitrary output masks M, N, consider the joint parity pair sending a state A to (parity of M masked output difference round(A+a)+round(A), parity of N masked output difference), parities in ZMod 2. Write lam for the linear layer pi after rho after theta, p = lam a, and define the coefficient state coeff a M by, at row (y,z) position i, M(i-1,y,z)*p(i+1,y,z) + M(i-2,y,z)*p(i-1,y,z). Each masked parity is affine in lam A with coefficient state coeff a M (constant term sum over rows of m_x*(p_x+p_{x+2}+p_{x+1}p_{x+2})). The theorem proves: (1) rank 0: if both coefficient states vanish, the pair is constant, one fiber has all 2^1600 states and the other three are empty; (3) rank 1: if the coefficient states are dependent (one vanishes or they are equal) but not both zero, the pair takes exactly two values and each attained fiber has exactly 2^1599 states; (4) rank 2: if both coefficient states are nonzero and distinct, all four parity pairs occur and every fiber has exactly 2^1598 states, so the two parities are exactly independent and balanced; (5) all three ranks are attained, including rank 0 with nonzero direction and mask, and rank 2 with nonzero direction. The downstream consumer is the differential-linear cryptanalyst: given one input difference and two output masks through one Keccak round, this decides exactly whether the two parities are deterministic, perfectly correlated, or independent, with exact fiber counts and an explicit coefficient-state criterion read off lam a and the masks. The proof expands the chi-row derivative in closed form (p_x+p_{x+2}+p_{x+1}p_{x+2}+p_{x+2}v_{x+1}+p_{x+1}v_{x+2}), uses lam bijectivity (theta injectivity via the 64-slice column-parity transition) to realize unit shifts, and counts fibers by translation equivariances.",
+  "novelty": "Credited differential-linear work is single-mask or restricted: the chi-row DLCT trichotomy classifies one row, one mask (values -16/0/16, spectrum 61/870/30); credited #4152 classifies row-constant masks of one round (deterministic iff lam difference row-constant on the mask support, else balanced). Neither classifies the joint distribution of two arbitrary-mask parities of the same output difference, and the row-constant criterion does not determine it: for arbitrary masks the governing object is the coefficient state coeff a M above, and dependence of the two coefficient states (rank 1: exactly two attained pairs, fibers 2^1599) is invisible to single-mask balancedness, since each parity can be balanced while the pair is perfectly correlated. The extended-autocorrelation frontier prices v.chi(s) xor w.chi(s xor a) on the chi layer (two masks on two different states, signed counts), not the joint fiber census of two parities of one round output difference. This submission gives the arbitrary-mask affine formula and the exact rank 0/1/2 fiber census 2^1600/2^1599/2^1598 for the full round.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited: Exact differential-linear frontier of row-constant masks of one EthLib Keccak round (#4152)",
+      "relationship": "Closest neighbour. Single mask, row-constant mask family only. Here: two arbitrary masks, joint pair distribution, coefficient-state rank criterion and exact fibers."
+    },
+    {
+      "reference": "keccak-proving credited: Exact DLCT trichotomy of the Keccak chi row (dlct-chi-row-trichotomy-exact)",
+      "relationship": "One chi row, one mask, DLCT values -16/0/16. Here: full round through lam, two masks jointly, fiber census over all 2^1600 states."
+    },
+    {
+      "reference": "keccak-proving credited: Exact extended-autocorrelation frontier of EthLib Keccak chi",
+      "relationship": "Two masks on two states v.chi(s) xor w.chi(s xor a), chi layer signed spectrum. Different object: no joint distribution of two parities of one output difference, no round linear layer."
+    },
+    {
+      "reference": "keccak-proving credited: Exact double differential-linear connectivity frontier of EthLib Keccak chi (#4050)",
+      "relationship": "DDLCT switch convolution over intermediate differences, chi layer. Not the joint two-mask parity distribution of one round."
+    },
+    {
+      "reference": "keccak-proving credited: Exact multiple-differential frontier of one EthLib Keccak round (#4198) and three-direction extension (#4240, open)",
+      "relationship": "Joint output differences for two/three input directions. Here: one input direction, two output masks, parity pair fibers."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Proofs.Models.KeccakBits: State, theta, rho, pi, chi, iota, round, xy, zcoord, column",
+      "relationship": "Upstream anchor: parity pair built from EthLib round, coefficient states from theta/rho/pi through lam, row derivative from the EthLib chi row equation."
+    }
+  ],
+  "research_direction": "Differential-linear cryptanalysis of Keccak-f[1600] (Policy v7 territory): exact two-mask joint differential-linear frontier of one round",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4152",
+        "title": "Exact differential-linear frontier of row-constant masks of one EthLib Keccak round: deterministic iff row-constant, else balanced",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Closest credited result; restricted to row-constant masks and a single parity. This submission removes the mask restriction and classifies the joint pair for two arbitrary masks.",
+        "priority_evidence": "Merged and credited in keccak-proving research branch; claim read live 2026-12-25 from research/submissions/keccak-row-constant-mask-differential-linear-exact-frontier.json; gh search 2026-12-25 for differential-linear found single-mask/row-constant/x-slice work only, no two-mask joint census."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specification of the round steps whose differential-linear behaviour is classified.",
+        "priority_evidence": "FIPS 202 sections 3.2-3.3 define theta, rho, pi, chi, iota; EthLib KeccakBits model at EthLib@212d502f implements them and is the pinned anchor."
+      }
+    ],
+    "discovery_basis": "Limitations/neighbour mining 2026-12-25: credited #4152 leaves arbitrary masks unclassified and is single-parity; row computation over 32x32 (direction,mask) row pairs shows the coefficient vector vanishes for exactly 154 pairs (matching DLCT deterministic spectrum 61+93) and is nonzero otherwise, so each parity is affine with explicit coefficient state. Two coefficient states then have rank 0, 1 or 2, and translation by unit lambda shifts (lam bijective) forces fiber sizes 2^1600, 2^1599, 2^1598 respectively. Rank-1 perfect correlation of two individually balanced parities is the new phenomenon priced here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-two-mask-differential-linear-rank-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-round-two-mask-differential-linear-rank-frontier.json --lean; locally compiled with Lean 4.36.0 against EthLib@212d502f (EthLib-keccak project) plus Mathlib, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: neighbour/limitations mining around credited #4152 and DLCT row trichotomy, collision scan against credited/open/closed differential-linear work, Lean formalization over the EthLib KeccakBits model including theta injectivity via column-parity transition, submission record drafting."
+  },
+  "limitations": "One round, one input direction and two output masks only; three-or-more-mask joint distributions and multi-round differential-linear trails are not classified here. The census prices exact fiber sizes but does not count how many mask pairs realize each rank for a given direction. No sponge, trail-probability, or key-recovery complexity claim is made."
+}

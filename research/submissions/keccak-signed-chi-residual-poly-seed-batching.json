@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Signed Keccak chi residuals halve polynomial-seed batching: weight floor 2d+2, exact 1/q soundness to 2d+1, 801 challenges catch all 1,600 equations (formal)",
+  "research_direction": "Polynomial-seed batching soundness for signed Boolean residuals of the pinned EthLib Keccak chi layer",
+  "claim": "SignedSeedBatch.result proves that restricting the 1,600 equation residuals of the pinned EthLib Keccak chi layer (EthLib.Cryptography.Models.KeccakBits.chi on State, EthLib@212d502f) to signed Boolean differences B_i - (chi A)_i in {-1, 0, 1} halves the polynomial-seed challenge count. For a degree-d polynomial seed c : Fin (d + 1) -> F assigning coefficient sum_{j <= d} c_j * i^j to coordinate i in Fin 1600, the batched residual equals sum_{j <= d} c_j * moment F A B j. The theorem establishes three coupled results: (1) Weight floor: over every field F of characteristic 0 or p > 1600, if B != chi A and moments 0..d all vanish, then the Hamming weight of B vs chi A is at least 2d + 2. The proof observes that vanishing 0th moment forces equal positive and negative support sizes |P| = |N| = k <= 1600, lifts equal power sums to shifted nonzero coordinates i + 1 via the binomial theorem, and shows via a univariate logarithmic-derivative recurrence on prod_{i in S} (1 - (i + 1) X) that k <= d forces the two support polynomials to coincide, contradicting disjointness of P and N. (2) Exact 1/q soundness and halved full threshold: over every finite field F of characteristic p > 1600, every B != chi A of Hamming weight at most 2d + 1 has at least one nonzero moment among 0..d, so exactly |F|^d of the |F|^(d+1) degree-d seeds accept (exact rate 1/|F|); in particular, seed degree d = 800 (801 challenges) catches every B != chi A on all 1,600 chi equations, halving the 1,600-challenge threshold of #2024 for arbitrary residuals. (3) Sharpness for d <= 3: for every d in {0, 1, 2, 3}, explicit EthLib State pairs A, B with B != chi A and Hamming weight exactly 2d + 2 (from Prouhet-Tarry-Escott sets on lane (0, 0)) make batchSum vanish for every degree-d seed over every commutative ring.",
+  "novelty": "Credited PR #2024 analyzed polynomial-seed batching of the 1,600 EthLib Keccak chi equations for arbitrary field residual vectors, showing soundness through weight d + 1, escape at weight d + 2, and full soundness iff d >= 1599 (1,600 challenges); its limitations explicitly noted that residuals constrained to signed bit differences have additional structure not analyzed there. Closed uncredited PR #4258 stated the signed-residual weight floor 2d + 2 and 801-challenge sufficiency, but stopped at stage 1 because its evidence exceeded the contract limit and was never judged on merit. This submission provides an independent, compact univariate-polynomial proof (avoiding multivariate Newton/Vieta machinery and staying well under all contract size budgets) that closes #2024's stated signed-residual gap.",
+  "limitations": "Applies to polynomial-in-position seed expansion for one 1,600-bit chi layer over fields of characteristic 0 or > 1600 (satisfied by KoalaBear extensions). Sharpness of the 2d + 2 weight floor is proved for d <= 3; determining the exact minimum signed escaping weight for general d is the Prouhet-Tarry-Escott problem, so d = 800 (801 challenges) is proved sufficient rather than necessary against all signed residuals. Geometric and eq-polynomial batching, PCS openings, and full multi-round GKR error composition are outside scope.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2024",
+      "relationship": "Credited baseline for polynomial-seeded Keccak chi batching on arbitrary field residuals (sound to weight d+1, escape at d+2, 1600 challenges). Its limitations explicitly leave signed bit-difference residuals unanalyzed; this contribution closes that gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4258",
+      "relationship": "Closed uncredited PR that formulated the signed-residual 2d+2 weight floor and 801-challenge sufficiency but failed stage 1 on contract evidence size without merit review. Our proof is written independently via an elementary univariate polynomial recurrence to stay compact."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Provides the pinned EthLib KeccakBits State and chi declarations anchored in the root theorem."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-signed-chi-residual-poly-seed-batching.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-signed-chi-residual-poly-seed-batching.json --lean with the pinned Policy v7 tools."
+  },
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted research and independent Lean 4.36.0 formalization of SignedSeedBatch.result over pinned EthLib KeccakBits.chi: elementary univariate-polynomial proof of the 2d+2 signed-residual weight floor, exact |F|^d accepting-seed count up to weight 2d+1, 801-challenge full soundness, and d <= 3 Prouhet-Tarry-Escott sharpness."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Closes the signed bit-difference residual gap explicitly left open in credited PR #2024's limitations (and attempted in closed size-exceeded PR #4258), using an independent elementary univariate logarithmic-derivative recurrence on shifted support polynomials prod (1 - (i+1)X) instead of multivariate symmetric polynomials.",
+    "sources": [
+      {
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits (pinned EthLib@212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Pinned bit-level Keccak state and chi declarations anchored in the theorem.",
+        "priority_evidence": "EthLib@212d502f defines State and chi, not polynomial-seed batching bounds."
+      },
+      {
+        "title": "PR #2024 Polynomial-seeded Keccak chi batching",
+        "authors": [
+          "keccak-proving contributor of PR #2024"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2024",
+        "relationship": "Credited arbitrary-residual baseline whose limitations leave signed bit-difference residuals unanalyzed.",
+        "priority_evidence": "PR #2024 limitations state that residuals constrained to signed bit differences have additional structure not analyzed there."
+      },
+      {
+        "title": "PR #4258 (closed, uncredited) Signed Keccak chi residuals halve polynomial-seed batching",
+        "authors": [
+          "gqzy1"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4258",
+        "relationship": "Prior uncredited attempt on the same signed-residual question that failed contract evidence size limits before merit review.",
+        "priority_evidence": "PR #4258 was closed at stage 1 with 'Research evidence exceeds the contract limit' and never merged or credited."
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak-256 on private batched reads with shared pair products before per-job suffixes",
+  "claim": "For q = 2^d records of p bytes, w = 8p, J private d-bit addresses and J separate s-byte suffixes, construct one chronological XOR/AND circuit outputting the Ethereum Keccak-256 digest of each selected record concatenated with its job suffix. Record, address and suffix bits are affine functions of one register. No independence or distinctness is needed. Put H = 38400 (floor((p+s)/136)+1) − 1408. The gate count is bounded by J H + min{(q−1) J w, J(q−1−d) + (q/2−1)(w+Jw) + Jw}, with natural-number division and subtraction. At q = J = 16, p = 64, s = 32 the routing cost falls from 122880 to 69296 and the full bound from 714752 to 661168. For q = J = 64, p = 128 and s = 32 the corresponding full bounds are 8953856 and 6957632, a saving of 1996224 gates. Both schedules are proved. The minimum depends only on public dimensions.",
+  "novelty": "Pairing works across jobs even if no address functions agree. Subtract record 0 by XOR. For a pair of differences x,y and one-hot flags a,b, compute xy once per bit of the pair for the entire batch. The job uses just (a XOR y)(b XOR x), because ab = 0. XOR the correction and fold this result into the running selected bit. The invariant is the addressed bit when its record has been processed and the anchor bit otherwise. A remaining singleton needs one product. For q ≥ 2 the routing saving over the ordinary tree is (J−1)(q/2−1)w − J(q−1−d) when positive. The proof pays for all d-bit decoders, preserves the shared products in a legal bank and carries every result through the nonlinear sponge substitution. The separate suffix matters because a hash of each bare record cannot simply be routed to the requesting job.",
+  "limitations": "Public equal record sizes, public equal suffix sizes, a power-of-two bank and affine data bits. XOR, constants and fanout are free. This improves a specified universal mux construction for a family of complete digest jobs. It establishes no optimality or lower bound. Special cases can favor other methods, including identical addresses, prehashing with identical suffixes, or long records with reusable full-block states. No EVM gas, security or generic permutation improvement is claimed.",
+  "research_direction": "AND upper bounds for full Ethereum Keccak-256 batches with independently addressed data.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1109/TC.1968.227420",
+        "title": "A New Algorithm for Inner Product",
+        "authors": [
+          "Shmuel Winograd"
+        ],
+        "priority_evidence": "IEEE Transactions on Computers, C-17(7), pages 693–694, July 1968.",
+        "relationship": "The paired inner-product identity and the use of shared corrections are classical. We apply it to centered records and exclusive selectors, account for decoding and prove chronological composition through all 32 digest bytes."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4181",
+        "title": "Keccak-256 on sparse windows with shared selectors and a guaranteed saving for fixed address bits",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4181 opened on 2026-12-25.",
+        "relationship": "Its main theorem supplies the sponge over a whole zero-offset window. Its transfer lemma substitutes the nonlinear reads. Its sparse windows share selector-controlled shifts when positions and selector functions agree. Here the corrections depend only on the data and are reusable even with independent selector bits."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4247",
+        "title": "Joint one-hot decoding of three EthLib Bloom indices costs exactly 6,108 AND gates (formal)",
+        "authors": [
+          "gqzy1"
+        ],
+        "priority_evidence": "Public PR #4247 opened on 2026-12-25.",
+        "relationship": "This proposal treats the exact cost of three eleven-bit one-hot decoders by subset monomials. We use the familiar upper bound only. A recursive row split computes a residual flag for free and feeds actual selection products."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+        "title": "One EthLib Keccak-256 circuit for a private binary byte length across any number of rate blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #3284 opened on 2026-12-21.",
+        "relationship": "Supplies the fixed-length Keccak-256 circuit and correspondence with EthLib, including the final readout saving of 1,408 gates."
+      }
+    ],
+    "discovery_basis": "Compared the public Keccak PR index for shared reads, Winograd pairing, private multiplexers and one-hot selection, and consulted literature on inner products. The proposed extension is the anchored one-hot schedule with an end-to-end circuit bound. Searches are limited to accessible records and are not a priority determination."
+  },
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.1109/TC.1968.227420",
+      "relationship": "The paired inner-product identity and the use of shared corrections are classical. We apply it to centered records and exclusive selectors, account for decoding and prove chronological composition through all 32 digest bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4181",
+      "relationship": "Its main theorem supplies the sponge over a whole zero-offset window. Its transfer lemma substitutes the nonlinear reads. Its sparse windows share selector-controlled shifts when positions and selector functions agree. Here the corrections depend only on the data and are reusable even with independent selector bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4247",
+      "relationship": "This proposal treats the exact cost of three eleven-bit one-hot decoders by subset monomials. We use the familiar upper bound only. A recursive row split computes a residual flag for free and feeds actual selection products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+      "relationship": "Supplies the fixed-length Keccak-256 circuit and correspondence with EthLib, including the final readout saving of 1,408 gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3544",
+      "relationship": "Routes a continuous slice at a variable offset. The present construction chooses one complete record and appends separate private job data before hashing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4260",
+      "relationship": "Routes complete digests after hashing the bank. With an arbitrary suffix per job, a digest of the selected record alone does not provide the requested digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "Provides the affine chronological bank and its parallel product lemma, the common circuit cost model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "Provides fixed-size batch sponge compilation used in the proof of the fixed-length hash bound."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-paired-reads.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-paired-reads.json --lean with the pinned v7 Keccak Proving toolchain and credited dependency closure. Target PairedReads.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4181-09d661f32a59-1b5552c478c4",
+      "use": "Use SharedReads.result for a full-capacity, offset-zero window over the virtual record and suffix. Apply SharedReads.transfer to substitute nonlinear routed bits into this circuit.",
+      "importance": "It supplies all Keccak rounds, padding, the digest readout saving and the legal chronological transfer into the bank whose shared products feed the sponge."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex designed and proved the anchored selection schedule, binary decoder, fallback and full digest composition, then wrote and tested an independent circuit evaluator. The replay implements the final two rounds with the published linear tables from #784."
+  }
+}

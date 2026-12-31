@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint AND sharing frontier of a Keccak chi row and its input-permuted copy: cost is the adjacent-pair union size (formal)",
+  "research_direction": "Depth-one AND sharing between a generalized Keccak chi row and the same row after an arbitrary input coordinate permutation",
+  "claim": "Let F=F2, n>=5, chiR(x)_i=x_i+(1+x_{i+1})x_{i+2} on ZMod n, pi a bijection of ZMod n, and joint pi x the two-row output (chiR x, chiR (x o pi)). RepJ m G means G x=L x+sum_{j<m} g_j(x) v_j with L additive and arbitrary scalar g_j, the depth-one AND model. AdjU pi is the set of unordered adjacent pairs {i+1,i+2} together with their pi-images {pi(i+1),pi(i+2)}. The theorem proves: (1) RepJ (AdjU pi).card (joint pi) and every RepJ m (joint pi) has (AdjU pi).card<=m, so the exact depth-one AND cost of the joint row pair is the adjacent-pair union size 2n minus the number of adjacencies preserved by pi; (2) bit 0 of EthLib chi lane a0 equals the chi coordinate formula; (3) for pi=id and for reflection pi(i)=-i the union has card exactly n, so a reflected second row shares every AND gate with the first and costs no extra gate.",
+  "novelty": "Searched 2026-12-22: GitHub PR search in keccak-proving for joint chi reflection/reversal AND and depth-one AND joint chi permutation returns no result; nearest are joint chi after a circulant linear layer #3345 (merged, mask-weight classification 5/9/10) and joint row/column chi #3515 (open, transpose slice). Here pi is an arbitrary coordinate permutation, not a circulant mixing layer or transpose, and the exact cost is classified for every pi by preserved adjacencies, with reflection costing exactly n. Bricks live index (639 bricks) query permutation joint chi AND matched 0; credited slugs contain no permutation-joint result; local reserve skeletons contain no AdjU/joint-permutation root.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3345",
+      "relationship": "Joint chi and chi after a circulant linear layer, exact depth-one AND classification by mask weight. Here the second row is chi after an arbitrary coordinate permutation pi, and the exact cost is the adjacent-pair union size for every pi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3515",
+      "relationship": "Joint AND frontier of chi row and column chi on a slice, 50 gates. Here both outputs are rows on the same ring, the second with permuted input coordinates, and sharing is classified by preserved adjacencies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3153",
+      "relationship": "Chi x-reflection exceptional sector: reflection commutes with chi only on a sector. Here reflection is an input permutation of a second joint row and the exact AND sharing cost is n, a circuit-size statement, not commutation."
+    }
+  ],
+  "limitations": "The model is depth-one AND with free additive output mixing (RepJ), the same relaxed model as prior joint-AND frontiers; it does not bound unrestricted-depth XOR/AND circuits, where the joint pair can cost more. The ring length is n>=5 and pi must be bijective for the lower bound. Local verification used a stub transcribing EthLib State/chi; the hosted isolated checker on real EthLib is authoritative.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-permutation-joint-and-sharing-frontier.json",
+    "reproduce": "Lean 4.36.0, imports as in artifact; root chi_permutation_joint_and_sharing_frontier; local stub compile lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide; triviality 0/3 (rfl/decide/simp[chiR,bit,joint,AdjU,RepJ,col,mon]/omega/tauto fail every part); compact canonical approx 23705B reachable defs (root type 4609 + chiR/bit/joint/AdjU/RepJ/F), proof-only col/mon excluded; source zero import lines."
+  },
+  "attribution": {
+    "wallet": "0x569C543DDF84726c5Ddc4623c4eABcBd8d072841",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original exact joint AND sharing frontier for a Keccak chi row paired with its input-permuted copy, classified by preserved adjacencies, with reflection costing exactly n and pinned EthLib chi anchor."
+  },
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Three-gate scan 2026-12-22: GitHub PR searches joint chi reflection/reversal AND=0, depth-one AND joint chi permutation=0, nearest #3345 circulant joint (merged) and #3515 transpose joint (open); bricks live 639 query permutation joint chi AND=0; credited slugs no permutation-joint slug; local skeletons no AdjU root; live pin da044c0f protocol=clientCommit rechecked in keccak repo-main .open-math/open.json and wallet-intake.json; keccak intake paused until 2026-12-22 20:56 UTC, files prepared only, no PR opened.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] state and step mappings (pinned)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream library: root theorem anchors bit 0 of EthLib.Cryptography.Hash.Keccak.chi lane a0 to the chi coordinate formula. No upstream code copied into the bundle.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 as recorded in the keccak-proving track configuration."
+      }
+    ]
+  },
+  "dependencies": []
+}

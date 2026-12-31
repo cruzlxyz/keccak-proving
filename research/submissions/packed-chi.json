@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exactly seven carry-less products for five packed Keccak GKR chi words",
+  "claim": "Seven low-word carry-less products compute all five unprojected chi words, down from ten. Even on the pinned 16-bit packs, six cannot suffice for one product layer with arbitrary XOR combinations of whole input words and constants before and after. All 16 EthLib chi bits per word and all 47 weighted polynomial coefficients are preserved.",
+  "novelty": "Combine adjacent outputs before multiplying. Extract binary two-by-two minors from legal pack inputs. Six products would leave at most one direction in the decoder kernel. Five cyclic identities then give inconsistent coefficients. The lower bound allows arbitrary word constants and direct input bypasses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/215",
+      "relationship": "The baseline computes one unprojected word with two carry-less products. Use its low-word identity to certify the shared five-output computation through projection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Use all sixteen pinned masks to decode our outputs and its concrete 16-to-24 embedding to restrict the product-count lower bound to legal inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+      "relationship": "Transport the new five-word schedule through the byte transpose and maps to every weighted coefficient of the product polynomial."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/191",
+      "relationship": "Specifies how the original packed inputs and row positions reach the product loop. We leave that stage alone."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/294",
+      "relationship": "The x86 implementation computes the low halves of eight carry-less products. We change which operands are multiplied together."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3588",
+      "relationship": "My earlier work batches the byte lookups after the products. This result reduces the number of products before transposition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/258",
+      "relationship": "The experimental skip pass combines weighted sums. Here all five separate product words in the stable prover must remain available before any weights are applied."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/product.rs#L33-L94",
+      "relationship": "Replaces the two products per position in block_sums while retaining every packed word and the original downstream computation."
+    }
+  ],
+  "research_direction": "Keccak GKR step 1. Reduce carry-less products on the pinned RMFE embeddings before the product table is transposed.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/215",
+        "title": "leanVM's Keccak GKR prover, the products: chi's two clmul8_low calls are the untruncated carry-less product of embedded packs",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "The baseline computes one unprojected word with two carry-less products. Use its low-word identity to certify the shared five-output computation through projection.",
+        "priority_evidence": "Head 84325b59b3586d9cad4857ea0ee340111f780dd7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+        "title": "leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Use all sixteen pinned masks to decode our outputs and its concrete 16-to-24 embedding to restrict the product-count lower bound to legal inputs.",
+        "priority_evidence": "Head c45483b3c4b48e86b5f301c681596e9902cb67d9."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+        "title": "leanVM's Keccak GKR prover, step 1: product.rs block_sums with transpose_bits, ByteMap and map_sums computes the product polynomial's coefficients",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Transport the new five-word schedule through the byte transpose and maps to every weighted coefficient of the product polynomial.",
+        "priority_evidence": "Head 7bd063d850ee96c8f7b685c1603ee9601a53e90e."
+      }
+    ],
+    "discovery_basis": "Compared product.rs with the credited single-word, mask and weighted coefficient proofs. Derived and verified a shared seven-product schedule and the decoder obstruction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/packed-chi.json",
+    "reproduce": "Run pnp check research/submissions/packed-chi.json --lean. The PR also contains a Rust comparison from an archive of the pinned leanVM revision."
+  },
+  "dependencies": [
+    {
+      "id": "pr-215-84325b59b358-2687da499e95",
+      "use": "The baseline computes one unprojected word with two carry-less products. Use its low-word identity to certify the shared five-output computation through projection.",
+      "importance": "Connects the new schedule to the exact low 64 bits computed in each lane, before projection."
+    },
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "Use all sixteen pinned masks to decode our outputs and its concrete 16-to-24 embedding to restrict the product-count lower bound to legal inputs.",
+      "importance": "Certifies correctness for every packed bit and supplies the permitted inputs for the lower bound."
+    },
+    {
+      "id": "pr-170-7bd063d850ee-9033cd43d7b6",
+      "use": "Transport the new five-word schedule through the byte transpose and maps to every weighted coefficient of the product polynomial.",
+      "importance": "Certifies that all 47 weighted coefficients computed by the block reduction are preserved."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, developed the seven products, proved optimality and exact decoding through the product pipeline, and wrote the pinned Rust replay."
+  },
+  "limitations": "The minimum concerns one five-column group in one pack. It counts word products with XOR routing. It excludes shifts, per-bit masks, table lookup, nonlinear feedback and mixing independent groups. The Rust replay measures native performance separately. No claim of a minimum instruction count or overall proving time."
+}

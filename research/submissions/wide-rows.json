@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharing products across all 1,504 output pairs in the first Keccak GKR block sum",
+  "claim": "For one 512-instance first-claim block before task weighting, correctness on every packed input and lane challenge is equivalent, scheme by scheme, to arbitrary 2x25 by 25x1504 multiplication. After word formation Lean gives 57,152 mixed base products vs 75,200 direct, lower bounds of 37,600 products and 75,200 product-to-output incidences. Works in finite characteristic two with at least 47 base elements, quadratic coordinates and any 25 distinct five-bit lane labels.",
+  "novelty": "leanVM d3228718, keccak_gkr/src/protocol.rs L64 and prover.rs L242-357 constrain both inputs. Cube edges and a missing label span the weights. Three chi inputs isolate each raw product despite lane coupling. I prove the data span, transpose a distinct-tag factorization on a 47-cycle with Vandermonde windows and bound routing. The matrix count is classical.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+      "relationship": "I regroup the verified block sum by lane."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Forced projection masks imply that raw embedded products span 47 bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/679",
+      "relationship": "Factors first-claim weights for verification. Here the lane factors meet unprojected prover data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2872",
+      "relationship": "Counts digit XORs. Here the cost is mixed products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2972",
+      "relationship": "I reuse my product span proof and add coupled lane isolation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3120",
+      "relationship": "Codes the aggregate sent after folding. This result computes all coefficients before folding."
+    }
+  ],
+  "research_direction": "Optimize the leanVM Keccak GKR first-claim pack_products accumulation over the quadratic extension.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1137/0120004",
+        "title": "On Minimizing the Number of Multiplications Necessary for Matrix Multiplication",
+        "authors": [
+          "J. E. Hopcroft",
+          "L. R. Kerr"
+        ],
+        "relationship": "Classical two-row upper bound attained here per 47 outputs.",
+        "priority_evidence": "SIAM J. Appl. Math. 20 (1971), Theorem 1."
+      },
+      {
+        "reference": "https://arxiv.org/abs/2606.13408",
+        "title": "A catalog of fast matrix multiplication algorithms with exhaustive derivations",
+        "authors": [
+          "Benoit Chatain Lacelle"
+        ],
+        "relationship": "Section 7 informs the cyclic reconstruction. I use distinct field tags.",
+        "priority_evidence": "June 2026 preprint, v3."
+      }
+    ],
+    "discovery_basis": "No matching reduction found in bricks, index, PRs, pinned Rust or cited work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wide-rows.json",
+    "reproduce": "Run pnp check research/submissions/wide-rows.json --lean. Inspect polar, move, sheetsFull, exactModel, cross, covered, routing and WideRows.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-170-7bd063d850ee-9033cd43d7b6",
+      "use": "Kb.polynomial expands the unit-task, one-pack total in unpackTotal.",
+      "importance": "Connects the rank model to the verified bit transposition and summation."
+    },
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "LeanVmRmfe.result forces the decoder in products_span.",
+      "importance": "Rules out losing a dimension before the lane-isolating input construction."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the reduction, routing and two-row schedule. Replayed pinned Rust."
+  },
+  "limitations": "Arbitrary bit planes. No transcript reachability or optimal unrestricted rank claim. Fixed linear maps are free. Dense interpolation was slower than direct multiplication locally."
+}

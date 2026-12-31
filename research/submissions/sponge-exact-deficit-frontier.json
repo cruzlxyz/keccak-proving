@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: Bonferroni alternating product sandwich to fourth order via power-sum elementary symmetric recurrences, exact-factor identification with EthLib spongeExact, closed-form spongeBound real conversion, two-sided deficit bounds of width e4.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "For every rate r, capacity c and cost N <= 2^c, the deficit between EthLib's closed-form sponge bound spongeBound r c N (Bertoni-Daemen-Peeters-Van Assche equation (6), the bound in EthLib Keccak256Indifferentiable at r=1088, c=512) and EthLib's exact Lemma-5 term spongeExact r c N is pinned two-sidedly: with y_i = ((i+1)/2^c - i/(2^r 2^c))/(1 - i/(2^r 2^c)) the exact factors, s_k their power sums, e2=(s1^2-s2)/2, e3=(s1^3-3 s1 s2+2 s3)/6, e4=(s1^4-6 s1^2 s2+3 s2^2+8 s1 s3-6 s4)/24 the elementary symmetric sums, and corr = s1 - closedForm the rate correction, the deficit D satisfies e2-e3-corr <= D <= e2-e3+e4-corr, a sandwich of width exactly e4. For Keccak-256 at the birthday point N=2^256 this pins D in about [0.104, 0.107], where the closed form charges about 0.5 against the exact term about 0.393. The proof is the Bonferroni alternating product sandwich to fourth order.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/sponge-exact-deficit-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/sponge-exact-deficit-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "This quantifies the gap between EthLib's closed form and its exact Lemma-5 term for N <= 2^c; it does not reprove the indifferentiability game, construct a saturation-checking simulator, or say anything about concrete Keccak-f[1600] beyond the ideal-permutation model. The sandwich width is e4, not zero: the exact deficit is pinned, not evaluated in closed form.",
+  "novelty": "Credited keccak-proving PR #411 proves EthLib Keccak256Indifferentiable with the closed form spongeBound and notes the bound is the closed form (6), not the exact product of Lemma 5; only spongeExact <= spongeBound is available, with no deficit quantification. Credited PR #839 prices the isolated capacity term capPot for N <= 2^511 with a one-sided deficit lower bound, without the rate denominator and not for EthLib's spongeExact/spongeBound themselves. This submission is the first two-sided deficit sandwich for EthLib's own exact term versus closed form, for all N <= 2^c and every rate and capacity, with width exactly e4. Searches of keccak-proving for spongeExact deficit, spongeBound exact deficit, Bonferroni sponge and closed-form overcharge return no hits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Credited EthLib Keccak256Indifferentiable with tight closed-form spongeBound; limitations state the bound is the closed form (6), not the exact Lemma-5 product. This submission quantifies the deficit between that closed form and EthLib's exact term two-sidedly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/839",
+      "relationship": "Credited exact product sandwich for the isolated capacity term capPot, N <= M/2, deficit lower bound only, rate denominator absent. This submission covers EthLib's full spongeExact/spongeBound including the rate denominator, all N <= 2^c, with both deficit bounds and width e4."
+    },
+    {
+      "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+      "relationship": "Bertoni-Daemen-Peeters-Van Assche sponge indifferentiability paper: Lemma 5 exact term and equation (6) closed form whose gap is pinned here."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "EthLib states both the exact Lemma-5 term spongeExact and the closed form spongeBound, and proves only exact <= closed form. The credited capacity-term sandwich suggested alternating Bonferroni bounds on the exact factors; carrying them to fourth order and accounting for the rate correction pins the full EthLib deficit two-sidedly with width e4, including at the Keccak-256 birthday point where the closed form overcharges by about 27 percent relative.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+        "relationship": "Defines spongeExact and spongeBound and proves spongeExact_le_spongeBound; this submission pins the deficit between exactly these two EthLib terms two-sidedly.",
+        "title": "EthLib.Cryptography.Proofs.Indifferentiability at the keccak-proving track pin"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Merged on keccak-proving research; duplicate searches for spongeExact deficit and Bonferroni sponge returned no records.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/839",
+        "relationship": "Credited isolated capacity-term product sandwich whose limitations leave the full exact term and two-sided deficit open; this submission closes that gap for EthLib's spongeExact/spongeBound.",
+        "title": "Exact Lemma-5 product sandwich for the Keccak-256 sponge capacity term"
+      }
+    ]
+  },
+  "research_direction": "Two-sided deficit sandwich between EthLib sponge closed form and exact Lemma-5 term, width e4",
+  "schema_version": 3,
+  "title": "Keccak sponge closed-form overcharge pinned two-sidedly: spongeBound minus spongeExact between e2-e3-corr and e2-e3+e4-corr"
+}

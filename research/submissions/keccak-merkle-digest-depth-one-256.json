@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact depth-one AND frontier of the Keccak-256 digest vector after one full round on a 64-byte Merkle-node input: 256 gates, no sharing (EthLib@212d502f)",
+  "claim": "Exact depth-one AND-gate frontier for the 256 digest bits after one full Keccak round on a 64-byte Merkle-node input, in the pinned EthLib KeccakBits model. Fix any round index ir and any assignment R of lanes 8 to 24 (the pad10*1 padding lanes and the 512 capacity bits of the keccak256 sponge are known); lanes 0 to 7 carry the variable 64-byte Merkle-node input (two 32-byte children). Let F be the 256 output bits in digest lanes (0,0), (1,0), (2,0), (3,0) at all 64 slice positions after round ir. A depth-one representation of F on the Merkle coset {A : A agrees with R on lanes 8 to 24} with m gates assigns each output bit an affine form plus an xor of selected gates, each gate the AND of two affine forms over the 1600 input bits (affine in the finite-difference sense over xor of states). Then every such representation has m >= 256, for every ir and R, and a representation with exactly 256 gates exists for every ir and R. So fixing all 832 padding and capacity bits and reading only the digest lanes saves no depth-one AND gates at all in the first round of a Merkle-node hash: theta diffusion before chi spreads the 512 input variables so that all 256 digest quadratic parts stay independent, even though only 8 of 25 lanes vary. The lower bound isolates each of the 256 outputs by a second finite difference along an explicit pair of unit directions inside the variable Merkle lanes and applies a dimension count on the coefficient matrix; the upper bound is the 256 chi gates feeding the digest lanes.",
+  "novelty": "The new content is the exact depth-one frontier on the Merkle-node coset for the digest vector: 832 fixed bits (padding plus capacity) and a 256-bit readout do not collapse the quadratic rank at all. Credited #4146 prices the transposed sponge coset (capacity vector, known rate, 512 gates) and its limitations call the transposed coset a different frontier; here the variable part is only the 8 Merkle input lanes, the readout is the digest lanes, and the private direction pairs lie inside the input lanes, which is not implied by #4146: fixing more input bits can collapse quadratic rank (the credited capacity chi layer under known rate drops from 512 to 384, #4068), so full rank 256 under Merkle fixing is the independent fact. Credited first-round zero-capacity 1600 prices all 1600 outputs with all 17 rate lanes free at arbitrary depth; it does not price the digest subvector when 9 rate lanes are also fixed to padding. Credited #4059 bounds the left/right separable rank of the first digest bit of the full 24-round Merkle-node hash; it says nothing about the depth-one gate count of the whole digest vector after one round. Closed #3247 priced the 1088-bit rate readout on rate cosets; the Merkle coset fixes 9 further lanes and reads 256 bits, a different coset and readout whose rank persistence is proved here.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #4146 (credited): Exact depth-one AND frontier of the Keccak-256 capacity vector after one full round under known rate: 512 gates",
+      "relationship": "Closest neighbour. Capacity readout on the known-rate coset; its limitations name the transposed coset as a different frontier. This submission fixes padding and capacity (lanes 8-24) and reads the digest lanes, with private pairs inside the 8 variable Merkle lanes."
+    },
+    {
+      "reference": "keccak-proving PR #4068 (credited): Exact depth-one AND frontier of the Keccak-256 capacity chi layer under known rate: 384 gates, 383 impossible",
+      "relationship": "Shows fixing input bits can collapse quadratic rank (512 to 384) at the chi layer. The present result is the opposite phenomenon for the full round on the Merkle coset: rank stays full at 256."
+    },
+    {
+      "reference": "keccak-proving credited keccak-first-round-zero-capacity-exact-and-1600: Exact AND frontier of a Keccak round on zero-capacity rate cosets: 1600 gates",
+      "relationship": "All 1600 outputs with all 17 rate lanes free, arbitrary depth. Does not price the digest subvector with 9 rate lanes fixed to padding, where rank could a priori collapse."
+    },
+    {
+      "reference": "keccak-proving PR #4059 (credited): Left/right separable rank at least 96 for the first digest bit of 64-byte Merkle-node EthLib keccak256",
+      "relationship": "Same 64-byte Merkle-node input placement (children in lanes 0-7, padding in lanes 8 and 16), but a separable-rank bound for one bit of the full 24-round hash, not the depth-one gate frontier of the 256-bit digest vector after one round."
+    },
+    {
+      "reference": "keccak-proving PR #3247 (closed): Exact AND frontier of the Keccak-256 rate readout on rate cosets: 1088 gates for the squeeze output",
+      "relationship": "Rate readout with all rate lanes free. The Merkle coset fixes 9 more lanes and reads only the digest lanes; neither statement implies the other."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Proofs.Models.KeccakBits: State, theta, rho, pi, chi, iota, round, rhoOffset, column, xy, zcoord",
+      "relationship": "Upstream anchor: the digest bits are EthLib round output bits at lanes (x,0), x<4, and the pre-chi forms are EthLib theta read through rho/pi."
+    }
+  ],
+  "research_direction": "Exact depth-one AND frontier of the first-round digest seam of 64-byte Merkle-node keccak256 (Policy v7 territory 1)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4146",
+        "title": "Exact depth-one AND frontier of the Keccak-256 capacity vector after one full round under known rate; capacity chi layer under known rate",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Closest credited depth-one frontiers at the sponge boundary; their limitations leave the transposed/Merkle coset digest frontier open.",
+        "priority_evidence": "Credited in keccak-proving research branch / FIPS 202 as cited; checked live 2026-12-25 against upstream/research and open PR titles, no Merkle-coset digest depth-one frontier found."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4059",
+        "title": "Left/right separable rank at least 96 for the first digest bit of 64-byte Merkle-node EthLib keccak256",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Source of the 64-byte Merkle-node input placement: children in lanes 0-7, pad10*1 bits in lanes 8 and 16, capacity zero.",
+        "priority_evidence": "Credited in keccak-proving research branch / FIPS 202 as cited; checked live 2026-12-25 against upstream/research and open PR titles, no Merkle-coset digest depth-one frontier found."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specification of theta/rho/pi/chi/iota and the keccak256 sponge boundary used for the digest lanes and Merkle coset.",
+        "priority_evidence": "Credited in keccak-proving research branch / FIPS 202 as cited; checked live 2026-12-25 against upstream/research and open PR titles, no Merkle-coset digest depth-one frontier found."
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-25 from credited limitations: #4146 prices the capacity vector under known rate at 512 and names the transposed coset a different frontier, while #4068 shows fixing inputs can collapse quadratic rank from 512 to 384 at the chi layer. A GF(2) computation of the 256 digest output quadratic parts over the 512 Merkle input variables (lanes 0-7 free, lanes 8-24 fixed) gives rank exactly 256 with pairwise disjoint monomial supports. Second finite differences along explicit unit pairs inside the variable lanes isolate each digest output, giving m >= 256 by a coefficient-matrix dimension count; the 256 chi gates feeding the digest lanes attain it. The isolation table is verified by a finite reflection check over digest lane and slice difference."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-merkle-digest-depth-one-256.json",
+    "reproduce": "pnp check research/submissions/keccak-merkle-digest-depth-one-256.json --lean; locally compiled with Lean 4.36.0 against EthLib@212d502f (EthLib-keccak project) plus Mathlib, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan against credited/open/closed Keccak depth-one frontier work, private second-difference isolation for the Merkle coset, Lean formalization over the EthLib KeccakBits model, submission record drafting."
+  },
+  "limitations": "The cost model is depth-one only: one layer of AND gates over affine forms with per-output affine combination. No bound is claimed for deeper circuits, for multiple rounds, or for the keccak256 sponge as a whole; the 24-round Merkle-node hash can share gates across rounds in ways this first-round seam bound does not restrict. Lanes 8 to 24 are fixed to an arbitrary known assignment R (padding and capacity); the bound is uniform in R and in the round index, but it is a statement about the digest vector after one round, not about the final digest after 24 rounds. The affine forms range over all 1600 input bits; restricting gate inputs to the variable lanes only makes the lower bound stronger, and the attaining representation already uses only pre-chi forms of the round."
+}

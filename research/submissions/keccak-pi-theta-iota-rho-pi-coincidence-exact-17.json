@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact pi-theta versus iota-rho-pi coincidence frontier of EthLib Keccak: solvable iff round 17, via a mod-8 lane-pair invariant",
+  "claim": "Exact coincidence classification for two different orderings of the pinned EthLib KeccakBits linear steps, with the iota round constant on one side. For every state A and every residue r, the mod-8 lane-pair parity ph r S, the xor of lanes (0,0) and (3,4) of S over slices r, r+8, ..., r+56, satisfies ph r (pi (theta A)) = ph r (rho (pi A)): pi sends both lanes to column x=0 (rows 0 and 3), where the theta correction is common and cancels in the pair xor, while rho fixes lane (0,0) and rotates lane (3,4) by its offset 56, which permutes each mod-8 slice class. Consequently, for every round index ir < 24, the equation pi (theta A) = iota ir (rho (pi A)) has a solution A if and only if ir = 17. Necessity: iota changes ph r exactly by the xor of the round constant bits in the class, and the four classes r = 0, 1, 3, 7 already exclude every ir in 0..23 except 17. Sufficiency at ir = 17 is an explicit state, given lane by lane, verified coordinatewise in Lean.",
+  "novelty": "Crowding check 2026-12-23: PR searches for pi-theta versus iota-rho-pi coincidence, mod-8 invariant and round-17 iota coincidence find no equation of this form. The known iota coincidence frontiers put iota against a single linear ordering (rho after theta: rounds 9, 17, 23; the full linear layer lambda: ten rounds; lambda squared: four rounds), whereas here iota separates two different orderings, pi after theta versus rho after pi, and the solvable set collapses to the single round 17. The mechanism is new in this form: a mod-8 lane-pair parity that is simultaneously preserved by both orderings because pi maps lanes (0,0) and (3,4) into one theta column and the rho offset 56 of lane (3,4) preserves mod-8 slice classes; four residue classes of this one invariant already isolate round 17.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3716",
+      "relationship": "Open exact pre-pi linear-iota coincidence: rho (theta A) = iota ir A is solvable iff ir is 9, 17 or 23. Here iota separates pi (theta A) from rho (pi A), two different orderings of the linear steps, and the solvable set is the single round 17, isolated by a mod-8 lane-pair invariant rather than a fixed-point analysis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2976",
+      "relationship": "Closed exact lambda-iota coincidence: pi (rho (theta A)) = iota ir A solvable for ten rounds. Here neither side is the full linear layer lambda and iota is not compared against the identity: pi-theta is compared against rho-pi, with a different invariant and a singleton solvable set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3650",
+      "relationship": "Open affine fiber frontier of pi-after-rho: constant shifts have zero or 2^72 preimages and iota shifts never occur. Here the map is the difference of pi-theta and rho-pi orderings, iota shifts do occur, and exactly one round index, 17, is attainable."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3472",
+      "relationship": "Closed invariant-mask frontier of pi-after-rho: origin lane free, every other lane one mod-8 phase function. Here the mod-8 structure is a lane-pair parity invariant shared by pi-theta and rho-pi, used to classify which iota round constants can separate the two orderings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3701",
+      "relationship": "Open lambda-pi coincidence: lambda A = pi A iff rho (theta A) = A with constant-lane solutions. Here the equation is pi (theta A) = iota ir (rho (pi A)) with a round-constant defect, classified over all 24 round indices with an explicit witness at the unique solvable round."
+    }
+  ],
+  "research_direction": "Keccak linear-step ordering coincidence: mod-8 lane-pair invariant and exact iota round classification",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi and iota step mappings",
+        "relationship": "The root theorem is stated directly over EthLib KeccakBits theta, rho, pi and iota: the mod-8 lane-pair parity is preserved between pi (theta A) and rho (pi A), and pi (theta A) = iota ir (rho (pi A)) is solvable iff ir = 17 for ir < 24.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-23 in the theta/rho/pi/iota linear-layer territory, avoiding credited and queued single-layer and lambda-iota coincidence results. A GF(2) rank computation over the difference of the pi-theta and rho-pi orderings showed the round-constant defect is attainable only at round 17; the left kernel contains sparse mod-8 lane-pair parities (lanes (0,0) and (3,4) over one residue class mod 8), explained by pi mapping both lanes into theta column x=0 and the rho offset 56 of lane (3,4) preserving mod-8 classes. Four classes isolate round 17, and an explicit lane-word witness attains it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pi-theta-iota-rho-pi-coincidence-exact-17.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0 in about 7 seconds, axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact pi-theta versus iota-rho-pi coincidence classification: mod-8 lane-pair parity invariant preserved by both linear-step orderings (theta correction cancellation in column x=0 plus the offset-56 rotation permuting mod-8 slice classes), four residue classes excluding every round except 17, and an explicit verified witness state at round 17."
+  },
+  "limitations": "The classification covers round indices ir < 24 for the single equation pi (theta A) = iota ir (rho (pi A)) and the stated mod-8 lane-pair invariant; it does not count solutions at round 17, classify other orderings of the linear steps, or address the chi layer or full rounds."
+}

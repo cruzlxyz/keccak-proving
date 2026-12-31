@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Vertical sign pairs check all 24 Keccak-f[1600] rounds with 22,080 unrestricted cells and 30,400 degree-nine checks",
+  "claim": "Fix a finite field K with decidable equality, characteristic 2130706433 and size q = 2130706433^5. One wiring works for all EthLib input and output states I and O and every assignment to 23 tables of 5 by 64 by 3 field elements. The tables are E(I,theta I), the 23 submitted tables and E(O,O), in that order. For each of the eleven inputs in each of 30,400 rows, five fixed functions specify a scalar, a table index and three coordinates. The input is the selected entry times the scalar.\n\nAt each column x and bit position z, let s and u be the five vertical bit signs of states S and T, with false mapped to 1 and true to -1. For j = 16711679, E(S,T) stores (u0+j*u1, u2+j*u3, u4*s4+j*u4). Put U(t) = (2*t-t^3)/4 and H(a,b,c) = U(a)*(1-U(b)+(1+U(b))*U(c))/2. The gate on (t,r,v,a,b,c,d,e,h,l,m) returns U(t)*(r+(b*c*l)^2)-(e*h*m)^2+v^2/(2*j)-H(a,b,c)-j*H(d,e,h). All gate values vanish if and only if O = keccakF I and, for each i from 1 to 23, table i equals E(S,theta S) for S = rounds 0 i I. No condition on submitted cells precedes this test.\n\nPad to 32,768 rows by setting every extra entry to zero. A tape consists of a seed rho in K and a function z : Fin 15 -> K. Reveal rho and start with claim zero. At step i from 0 to 14, set M = 2^(14-i). The prover sends a polynomial p based only on rho and the values z(k) for k < i. Reject unless p has degree at most nine and p(0)+rho^M*p(1) equals the claim. Reveal z(i), replace the claim by p(z(i)) and fold rows k and k+M with weights 1-z(i) and z(i). The final claim must equal the gate on the eleven folded values at row zero.\n\nCorrect output and tables admit a strategy passing every tape. For any other fixed output or tables and any causal strategy, at most 30534*q^15 of the q^16 tapes pass. Since 30534*2^128 < q, independent uniform draws give error strictly below 2^-128.",
+  "novelty": "Two cells pair the top four vertical signs. The third pairs the theta correction with the fifth corrected sign. For signs a,b and t = a+j*b, t^2 = 2*j*a*b, U(t) = a and U(-j*t) = b. The third transition equation fixes the last cell up to sign. The first two fix the other cells up to the same sign. Squaring the product of all three cancels that sign and recovers raw column parity up to a fixed nonzero factor. One equation linking adjacent columns fixes the sign without a separate sign test or parity table. The public output fixes its own orientation.\n\nOne gate enforces both packing and the next theta correction across 24*320*3 transitions and 23*320 orientations. The earlier cubic layout uses 48,576 cells. Compared with the quartic odd-field layout, vertical pairs halve witness cells from 44,160 to 22,080 and cut checks from 45,760 to 30,400. A 15-bit row address suffices at degree nine. The standard weighted sumcheck bound counts at most 30,399 exceptional seeds and nine roots per fold.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b440439a4767763a0cd407e7294753a38786b565/research/submissions/keccakf-crossed-cubic-transitions-quartic-columns.json",
+      "relationship": "The odd-field layout stores column parities and uses 44,160 unrestricted cells, 45,760 degree-3/4 checks and a 16-bit fold. Vertical pairs omit parity cells and use a 15-bit fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/44b3373d7c2c589a4d33eb8a1a2eb6922deba914/research/submissions/keccak-parity-elimination.json",
+      "relationship": "We square products to recover the raw parities this cubic layout stores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/44b3373d7c2c589a4d33eb8a1a2eb6922deba914/research/submissions/keccakf-post-theta-cubic-batch-zerocheck.json",
+      "relationship": "The cubic batch uses seven cells per column instead of three."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/2b86c119432e41f982cb6828f8665e2f66f4a8d6/research/submissions/keccak-odd-root-packing.json",
+      "relationship": "Odd-field mu_32 packing uses 7,360 cells at degree 126 or 3,520 at degree 2,090. We use 22,080 at degree nine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4a7c975d22c5627cb0a3077a6d1beb2d642d337b/research/submissions/keccakf-paired-cell-quintic-zerocheck.json",
+      "relationship": "The characteristic-two quintic packs two bits per cell via Frobenius across 11 checkpoints (8,800 cells). We pair signs using j^2=-1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f07e725b2d01a15b563e0207991230dc5284efdc/research/submissions/keccak-moore-telescoping.json",
+      "relationship": "Moore packing across checkpoints relies on binary Frobenius linearity, absent in odd characteristic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/keccakf-adjoint-octet-product-sumcheck.json",
+      "relationship": "In characteristic two, adjoint transport gives a degree-two sumcheck over 24 Boolean states. We pack vertical sign pairs in unrestricted odd-field cells."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "EthLib supplies keccakF_eq_rounds and the round composition lemmas."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] sumcheck with unrestricted odd-field witnesses and fewer cells per column",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I used j^2 = -1 to pair vertical signs, paired the fifth sign with its theta correction and recovered column parity from squared products. I reviewed the merged odd-field and characteristic-two Keccak-f submissions at the cited commits and the pinned EthLib Keccak modules. The comparison is limited to these records and does not establish global priority. No prior submission is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-vertical-pairs-odd-zerocheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-vertical-pairs-odd-zerocheck.json --lean with the pinned Keccak proving configuration and Lean image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the vertical sign-pair encoding, proved the wiring equivalence and counted accepting tapes in Lean with AI assistance."
+  },
+  "limitations": "The theorem covers one Keccak-f[1600] permutation over the stated field, not sponge padding, a hash invocation or a deployed witness table. The output and witness are fixed before the seed. The verifier uses exact folded reads, not unverified answers from the prover. The proof supplies no commitment scheme, noninteractive transformation, runtime estimate or lower bound on the number of cells or checks."
+}

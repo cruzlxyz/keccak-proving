@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact GF(2^m)[X] width by squarefree coefficients and optimal synthesis for binary EthLib chi channels, all m ≥ 3 and all k",
+  "claim": "ChiSpectrum.frontier determines the least input coefficient width n by a finite sum for every m >= 3 and k. K is any field of order 2^m with a ZMod 2 algebra structure, and m basis elements b span K by subset sums. Two unrelated lists of k polynomials of degree < d encode by binary linear combination, and an arbitrary decoder sees only their one unreduced product in K[X]. A packing recovering all k independent bit products exists iff d >= n.\n\nFormula: put L = floor((4k-1)/m)+1 (natural subtraction). For each d through L use sites (channel, exponent < d, basis index), marked left/right. A clash is two binary input pairs with different AND vectors. Label each clash by a left and right site; the edge weight is the difference of its two bit-pair products at those channel indices times the two basis monomials. Summing edge-weight products grouped by the union S of marked endpoints gives bucket(b, S) in K[X]. From n <= L and (exists S, valid d S) iff n <= d, n equals the number of rows d < L with every bucket zero, and at d = n a nonzero bucket always exists. For any smallest-cardinality nonzero bucket, putting its marked entries into the two binary coefficient matrices yields optimal encoders, and decoding tests whether an input pair in the product fibre has a 1 in that AND coordinate. The theorem instantiates these optimal encoders on arbitrary selected lanes and bit positions of k EthLib states to compute (chi s).get.\n\nThe explicit brackets are 4k <= 3mn and n <= L, so n scales as k/m up to integer rounding; the exact attained lower bound for every m, k is the squarefree coefficient threshold. A separate explicit shared-encoder construction packs k <= 2d whenever d <= 2^m, refuting the naive linear-ratio bound (2^m-1)k <= 2^m d for every m >= 3 (even at k = 2^m, width 2^(m-1) suffices).",
+  "novelty": "For m >= 3, extrapolating quadratic-field width ratios to (2^m-1)k <= 2^m d is false: choosing a outside the roots of X^4 - X gives binary-independent 1, a, a^2, and Lagrange interpolation of pairs u + a*v at d distinct nodes recovers both ANDs per product evaluation, giving k <= 2d for all d <= 2^m and an all-m separation.\n\nThe main coefficient criterion works uniformly for every m >= 3 and every k without any special scalar relation. Expanding the product of all clash differences yields the subset sum of buckets; any valid packing forces a nonzero bucket, and on a minimum-support nonzero bucket all proper subterms vanish, synthesizing actual optimal encoders with no search over decoders. The finite cutoff L = floor((4k-1)/m)+1 comes from avoiding one transverse kernel per clash twice. For the analytic lower bound 4k <= 3mn, using enc(x) = a*enc(y) for a outside {0, 1} forces >= 2k - md active coordinates on each of x, y, x-y, while a paired determinant constraint allows at most four active projections out of six per channel, handling asymmetric encoders and arbitrary nonlinear decoding simultaneously. Credited #1233 does not supply this squarefree coefficient frontier, optimal encoder synthesis, or all-m extension-field cutoff.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1233",
+      "relationship": "Uses scalar collisions with a common encoder. The present determinant holds across two different relations, and the synthesis uses a polynomial of all forbidden collisions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2098",
+      "relationship": "Single-input chi row structure can reduce the independent-channel requirement. Here the RMFE must work on every pair of bit vectors before instantiating the resulting product on actual EthLib neighbours."
+    }
+  ],
+  "research_direction": "Exact binary RMFE input width and optimal polynomial encoding for Keccak chi with extension coefficients and unrestricted product readout.",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Checked upstream EthLib Keccak chi definitions and credited RMFE contributions including #1233 and #2098. Derived the squarefree clash expansion, endpoint-support extraction, two-stage finite cutoff, and paired projection estimate for GF(2^m)[X] coefficient widths uniformly across all m >= 3 and all k. Written independently using Mathlib and the pinned EthLib state interface with no imported contribution bundle.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1233",
+        "title": "Nonlinear-decoder and fully nonlinear binary RMFE packing frontier over GF(2)[X], binary fields, and arbitrary integral domains",
+        "authors": [
+          "luclu"
+        ],
+        "relationship": "Prior multiplier-space argument for one encoder and arbitrary decoding. Here two encoder relations are coupled through their projections.",
+        "priority_evidence": "Merged PR #1233, research/submissions/nonlin-decoder-rmfe-frontier.json."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L353",
+        "title": "EthLib Keccak chi",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "The bitwise implementation used in the output equality for arbitrary selected channels, via State.get and laneIndex.",
+        "priority_evidence": "Ethereum EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 pinned by Policy v7."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kp-extension-coeff-binary-poly-rmfe-frontier.json",
+    "reproduce": "Run pnp check research/submissions/kp-extension-coeff-binary-poly-rmfe-frontier.json --lean with the Policy v7 verifier to check ChiSpectrum.frontier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and verified the all-m extension-coefficient binary polynomial RMFE squarefree-spectrum frontier, optimal encoder synthesis, and EthLib chi instantiation with AI assistance."
+  },
+  "limitations": "Exact combinatorial formula, not a closed-form rate. It can be extremely expensive: the sum ranges over edge choices for all conflicting pairs, and the decoder tests a finite product fibre. No efficient implementation, practical large-k evaluation, or improvement in total prover cost is claimed. Width counts K coefficients per input, not bits. Decoder linearity is neither required nor established. Not a statement for K-linear readout, field multiplication after reduction, or the ordinary GF(2)[X] width milestones. The EthLib application uses independent AND channels and does not prove a lower bound on circuits exploiting shared chi inputs."
+}

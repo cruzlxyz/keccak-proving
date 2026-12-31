@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact finite cache sizes for both Keccak GKR quad messages, including every live prefix",
+  "claim": "Over a finite characteristic-two field F with a nonbinary element, give each four-row packet n live rows (1 to 4) and a public padding row repeated over the rest. Weights on the EthLib Keccak coordinates, kappa, tail point, padding rows and incoming claim are public. A cache fixed before the first challenge must determine the exact first and second normalized coefficient lists for every first challenge. In the late case the first message is also free. A finite cache alphabet T suffices uniformly iff its size is at least |F|^(D-P). For n = 1,2,3,4 the raw counts D are 2,5,8,9. Write L = (s ≠ 1 or n ≥ 3), R = ((s ≠ 1 and n ≥ 2) or n = 4). Before the message P is the indicator of R if r = 1 and of L otherwise. After the message P is twice the indicator of L plus the indicator of R. Here r,s are the low and next claim coordinates. In particular a complete quad needs exactly eight then six field elements.",
+  "novelty": "Prove the full score image for each live prefix. Three weighted slices at Keccak x=y=0 suffice to realize all the independent bends and all live corners simultaneously. Three challenge evaluations separate the second coefficient lists. I split the score space into a public part and a residual part by explicitly lifting every admissible public value. The fiber size is achievable by encoding the residual. A single fixed choice of weights and tail forces any encoding on that fiber to be injective, including nonlinear encodings.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2899",
+      "relationship": "My closest earlier result and the direct dependency. It recovers one of four corners when all five bends are already retained. I use its transcript theorem to prove exact cache cardinalities with no assumption that any individual score is retained. I cover all live prefixes and both public-message boundaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Transitive dependency through #2899. The interface uses the pinned normalized Kt.sent lists, Kt.fold, Kt.claimv and Kt.peval. I identify when equality for every first challenge forces equality of all nine aggregate observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+      "relationship": "My four-variable skip result gives 65 field elements with 16 binary values free. This is a different input and public interface. It concerns the post-skip field table, includes partial packets, and accounts for the first outgoing message when available."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/543",
+      "relationship": "Elides whole padding segments. Here even a partly filled group can restrict the number of independent aggregate scores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/551",
+      "relationship": "Addresses row storage for continuing the prover after a challenge. I bound just the information needed for the two messages, allowing arbitrary finite summaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/685",
+      "relationship": "Optimizes the specialized diagonal at a zero coordinate. The present derivation includes the zero and one branches and compares exact coefficient lists."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/prover.rs#L495-L619",
+      "relationship": "The eight scalar accumulators, padding of a partial group by a common public row, and the six fields used after the first message motivate the two boundaries."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/power.rs#L155-L201",
+      "relationship": "The neighbor products for the five difference scores are those of the weighted 1,600-position Keccak row kernel."
+    }
+  ],
+  "research_direction": "Optimize the two post-skip coefficient lists in the Keccak GKR prover for four-row packets sharing a live prefix length.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2899",
+        "title": "feat(keccak): fuse paired GKR rounds at zero claim coordinates",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My closest earlier result and the direct dependency. It recovers one of four corners when all five bends are already retained. I use its transcript theorem to prove exact cache cardinalities with no assumption that any individual score is retained. I cover all live prefixes and both public-message boundaries.",
+        "priority_evidence": "Credited head 8278788b6bf4a99dfd5bc933872ec2a8a3e97f0e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "title": "leanVM's Keccak GKR prover, step 3 after the skip: table.rs pair and fold_rows with Sumcheck::round send the honest normalized round polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Transitive dependency through #2899. The interface uses the pinned normalized Kt.sent lists, Kt.fold, Kt.claimv and Kt.peval. I identify when equality for every first challenge forces equality of all nine aggregate observations.",
+        "priority_evidence": "Credited head 6d46411fcb618f3e72e99a9ee0d37dbe141e2307."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/prover.rs#L495-L619",
+        "title": "Quad, Round::add and Round::pass",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The eight scalar accumulators, padding of a partial group by a common public row, and the six fields used after the first message motivate the two boundaries.",
+        "priority_evidence": "Source at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/power.rs#L155-L201",
+        "title": "PowerField::quad_sums",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The neighbor products for the five difference scores are those of the weighted 1,600-position Keccak row kernel.",
+        "priority_evidence": "Source at d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Reviewed live bricks, pnp list, the Keccak research index, open PRs and the pinned scalar and prover sources. The proof extends the cited paired-round result. No general literature priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/quad-memory.json",
+    "reproduce": "Run pnp check research/submissions/quad-memory.json --lean. Inspect pad_rules, full_image, free_card, faith and reduce, then the necessity and sufficiency lemmas."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2899-8278788b6bf4-4c695515fe2c",
+      "use": "Use the paired round transcript identity to identify both normalized messages of the post-skip worklist from the four corner and five curvature scores.",
+      "importance": "This provides the exact message semantics, including a zero current or next coordinate. I prove how much arbitrary information is necessary before and after sending the first message at every padding boundary."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the live-prefix score relations, explicit three-slice realization, public-value section, finite cache equivalence and transcript separation. Reused my earlier paired-round proof and the transitive sumcheck semantics as cited."
+  },
+  "limitations": "This is a worst-case theorem for arbitrary field rows of the post-skip kernel with the same prefix length across packets. The padding row may vary by tail index. It does not assert that all rows are reachable from Boolean states of one fixed permutation trace. No rereads or input-dependent side data beyond the stated public values are allowed. The cache recovers the two messages only. Folding the witness for later rounds, whole-prover memory, SIMD layout, timing and full protocol soundness are outside the result."
+}

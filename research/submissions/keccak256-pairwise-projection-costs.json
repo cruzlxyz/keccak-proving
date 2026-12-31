@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak-256 circuits for uneven private batches with separate projection sets for 64 index pairs",
+  "claim": "Fix eight private 96-byte templates and four shared private tables of eight bytes each. A public request (i,A,B,C,D) copies entries A,B,C,D to offsets 8,88,48,0 of template i. For any public set R of N requests, Joint.result constructs a single chronological binary circuit that returns all 32 bytes of EthLib keccak256 for each request, for every assignment of private bytes. Each AND multiplies two affine combinations of inputs and earlier gates over ZMod 2. XOR, constants, fanout and wiring are free.\n\nFor each pair (a,b), collect the distinct triples (C,D,i) from requests with (a=0 or a=A) and (b=0 or b=B). At each of the 1,600 positions of round two, count the required projections of those 64 sets using the mask and item function in the statement. Sum the counts over pairs, then cap that sum at N. Let H be the sum of these capped costs over positions. The circuit needs at most min(36,992 N, 55,710 + H + 33,792 N) ANDs. There are 21 mask types, with multiplicities proved in the bundle.\n\nFor the complete set with A=0 or B=0, the theorem proves N=7,680, 512 distinct triples and at most 264,032,374 ANDs. This saves at least 1,774,437 against the explicit 265,806,811 bound from #4926. The direct schedule for any template count and the single-template bound are retained.",
+  "novelty": "The explicit eight-template price in #4926 depends only on N and the total number of occupied triples. Its general generating-row theorem leaves the choice of valid rows to the caller. The seven product identities and lane alignment are prior work.\n\nHere each request needs its triple only at (0,0), (A,0), (0,B) and (A,B). A projection can involve values outside the requests. Joint.Project.compress and Joint.ByPair.span show how to reconstruct the requested row from the four groups, including when a coordinate is erased or a template-zero reference is introduced. ByPair.capped transfers this span to paid products at actual requests without increasing their count. ByPair.perCell combines that construction with the direct alternative independently at each position, before adding the costs. These choices require only public request indices.\n\nFor a reproducible set of 3,056 requests with 511 triples, evaluating the new formula gives 106,271,133 ANDs against 109,546,224 from #4926. Separate pair sets give 107,417,747 before capping. The cap accounts for 1,146,614 of the 3,275,091 saved. This is an external evaluation of the general formula. The separate 7,680-request comparison is proved numerically in Lean.",
+  "limitations": "This upper bound covers the stated one-block format, public indices and shared private tables, with all 24 rounds and Ethereum padding. The comparison uses #4926's explicit occupied-triple formula on identical inputs. It does not bound the best possible generating rows in that work or assert optimality. Some batches give equal costs. The 3,056-request sample is an arithmetic illustration outside Lean. Gate counts give no EVM gas or runtime guarantee. The construction reuses source from #4926 but proves the new bound directly with #4608 as its sole direct formal import.",
+  "research_direction": "Reduce binary AND counts for complete Ethereum Keccak-256 digests across related private messages.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4926",
+        "title": "Sharing Keccak-256 products across private templates in one circuit for arbitrary request sets",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4926 opened on 2026-12-28.",
+        "relationship": "The closest predecessor is our own #4926. We retain its circuit model, seven aligned products, exchange machinery and much of its Lean source. We replace the global triple count with a proved construction that can use different triple sets at all 64 pairs and choose the cheaper schedule separately at each second-round position."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4608",
+        "title": "A shared 139,256,786-AND circuit for 4,096 full Keccak-256 digests with four private edits",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4608 opened on 2026-12-26.",
+        "relationship": "Directly supplies Four.result and projection and wiring lemmas. It handles one private template. The new bound exploits the distribution of requests across eight templates."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/425",
+        "title": "CREATE2 addresses in at most 36,832 AND gates: the salt window's round 0 by a rank basis (EthLib keccak256)",
+        "authors": [
+          "acastellana"
+        ],
+        "priority_evidence": "Public PR #425 opened on 2026-12-09.",
+        "relationship": "Identifies the nine-bit displacement between lanes 14 and 16 in the first round for CREATE2. The rotation alignment is prior work. In the present batch the offset between aligned operands can involve private bytes."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/777",
+        "title": "Short EthLib Keccak-256 circuits: 34,915 ANDs for four bytes and five shared products at 9–15 bytes",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public PR #777 opened on 2026-12-12.",
+        "relationship": "Uses the aligned operands for short inputs with fixed local bits. Here the local corrections can be private. The proof controls dependence on the lookup indices after combining products and also handles the second round."
+      }
+    ],
+    "discovery_basis": "We extended our earlier Lean source after observing that a triple needed at one pair could inflate the budget at other pairs. We proved local reconstruction with four groups per request and bounded the total by counting the purchased rows at each position. The general construction and its concrete witness are submitted together."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4926",
+      "relationship": "The closest predecessor is our own #4926. We retain its circuit model, seven aligned products, exchange machinery and much of its Lean source. We replace the global triple count with a proved construction that can use different triple sets at all 64 pairs and choose the cheaper schedule separately at each second-round position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4608",
+      "relationship": "Directly supplies Four.result and projection and wiring lemmas. It handles one private template. The new bound exploits the distribution of requests across eight templates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/425",
+      "relationship": "Identifies the nine-bit displacement between lanes 14 and 16 in the first round for CREATE2. The rotation alignment is prior work. In the present batch the offset between aligned operands can involve private bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/777",
+      "relationship": "Uses the aligned operands for short inputs with fixed local bits. Here the local corrections can be private. The proof controls dependence on the lookup indices after combining products and also handles the second round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/542",
+      "relationship": "Uses position-specific interpolation for a public suffix. The shared lookup arrays here contain arbitrary private bytes, so changing a public index does not specify an affine shift by a known constant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4595",
+      "relationship": "The two-index request forest provides an earlier method for transferring products by XOR between private edits. This proof groups projections across templates and changes which product combinations are purchased."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "The affine sponge construction and continuation lemmas are imported transitively through #4608. They preserve earlier products while completing each requested digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "The chronological circuit model, affine bank and final digest readout are imported through #2571 and #4608."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-pairwise-projection-costs.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-pairwise-projection-costs.json --lean. Inspect Joint.ByPair.span, capped, perCell, crossed and Joint.result. For the separate 3,056-request evaluation, enumerate (i,A,B,C,D) in lexicographic order over 0..7 with D fastest. Take 32,768 SHAKE256 output bytes on ASCII 'keccak rows public selection 1' without a newline. Keep the request at each byte below 24. Apply group and item in Joint.result, weighting one(1) by 29 and decoding each other word as 65536 times multiplicity plus mask. H=2,947,071. Compare 55710+H+33792*3056 with 3018203+6379*511+33792*3056."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4608-d3e312d31d3b-ba71839a7dc7",
+      "use": "Use Four.result in Joint.single for the single-template schedule. Reuse the masks, job coordinates, projection algebra and early-layer wiring from this bundle in the cross-template construction.",
+      "importance": "The imported projection masks constrain each product position. The single-template alternative and the inherited chronological circuit operations are used in the proof. The transitive imports are #2571 and #784."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the four-group reconstruction, mask counts, per-position bound, Lean witness and executable comparisons. This extends our #4926 source, including its product transformations and exchange proof. The lane alignment comes from #425 and #777. We use #4608 directly and #2571 and #784 transitively."
+  }
+}

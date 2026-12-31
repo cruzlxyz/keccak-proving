@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint binary polynomial RMFE packing obeys 5k <= 3 sum(d_j) + 8s, sharp at sixteen Keccak channels per width-24 product",
+  "claim": "For k independent bit products and s ordinary binary polynomial multiplications, let d_j be the input width of product j and D the sum of these widths. Take one additive encoder E from k bits to s polynomials over GF(2), with component j of degree below d_j on every input. Take one additive decoder R from s polynomials back to k bits. If R applied to the list of unreduced products E(x)_j E(y)_j returns the coordinatewise product of x and y for every pair of inputs, then 5k <= 3D + 8s. Each encoded component may depend on all k bits and the decoder sees all s products.\n\nThe same conclusion holds if, instead of the product law, we assume correct recovery at bit zero of EthLib chi for every batch of k Keccak states. Writing b_j for the vector of bits in column j at row and bit offset zero, that test adds b_0 to the decoded products of E(1 + b_1) and E(b_2).\n\nAt k = 16s this gives D >= 24s. In particular, four products for 64 Keccak channels take at least 96 input coefficients per operand, even if the four widths differ.",
+  "novelty": "The single-product bound cannot just be summed. No individual product has to recover any channel. The new step is to count independent constraints on the joint encoder image H even when a decoder bit reads several blocks.\n\nAt a least violation, cutting each block by a polynomial factor and a degree cap costs a loss l on H. For a proper cut of ambient codimension r that removes t active blocks, shortening gives 5l > 3r + 8t. Orthogonality gives 2l <= r + 1 for the radical of an active bit reader. Only (r,l) = (1,1) and (3,2) remain. Maximal such cuts are pairwise coprime in every block. Mark one odd-weight block per cut, using one of three rational places or two cubic places.\n\nFor m distinct rank-three cuts with intersection T, the codimension of H + T is at least m. In a minimal failure, if a marked block survives, remove its cut. Coprimality makes the sum of that cut and the remaining intersection full in that block. Dropping that block restriction costs at most two, so the strict price forces the sum with H to be full. Restoring the cut then adds a constraint. If no mark survives, m <= 5t contradicts the price and the induction bound.\n\nWith c rank-three cuts and q uncovered rank-one cuts this gives k + c <= D. Separation gives k <= 2c + q and the marks give c + 2q <= 8 times the active block count. These bounds close the induction.",
+  "limitations": "The theorem gives a lower bound in the joint version of Cost Model B. It assumes the same additive encoder on both operands, additive decoding and multiplication without reduction. It does not bound arbitrary nonlinear codes, distinct left and right encoders, circuit size or running time. Sharpness at k = 16s follows by applying the existing 16-in-24 maps to disjoint groups. The selected theorem does not construct those maps or classify all optimal widths. The s = 1 inequality is already known.",
+  "research_direction": "Total input width for jointly encoded Keccak channels across parallel carry-less polynomial products",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/keccak-multi-shot-rmfe-exact-frontier.json",
+      "relationship": "For arbitrary encoders and decoder with equal widths d this gives k <= sd, sharp for d up to three. For shared additive encoding and additive decoding at d = 24 the new bound lowers that ceiling from 24s to 16s and covers unequal widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/unrestricted-binary-packing-rate.json",
+      "relationship": "Proves 5k <= 3d + 8 for one unreduced product. That theorem bounds separate packs by summation, whereas a joint code need not assign channels to individual products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1c26d24b6ee5dbdaa2837a9a827e4c40c7de44d9/research/artifacts/binary-rmfe-tight-reader-width-envelope.json",
+      "relationship": "Supplies the scalar window lemmas and minimum annihilator structure adapted here for single blocks. For multiple products the radical is a product of windows and the deficit induction tracks constraints shared across blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/leanvm-rmfe-tables.json",
+      "relationship": "Certifies the deployed leanVM 16-in-24 tables (keccak.rs PACK = 16, EMBED_BITS = 24 and Rmfe.lean projE_bilin at leanVM commit d3228718029c792de015f75f469624ba2ac8f080). Disjoint repetition of that map attains D = 24s at k = 16s."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/optimal-sixteen-channel-packing.json",
+      "relationship": "Proves width 24 is optimal for a single 16-channel pack. The present theorem extends that optimality to arbitrary s-product joint codes with total width D >= 24s."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/keccak-multi-product-scalar-rmfe-frontier.json",
+      "relationship": "Studies unequal-width multi-product RMFE packing for scalar dot-product recovery. Here the decoder recovers the full k-bit coordinatewise product vector across all channels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/chi-span-nullity.json",
+      "relationship": "Establishes the origin-only chi recovery reduction for single-product packing. We use the same bit-zero EthLib chi test as an equivalent hypothesis for multi-product joint codes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L155-L170",
+      "relationship": "Uses bit_chi at the origin. The two neighbors at bit indices 64 and 128 vary independently across the batch, so setting bit zero to zero realizes any two operands."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Comparing the one-product width law with the multi-shot counting bound led to the question of whether mixing packs across multiple products can save coefficients. The joint proof introduces a charge for deleted blocks and an induction on rank-three cuts, adapting scalar window helpers from the single-product reader envelope cited in prior_art with no research bundle imported. Prior-art search reviewed merged keccak-proving submissions up to commit ad4c5ed95ccf41674396c4b365c955d4c7b79f2e, open track pull requests, and pinned leanVM and EthLib sources, without an exhaustive survey of external coding-theory or bilinear-complexity literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rmfe-joint-product-width-law.json",
+    "reproduce": "Run pnp check research/submissions/keccak-rmfe-joint-product-width-law.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the joint shortening, slot count and independent constraint argument with AI assistance. Adapted scalar window helpers from the single-product reader envelope cited in prior_art."
+  }
+}

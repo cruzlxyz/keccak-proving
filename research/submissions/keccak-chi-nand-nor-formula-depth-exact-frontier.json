@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact NAND/NOR formula frontier of EthLib Keccak chi bit without free XOR: eight gates, depth five, both bases (formal)",
+  "claim": "For one bit of EthLib's pinned KeccakBits.chi, namely a xor ((not b) and c) read at row position x=0 from a state whose x=0,1,2 row bits are a,b,c, consider formulas over a single universal binary gate with leaves a, b, c and Boolean constants and with no free XOR, no free NOT and no sharing: every gate occurrence is counted, so size is formula size and depth is formula depth. The theorem proves, for both bases simultaneously (NAND when nor=false, NOR when nor=true), that a formula of size exactly eight and depth exactly five computes the chi bit, and that every formula computing it has size at least eight and depth at least five. The attaining NAND formula is NAND(NAND(a,b), NAND(NAND(a,c), NAND(NAND(1,a), NAND(c, NAND(1,b))))); the attaining NOR formula is NOR(NOR(a,c), NOR(NOR(a,b), NOR(NOR(0,a), NOR(b, NOR(0,c))))). The lower bounds are kernel-checked dynamic programs over the 256 truth-table masks of three-input Boolean functions: the size-at-most-seven mask set and the depth-at-most-four mask set, for each basis, do not contain the chi-bit mask 154. This separates the affine-free universal bases from the credited basis-invariance frontier where XOR/NOT wires are free and five gates per row suffice in every nonlinear basis: removing the free affine span raises one chi bit to eight formula gates at depth five in both NAND and NOR.",
+  "novelty": "Three-gate check 2026-12-21: credited research-branch submission slugs (581) and artifact bricks (545) and open PR titles (328) in MuncleUscles/keccak-proving contain no NAND title or slug and no NOR-gate title or slug (the only 'nor' slug hits are 'normalization' and 'norm'); the slug research/submissions/keccak-chi-nand-nor-formula-depth-exact-frontier.json and the matching artifact both return 404 on the research branch. The closest credited record, keccak-chi-binary-gate-basis-exact-frontier, prices every binary gate basis only when XOR, NOT, constants and fanout are free and gate inputs may lie in the affine span of earlier gates; it does not price formulas with no free affine wires. The credited INH result prices a different gate (inhibit) and the credited chi-row AND formula result prices AND formulas with negated leaves. No credited or open record gives the exact NAND or NOR formula size or depth of a chi bit, and the simultaneous eight-gate/depth-five frontier in both dual bases, with the separation from the affine-free-span model, is new.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving research submission keccak-chi-binary-gate-basis-exact-frontier (merged): Keccak chi layer over every binary gate basis, exactly five gates per row for nonlinear gates, impossible for affine gates",
+      "relationship": "Closest prior art. There XOR, NOT, constants, fanout and arbitrary sharing are free and each gate input may be any affine combination of inputs and earlier gates, so NAND and NOR cost the same five gates per row as AND. Here there is no free affine span at all: leaves are only a, b, c and constants, every NAND/NOR occurrence counts, and one chi bit needs exactly eight formula gates at depth five in each basis. The result is the affine-free separation of that basis-invariance frontier, not a restatement of it."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2108 (merged) Exact inhibit-gate (INH) frontier of EthLib Keccak chi: formula size seven, depth four, sharp Pareto dichotomy (formal)",
+      "relationship": "Same formula-size/depth genre but a different gate: INH(x,y)=x and not y has a negated input built in, which is exactly what NAND/NOR formulas must synthesize from constants. The NAND/NOR frontier (eight, depth five, both dual bases) is a different exact pair for the two universal bases."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2035 (merged) Keccak chi row formula AND-gate exact frontier: five ANDs, fifteen leaves, triple occurrence per input, extremals rigid (formal)",
+      "relationship": "AND formulas for the full five-bit row with the usual XOR/NOT leaves available in the formula model. Here a single chi bit is priced in NAND-only and NOR-only formulas with no XOR or NOT leaves, where the count rises to eight and depth five."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2047 (merged) Exact Fredkin-gate frontier of pinned EthLib Keccak chi: two controlled-swap gates per bit, one impossible even with constant ancillae",
+      "relationship": "Reversible controlled-swap gate count per chi bit. The present result is irreversible universal-basis formula complexity (size and depth) with no ancillae and no free affine wires."
+    }
+  ],
+  "research_direction": "Exact NAND/NOR formula size and depth of one EthLib Keccak chi bit without free XOR/NOT/sharing: eight gates, depth five, both bases (formal)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate check 2026-12-21: credited research-branch submission slugs (581) and artifact bricks (545) and open PR titles (328) in MuncleUscles/keccak-proving contain no NAND title or slug and no NOR-gate title or slug (the only 'nor' slug hits are 'normalization' and 'norm'); the slug research/submissions/keccak-chi-nand-nor-formula-depth-exact-frontier.json and the matching artifact both return 404 on the research branch. The closest credited record, keccak-chi-binary-gate-basis-exact-frontier, prices every binary gate basis only when XOR, NOT, constants and fanout are free and gate inputs may lie in the affine span of earlier gates; it does not price formulas with no free affine wires. The credited INH result prices a different gate (inhibit) and the credited chi-row AND formula result prices AND formulas with negated leaves. No credited or open record gives the exact NAND or NOR form"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-nand-nor-formula-depth-exact-frontier.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-chi-nand-nor-formula-depth-exact-frontier.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x91Dc5bd69a5D6b2A8Da7a7E2964Da7929c405029",
+    "contributions": "For one bit of EthLib's pinned KeccakBits.chi, namely a xor ((not b) and c) read at row position x=0 from a state whose x=0,1,2 row bits are a,b,c, consider formulas over a single universal binary gate with leaves a, b, c and Boolean constants and with no free XOR, no free NOT and no sharing: every gate occurrence is counted, so size is formula size and depth is formula depth. The theorem proves, for both bases simultaneously (NAND when nor=false, NOR when nor=true), that a formula of size exact",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse",
+      "effort": "high"
+    }
+  },
+  "limitations": "The model is formula complexity over one binary gate (NAND or NOR) with leaves a, b, c and Boolean constants: no free XOR, NOT, fanout or sharing, so a shared subcircuit is counted once per occurrence and circuit (DAG) size is not claimed; the exact circuit size may be smaller. Only one chi bit a xor ((not b) and c) is priced, not the full five-bit row or the 1600-bit layer, and no claim is made about bases other than NAND and NOR or about ternary gates."
+}

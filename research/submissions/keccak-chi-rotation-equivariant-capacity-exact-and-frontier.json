@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Rotation-equivariant exact capacity of Keccak chi row: symmetry-preserving approximator exact on 12/20/32 inputs iff 1/4/5 gates (EthLib-anchored)",
+  "claim": "Selected theorem S.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), citing State.getD.eq_1..eq_25. For one chi row O i s = x_i xor (not x_{i+1}) x_{i+2} on 5-bit inputs s<32, P m c g a e is the gate-span form of an XOR-AND approximator with m AND gates (affine part plus m shared arbitrary gate functions read out per output), Eqv f says f preserves the 5-fold cyclic row rotation (f i (rot s) = f (i-1) s for all s<32, i<5), and Ex f counts the row inputs where f equals chi at all five outputs. Rotation-equivariant exact-capacity frontier: an equivariant approximator with m<=3 is exact on at most 12 of the 32 inputs, and with m<=4 on at most 20; exactness on 13 inputs is attainable iff 4<=m, and on 21 inputs iff 5<=m; equivariant witnesses are exact on 12 inputs at m=1, on 20 at m=4, and on all 32 (equal to chi) at m=5. So preserving chi's rotation symmetry caps exactness at 12/32 inputs through three AND gates and at 20/32 through four, although an unconstrained 3-gate approximator exactifies 16 inputs.",
+  "novelty": "Triple dedup 2026-12-24: research-branch credited ledger (790 submission slugs, tree not truncated, research 00d9725f); equivariant 0 slugs, rotation only keccak-rotation-orbit (64 lane rotations of full Keccak-f, distinguished below) and three-round rotational defect; symmetry only round affine-translation symmetry; orbit neighbours difference-orbit / rho-pi-orbit / octet-orbit (orbit sums, distinguished). Slug contents on research branch 404. Open PRs: 269 titles scanned (max #4011); equivariant only #1069 RMFE shift-equivariant encoder (packing, distinguished); rotation neighbours #3960 grid-rotation equivariance lane conditions and #2515 rotation-centralizer (which rotations commute, no approximator or gate price). PR search (open+closed): slug 0; 'chi rotation symmetry gates' 0; '\"rotation equivariant\" chi' 8 keyword neighbours (coupled-row parity, rotation-equivariant AND-packing, circulant orthomorphisms, none an equivariant approximator exact-capacity frontier). Quantity is the exact-input capacity of a rotation-equivariant chi-row approximator versus AND-gate count: at most 12 for m<=3, 20 for m=4, 32 for m>=5. No derivative matrix, exactness subcube, error-dependence mask, coefficient span or configuration image is priced; the symmetry constraint is part of the priced object.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-error-essential-variable-exact-and-frontier (open #4004)",
+      "relationship": "Prices how many input coordinates the residual error of an unconstrained approximator depends on (5,5,4,3,2,0). Distinguished: no symmetry constraint and no exactness count; here equivariance is imposed and exact inputs are priced, with 3 gates capped at 12/32."
+    },
+    {
+      "reference": "keccak-chi-exact-subcube-dimension-exact-and-frontier (open #3994)",
+      "relationship": "Prices the largest coordinate subcube on which an unconstrained approximator equals chi (dimension 3 at 1 gate). Distinguished: exactness on a restriction set without symmetry; here exactness is counted over all 32 inputs under rotation equivariance."
+    },
+    {
+      "reference": "keccak-chi-hessian-flattening-rank-exact-and-frontier (merit-rejected #3958)",
+      "relationship": "Prices row rank of the second-derivative Hessian matrix. Distinguished: a derivative matrix rank; here no matrix is formed, symmetry-preserving exact capacity is priced."
+    },
+    {
+      "reference": "keccak-chi-jacobian-rank-diameter-exact-and-frontier (credited #3917)",
+      "relationship": "Prices rank of first-derivative Jacobian differences. Distinguished: derivative matrices; here the priced object is exact-input count under the rotation symmetry constraint."
+    },
+    {
+      "reference": "keccak-chi-bit-map-centralizer-exact-frontier (credited)",
+      "relationship": "Classifies bit-position maps whose pullback commutes with full Keccak chi. Distinguished: which symmetries chi has; here the cost in AND gates of an approximator that preserves the row rotation symmetry while exactifying inputs."
+    },
+    {
+      "reference": "keccak-rotation-orbit (credited)",
+      "relationship": "Shares nonlinear layers across 64 lane rotations of full Keccak-f[1600] in a word-macro circuit. Distinguished: full-state rotation sharing count; here one chi row, equivariant approximator exact capacity 12/20/32 versus gate count."
+    },
+    {
+      "reference": "keccak-chi-difference-orbit-and-frontier (credited)",
+      "relationship": "Prices AND gates for adjacent-difference orbit sums of a chi row. Distinguished: exact cost of orbit-sum functions; here approximators constrained to be rotation-equivariant, priced by how many inputs they exactify."
+    },
+    {
+      "reference": "keccak-chi-affine-component-exact-and-frontier (credited)",
+      "relationship": "Prices output masks whose component of chi is affine. Distinguished: component mask counting without symmetry; here no mask is counted in the priced quantity, exact capacity under equivariance is priced (masks appear only inside the lower-bound proof)."
+    }
+  ],
+  "research_direction": "Keccak chi row rotation-equivariant exact-capacity AND frontier: equivariant approximator exact on at most 12 inputs for m<=3, 20 for m=4, 32 for m>=5.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Rotation-equivariant exact capacity: m<=4 gives a nonzero output mask whose masked parity is affine; rotating the relation through the 5 cyclic shifts yields, by mask weight, affine output parity (exact inputs in an affine parity agreement set, at most 20), P0 xor P1 affine (four affine difference equations, at most 12 exact inputs), or P0 affine (circulant affine, at most 11). For m<=3 the dependency mask lives on four outputs, excluding the parity mask, giving at most 12. Sharpness: 1-gate equivariant witness exact on 12 inputs, 4-gate even-weight correction exact on 20, exact chi at 5 gates, dummy-gate padding. Pinned EthLib bridge cites State.getD.eq_1..eq_25."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-rotation-equivariant-capacity-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-rotation-equivariant-capacity-exact-and-frontier.json with --lean. Locally verified assembled (import Init + EthLib.Cryptography.Hash.Keccak.State + namespace wrapper + artifact source) against real pinned EthLib oleans, Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, rotation-equivariant exact-capacity thresholds and counting, Lean implementation and verification."
+  },
+  "limitations": "Gate-span model: P is the affine-readout form of an XOR-AND circuit with m AND gates of arbitrary depth/sharing; gate functions g are arbitrary, so the capacity upper bounds apply to every such equivariant circuit, while witnesses are explicit circuits padded with dummy gates. Equivariance is the cyclic rotation of the 5-bit chi row only (s<32); exactness counts full five-output equality on row inputs. One chi row only; no claim about the full 1600-bit layer, lane rotations, other rounds, or unconstrained approximators."
+}

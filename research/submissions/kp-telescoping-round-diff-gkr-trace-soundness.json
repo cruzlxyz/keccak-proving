@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A telescoping sumcheck for 24 EthLib Keccak-f[1600] round differences with sharp single-fault rejection",
+  "claim": "theorem result (hq : 419 * 2^128 < Fintype.card E) (b : Route) :\n  let q := Fintype.card E\n  let W := Bit → E\n  let V := Coins E\n  let D := Table E\n  let T := Policy E\n  let add (x y : E) := x+y\n  let sub (x y : E) := x-y\n  let mul (x y : E) := x*y\n  let pow (x : E) (k : ℕ) := x^k\n  let z : E := 0\n  let o : E := 1\n  let eb (S : State) (j : Bit) : E := (S.bit j).toNat\n  let cube (v : Pt Bool 11) i := cond (v i) o z\n  let atB j := cube (b j)\n  let wt (u x : V) := ∏ i, add (mul (sub o (u i)) (sub o (x i))) (mul (u i) (x i))\n  let read (v : W) (x : V) := ∑ j, mul (v j) (wt (atB j) x)\n  let ev (p : E[X]) (a : E) := p.eval a\n  ∃ (route : Fin 3 → Fin 11 → Bit → Bit) (rc : R → Bit → Bool),\n  let G (v : W) (r : R) (x : V) :=\n    let a d := parity (fun k ↦ read (fun j ↦ v (route d k j)) x)\n    xo (xo (a 0) (mul (sub o (a 1)) (a 2))) (read (fun j ↦ ((rc r j).toNat : E)) x)\n  (∀ S r j, G (eb S) r (atB j) = eb (iota r (chi (pi (rho (theta S))))) j) ∧\n  (∀ v r i x, ∃ p : E[X], p.natDegree ≤ 34 ∧ ∀ t, G v r (Function.update x i t) = ev p t) ∧\n  ∀ A : State,\n  let good : D := fun r j ↦ sub (eb (rounds 0 (r.val+1) A) j) (eb (rounds 0 r.val A) j)\n  let pst (d : D) (n : ℕ) j := add (eb A j) (∑ i : R, if i.val < n then d i j else z)\n  let err (d : D) (r : R) j := sub (pst d (r.val+1) j) (G (pst d r.val) r (atB j))\n  let deg (r : R) := Nat.sub 23 r.val\n  let check (d : D) (a : E) (u x : V) :=\n    let p i := read (pst d i) x\n    mul (wt u x) (sub (sub (p 24) (mul (pow a 24) (p 0)))\n      (∑ r : R, mul (pow a (deg r)) (sub (G (pst d r.val) r x) (mul a (p r.val)))))\n  let sc := Nat.rec (motive := fun n ↦ (Pt E n → E) → E → T → Pt E n → ℕ)\n    (fun f s _ _ ↦ if s = f default then 0 else 1)\n    (fun _ recF f s P v ↦\n      let p := P []\n      let a := v 0\n      if p.natDegree ≤ 35 ∧ add (ev p z) (ev p o) = s then\n        recF (fun w ↦ f (Fin.cons a w)) (ev p a) (fun l ↦ P (a :: l)) (Fin.tail v)\n      else 1) 11\n  let count (d : D) (P : E → V → T) := ∑ a, ∑ u, ∑ v, sc (check d a u) z (P a u) v\n  let zero : W := fun _ ↦ z\n  let first (d : D) (r : R) :=\n    (∀ i, i < r → d i = good i ∧ err d i = zero) ∧ d r ≠ good r ∧ err d r ≠ zero ∧\n    pst d r.val = eb (rounds 0 r.val A) ∧ pst d (r.val+1) ≠ eb (rounds 0 (r.val+1) A)\n  let bound e := Nat.mul (Nat.mul (Nat.sub q e) (Nat.pow (Nat.sub q 1) 11))\n    (Nat.pow (Nat.sub q 35) 11)\n  let tailDeg r := min (deg r) 1\n  let size := Nat.pow q 23\n  (∀ d a u, (∑ v, check d a u (cube v)) =\n    read (fun j ↦ ∑ r, mul (pow a (deg r)) (err d r j)) u) ∧\n  (pst good 24 = eb (keccakF A) ∧ ∃ P, count good P = 0) ∧\n  (∀ d : D, d ≠ good → ∃! r, first d r ∧ ∀ P,\n    let lost := count d P\n    let passed := Nat.sub size lost\n    let solo := ∀ i, i ≠ r → err d i = zero\n    bound (@ite ℕ solo (Classical.propDecidable solo) (tailDeg r) (deg r)) ≤ lost ∧\n    Nat.mul passed q ≤ Nat.mul 419 size ∧ Nat.mul passed (Nat.pow 2 128) < size) ∧\n  ∀ r j, ∃ d P, first d r ∧\n    (∀ i k, err d i k = if i = r ∧ k = j then o else z) ∧ count d P = bound (tailDeg r)",
+  "novelty": "A reverse Vandermonde projection puts the least divergent difference in the leading coefficient. This ties the error budget to the fault location, even if later updates cancel in the final state. A single faulty local transition loses only the zero round challenge, and not even that for round 23. Triangular synthesis realizes any prescribed residual stream; using a one-bit stream and fitting discrepancies with 35 distinct roots proves sharpness. The field lift uses EthLib's eleven-element lambdaSupport and a Boolean parity identification in ZMod 2, but evaluates polynomial XOR over the challenge field itself. Thus 24 layers share the same eleven address variables even in odd characteristic, without storing parity wires or assuming trusted nonlinear openings.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/735",
+      "relationship": "Full-permutation committed bit trace, cubic characteristic-two zerocheck on 16 address bits with sharp counts. Here the trace consists of field differences, and the reverse round fold, prefix propagation and sharp location-dependent bound are separate arguments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/803",
+      "relationship": "Nine quadratic rounds using fixed additive compression of bit errors in characteristic two. This reduction uses no such compression and covers arbitrary field differences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "Odd-field multiblock signed wire zerocheck with sharp adaptive soundness. This is one permutation, no digest or auxiliary wires, with a first-fault bound for a different verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3109",
+      "relationship": "Also uses 38,400 cells per permutation, storing absolute signs in an odd-field sponge. This checks adjacent changes using boundary telescoping and 33 routed parity inputs per round instead."
+    }
+  ],
+  "research_direction": "Policy v7 (3): adaptive sumcheck and multilinear verification of Keccak-f[1600] difference traces",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+        "title": "Proofs: the linear part of a round is linear over GF(2)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the pinned support size and parity theorem, and exact chi and iota bit semantics. The companion Rounds module identifies the compiled permutation.",
+        "priority_evidence": "Pinned Policy v7 EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/735",
+        "title": "Committed-trace zerocheck over EthLib's full Keccak permutation",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Precedent for exact adaptive rejection counts and the root-fitting argument. No proof dependency or imported submission code.",
+        "priority_evidence": "Credited full-permutation trace zerocheck on the research branch, PR 735."
+      }
+    ],
+    "discovery_basis": "Developed the reverse-power boundary test, field lift, residual synthesis and location-sensitive counting proof from a proposed difference-table verifier. Weighted differences do not equal the bare endpoint difference: the interior correction is essential. Compared open and credited trace and sumcheck work including the signed sponge and compressed bit constructions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kp-telescoping-round-diff-gkr-trace-soundness.json",
+    "reproduce": "With Policy v7 tools and the pinned full-Lean image, run pnp check research/submissions/kp-telescoping-round-diff-gkr-trace-soundness.json --lean. Selected theorem: DeltaFold.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and verified the telescoping 24-round-difference GKR trace soundness and first-fault localization proof with AI assistance."
+  },
+  "limitations": "Interactive uniform independent coins and exact evaluation of the specified affine-column MLEs. Multiple routed reads at a common point, not a single PCS opening. No commitment binding, Fiat-Shamir, deployed prover equivalence, storage in bytes or runtime improvement is proved. The message degree cap is 35 in every characteristic. In characteristic two, XOR is linear, so the gate and weighted test have address-line degrees at most 2 and 3, respectively. Telescoping rewrites the same weighted sum of local errors and does not reduce the 33 routed reads per round. Sharpness is for a single nonzero local error row, not necessarily a single edited D row: later differences can change to propagate a fault. Localization is from the fixed table, not a decoder from a rejecting transcript. The theorem checks the permutation trace from A; an additional claimed public output would need to be bound to the reconstructed endpoint."
+}

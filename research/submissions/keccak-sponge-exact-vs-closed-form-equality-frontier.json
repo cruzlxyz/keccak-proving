@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Bertoni Lemma-5 exact term equals equation-(6) closed form iff cost at most one at Keccak-256/512 parameters",
+  "claim": "Contribution.result proves, for every rate r, capacity c and cost N, the exact equality frontier between the two indifferentiability bounds formalized in the pinned EthLib stack: spongeExact r c N, the exact term of Bertoni-Daemen-Peeters-Van Assche Lemma 5 (1 minus the product over i<N of (1-(i+1)/2^c)/(1-i/2^(r+c))), equals spongeBound r c N, the closed form of their equation (6) ((1-2^-r)N^2+(1+2^-r)N)/2^(c+1), if and only if N <= 1 or (r = 0 and N <= 2^c). The rate-zero clause is the degenerate telescope: at r = 0 every Lemma-5 factor is (2^c-i-1)/(2^c-i), the product is 1-N/2^c below saturation, and both bounds equal N/2^c. For positive rate the cost-two gap is already exactly (2^r-1)(2^(r+1)-1)/(2^c*2^r*(2^(r+c)-1)) > 0 and never closes, because each exact-term increment is at most the closed-form increment (N+1)/2^c - N/2^(r+c); above saturation the exact term is 1 while the closed form is strictly above 1. At the real pad10*1 deployment parameters this specializes to: spongeExact 1088 512 N = spongeBound 1088 512 N iff N <= 1 for Keccak-256 (rate 136 bytes), and spongeExact 576 1024 N = spongeBound 576 1024 N iff N <= 1 for Keccak-512 (rate 72 bytes). Hence for every cost N >= 2 the closed form inside EthLib's Keccak256Indifferentiable hypothesis is a strict overestimate of the exact Lemma-5 term, with no equality case at any deployed cost.",
+  "novelty": "Prior sponge-bound work prices each bound separately or against other bounds: the Bertoni closed-form nontriviality frontier, the Lemma-5 exact-term saturation frontier, the 128-bit query frontiers of both bounds at Keccak-256 parameters, and the generic spongeIndiffBound versus closed-form gap. The exact equality frontier between the Lemma-5 exact term and the equation-(6) closed form themselves, over all rates, capacities and costs including the degenerate rate-zero telescope, was not priced: agreement holds iff N <= 1 or (r = 0 and N <= 2^c), so at both deployed pad10*1 parameter sets equality holds iff N <= 1. Title and text searches across credited and open/closed/merged PRs for spongeExact, Lemma-5 equality and closed-form equality found no such frontier; nearest neighbours are listed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2208",
+      "relationship": "Saturation frontier of the exact term alone: spongeExact 1088 512 N = 1 iff N >= 2^512. Here spongeExact is compared against spongeBound, with an equality iff over all r, c, N."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2209",
+      "relationship": "Nontriviality frontier of the closed form alone: spongeBound 1088 512 N < 1 iff N below an exact endpoint. Here the closed form is compared against the exact term, not against 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2260",
+      "relationship": "128-bit query frontiers of both bounds at Keccak-256 parameters and the query loss of the closed form. Here the object is exact equality of the two bounds at every cost, including the rate-zero telescope and Keccak-512 parameters."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Keccak-256 indifferentiability with the tight Bertoni bound, i.e. the closed form as hypothesis. Here that closed form is shown to strictly overestimate the exact Lemma-5 term at every cost at least two."
+    }
+  ],
+  "research_direction": "keccak: exact equality frontier between Bertoni Lemma-5 exact term and equation-(6) closed form at pad10*1 parameters.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge Functions",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "priority_evidence": "Published at Eurocrypt 2008; Lemma 5 exact term and equation (6) closed form in Section 4.3.",
+        "relationship": "Defines the exact term spongeExact and closed form spongeBound formalized in EthLib; this work prices exactly when the two agree."
+      }
+    ],
+    "discovery_basis": "Algebra: at cost two the gap is (2^r-1)(2^(r+1)-1)/(2^c*2^r*(2^(r+c)-1)), positive iff r >= 1; the exact-term increment P_N*(1-factor_N) is at most the closed-form increment (N+1)/2^c-N/2^(r+c) because P_N <= 1-N/2^c <= 1-N/2^(r+c), so the gap never closes below saturation; above saturation the exact term is 1 and the closed form exceeds 1; at r = 0 the product telescopes to 1-N/2^c. Collision checked against credited and open PRs by title/text search (spongeExact, Lemma-5 equality, closed-form equality)."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact equality frontier between EthLib's Bertoni Lemma-5 exact term and equation-(6) closed form, with Keccak-256/512 pad10*1 specializations, in Lean 4.36.0.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This compares the two upper bounds as formalized in EthLib; it does not improve either indifferentiability theorem, does not price the size of the gap beyond cost two, and the equality frontier is for the bounds themselves, not for the true distinguishing advantage.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-exact-vs-closed-form-equality-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}

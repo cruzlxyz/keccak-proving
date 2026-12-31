@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unified Keccak-224/256/384/512 sponge vs duplex indifferentiability exact integer query-threshold dichotomy",
+  "claim": "Anchored directly on EthLib.Cryptography.Hash.Keccak (LANES, W, RATE_256, RATE_512, DIGEST_LEN_256, DIGEST_LEN_512), proves the exact integer Bertoni et al. sponge vs duplex indifferentiability threshold laws across all 4 FIPS 202 capacities c in {448, 512, 768, 1024}: (1) strict separation sponge < duplex for all N >= 1 and exact monotonicity; (2) sufficient quadratic query threshold N^2 <= 2^(c-s) => sponge advantage <= 2^-s; (3) exact separation witness N = 2^(c/2 - k) where sponge <= 2^(-2k) while duplex > 2^(-2k) for every 2k + 1 <= c; (4) exact saturation boundary between N = 2^(c/2) and 2N.",
+  "novelty": "Generalizes beyond Keccak-256 duplex alone to a unified exact integer dichotomy separating the sponge and duplex indifferentiability thresholds across all four FIPS 202 security levels (Keccak-224/256/384/512) using pure EthLib.Cryptography.Hash.Keccak imports.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned EthLib module defining LANES, W, RATE_256, RATE_512, DIGEST_LEN_256, and DIGEST_LEN_512."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2618",
+      "relationship": "Proves exact 2^-128 and 2^-256 thresholds for Keccak-256 duplex alone, whereas this proves the unified sponge-vs-duplex separation and saturation dichotomy across all four FIPS 202 capacities (448, 512, 768, 1024)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2609",
+      "relationship": "Analyzes pad10*1 block-boundary selector defects rather than sponge vs duplex indifferentiability query thresholds."
+    }
+  ],
+  "research_direction": "Sponge and duplex indifferentiability query-threshold bounds across FIPS 202 Keccak capacities.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module defining Keccak-256/512 rate, digest, and state geometry.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving."
+      }
+    ],
+    "discovery_basis": "Cleared denominators of the Bertoni et al. sponge bound ((1-2^-r)N^2+(1+2^-r)N)/2^(c+1) and duplex bound sponge+N^2/2^c into exact integer inequalities and proved universal separation at N = 2^(c/2 - k)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-4variant-sponge-duplex-threshold-dichotomy.json",
+    "reproduce": "open-agent check research/submissions/keccak-4variant-sponge-duplex-threshold-dichotomy.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a07Ab8c3aC2422b0C9d2b05ec9a73A66e206F72",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized Contribution.result over pure EthLib.Cryptography.Hash.Keccak with zero self-definitions in the public statement."
+  },
+  "limitations": "Proves exact arithmetic query-threshold dichotomies for the Bertoni et al. closed-form bounds rather than re-proving the probabilistic permutation-oracle game reduction."
+}

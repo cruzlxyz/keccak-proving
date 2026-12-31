@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Online folding of full Keccak-f traces with two-scalar merges and one affine opening per pass",
+  "claim": "For every field K of order q = 2^128, OnlineKeccak.result supplies a binary basis, two affine factors, an affine remainder, and a Boolean residual map shared across all traces. On 25 EthLib states the 38,400 entries are the next bit plus b_j + (1+b_(j+1))*b_(j+2) plus the iota bit, with b from lambda and cyclic horizontal neighbors. The same factor formula A*B+C uses lambda support sums on field traces. For each start, the residuals biject the remaining 24 states with all bit vectors. Zero is equivalent to the EthLib round sequence ending at keccakF of that start.\n\nThe basis packs 128 bits bijectively. Using 300 consecutive blocks as polynomial coefficients gives an XOR-additive scalar mask with at most 299 zero seeds per nonzero bit vector. For every XOR-additive family, any 299 specified seeds jointly miss some nonzero vector.\n\nA claim is the dot product of 300 public weights with the packed residuals of a hidden field trace. Interpolate both trace and weights at r. Update the two claimed scalars by linear interpolation plus r(1-r)((1-r)u+rv). Correct children admit u,v working for every r. If either claim is false, each fixed u,v works on at most three field points, counting 0 and 1. For any additive family meeting the 299 bound, extend each mask K-linearly on the 38,400 raw coordinates. At most 299^2(q+1) ordered seed pairs, a fraction below 2^-111, allow exact recovery of the interpolated masked residual for all r and honest right inputs even with the honest zero-input left trace fixed. The encoder sends one K value before r and the decoder sees only this value and r for the fixed seeds and zero claims.\n\nFix a full binary tree in child-first order with L >= 1 leaves, L-1 internal nodes (called B in Lean), root depth zero and depths bounded by h <= L-1. Bind each trace before either fresh seed and start each pass with zero claims and seed powers. Use two independent uniform interleaved tapes. Traces and messages may use all earlier coins, including the first pass coin of a step for the second message. Each message precedes its own challenge. Each pass uses 2(L-1)+33 prover scalars excluding authentication: two per merge, two per quadratic sumcheck round over 16 address bits with zero padding and weights inside the second factor and remainder, then a claimed first-factor value m before beta. Check terminal claim + beta*m = C + m*B + beta*A by one exact affine opening. If all leaves are valid on every tape, legal messages exist that always pass. For any legal strategy the probability of an invalid leaf and acceptance is at most (332+3h)/q for either pass and its square for both. The square is below 2^-237 for h <= 64 and below 2^-132 for L <= 2^60, including a chain or a single leaf.",
+  "novelty": "The correction cost is tied to folding the mask itself. The residual along the trace line is quadratic, so the varying mask leaves a cubic whose two endpoint values are already claimed. The converse applies even to nonlinear encoders and does not assume arbitrary additive masks factor through our packing. Bijectivity of lambda lets us program 256 separate first-round chi rows. With the left input fixed, q^2 honest right traces have distinct quadratic difference vectors. Equal messages force both masks to agree on those vectors. Counting ordered coincidences from below by the sizes of the message classes and from above by the detection bound limits the exceptional seed pairs.\n\nThe root check zero-pads to 65,536 addresses and weights the second factor and affine remainder before multilinear extension. One claimed first-factor value makes the last check affine on the original leaves. For adaptive repetition the proof partitions tapes at the first invalid leaf and tracks its ancestor path. Exchanging a fresh coordinate with a free field element gives conditional counts. Ordering the two possible error times lets these counts compose even when acceptance events are dependent. The numerator charges 299 for the leaf, three per ancestor, 32 for sumcheck and one for the opening.\n\nPrior work covers [sequential adaptive repetition](https://github.com/MuncleUscles/keccak-proving/blob/5875c61977a8c2fd4ca09b22df882a7de8c4b2a8/research/submissions/keccakf-five-port-quadratic-gkr-optimal-communication.json), [fixed-batch masked trace sumcheck](https://github.com/MuncleUscles/keccak-proving/blob/1c7b8ba097b52158bd1ee70c43cf7ff9c68797a5/research/submissions/kp-ethlib-batch-keccak-packed-bit-rounds-soundness.json) and [hidden full-trace batch verification](https://github.com/MuncleUscles/keccak-proving/blob/42b4fb746af046c36e5fb97ff6a531fde49d8da7/research/submissions/kp-ethlib-keccak-gf4-grid-frobenius-twist-hidden-call-soundness.json). Here passes interleave over adaptive leaves.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/06bd5b2af3cbd265cd7c0c66edf130989ca502cb/research/submissions/keccak-quadratic-trace-syndromes.json",
+      "relationship": "Studies deterministic compression of a larger quadratic trace syndrome. Here the round-state residual bijection gives a sharp single-seed additive detection limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/62567beb7cc82601e6e8203b265c6f813684737b/research/submissions/keccak-nine-fold-zerocheck.json",
+      "relationship": "NineFold.result already implies the 299-seed impossibility. Stack the additive checks at any 299 seeds and take m=299, d=128. Since 299*128 < 38,400, they jointly miss a nonzero residual. Our distinct contributions are the honest-input relay converse and the first-invalid-leaf argument for interleaved passes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/0f3ab534413252a0673d549d2c23d2b761c97f51/research/submissions/keccak-ccs-high-degree-folding-frontier.json",
+      "relationship": "Compares explicit coefficient vectors and linearized constraint folding. Here the running mask varies along with the trace and the relay sends two scalars rather than coefficient vectors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/submissions/keccak256-protogalaxy-multi-instance-folding-soundness.json",
+      "relationship": "Uses ProtoGalaxy interpolation on a shared fibre. The online tree here has independently seeded leaves and a correction alphabet bound on honest inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5d21fdb2f2b5fce62280a55a331d680f66293ce1/research/submissions/keccak256-hypernova-ccs-ivc-koalabear5.json",
+      "relationship": "Uses HyperNova sumchecks to fold multiple constraint instances. Here scalar corrections handle each merge and sumcheck is deferred to the root."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4a09223bb6cd8744c6d43c43d6953f38dd3970fa/research/submissions/position-relay.json",
+      "relationship": "PositionRelay.result already uses two-scalar quadratic messages and the terminal affine equation z + beta*m = C + m*B + beta*A. Our relay converse concerns the cubic merge of two honestly generated traces, not the terminal affine test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/e3bfaed6a8c5194e5db56b9cfed309c18678a60a/research/submissions/keccak256-private-transcript-single-query-sumcheck.json",
+      "relationship": "The private Keccak-256 transcript already uses a single affine query and, for a 64-byte message, a 33-scalar, 16-coordinate interface. Here that interface checks the root after online merges of independently weighted traces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d636b014590542a769863e9bd4cc7bac05305b12/research/submissions/keccak-trace-zerocheck-exact-soundness.json",
+      "relationship": "The committed-trace zerocheck already lays out 38,400 EthLib round equations on 16 Boolean coordinates with zero padding. It checks one trace with cubic rounds. We fold traces first and put the weights inside the second factor and remainder for quadratic rounds at the root."
+    }
+  ],
+  "research_direction": "Online verification of EthLib Keccak-f[1600] traces with adaptive soundness and a correction communication bound",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I compared residual compression and folding in the Keccak research inventory with the pinned EthLib round and state definitions. I derived the two-word interpolation rule, the counting argument on honest traces and the first-invalid-leaf analysis together. The Lean proofs are standalone and use the pinned libraries, not proofs from earlier submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-online-masked-cubic-folding-optimal-relay.json",
+    "reproduce": "pnp check research/submissions/keccakf-online-masked-cubic-folding-optimal-relay.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty developed the masked folding construction and formalized the relay bound and interleaved soundness proof with AI assistance."
+  },
+  "limitations": "The 299-seed statement is for Boolean residuals, not arbitrary folded field assignments. The relay converse rules out alphabets of size at most q outside the exceptional seed pairs. It does not require q^2 distinct messages. It assumes exact decoding at every challenge without endpoint access, table queries or commitment advice. The two-word upper bound uses the polynomial masks.\n\nThis is a public-coin algebraic model of the permutation. The tree is fixed before the tapes, with nodes 0 through 2B, root depth zero and each nonroot node one level below a later parent. The second message stream can see the first coin at the same time. Each live accumulator carries a hidden 25 by 1,600 field trace, 300 public mask coordinates and a scalar claim. The count excludes authentication. Binding and an exact answer to the final affine query are assumed, not implemented. No constant total memory, commitment security, Fiat-Shamir security, zero knowledge or deployed Annex C equivalence is claimed."
+}

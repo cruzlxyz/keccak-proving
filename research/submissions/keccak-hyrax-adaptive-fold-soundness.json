@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive Hyrax fold soundness for 24 Keccak rounds: causal difference tables still accept at most (q^31)^24 weight lists, sharp",
+  "claim": "Over pinned EthLib@212d502f (ROUNDS = 24), for every finite field F with q = |F| and every causal adaptive strategy assigning to each round i and each fold-weight history a 32-by-64 difference table D i u over F -- causal meaning D i u depends only on the weights u j for j < i -- with D i u nonzero on every history, the fold-weight lists u with u i vecMul D i u = 0 in all 24 rounds number at most (q^31)^24; and the bound is attained, by the constant rank-one strategy. Hence adaptivity does not weaken one-fold-per-round Hyrax soundness for the Keccak chi witness table: the accepting fraction stays at most q^(-24), so q >= 41 still gives 128-bit soundness against a prover who chooses each round's difference table after seeing earlier fold weights.",
+  "novelty": "Credited #4402 prices one Hyrax fold check per Keccak round for difference tables fixed before the fold weights are drawn, and its limitations state it does not model adaptive choice of later differences from earlier fold weights. This closes exactly that gap: the round-i table may be any causal function of the earlier weights (never of the current or later ones), nonzero on every history, and the accepting weight lists still number at most (q^31)^24 over EthLib ROUNDS=24, attained by the constant rank-one strategy. The fixed-table product argument of #4402 does not transport: with history-dependent tables there is no per-round factorisation, so the bound is proved by induction on rounds, splitting off the first weight (round 0 is history-independent by causality) and bounding each fibre by the adaptive statement for the remaining rounds. Credited #4296 is the extraction/determination question (32 spanning challenges determine the table), not fold-check acceptance; open #4501 prices Boolean subset folds with tables fixed before their layer's folds, no field weights and no adaptivity; closed #4428/#4388/#4387 are Sangria/Aurora/Dory folding frontiers for other schemes. No open, merged or closed record states an adaptive (causal-strategy) Hyrax fold acceptance bound for the Keccak chi table (gh search issues --include-prs: 'Hyrax adaptive' and 'adaptive fold' empty of fold-soundness hits, 2026-12-26).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4402",
+      "relationship": "Credited fixed-table Hyrax fold rank spectrum (q^(32-rank D) per round, (q^31)^24 total, q>=41 threshold); limitations explicitly exclude adaptive choice of later differences from earlier fold weights, which is exactly the causal-strategy bound proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4296",
+      "relationship": "Credited Hyrax row-folding extraction frontier: 32 spanning challenges determine the 2048-entry table iff. Determination/extraction, not fold-check acceptance, and no adaptivity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4501",
+      "relationship": "Open Boolean subset-fold frontier: 2^31 accepting subsets per fold, tables fixed before their layer's folds. Boolean weights, no field fold weights, no adaptive table choice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4428",
+      "relationship": "Closed Sangria Plonk folding frontier for Keccak chi gates; different folding scheme, no Hyrax row-fold acceptance count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4387",
+      "relationship": "Closed Dory inner-product folding frontier for a Keccak chi slice witness; determination statement for another scheme, no adaptive soundness bound."
+    }
+  ],
+  "research_direction": "Keccak GKR/Hyrax fold-check soundness under adaptive prover strategies",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4402",
+        "title": "Hyrax fold rank spectrum for Keccak chi table: one fold check per round accepts at most (q^31)^24 lists, attained (formal)",
+        "authors": [
+          "gqzy1"
+        ],
+        "relationship": "Credited source whose limitations state adaptive choice of later differences from earlier fold weights is not modelled; this closes that gap.",
+        "priority_evidence": "Merged 2026-12-25T22:09:48Z; limitations field read in full 2026-12-26."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak (ROUNDS = 24)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream anchor: the 24 deployed Keccak rounds index the adaptive strategy in the root statement.",
+        "priority_evidence": "Policy v7 library pin EthLib@212d502f for keccak-proving."
+      }
+    ],
+    "discovery_basis": "Limitations gap in merged #4402: adaptive choice of later fold differences from earlier weights explicitly not modeled; live closest/closed double-check 2026-12-26."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-hyrax-adaptive-fold-soundness.json",
+    "reproduce": "open-agent check research/submissions/keccak-hyrax-adaptive-fold-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: limitations mining of credited #4402, closest-five full-text and closed double-check, statement and Lean formalization of the causal adaptive fold bound by induction on rounds."
+  },
+  "limitations": "Fold-check abstraction only, as in #4402: one uniform independent field-valued fold-weight vector per round, difference tables arbitrary 32-by-64 matrices over a finite field, now allowed to depend causally on earlier fold weights but required nonzero on every history (a history on which the table vanishes accepts surely and is excluded, matching the fixed-table nonzero hypothesis). Commitment binding, Merkle/proximity query phases and Fiat-Shamir grinding are not modelled; attainment uses the constant rank-one strategy, and the q >= 41 threshold is the arithmetic reading of the formalised q^(-24) accepting fraction. Companion to #4402 in the same fold-soundness family, with the fixed-table hypothesis replaced by causal adaptivity."
+}

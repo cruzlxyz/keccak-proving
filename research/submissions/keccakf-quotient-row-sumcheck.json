@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] quotient sumcheck: one product per row, zero hint bits, and 26 field elements per pass for one call",
+  "claim": "Take a finite field F of characteristic two and order q >= 2^128. For 0 <= k <= 9 put B = 2^k, n = k+12, D = 38400B and H = D/2. A fixed layout places 7680B rows in two lanes of 2^n addresses with zero padding. Each row i specifies a call, round, y coordinate and bit slice. For offsets a,b depending on i, the entries of e = (H-a+b,H+b,H+a,H-b,H-a) over all rows, together with H, fill 0 through D bijectively.\n\nFix B traces of 25 Boolean lane states before the draws. Let x be a row of lambda of the current state and y_j the next bit at j-1 with iota undone, plus x_(j-1)+x_(j+1), cyclically. Lift bits to F. For uniform z set L = z^(H-a)x_0 + z^H x_2 + z^(H-b)x_3, M = z^b x_1 + x_4 + z^a x_3 and C = z^(H-b)z^a x_3 + sum_j z^e_j y_j. The sum of LM+C belongs to {0,z^H} for every z iff each recorded state j is the result of applying the first j EthLib rounds to that call's input, for j = 0 through 24.\n\nStart s at zero. For each of n turns receive u,v before fresh t and add t u + (t^2-1)v to s. In each lane l, evaluate L and M as coefficient tables at these n draws, weighting each address by the product of draws at its set bits. Receive p_0,p_1 before fresh beta. The one read is sum C plus the sum over lanes of p_l M'_l + beta^(l+1)(L'_l-p_l), with primes denoting evaluations. It is XOR-affine in the original trace for every fixed transcript. Accept if the read minus s belongs to {0,z^H}.\n\nThe prefix equations alone imply that each final state equals EthLib.Cryptography.Hash.Keccak.keccakF of its input and that a prover strategy passes every tape. If any prefix equation fails, then for any replies based on earlier draws, at most E q^(n+1) of q^(n+2) tapes pass, E = 2D+4(n+1) < 2^26. Two fresh passes on the same trace, even with the second strategy chosen from the first tape, have error <= E^2/q^2 < 2^-204, including GF(2^128). One pass gives error below 2^-128 at q >= 2^154. Each pass uses 2n+2 prover scalars and n+2 draws: 26 and 14 for one call, 44 and 23 for 512.",
+  "novelty": "Instead of certifying each row separately, the verifier ignores one binary coefficient in the entire batch. A Skolem pairing supplies one pair at each positive distance up to 4m for m = 960B. Translating the pairs and reversing the second copy separates the signed distances from the endpoints. This places all five transition errors per row at distinct powers while every off-cycle product lands at H. The square of x_3 costs only a linear correction on bits. The remaining coefficient is the sum of x_0 x_3 + x_2 x_4 + x_3 x_1 over all rows, itself a bit. Neither that bit nor a squared-product sum is announced.\n\nA failed prefix equation forces a wrong transition, even if the final state is correct. Its distinct power makes the polynomial nonzero for either value of the shared bit, with degree at most D. The proof counts accepting continuations separately for the two targets, even when they coincide. Folding low+t high leaves just two products. A wrong final pair gives a nonzero coefficient of beta or beta squared. This trades a degree-dependent error bound for a shorter transcript without an advice table.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a233d46d3fab449794e082e23d3ad9b87cf075cc/research/submissions/keccakf-eight-address-frobenius-row-sumcheck.json",
+      "relationship": "The eight-address verifier already needs no hints and folds one product per row after a relay for its separate Frobenius branch. It uses 28 scalars for one call and 46 for 512. Here the original aggregate itself uses one product per row and no relay, saving two scalars per pass. The earlier exact adaptive analysis covers all k and q >= 32. At 512 calls its bound is 68/q versus 39,321,688/q here, giving over 243 versus over 204 bits in two passes at q = 2^128."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/6743bb55827e4a71e3d05162bbd564accead2833/research/submissions/keccakf-row-advice-product-slot-threshold.json",
+      "relationship": "Exact row tests with layer-local advice need at least 7,168 hint bits per call in 8,192 slots. That protocol takes 27 scalars for one call and bounds error by 40/q. We use 7,680 active slots and zero hint bits by changing acceptance to an aggregate test. The row-local lower bound still holds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f46837d56f3dade41b295d5370d703086a9d8219/research/submissions/keccakf-mixed-radix-sumcheck-linear-opening-frontier.json",
+      "relationship": "The mixed-radix verifier checks unrestricted field cells, including Booleanity. Its 28-scalar optimum at unrestricted depth applies to the stated product and fold model. We assume Boolean cells and allow two terminal values, so 26 does not contradict that optimum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/105774624afc581e3094df65653d81e68002728b/research/submissions/chi-one-product-field-thresholds.json",
+      "relationship": "The five-cycle packing and single-bit square correction are prior work. Here row-dependent exponents align the unwanted terms across all 24 rounds rather than decoding the five bits after each product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/53f7bfbc734b1043572e5148729a0f3b22f9b2e3/research/submissions/position-relay.json",
+      "relationship": "Position Relay combines a reported factor and an affine check using one fresh scalar. Here two reported factors use distinct powers of one challenge and the verifier accepts modulo the shared bit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/eb12b5fa5928e41e3020cfee32c3e04f06603630/research/submissions/ethlib-keccakf-quintic-square-packed-sumcheck.json",
+      "relationship": "The KoalaBear extension proof uses the low+t high coefficient fold, causal list histories and a quadratic root argument for a square table with extra Boolean carries. We adapt those proof techniques to two unequal factors and a two-target test over binary fields."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L384-L398",
+      "relationship": "The endpoint is the executable lane permutation. The pinned Linear and Rounds proofs supply the bit identities and the connection between prefixes and this implementation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs#L128-L164",
+      "relationship": "The stable prover uses F128 for sumcheck claims and position weights. Our GF(2^128) guarantee uses two fresh interactive passes. It does not verify this Rust transcript."
+    }
+  ],
+  "research_direction": "Keccak-specific quadratic sumcheck over binary extension fields with one authenticated affine read per pass",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The new step is the paired-distance placement and the quotient acceptance test for a full executable Keccak-f trace. The Lean proof extends a local layout prototype. The Skolem pairing, row packing, coefficient fold and affine relay are prior techniques. No prior submission theorem is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-quotient-row-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-quotient-row-sumcheck.json --lean with the pinned Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the quotient layout and formalized the trace equivalence, affine read and adaptive tape bounds in Lean with AI assistance."
+  },
+  "limitations": "The verifier checks the entire trace, not just the input and output. A correct endpoint cannot compensate for an incorrect intermediate state. All trace bits must be fixed before sampling. The model assumes independent uniform draws and an exact authenticated read per pass. At GF(2^128) the 128-bit target uses two passes, so one call takes 52 prover scalars and two reads at that target. The product count concerns the initial row expression, not coefficient preparation, folding work or authentication. The bound is not an exact optimum. There is no commitment, Fiat-Shamir, zero-knowledge, Annex C compatibility or runtime claim."
+}

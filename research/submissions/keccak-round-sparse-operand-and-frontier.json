@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact sparse-operand AND frontier of one Keccak round bit: support-six operands need exactly four gates",
+  "claim": "For every pinned EthLib Keccak round bit (chi (lambda A)).bit (bitIndex x y z) and every gate count g, a depth-one AND circuit over ZMod 2 with free affine readout and g gates whose operands are affine forms each supported on at most 6 input bits exists if and only if g >= 4. The round bit's quadratic part has exactly 121 monomials: the two chi operands are lambda bits whose lambdaSupport sets have 11 bits each and are disjoint for all 1600 output bits. Each sparse gate covers at most 36 of these monomials (support sizes a,b with the covering bound a*b + c*d <= 36 under the support-six constraints, extracted by second finite differences at single-bit states), so 121 <= 36g forces g >= 4. Four gates attain it by splitting each 11-bit operand support as 6+5. This prices operand sparsity exactly for the Keccak round: the dense one-gate form cannot be sparsified below four gates at support six, the unique non-trivial exact point of the sparsity/gate-count tradeoff (support 11: one gate; support 1: 121 gates).",
+  "novelty": "No open or merged keccak-proving PR states the sparse-operand gate-count frontier of a Keccak round bit: searches 2026-12-21 for 'sparse operand', 'operand support', 'operand weight' and '121 monomial' returned no same result (nearest disclosed below). The new content is the exact iff g >= 4 at operand support six, driven by the 121-monomial quadratic part of the lambda-composed round bit against the 36-monomials-per-sparse-gate covering bound.",
+  "prior_art": [
+    {
+      "reference": "PR #2246 (merged): Keccak chi S-local multiplier operand exact frontier",
+      "relationship": "Chi-layer operands local to a fixed set S with a neighbour-cover condition; here operands are arbitrary affine forms of support at most 6 for the full round bit through lambda, and the exact gate count 4 comes from the 121 vs 36 covering argument, not a cover condition."
+    },
+    {
+      "reference": "PR #2343 (closed, unmerged): single-round ANF weight census 143 = 121 + 22",
+      "relationship": "Shares the 121 quadratic-monomial fact as an ANF count; it states no circuit bound. This work turns the monomial count into an exact sparse-operand AND frontier with matching construction."
+    },
+    {
+      "reference": "PR #2207 (closed, unmerged): dense-operand floor for Keccak chi",
+      "relationship": "Opposite direction (dense operands); no sparsity threshold or exact sparse gate count."
+    },
+    {
+      "reference": "PR #3226 (open, same account): slice-window locality frontier W = 33",
+      "relationship": "Companion locality result: window width threshold at any gate count. This work fixes operand support size six and determines the exact gate count; different resource, different obstruction (covering vs antipodal slices)."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] XOR-AND circuit bounds: exact sparse-operand depth-one AND frontier of one round bit",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scout 2026-12-21: Python verification over all 1600 output bits that lambdaSupport has card 11 and the two chi operand supports are disjoint (121 quadratic monomials); dedup via GitHub search on sparse operand / operand support / operand weight / 121 monomial (no same result); covering bound 36 per support-six gate derived and formalized via second finite differences."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-sparse-operand-and-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-sparse-operand-and-frontier.json (static), or compile the bundle source assembled after its imports with Lean 4.36.0 --trust=0 in the EthLib workspace; it exits 0 and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84E033762a0386dF7F2434aA27ad071Bb03ba708",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the sparse-operand frontier gap; verified the 121-monomial quadratic part and disjoint lambda supports over all output bits; designed the monomial-covering lower bound via second finite differences and the 6+5 splitting construction; formalized the exact iff in Lean against pinned EthLib."
+  },
+  "limitations": "Scope is depth-one AND circuits for a single round bit with operand support at most six; other support sizes are only pinned at the endpoints (support 11: one gate, support 1: 121 gates) and deeper circuits are not classified. It does not improve the unrestricted AND-count lower bound; it prices operand sparsity, the constraint sparse/windowed implementations face."
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two extra bits are necessary and sufficient for cubic length selectors in a quartic EthLib Keccak-256 padding check",
+  "claim": "For lengths 0 through 135, no nine Boolean coordinates can represent every length function by cubic polynomials. Retaining all eight binary digits and adding two bits suffices for all 136 equality selectors. Over KoalaBear^5 the selectors give degree at most four residuals whose joint vanishing verifies both hints and all 1088 padded output bits against EthLib pad RATE_256. For exact column polynomials of degree at most d on at most d samples the weighted sumcheck has a degree 5d bound. Correct data admit a perfect response. With independent uniform weights and terminal challenge, every adaptive response on fixed incorrect data succeeds with probability at most (1+5d)/q, at most 2^-128 for d up to ten million.",
+  "novelty": "Parity on seven low bits leaves the weight-four characters uncovered. I found a second bit supported on five cyclic orbits and verified a scaled integer interpolation identity on all 136 lengths. The same selectors enforce their own input code by a normalization equation and coordinate consistency, with no trusted hint columns.",
+  "limitations": "The minimum concerns systematic cubic selectors on valid lengths. The sumcheck assumes fixed exact evaluations, including arbitrary unused payload values. Its many verifier weights and two extra columns are charged separately. This is a padding component only. No commitment, permutation, overall runtime advantage or optimality for unrestricted checks is asserted.",
+  "research_direction": "Soundness-backed Keccak-256 pad10*1 layer reduction for private one-block messages",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5174",
+      "relationship": "My balanced integer penalty for private EthLib padding uses no hints and controls peak at degree eight. The present proof checks a systematic length encoding, with independent weights and a different cost measure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4536",
+      "relationship": "This work establishes binary AND costs for private padding, including unused payload bits. It does not give a cubic interpolation code for an odd field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5167",
+      "relationship": "My saturating selector circuit handles invalid binary codes as well. This check takes valid raw lengths and verifies both additional bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3858",
+      "relationship": "One-hot lookups for chi use different advice and a different relation."
+    },
+    {
+      "reference": "https://arxiv.org/abs/1511.08245",
+      "relationship": "Moran and Rashtchian discuss Hilbert functions of Boolean sets. Counting squarefree supports is standard. The constructive ten-coordinate witness is specific to this padding problem."
+    },
+    {
+      "reference": "https://page.math.tu-berlin.de/~felsner/Lehre/SemMatS/Literatur/1-A.3.b.pdf",
+      "relationship": "Matroid intersection gives context for simultaneous independence on the low cube. This proof checks the full systematic interpolation identity directly."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Independent cyclic support search, interpolation certificate and coordinate consistency proof. Uses standard polynomial root counting and EthLib padding accessors. No external research bundle or prior candidate proof reused."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cubic-lengths.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier on KeccakCubicLengths.result."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the construction, bound and Lean proof.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, formal proof and local validation"
+    }
+  }
+}

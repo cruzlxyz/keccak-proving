@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact iotaWith commutation-defect frontier of EthLib Keccak: theta/chi defect formulas, lambda and round iff rc = 0 (formal)",
+  "claim": "Theorem Contribution.keccak_iota_with_commutation_defect_frontier over the pinned EthLib declarations theta, chi, rho, pi, iota, iotaWith, lambda, round, RC, laneIndex, State.get and State.ofFn, imports listed in the artifact, no import line in source. For a 64-bit constant rc, iotaWith rc XORs rc into lane 0 only. The theorem gives the exact commutation defects of pushing iotaWith past each step mapping, in 13 conjunction parts: theta (iotaWith rc A) = iotaWith rc (theta A) XOR thetaDefect rc, where thetaDefect rc is the explicit state with rc on column 1 lanes, rotl rc 1 on column 4 lanes and 0 elsewhere; chi (iotaWith rc A) = iotaWith rc (chi A) XOR chiDefect A rc, where chiDefect A rc has ~A.a4 AND rc on lane 3, A.a1 AND rc on lane 4 and 0 elsewhere; lambda (iotaWith rc A) = lambda A XOR lambda (singleLane rc); theta, rho, pi and lambda are each XOR-linear over states; iotaWith composes by XOR of constants, iotaWith 0 is the identity and iotaWith rc is an involution; every round factors as round ir A = iotaWith RC[ir] (chi (lambda A)); and the exact frontiers: iotaWith rc commutes with lambda for all A iff rc = 0, and commutes with round ir for all A (every ir) iff rc = 0.",
+  "novelty": "Three-gate dedup 2026-12-24 (org:MuncleUscles open+closed+merged PR search): theorem name 0, 'singleLane thetaDefect chiDefect' 0, 'iotaWith commutation defect theta chi' 2 hits, both the closed generalized-iota frontier #3046/#2911, which classify when a moved iota J p q rc commutes with pi/rho/theta/chi as iff statements but state no defect term: no thetaDefect/chiDefect formula, no lambda defect, no XOR-linearity census and no round commutation frontier. To stay clear of that credited/brick ledger territory this root deliberately omits the pi/rho commutation and theta/chi iff parts and claims only the explicit defect equations, the lambda defect, XOR-linearity of theta/rho/pi/lambda, the iotaWith group laws, the round factorisation and the lambda/round iff rc = 0 frontiers. Open rotational-defect PR #3986 concerns lane-wise rotation conjugation of a round, a different defect; commutant/equivariance PRs #3255/#3948/#3960 classify coordinate maps, not iotaWith push-through defects. Closed invalid #2331 stated an iota-through-lambda per-lane defect formula alone (proof-invalid, 0 points, not credited); this root adds the explicit theta/chi defect states, XOR-linearity census, iotaWith group laws, round factorisation and lambda/round iff rc = 0 frontiers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3046",
+      "relationship": "Closed generalized-iota exact frontier: moved iota J p q rc commutes with pi iff lane (0,0), rho iff rotl rc offset = rc, theta/chi iff rc = 0. Iff classification only; no explicit theta/chi defect states, no lambda defect, no linearity census, no round iff. This root omits the overlapping pi/rho/theta/chi iff parts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3986",
+      "relationship": "Open exact rotational defect of one round under lane-wise rotation conjugation; different conjugation, no iotaWith defect formulas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3255",
+      "relationship": "Open GL(2,5) lane-coordinate commutant census; coordinate-map classification, not iotaWith push-through defects."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2331",
+      "relationship": "Closed invalid (proof-invalid, 0 points) iota-through-lambda per-lane defect formula alone; no theta/chi defect states, no linearity census, no group laws, no round factorisation or iff frontier."
+    }
+  ],
+  "research_direction": "EthLib Keccak iotaWith commutation defects through theta, chi, lambda and full rounds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-24 all-repo GitHub PR search (open+closed+merged) as in novelty; local candidate-bank/scoreboard grep 0; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Keccak.lean theta/chi/rho/pi/iota/round, State.lean laneIndex/State.get, Steps.lean iotaWith and Rounds.lean lambda; pushing the lane-0 XOR constant through theta spreads it by column parity to column 1 (rc) and column 4 (rotl rc 1) only, through chi it survives only on lanes 3 and 4 masked by ~A.a4 and A.a1, and through lambda it lands as lambda of the single-lane state with lane 1 equal to rotl rc 44, which forces rc = 0 for lambda and round commutation; verified first in a Python model on random states, then proved in Lean via laneIndex coordinate formulas for theta/chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-iota-with-commutation-defect-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State', 'EthLib.Cryptography.Hash.Keccak.Steps', 'EthLib.Cryptography.Hash.Keccak.Rounds'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice, Quot.sound (verified 2026-12-24 against exact pinned replica of Bytes/Keccak/State/Steps/Rounds fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type about 10722B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Root uses source-defined names (gate WARN for root self-def); source 28475B (gate WARN above 12KB, below 30000B cap). Local compile is against an exact pinned replica of EthLib@212d502f (Lean 4.36.0 --trust=0, stderr 0B, axioms propext/Classical.choice/Quot.sound, pp.all root about 10722B); claim-day hosted true-pin recompile and three-gate re-sweep still required. Merit risk as in novelty/prior_art."
+}

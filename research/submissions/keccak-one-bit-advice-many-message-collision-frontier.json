@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-bit-advice collision frontier for four or more Keccak one-call messages: shared versus disjoint pair regime (formal)",
+  "claim": "For the pinned EthLib one-call hash abstraction (oneCallHash e o P i = o (P (e i))) with an injective encoding e of a family of messages into a finite type A, output o, and four distinct message indices i0,i1,i2,i3, let C2 be the number of uniform permutations under which a fixed message pair collides, C3 the number under which a shared-index triple all collide, and C4 the number under which two disjoint pairs both collide. Every one-bit advice function of the permutation that selects one of two message pairs succeeds on at most 2*C2 - min(C3,C4) permutations, and this bound is attained: advice reporting whether the first pair collides, with the second pair chosen shared or disjoint according to which of C3, C4 is smaller. Pair, triple and quadruple collision counts are independent of the chosen indices by pre-composition with a permutation carrying one index tuple to another.",
+  "novelty": "Credited #4754 prices one-bit advice over exactly three messages, where the two advice-selected pairs necessarily share an index, and states in its limitations that advice-dependent choice among other messages is not treated. From four messages a second regime appears that #4754 cannot see: the two selected pairs may be disjoint, and the optimum is governed by min(C3,C4), switching regime exactly when the disjoint quadruple count drops below the shared triple count. This is not a parameter step of the three-message formula: the disjoint configuration does not exist at three messages, and the conclusion is a regime dichotomy, not the same closed form with a larger parameter. Closest adaptive-query optima #4789 (one query then pair choice) and #4822 (one-query digest guessing) price query strategies, not non-uniform advice with no query.",
+  "prior_art": [
+    {
+      "reference": "Credited keccak-proving #4754: one-bit advice collision optimum over three fixed messages, third-moment exact frontier.",
+      "relationship": "Closest precedent; only the shared-index regime exists there, and its limitations exclude advice-dependent choice among other messages. Here four or more messages add the disjoint regime and the min(C3,C4) dichotomy."
+    },
+    {
+      "reference": "Credited keccak-proving #4789: one-query adaptive pair-selection optimum at the fibre threshold.",
+      "relationship": "Adaptive query strategy, not non-uniform advice; different resource and different optimum."
+    },
+    {
+      "reference": "Credited keccak-proving #4706: two-query collision optimum over three fixed messages.",
+      "relationship": "Query adversary returning one of three pairs; no advice function of the permutation."
+    }
+  ],
+  "research_direction": "Sponge indifferentiability: exact non-uniform advice collision pricing for the one-call Keccak-256 abstraction over message families.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Success set of a one-bit advice strategy is contained in the union of the two selected pair-collision sets; its size is 2*C2 minus the intersection count. The intersection is C2 for equal pairs, C3 for shared-index pairs and C4 for disjoint pairs, all index-independent by pre-composition. Advice reporting whether the first pair collides attains the union, and choosing the second pair shared or disjoint by min(C3,C4) attains the bound. At three messages disjoint pairs do not exist, so the second regime is new from four messages.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-one-bit-advice-collision-third-moment-frontier.json",
+        "title": "One-bit advice collision optimum: third-moment exact frontier (formal)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Three-message shared-regime precedent; limitations exclude advice-dependent choice among other messages.",
+        "priority_evidence": "Credited #4754 limitations state advice-dependent choice among other messages is not treated; checked 2026-12-28 against credited corpus and live closed/open search, no disjoint-regime advice optimum found."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-bit-advice-many-message-collision-frontier.json",
+    "reproduce": "Compile the artifact source with the listed imports under Lean 4.36.0 in the track-pinned stack; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original shared-versus-disjoint regime classification for one-bit advice over message families: index-independence of pair/triple/quadruple collision counts, union bound over the two advice-selected pairs, and attainment by first-pair advice."
+  },
+  "limitations": "One bit of advice depending arbitrarily on the uniform permutation, selecting one of two message pairs from a family with at least four distinct encodings, in the one-call permutation abstraction. The optimum is stated through the pair, shared-triple and disjoint-quadruple collision counts C2, C3, C4 (each independent of the chosen indices); fibre-moment closed forms for these counts, advice of more bits, adaptive queries and multi-block Keccak-256 beyond the one-call abstraction are not claimed."
+}

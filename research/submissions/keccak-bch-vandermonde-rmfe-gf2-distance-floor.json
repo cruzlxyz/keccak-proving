@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Binary Keccak chi packing: BCH distance, CRT lifting and a 5k ≤ 2n + 4 bound for full polynomial products",
+  "claim": "ChiPacking.result works over GF(2) for any finite channel set I of size k and any n. A linear encoder E into n binary slots with a linear decoder D satisfying D(E(x) E(y)) = xy for all x,y exists exactly when k ≤ n, with coordinatewise products. For fixed E this decoder exists iff the k outputs are a sum of n symmetric bilinear terms E(x)_j E(y)_j v_j with fixed output vectors v_j. Every such E is injective, gives positive weight on nonzero inputs and has zero decoded products between distinct unit inputs.\n\nFor distinct nodes a_j in a commutative domain of characteristic two and r ≤ n, suppose each encoded support has zero power sums at exponent zero and odd exponents below r, checking only exponents less than r. Then every exponent below r gives zero. Distinct encoded words have Hamming distance at least r + 1, so k + r ≤ n and, for k ≥ 2, 2k + 3(r + 1) ≤ 2n + 4. In particular r = 1 gives distance at least two under even parity.\n\nFor any n distinct monic irreducible binary polynomials f_j, every slot packing lifts to linear maps P,Q. The degree of P(x) is below the sum of factor degrees, its remainder modulo f_j is the constant E(x)_j, and Q(P(x)P(y)) = xy. Separately, for any injective linear polynomial encoder P, if linear L,M into n slots and linear recombination R satisfy R(L(x) M(y)) = P(x)P(y) for all x,y, each of L and M has weight at least k on every nonzero input and 5k ≤ 2n + 4.\n\nThe theorem supplies five distinct monic irreducibles of total degree ten and a five-channel lift with identity slots, degree below ten, constant input residues and exact product recovery. For every EthLib state, row and bit position, encoding the complemented next bits and the second-next bits, multiplying once, decoding and adding the original bits gives all five chi output bits.",
+  "novelty": "The result separates the price of recovering the binary products from the price of retaining their full polynomial representative. For the latter, fixing a nonzero input makes the opposite input recoverable on the active terms by polynomial cancellation. This forces weight k on both sides even for different linear forms and arbitrary injective polynomial encoders. Shortening on k minus two positions leaves three nonzero words with at most two active bits per remaining position. The same count strengthens the slot width bound from the BCH checks. Frobenius supplies the even moments and a Vandermonde system uses just the actual support. The CRT construction transports any admissible slot code to polynomial packing, with a direct EthLib row instance. These are bounds on binary terms and slot distances, distinct from the existing coefficient width and product space bounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "The pinned Lean theorem bit_chi supplies the Boolean specification used to identify the five recovered products and the original row bits with the output row."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Vandermonde.lean",
+      "relationship": "The pinned Lean theorem Matrix.eq_zero_of_forall_pow_sum_mul_pow_eq_zero handles the square system after restriction to the actual support. The binary moment reduction and packing bounds are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/94df61cced3d5c834f18b357b244add3a922d8b7/research/artifacts/crt-rmfe-32-53.json",
+      "relationship": "This merged Lean construction certifies particular 32-channel tables at width 53. Here the CRT lift takes arbitrary binary slot encoders and one constant residue per irreducible."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/94df61cced3d5c834f18b357b244add3a922d8b7/research/artifacts/poly-rmfe-chi-product-space-dimension-frontier.json",
+      "relationship": "The merged Lean result bounds the dimension of the span of encoded products by 2k minus one from below. It also places earlier coefficient distance work in context. Here the resource is the number of binary bilinear terms computing the product on an encoded subspace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/94df61cced3d5c834f18b357b244add3a922d8b7/research/artifacts/gf2-poly3-product-exact-and-frontier.json",
+      "relationship": "This merged proof determines the exact six products at coefficient width three. The present lower bound ranges over all dimensions and all injective linear polynomial encoders, with no exactness claim for the full product cost."
+    }
+  ],
+  "research_direction": "Binary polynomial RMFE for Ethereum Keccak chi: slot distance, degree budgets and bilinear work on encoded inputs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I asked which cost a prover pays before and after projecting a packed chi product. I used support restriction twice, first to isolate a square moment system and then to count visible right inputs in a full product. A shared binary shortening argument gives the two numerical bounds. The five small places provide a check on the scaling and on the order of the cyclic chi operands. The underlying Vandermonde, Frobenius, CRT and coding arguments are standard."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-bch-vandermonde-rmfe-gf2-distance-floor.json",
+    "reproduce": "Run pnp check research/submissions/keccak-bch-vandermonde-rmfe-gf2-distance-floor.json --lean with the pinned Policy v7 configuration and Lean 4.36.0 image. The exported theorem is ChiPacking.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "pi"
+    },
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the joint binary packing and full product bounds, the linear CRT lift and the EthLib row proof in Lean with AI assistance. The proof uses the pinned EthLib and Mathlib libraries directly."
+  },
+  "limitations": "All encoders, decoders and recombinations are linear over GF(2). The BCH hypotheses constrain binary slot words, not polynomial coefficients or products. The five-place witness uses identity slots and is not asserted to satisfy extra moment checks. Off-diagonal products vanish after decoding, not necessarily slot by slot. The n slots in a full product decomposition count binary multiplications, not polynomial coefficients. That bound requires the full unreduced product and does not apply to a circuit returning just the decoded bits. No optimal polynomial width, exact full product rank, multi-round cost or runtime is claimed."
+}

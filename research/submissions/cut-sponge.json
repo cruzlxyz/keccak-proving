@@ -1,0 +1,114 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Parallel verification of one padded Keccak-256 stream with one opening of its inter-block states",
+  "claim": "For a byte message with B=k+1 actual EthLib padded blocks, fix just the k states between successive permutations. CutSponge.result checks all transitions and the public digest in parallel over a field of order q=2130706433^5 with 2 nonzero. The public layouts inject the 1600k+256 equality and digest positions, 320B gate addresses and 1600k boundary bits into cubes of dimensions h,n,l. All gates and weight maps are chosen before the blocks, message, states or digest. The verifier needs one multilinear evaluation of the fixed signed state table. A correct prefix table and EthLib digest admit acceptance probability one. If ANY intermediate state differs from its padded prefix fold or the digest differs from EthLib Keccak.keccak256, every adaptive strategy in the game has acceptance probability at most (2l+240n+409+h)/q. The theorem proves the strict 2^-128 threshold for numerator at most 129056130. Counting the stated messages gives 240n+480+2l prover field elements and h+72(n+1)+l independent field draws, excluding the authenticated read itself. The state table is empty for B=1.",
+  "novelty": "Checking one permutation per independent row normally leaves both input and output claims about the committed table. Here a cell is the output of block i and the pre-absorption input of block i+1. Put the signed difference at a single random address, and give digest bits their own addresses. A prefix induction proves that vanishing of this vector fixes every stored bit as well as the digest. Move the negative boundary total into the initial chi sumcheck as a constant, infer it from the running value and the ten gate inputs, and retain the equality through all 24 rounds. At the final seven-port draw, put the inferred value at exponent zero and the absorbed input terms at positive exponents. The two sets of coefficients now refer to exactly the same cells. Remove the public blank row, then prove a quadratic sumcheck with a single multilinear read even for a sparse storage layout. The check requires neither a separate boundary claim nor k sequential invocations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3320",
+      "relationship": "My scheduled verifier folds paused and active registers across potentially many slots. I adapt its signed gates and inferred contribution to the negative side of each boundary equality. Every transition of a single message can now run in the same slot. This requires proving coherence with a single fixed state table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3270",
+      "relationship": "My earlier single-opening proof reads a table of all round outputs with 38,400 cells per block. Here no internal round is stored in the queried table. Its dimensions are fixed by the k boundaries alone, and the two appearances of each cell must be combined before opening."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+      "relationship": "My signed stream verifier transfers scalars sequentially from the last padded block to the first. Here all calls are parallel, at the cost of fixing the intervening states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3071",
+      "relationship": "My characteristic-two packed path theorem starts with separate fixed transition tables and direct endpoint reads. The new protocol works over the quintic odd field and queries just one evaluation of the shared boundary states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3109",
+      "relationship": "My trace checker stores round outputs and reads a family of column evaluations. It does not give this state-only witness or the simultaneous verification of adjacent blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1699",
+      "relationship": "Counts nonlinear row witnesses of a particular representation. The new construction commits only at block cuts and checks the internal rounds with interactive reductions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+      "relationship": "Considers parallel full permutations over the quintic field. This submission addresses the dependence between successive calls of the same sponge and the cost of opening all intervening states."
+    }
+  ],
+  "research_direction": "I-D, interactive Keccak-256 over KoalaBear^5. Check all 24 rounds of all padded blocks in parallel using one boundary-table opening.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3320",
+        "title": "feat(keccak): verify shared prefixes and paused states in one batch proof",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My scheduled verifier folds paused and active registers across potentially many slots. I adapt its signed gates and inferred contribution to the negative side of each boundary equality. Every transition of a single message can now run in the same slot. This requires proving coherence with a single fixed state table.",
+        "priority_evidence": "PR head a9bb790797d894f53abf80e342d249d84d218f27."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3270",
+        "title": "feat(keccak): verify mixed-length state traces with one opening",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier single-opening proof reads a table of all round outputs with 38,400 cells per block. Here no internal round is stored in the queried table. Its dimensions are fixed by the k boundaries alone, and the two appearances of each cell must be combined before opening.",
+        "priority_evidence": "PR head 38304ed6a9a4d921f1185a76374c2f9e9f08cd4b."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+        "title": "feat(keccak): check the full sponge with scalar messages and no boundary states",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My signed stream verifier transfers scalars sequentially from the last padded block to the first. Here all calls are parallel, at the cost of fixing the intervening states.",
+        "priority_evidence": "PR head 506469ed15030c55b231129aa55fa2265907e058."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L164-L195",
+        "title": "EthLib KeccakBits absorption and output indexing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Use the actual padded blocks and the fold of absorb and permutation. The 256 exposed bits agree with the packed bytes of EthLib Keccak.keccak256.",
+        "priority_evidence": "EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared the live brick index, open research branches, the configured EthLib Keccak definitions and the segmented layout of leanVM Annex C. Reused my earlier gate and projection proofs. The signed equality vector, unique prefix characterization, combined boundary addressing and one-read continuation are new here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cut-sponge.json",
+    "reproduce": "Run pnp check research/submissions/cut-sponge.json --lean. Inspect identified, fused, bottom_ok, play_ok, checked and CutSponge.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Invoke SignedWalk.sharp in splitting for the signed round identities at each job and each of the 24 rounds.",
+      "importance": "Binds the parallel arithmetic checks to bit-level Keccak over the required odd field."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply Contribution.result in sampling to bound equality with a distinct polynomial under an adaptive continuation.",
+      "importance": "Pays for deviations both in the permutation reductions and in the final two-factor opening."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Apply Ky.first_claim_sound in project to the zero extensions of both sides of all state and digest equations.",
+      "importance": "Detects a wrong shared boundary even if the last 32 bytes are correct."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, designed the boundary reduction, adapted my earlier batched gates, and proved coherence of the padded prefixes, one-query termination, completeness and the explicit probability bound."
+  },
+  "limitations": "The table must be fixed before the challenges. Its one evaluation is assumed authentic. The proof covers the interactive game and omits the commitment construction, Fiat–Shamir, grinding and a runtime analysis. The 1600k count is the Boolean witness held fixed for the query. The prover may still compute round data and the verifier may do substantial public work. Message counts follow from the displayed dimensions. This odd-field protocol is separate from the binary RMFE verifier in leanVM d3228718, doc/leanvm/body/c-keccak-gkr.tex lines 128–156."
+}

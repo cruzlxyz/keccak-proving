@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Seven unrestricted checkpoints for 24 EthLib Keccak-f rounds over a 140-bit field",
+  "claim": "Let K have characteristic two and q = 2^140 elements. There is an injective five-bit row packing of EthLib states into 320 cells. A degree-at-most-44 polynomial Q forces y^32 = y whenever Q(y)^32 = Q(y). Together with a degree-at-most-64 front end this gives 320 equations forcing exactly the next three rounds from any encoded state, even with arbitrary field entries on the right. The eight transitions hold exactly for the correct output and seven correct checkpoints. Fix A, B and all 2240 field entries before two independent uniform draws r and z. After r send one polynomial of degree at most 384. The verifier checks a weighted identity at seven nodes and one evaluation at z using exact interpolated checkpoint values. Honest data permit perfect acceptance. On any other data every response function of r passes at most 2943q pairs out of q squared, below 2^-128 probability.",
+  "novelty": "The prime-degree argument of #5117 starts at 185 bits. Normal basis interpolation alone can lower that sufficient threshold to 145 bits, but degree 28 has proper intermediate fields. I change the inverse away from the 32 letters by a multiple of X^32+X. The new binary polynomial has mask 0x1520036037f6. A checked Frobenius and gcd certificate excludes every extra ambient preimage. This reaches 140 bits with the same unrestricted cell count, degree cap and error numerator. At fixed width 385 coefficients occupy 53900 bits versus 71225 at 185 bits.",
+  "limitations": "Interactive permutation verification only. Both draws must be independent. Checkpoint data must be fixed and the specified interpolated reads exact. No authentication, runtime, padding, transcript compilation or global field optimality claim. Smaller fields increase the error for the same numerator.",
+  "research_direction": "Interactive Keccak-specific sumcheck for the full EthLib permutation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5117",
+      "relationship": "I reuse the three-round cut, the five-bit row representation, the trace readout and the seven-node weighted fold. The earlier descent uses a prime extension above 31. I construct a different inverse polynomial with provable descent at composite degree 28."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4489",
+      "relationship": "Earlier inverse-cut technique for the padded sponge. I use a three-round permutation cut and a binary alphabet."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5117",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Subfield row checkpoints",
+        "relationship": "I reuse the three-round cut, the five-bit row representation, the trace readout and the seven-node weighted fold. The earlier descent uses a prime extension above 31. I construct a different inverse polynomial with provable descent at composite degree 28.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4489",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Two quadratic sumchecks",
+        "relationship": "Earlier inverse-cut technique for the padded sponge. I use a three-round permutation cut and a binary alphabet.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "Search over binary extensions of the row inverse in a normal basis. I certify the exact common roots by binary polynomial arithmetic. The finite-field gcd criterion is classical, as surveyed by von zur Gathen and Panario in Factoring Polynomials Over Finite Fields."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-row-descent.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakRowDescent.result with Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin set the research scope. Codex derived and formalized the modified row inverse, composite-extension certificate and integration with the credited checkpoint protocol.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Comparison, mathematical derivation, Lean proof and local checks"
+    }
+  }
+}

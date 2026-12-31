@@ -1,0 +1,110 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A 40,844-bit interactive Keccak-256 check with an optimal independent alphabet budget",
+  "claim": "For p = 2130706433, any field of characteristic p and order p^5 and any bijection from Keccak positions to 100 groups of 16, ShortCoins.result constructs an injective signed packing, a state encoding, a scalar gate and a routing map. The verifier fixes all proposed padded blocks and permutation inputs and outputs before sampling. All blocks share 289 independent uniform draws. Each response may depend on the earlier draws. The theorem proves the alphabets exist and works with every choice of that size. For each byte array and 32-byte digest, the correct EthLib keccak256 result admits a strategy accepting every tape. For a wrong digest every legal strategy has acceptance probability at most 32751/2^143, strictly below 2^-128. One degree-99 draw uses 143 bits. Of 264 degree-34 draws, 93 use 142 bits and 171 use 141 bits. All 24 degree-32 draws use 141 bits. The ordered schedule costs exactly 40,844 bits. Any nonnegative integer widths for those degrees with sum of degree/2^width at most 2^-128 cost at least 40,844 bits.",
+  "novelty": "A whole-tape injection charges the unused field volume on every query. Instead I condition at every message, unfold the adaptive score as nested exact averages, and use a finite-subset root count at that prefix. I pack signed state bits as 65535 minus twice a 16-bit integer. This lowers the initial polynomial degree from 1599 to 99 while keeping scalar routing. The same first draw handles every padding and absorption check. If a permutation is false, fix one such block before sampling. Otherwise restrict the single boundary exception set to that alphabet. The result saves 3,922 bits relative to my #3377 tape. A supporting line of slope -68 for each scaled term proves minimality even for arbitrary nonuniform integer schedules.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3377",
+      "relationship": "Closest parallel submission by me. It embeds a 44,766-bit tape into 289 whole-field symbols and bounds the entire accepting image. I reuse its fixed boundaries and parallel strategy model. The new verifier uses short independent alphabets and a signed word projection. It proves optimality for a different error certificate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+      "relationship": "My single-permutation scalar protocol uses a full-field degree-1599 test. I retain its signed gate, row interpolation and 33-port routing, and replace both the test and its counting argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+      "relationship": "My serial digest proof avoids boundary messages, at a cost that grows with the number of blocks. Here proposed states are sent first, and all blocks use the same draws."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply the finite-subset root count conditionally, including on each adaptive prefix and each of the three alphabet sizes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/739",
+      "relationship": "Restrict the existing exceptional boundary set to the first short alphabet after proving that the new signed packing is injective."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Identify all three groups of signed wires with an EthLib round before the reduction to the preceding table."
+    }
+  ],
+  "research_direction": "I-D. Minimize the public randomness certified by a scalar 24-round KoalaBear^5 verifier, including a shared padding and state check for the whole EthLib digest.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3377",
+        "title": "feat(keccak): verify every padded block with one 44,766-bit challenge tape",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Closest parallel submission by me. It embeds a 44,766-bit tape into 289 whole-field symbols and bounds the entire accepting image. I reuse its fixed boundaries and parallel strategy model. The new verifier uses short independent alphabets and a signed word projection. It proves optimality for a different error certificate.",
+        "priority_evidence": "PR head 7251d0879da3610c2c28e4f70db9e5bd7d41713d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+        "title": "feat(keccak): verify all 24 signed rounds without sending state tables",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My single-permutation scalar protocol uses a full-field degree-1599 test. I retain its signed gate, row interpolation and 33-port routing, and replace both the test and its counting argument.",
+        "priority_evidence": "PR head 9b492d5f7d3ff066c0e5fbbf4500eca6213034cf."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+        "title": "feat(keccak): check the full sponge with scalar messages and no boundary states",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My serial digest proof avoids boundary messages, at a cost that grows with the number of blocks. Here proposed states are sent first, and all blocks use the same draws.",
+        "priority_evidence": "PR head 506469ed15030c55b231129aa55fa2265907e058."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L1-L35",
+        "title": "leanVM packed Keccak verifier",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Reference for layer order, weighted claims and the eleven coordinates. Its binary RMFE basis differs from this signed prime-field reduction.",
+        "priority_evidence": "Pinned source d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Compared the Keccak track brief, credited index, brick statements and open PRs, especially #3203, #3221 and #3377. Checked the signed construction against the pinned binary verifier layout. The claim concerns this formal protocol and a specified arithmetic objective only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/short-coins.json",
+    "reproduce": "Run pnp check research/submissions/short-coins.json --lean. Inspect sampling, word_inj, permutation_check, global_check, totals, target_error, price_line, minimal, inputs and ShortCoins.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply the degree and root bound over each short alphabet, including the degree-99 packed state fingerprint and degree-32 port reduction.",
+      "importance": "The alphabets differ across rounds. A whole-field probability estimate cannot be reused as a bound with smaller denominators."
+    },
+    {
+      "id": "pr-739-e589e8867744-fab6fe707121",
+      "use": "Use the verified padding, absorption and digest boundary lemma with our injective 16-bit signed packing, then restrict the exceptional first symbols to the short alphabet.",
+      "importance": "This controls arbitrary proposed block and permutation boundaries at once when every local permutation is correct. It lets all padded blocks share a single tape."
+    },
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Identify the signed gate and its 33 routes with the actual EthLib KeccakBits round before composing the 24 public-coin layers.",
+      "importance": "Supplies the signed state relation over fields of the required cardinality. The short-symbol protocol needs an actual round theorem in the base of its induction."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, adapted my scalar proof and shared boundary game, proved the signed word identity and conditional short-alphabet estimates, derived the exact schedule and lower bound, and replayed them locally."
+  },
+  "limitations": "This is an interactive completeness and soundness theorem. It assumes independent uniform sampling within each alphabet, predeclared states and blocks, and causal responses. It does not bound post-challenge state choices. Optimality is specific to the additive degree certificate for these 289 draws. Other games, correlated draws and sharper analyses may use fewer bits. It supplies neither a Fiat-Shamir or QROM analysis nor a Rust implementation or cost measurement. The pinned leanVM verifier uses a different binary embedding."
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Paired-word Keccak-f GKR with one packed opening and a sharp depth-seven binary switching frontier",
+  "claim": "For any characteristic-two field E of size 2^128 and any k >= 0, there is a single verifier for 2^k EthLib Keccak-f permutations. An XOR-preserving bijection decodes one field element into a pair of 64-bit lanes. The 25 lane pairs per instance use distinct slots in a table P on k+5 address bits. All other slots are arbitrary. Write X and M for the two decoded states and Y for the claimed outputs. Validity means M is rounds 0 through 11 of X, Y is rounds 12 through 23 of M and Y is keccakF of X, in every row. The first stage draws k+12 challenges and repeats twelve blocks of k+12 two-scalar turns and one single-scalar turn. It returns a constant, an XOR-linear form on Y and an additive functional f on P. The second-stage verifier w takes f, uses seven single-scalar turns and k+5 two-scalar turns, and returns an affine update of the first constant plus output form, a weight and a point. The updated scalar plus that weight times one ordinary multilinear extension evaluation of P must vanish. Coefficients depend only on the transcript. Each turn draws a fresh challenge after the answers. One pass sends 26k+317 prover scalars. Separately, for every additive packed functional and 0 <= j <= 7, a depth-j binary reconstruction tree suffices with 2^(7-j) terminal E-linear reads per leaf. Each switch fixes additive g,h with parent g+sigma(h) for additive sigma and continues with g+beta*h for every challenge beta. For k >= 3 there is a first-stage tape such that for every first-stage strategy and every depth j in this range, any binary reconstruction of the resulting f from t reads per leaf satisfies t*2^j >= 128. This converse allows arbitrary g,h and arbitrary reconstruction of the parent from their values. The children are public and fixed before answers. Each leaf reconstructs solely from its t fixed E-linear reads. Thus the sharp worst-case binary switching depth for one read is seven. The theorem does not require w to implement the reconstruction tree and gives no lower bound on unrestricted prover communication. Valid data admit a causal strategy passing every tape. For invalid data every adaptive strategy passes at most (27k+329)/2^128 of uniform tapes. For k <= 64 two fresh passes accept at most 2057^2/2^256 < 2^-233 of tape pairs, even when the second strategy depends on the first tape.",
+  "novelty": "The split-state verifier reaches a packed functional for which one read requires binary reconstruction depth seven. Half-fold checks both halves with exact endpoint access. The Annex C split-state analysis packs sixteen instances and the outer-middle defect bound counts startup tapes that hide an incorrect midpoint. Here each cell pairs an input lane with its midpoint lane. Twelve reverse layers keep the midpoint term symbolic, folding weighted Boolean ports with u+r*h+v*(r^2+r) and sending a before beta to relay the product. Line-open reads 64 slices at one point and ring-budget minimizes products for a slice switch. Here the verifier opens one field element. It expands the additive claim in 128 Frobenius powers of linear forms and uses Anthropic's Frobenius halving technique. At each step the prover sends the high part y before beta, translating the target by the shifted Frobenius of y plus beta*y. For the converse, all-one layer challenges select a dummy address without losing the midpoint term. Three instance bits and four lane bits select 128 live words. Rather than testing a sampled challenge for a power basis, we choose a generator alpha and use alpha^(2^i)/(1+alpha^(2^i)) to give these words independent weights up to common scaling. Following beta=0 and beta=1 at each switch reduces the tree to at most t*2^j measurements. Their common kernel on these words cannot contain a nonzero E-line. This proves a sharp read versus depth tradeoff for a reachable claim, not optimality of the verifier's message count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/741d00b67a6620c695597404add085371f4f0897/research/submissions/boundary-reads.json",
+      "relationship": "For most product points, additive decoding of signed boundary states packed over a quintic extension of KoalaBear needs exactly five linear reads. The power-basis result (https://github.com/MuncleUscles/keccak-proving/blob/cb53cbf946afd323e41fbbc98ae3cbc64e59dda2/research/submissions/keccak-gkr-s-power-basis.json) shows that a sampled s outside the 2^64 subfield has degree 128. Here we choose a generator to realize 128 independent weights in a reachable binary-field claim. This forces t*2^j >= 128 even with arbitrary decoding of the fixed reads at each leaf."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/30a7ca31896d3423dd8245e64c9c53c9237fe74f/research/submissions/cut-sponge.json",
+      "relationship": "Cut-sponge carries a boundary term through 24 rounds to one opening of signed inter-block states for a padded stream. Here twelve layers combine the two halves of independent permutations and open paired input and midpoint lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/53f7bfbc734b1043572e5148729a0f3b22f9b2e3/research/submissions/position-relay.json",
+      "relationship": "Position-relay introduces the weighted fold and single-factor product relay used in the layer check. Its alphabet bound concerns affine-closed cells of a terminal product relation, not the depth needed to reconstruct a packed functional."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/42b4fb746af046c36e5fb97ff6a531fde49d8da7/research/submissions/kp-ethlib-keccak-gf4-grid-frobenius-twist-hidden-call-soundness.json",
+      "relationship": "The GF(4) grid verifier packs two trace wires, switches the square component with a padded message and checks rational openings. Here seven halvings yield an E-linear claim on paired words. A quadratic sumcheck reduces it to one multilinear evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/10e5c9fb54c74d4d14fcbc19ba2f55991bc7297f/research/submissions/half-fold.json",
+      "relationship": "Half-fold checks twelve paired layers with exact endpoint contractions. The Annex C split-state analysis (https://github.com/MuncleUscles/keccak-proving/blob/aef7797e9a44c143188c7a647a7058f1e58bf26b/research/submissions/annex-c-split-state-keccak-gkr-tight-soundness.json) packs sixteen instances. The outer-middle defect bound (https://github.com/MuncleUscles/keccak-proving/blob/1c35e140868f60ad47488d074c350c701bb16854/research/submissions/annex-c-outer-middle-defect.json) counts startup tapes that hide an incorrect midpoint. Here the midpoint stays symbolic until a single opening of the paired input and midpoint table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1020624ba3bc544abee7988668be902f9af0286b/research/submissions/line-open.json",
+      "relationship": "The line reduction reads all 64 slices at one point and also treats adaptive repetition. Ring-budget (https://github.com/MuncleUscles/keccak-proving/blob/5bfef489512bb9c772ef5a0f644a6e79897b1983/research/submissions/ring-budget.json) minimizes the product count for the slice switch. The paired layout here returns one extension-field element rather than a vector of slices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5875c61977a8c2fd4ca09b22df882a7de8c4b2a8/research/submissions/keccakf-five-port-quadratic-gkr-optimal-communication.json",
+      "relationship": "The affine-cover bound optimizes the spatial cost of a round with public endpoints. Our bound concerns the conversion of a reachable additive claim on packed words to field-linear reads."
+    },
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/ligero-polynomial-challenges/FrobeniusHalving.lean",
+      "relationship": "Anthropic gives the Frobenius halving technique. The new result combines an independent derivation with Keccak-specific reachability and a matching lower bound in the binary model."
+    }
+  ],
+  "research_direction": "Challenge I-D: reduce the number of field elements read at the end of a split-state Keccak-f check",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original Lean construction and lower-bound proof with no external code ports. Discovery refers to the coupled paired-word verifier and reachable-weight obstruction, not halving, split-state GKR or power bases. The comparison covers the cited records and a search of current work, not an exhaustive priority search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-paired-word-gkr-optimal-binary-switch.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-paired-word-gkr-optimal-binary-switch.json --lean under the pinned Keccak Policy v7 environment."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the paired layout, interactive reductions, reachable-weight argument and Lean proofs with AI assistance."
+  },
+  "limitations": "This is an interactive reduction with fixed data, uniform field challenges and an authentic evaluation of the paired table. The verifier can evaluate the output form on Y. The layout and transcript differ from Annex C. The result does not establish deployed verifier conformance, polynomial commitment security, Fiat-Shamir security, running time or 128-bit soundness from one pass. The lower bound is worst case for k >= 3 and depths zero through seven in the public binary model only. It excludes private choices of child functionals and extra access to earlier answers or hidden data at a leaf."
+}

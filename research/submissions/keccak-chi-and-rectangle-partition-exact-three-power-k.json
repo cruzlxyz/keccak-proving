@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND channels have exact monochromatic rectangle partition number 3^k (formal)",
+  "claim": "KeccakChiRectangle.rectangle_partition_exact_three_pow proves the exact monochromatic rectangle partition number for Keccak chi AND channels. Let k be the number of selected bit positions of the Keccak-f[1600] state, so k <= LANES * W for the EthLib constants LANES and W, enumerated by Fin k, and let two parties hold the two operands x, y : Fin k -> GF(2) of the AND products at those positions, the nonlinear term of the chi step. A monochromatic rectangle is a product A i x B i of operand sets on which the AND vector (x_j * y_j)_j is constant; these are exactly the leaf rectangles of a deterministic two-party protocol computing the AND vector, and the transcript classes of a masked evaluation. There is a family of t monochromatic rectangles covering all operand pairs if and only if 3^k <= t. Lower bound: the 3^k operand pairs with no (0,0) coordinate -- per channel (1,0), (0,1) or (1,1) -- form a fooling set: two distinct such pairs cannot lie in one monochromatic rectangle, because the cross pairs in the rectangle would force their AND vectors to agree channel by channel, which already determines both operands. Upper bound: 3^k rectangles indexed by per-channel states suffice, recording whether the first operand vanishes, the second vanishes, or both are one; the AND vector is constant on each. The exact leaf complexity of jointly evaluating k chi AND channels is therefore 3^k, in particular any deterministic protocol needs at least k * log2(3) bits of communication. Proved in Lean 4.36.0 with Mathlib and EthLib; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-21 against the local contrib-keccak-proving/research/submissions records (388 records; rectangle, fooling, monochromatic and communication searches) and GitHub open-PR search in MuncleUscles/keccak-proving (rectangle partition chi AND, monochromatic rectangle keccak, fooling set chi, communication complexity chi AND, masked chi communication, two-party chi AND, and the exact slug and theorem name: no competing record). Existing keccak-proving communication work bounds theta diffusion across a column partition, and masked-chi records count field multiplications per row; neither treats the two-party rectangle partition number of the chi AND channels themselves. Packing records, including the credited binary-field RMFE width 2k-1 and the rejected distinct-packed-products count, measure one algebraic product and its decoder, not the transcript classes of two parties holding the two operands. This record changes the quantity to deterministic two-party leaf complexity and determines it exactly: 3^k monochromatic rectangles are necessary and sufficient, via a fooling set of operand pairs with no (0,0) coordinate and a matching per-channel three-state partition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-theta-communication-complexity-256.json",
+      "relationship": "Merged record: exact deterministic communication complexity 256 bits for Keccak theta diffusion across a column partition. Distinct step and quantity: theta is linear diffusion between column shares, measured in bits; here the nonlinear chi AND channels between operand holders have exact monochromatic rectangle (leaf) partition number 3^k."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-masked-chi-noncomplete-exact-fifteen-per-row.json",
+      "relationship": "Merged record: non-complete three-share masked chi costs exactly 15 field multiplications per row. Distinct cost model: algebraic multiplications in a sharing scheme, versus deterministic two-party transcript leaves for jointly evaluating k AND channels, exactly 3^k here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Credited record (#1211): packing k chi AND channels into one binary-field multiplication with a linear decoder needs width at least 2k-1. Distinct model: one algebraic product with encoders and decoder, versus two parties holding the operands whose deterministic protocol leaves are monochromatic rectangles, exactly 3^k of which are necessary and sufficient."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2855",
+      "relationship": "Rejected sibling (merit, 2026-12-21): at least 3^k-2^k+1 distinct packed products for one multiplication with an arbitrary decoder, a lower bound only. Distinct quantity and exactness: packed-product cardinality in an algebra versus rectangle partition number of the operand-pair space, determined exactly here by a fooling set and matching construction."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines Keccak-f[1600]; its chi step (Section 3.2.4) is the source of the parallel AND channels, and LANES * W is the number of state bit positions."
+    }
+  ],
+  "research_direction": "Deterministic two-party rectangle partition complexity of Keccak chi AND channels: exact leaf number",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Section 3.2.4) whose parallel AND channels are evaluated jointly.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://doi.org/10.1017/CBO9780511574948",
+        "title": "Communication Complexity",
+        "authors": [
+          "Eyal Kushilevitz",
+          "Noam Nisan"
+        ],
+        "relationship": "Standard reference for monochromatic rectangle partitions as the leaf complexity of deterministic two-party protocols and fooling-set lower bounds.",
+        "priority_evidence": "Published by Cambridge University Press in 1997."
+      }
+    ],
+    "discovery_basis": "Operand pairs with no (0,0) coordinate number 3^k and form a fooling set for the AND vector: if two distinct such pairs lay in one monochromatic rectangle, the cross pairs would force equal AND vectors channel by channel, which determines both operands, a contradiction. Conversely the per-channel three-state partition (first operand zero, second operand zero, both one) gives 3^k monochromatic rectangles covering all operand pairs. Channels are selected Keccak state bit positions, k <= LANES * W from EthLib.Cryptography.Hash.Keccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-and-rectangle-partition-exact-three-power-k.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-chi-and-rectangle-partition-exact-three-power-k.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The exact quantity is the monochromatic rectangle partition number, equivalently deterministic two-party leaf/transcript-class complexity, for parties holding the two AND operands exactly. It is not an exact bit-complexity value: the leaf bound implies at least k*log2(3) bits, while sending one operand and returning the AND vector uses 2k bits. Randomized, approximate, quantum and algebraic packing models are not bounded here. The hypothesis k <= LANES * W only records that the k channels are selected from the Keccak-f[1600] state positions; the partition number itself holds for every k."
+}

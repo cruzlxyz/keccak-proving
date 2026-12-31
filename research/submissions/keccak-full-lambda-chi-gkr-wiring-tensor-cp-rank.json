@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] coordinate GKR: 24-round soundness and ring rank bounds for the lambda and fused chi-lambda terminal evaluators",
+  "claim": "KeccakLambdaChiWiring.result links the wiring of EthLib keccakF to a 24-round interactive GKR reduction. Over any finite field F with q = |F| >= 24 * d * 2^128, d = 16380, there exist one grid, two address curves and two row decoders, fixed for all states and output predicates. True predicates admit perfect completeness. For false predicates every adaptive strategy accepts on at most a 24*d/q <= 2^-128 fraction of uniform challenge tapes. The two wiring evaluators in the verifier need at least 40 and 125 coordinate-separable terms, respectively.\n\n1. T_lam is the bit of pi(rho(theta(singleton))) at output (x,y,z) for input a. W_chilam multiplies T_lam at x+1 for a and x+2 for b, with x shifts modulo 5. For every characteristic-two commutative ring, state and position, the executable lambda bit is the T_lam sum against input bits. The KeccakBits chi-after-lambda bit is the lambda bits at x and x+2 added to the W_chilam sum against ordered input bit products.\n2. Over every nontrivial commutative ring, grouping coordinates as X=(x,ax), Y=(y,ay), Z=(z,az), T_lam has exact flattening ranks (25,25,40). There exists a minimum term count n in [40,73] common to T_lam and its terminal extension L, which sums over az against an arbitrary 64-entry weight vector.\n3. With bx,by,bz appended to the respective groups, W_chilam has ranks (125,70,100) and there exists a common minimum in [125,225] for W_chilam and K, its extension against two independent depth vectors. Each flattening admits a length-r bilinear factorization iff r is at least its stated rank and has a unit upper-triangular binary minor of that size with determinant 1. For each tensor and extension, a sum of r products of separate X, Y and Z functions exists iff r >= its minimum, with the address vectors in the Z group.\n4. At each of Keccak.ROUNDS = 24 layers the prover fixes two arrays of degree-at-most-d polynomials before a fresh field challenge. At the 64 by 64 grid nodes the curves select the two unit addresses. Decoded grid sums and iota feed the output test. The next claim compares the challenged values to L and K times input openings, with a second-address zero selector on L. The base test uses the actual input. For every state and predicate on bits, truth on ofLanes(keccakF state) admits q^24 accepting tapes. If false, every achievable count k satisfies k*q <= 24*d*q^24 and k*2^128 <= q^24.",
+  "novelty": "The merged theta-chi result omitted rho and pi. Over ZMod 2 the new fused lower bound compared with rank nine gives 125/9, approximately 13.9 times. For the linear part the comparison is 40/3, approximately 13.3 times. The three theta taps suffice and fewer would contradict rank nine after taking tap pairs. These ratios concern coordinate product counts only. The proof isolates 40 depth offsets and 100 ordered offset pairs, constructs unit minors, and uses a 14-vector integer basis per y-block for fused Y-rank 70. Merging two pairs at offsets 1 and 44 gives 73 terms. Pairing taps at 25 output lanes gives 225. Extending only the depth factor and restricting back to unit addresses preserves both minima.\n\nThe consumer is a vector sumcheck, not a field-independent XOR shortcut. For each output bit and fixed input lane, at most one source depth contributes. Thus every linear lane bucket is a bit and every ordered lane-pair bucket is a product of bits. Testing these totals for one and taking parity via ZMod 2 reconstructs chi even over odd fields. Two marginal sums of Lagrange basis polynomials on 4096 nodes supply the one-hot address curves. The terminal checks use at most four degree-4095 factors. One inconsistent row bounds all successful challenges for a false transition by 16380 roots, without multiplying the error by the number of rows. Independent continuation counts for each challenge compose the bound against adaptive provers through the pinned permutation.",
+  "prior_art": [
+    {
+      "reference": "Merged keccak-proving submission keccak-fused-theta-chi-wiring-tensor-cp-rank-frontier",
+      "relationship": "Establishes coordinate CP rank nine for simplified theta-chi over ZMod 2. This work restores rho and pi, proves six exact ring flattening ranks and bounds the two extended evaluators actually used by a full-round verifier."
+    },
+    {
+      "reference": "Merged keccak-proving submission keccak-unpacked-gkr-exact-adaptive-rounds",
+      "relationship": "Proves an attained error for a different unpacked characteristic-two verifier using quadratic folds and a single opening. Here one challenge checks a vector of depth-pair sums per layer in arbitrary characteristic. The bound is an upper bound, not an optimal attack probability."
+    },
+    {
+      "reference": "Merged keccak-proving submission fused-lambda-chi-line-degree-ninetynine-frontier",
+      "relationship": "Measures line degree for two nonlinear chi layers separated by lambda. This work bounds the number of separate coordinate products in one linear and one ordered quadratic wiring evaluator."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Provides the bit-level step mappings, including iota, and the ordered round schedule used by the interactive reduction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+      "relationship": "Defines the executable lambda that the T_lam contraction reproduces in characteristic two."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean",
+      "relationship": "Provides the lane-to-bit bridges including permutation_ofLanes, which identifies the last state of the reduction with EthLib keccakF."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "The bit_chi expansion connects the lane implementation to the two shifted singleton coefficients of W_chilam."
+    }
+  ],
+  "research_direction": "Soundness-backed Keccak GKR reductions and coordinate-separable terminal wiring costs",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the full coordinate minor certificates and ring decompositions, the lane-bucket parity construction and the adaptive depth-pair sumcheck directly from the pinned EthLib mappings."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-full-lambda-chi-gkr-wiring-tensor-cp-rank.json",
+    "reproduce": "Run pnp check research/submissions/keccak-full-lambda-chi-gkr-wiring-tensor-cp-rank.json --lean with the pinned Lean 4.36.0 environment. The single public theorem is KeccakLambdaChiWiring.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and formalized the ring ranks, terminal multilinear extensions, lane-bucket sumcheck verifier and 24-round completeness and soundness proofs with AI assistance."
+  },
+  "limitations": "The CP bounds count separate X, Y and Z product terms, not field operations, gates, memory or runtime. The exact CP minima inside the intervals are open. The extension uses one-hot child depth coordinates, leaving the other indices on their grid. This is a high-communication interactive verifier with a polynomial for each output bit and input lane or ordered lane pair. It assumes independent uniform challenges and checks the input directly. It is not a succinctness result, a Fiat-Shamir or commitment proof, the packed leanVM verifier, or a padded sponge theorem. The ring ranks do not require a field size bound. The 128-bit interactive guarantee does."
+}

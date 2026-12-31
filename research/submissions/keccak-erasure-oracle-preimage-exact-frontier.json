@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Erasure-oracle preimage: exact optimum and equality frontier",
+  "claim": "Exact erasure-oracle preimage optimum frontier for the pinned EthLib one-call permutation hash. Fix encoders e:M->A and o:A->D, a target digest t with fibre size f=|o^-1(t)|, N=|A|>=2, a uniform permutation pi, and an erasure channel that deletes the answer to one forward query with probability eps in [0,1] (ENNReal weight): the adversary picks a query message m and a guess function g:Option D->A, sees some(oneCallHash e o pi m) with weight 1-eps or none with weight eps, and wins when o(pi(g answer))=t. The success S(eps,m,g)=(1-eps)*Pr[o(pi(g(some(oneCallHash e o pi m))))=t]+eps*Pr[o(pi(g none))=t] satisfies, for every eps<=1 and every strategy (m,g), S<=B(eps)=f/N+(1-eps)*(N-f)*f/(N*(N-1)), and B(eps) is attained by an explicit strategy, so B is the exact optimum over all one-query erasure-oracle strategies. The gain over the zero-query value f/N is positive iff eps<1 and 0<f<N; B is strictly decreasing in eps iff 0<f<N; for eps<1 and 0<f<N a strategy attains B(eps) iff g(some t)=e m and g(some(o y))<>e m for every y with o y<>t; at eps=1 every strategy collapses to exactly f/N, and at eps=0 no strategy beats B(0). No extra hypotheses. This advances the one-query preimage security boundary of the pinned oneCallHash/forward oracle from the noiseless model to a noisy (erasure) oracle channel, where the channel itself is the independent obstacle.",
+  "novelty": "Upstream EthLib bounds preimageAdvantage for the noiseless one-call hash and has no noisy-oracle model. Deleting the closest credited formulas (one-query noiseless preimage/extraction optima, multi-target and two-query preimage bounds, one-bit leakage covariance) still leaves an independent obstacle mechanism: an erasure channel on the oracle answer, whose posterior tradeoff (keep the queried point exactly on the target digest, otherwise abandon it for a fresh point, with the erased branch collapsing to the zero-query fibre rate) determines the exact optimum, its linear decay in eps, and the equality characterization. Credited erasure results are RMFE/chi coordinate-erasure width bounds on the encoding layer, with no oracle channel, no adversary strategy optimization, and no preimage success law; this is the first erasure-channel adversary optimum on the pinned oneCallHash oracle.",
+  "prior_art": [
+    {
+      "reference": "Our credited one-call inverse-extraction preimage, multi-target preimage bound, two-query preimage search, and average-target second-moment results (research tree submissions)",
+      "relationship": "Those optimize or bound noiseless oracle access (exact answers, several targets or two queries, or averaged target). None has an erasure channel on the answer, an Option-valued guess, an eps-parameterized optimum, monotonicity in a noise parameter, or an equality characterization under noise."
+    },
+    {
+      "reference": "One-bit leakage preimage optimum PR #4759, list-preimage optimum PR #4798, iterated-hash trap-answer PR #4854, three-party threshold PR #4869",
+      "relationship": "Leakage gives the adversary extra information, list-preimage changes the output type, and trap/threshold change the adversary wiring, all with exact noiseless answers. Here the channel removes the answer with weight eps; the obstacle is information loss, not extra information or rewiring, and the optimum interpolates between the noiseless value and the zero-query collapse."
+    },
+    {
+      "reference": "Credited RMFE/chi erasure results (keccak-erasure-resilient-rmfe-width-2k, chi coefficient-erasure width, GKR erasure frontier) and open erasure-channel RMFE PRs",
+      "relationship": "Those bound encoding width under erased coordinates of the Keccak chi layer. They have no permutation oracle, no adversary query/guess strategy, and no preimage success probability; the shared word erasure is the only overlap."
+    }
+  ],
+  "research_direction": "EthLib one-call hash erasure-oracle preimage optimum frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, forward, lazyPermImpl and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation hash oracle that the erasure channel acts on.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "lean --trust=0 verified 2026-12-29 CST in ethlib lake env in assembled form (import Init + pinned import EthLib.Cryptography.Proofs.OneCallPermutation + namespace B_hash wrapper + source with explicit end Contribution + end B_hash, zero import lines in source, namespace/end balanced), axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide/bv_decide. Source 17698 bytes, 6 conjuncts (upper bound over all eps<=1 query/guess strategies, attainment, gain iff, strict monotonicity iff, equality characterization, eps=1 collapse plus eps=0 bound), triviality strong probe: refine 6 parts then intros with rfl/trivial/decide/omega/aesop/simp_all/simp/tauto closes 0/6 conjuncts (14 subgoals remain). Duplicate checks 2026-12-29: (1) credited ledger live research tree 1030 submissions: noisy 0, oracle-preimage 0, erasure only 5 RMFE/chi encoding slugs, channel only chi/RMFE packing, preimage only average-target second-moment, one-call inverse extraction, multi-target bound, two-query search; (2) bricks index ethpq.org/bricks.json (6842 bricks, generated 2026-12-28): erasure 13 hits all RMFE/chi/checkpoint/WOTS/RS coding, noisy 1 pq-theory, oneCallHash 6 credited digest-guessing/simultaneous-inversion/advice/extraction/target-set/multi-target, no erasure-oracle preimage mechanism; (3) GitHub repo:MuncleUscles/keccak-proving is:pr: exact slug 0, noisy oracle 0, oneCallHash erasure 0, erasure preimage only RMFE chi determination and sorted-pair order-erasure, erasure channel only RMFE/chi width results, preimage optimum nearest are list-preimage #4798, one-bit leakage #4759, iterated-hash trap #4854, three-party threshold #4869, all disclosed in prior_art. pnp estimateBundleRisks (da044c0, policyVersion 7, noSelfDefs+ethlibLint): estimatedStatementBytes 325, estimatedEvidenceBytes 21007/65536, artifact 18182 bytes, reachableDefinitions none; canonical pp.all rendering of the result statement measured 12042 bytes, well under 32768."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-erasure-oracle-preimage-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-erasure-oracle-preimage-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact optimum over all one-query strategies against an erasure channel on the pinned EthLib oneCallHash oracle, with attaining strategy, gain-positivity iff, strict monotonicity in the erasure probability iff, full equality characterization of optimal strategies, and the eps=1 collapse to the zero-query value."
+  },
+  "limitations": "The result is for the abstract one-call permutation hash with arbitrary encoders e,o, one forward query whose answer is erased with ENNReal weight eps<=1, and a guess function on Option D. It does not formalize multi-query erasure channels, bit-flip noise, adaptive query choice after erasure, or the concrete Keccak-f permutation; the erasure weight is a channel parameter, not a sampled coin inside the oracle computation."
+}

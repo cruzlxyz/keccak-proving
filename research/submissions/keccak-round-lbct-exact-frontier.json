@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact LBCT frontier of one EthLib Keccak round: 320-row factorization through lambda, polar-kernel dichotomy, row spectrum {0,2,4,8,32} (formal)",
+  "claim": "Stated over pinned EthLib Keccak declarations round, lambda, chi, State.bit and bitIndex. For every round index ir and directions a b c, the lower boomerang connectivity table entry of the full round (states A with round(A+a)+round(A)=b and round(A+c+a)+round(A+c)=b) factors exactly as the product over all 320 chi rows (y,z) of the row LBCT entries at the lambda row patterns of a and c against the row patterns of b. Each row factor equals the row DDT entry when the row shift lies in the polar (second-derivative) kernel of the row direction, and is zero otherwise, so the round entry vanishes unless the shift is in the polar kernel in every row. Every row factor lies in {0,2,4,8,32}. Reduction: one-round LBCT weights for Keccak-f[1600] sandwich/boomerang trails are exactly these row products over 2^1600, and a middle shift outside the polar kernel kills the lower leg entirely rather than merely reducing it.",
+  "novelty": "First exact lower boomerang connectivity table classification for a full EthLib Keccak round: exact 320-row factorization through the pinned lambda layer with iota cancellation, the polar-kernel dichotomy (row entry equals the row DDT entry or vanishes), and row spectrum {0,2,4,8,32}. Distinct from the credited round UBCT frontier (upper pullback table) and the merged round BCT spectrum (two derivative legs); neither gives the lower-table dichotomy.",
+  "prior_art": [
+    {
+      "reference": "Credited keccak-round-ubct-exact-frontier (one-round UBCT 320-row factorization, row spectrum {0,2,4,8,32})",
+      "relationship": "Upper boomerang table with pullback condition; this is the lower boomerang table, whose entry collapses to the DDT entry or zero by the polar kernel, a different table with a different extremal law."
+    },
+    {
+      "reference": "Merged keccak-round-boomerang-spectrum-frontier (one-round BCT spectrum)",
+      "relationship": "Standard boomerang count with two derivative legs; this classifies the lower connectivity table and its polar-kernel shift count, not the BCT spectrum."
+    },
+    {
+      "reference": "Open chi-row LBCT PR #4005 (single chi row dichotomy and spectrum)",
+      "relationship": "Single chi row only; this lifts through the pinned lambda linear layer and iota cancellation to all 320 rows of a full round and adds the round-level dichotomy, kernel-count factorization and 2^1598 cap."
+    },
+    {
+      "reference": "Merged keccak-round-multiple-differential-exact-frontier and keccak-round-confusion-coefficient-exact-spectrum",
+      "relationship": "Joint-derivative injectivity and confusion coefficient of one round; neither classifies LBCT entries, the polar kernel, or their row spectra."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] boomerang cryptanalysis: exact lower boomerang connectivity table of a full round via chi-row factorization and the polar form.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-25: research tree 842 artifacts has no LBCT/lower-boomerang slug (boomerang entries are round BCT spectrum and four/five-round trails; UBCT round credited separately); PR title search LBCT returns only open chi-row #4005, lower boomerang round and theorem name keccak_round_lbct_exact_frontier return 0. Bricks: no lbct brick in research tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-lbct-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-lbct-exact-frontier.json; locally Lean 4.36.0 lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the full-round LBCT target after duplicate search over merged artifacts and open/closed PRs; proved the 320-row factorization through lambda with iota cancellation, the polar-kernel dichotomy against the row DDT entry, and the row spectrum {0,2,4,8,32}, in Lean over pinned EthLib declarations."
+  },
+  "limitations": "One round only; multi-round sandwich composition is not classified here."
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "No partial linear readout of a chi AND term: linear width five exact, nonlinear four attainable",
+  "claim": "Exact readout frontier for the chi AND term wt(a)_i = a_i AND (not a_{i+1}) of a five-bit row a, where a_i is the negated shifted chi-input row bit, as in a GKR verifier linear query to the witness row or a lookup key computed linearly from the row. A linear readout of width m is a matrix f whose rows give m parity bits enc(f,a)_t = xor_i f_ti a_i. Frontier: if any decoder recovers wt(a) from the linear readout for every row a, then m is at least five and the readout map itself is injective on rows, so a linear readout either leaks the whole row or cannot determine the AND term at all; there is no partial linear leakage. The kernel argument is exact: a kernel vector d would make wt invariant under xor with d, the zero row forces wt(d) = 0 so d is zero or all-ones, and the all-ones case fails at the singleton row. By contrast a nonlinear readout needs only four bits and four are necessary in the following sharp sense: wt takes exactly eleven values, so every readout into three bits identifies two rows with different AND terms, while an explicit four-bit table readout with an explicit decoder recovers wt(a) for all 32 rows. The root theorem also anchors wt to the pinned EthLib chi: every chi output bit is the lane bit XOR the AND term at that coordinate.",
+  "novelty": "Crowding check 2026-12-31: PR title searches in keccak-proving for partial leakage chi AND and linear query determine chi AND returned no results; linear readout chi AND term returned readout packing channels of a different form, and linear leakage chi row returned only the packed-product opening leakage. The constraint object is the readout map itself, not a packed product: no binary-polynomial product, encoder width, side bit, erasure or opening is involved. This is not the credited chi-correlated RMFE width five (there a product of two encoded operands is decoded; here a single linear map applied to the row must already be injective), not the row-parity side-bit width four (no side information is given and the readout is linear in the row alone), and not packed-product leakage (nothing is opened; the statement is that linearity itself forces full row leakage, while a nonlinear four-bit readout exists). The eleven-value count for wt, with three-bit impossibility and an explicit four-bit table, makes the linear-versus-nonlinear gap exact.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5096",
+      "relationship": "Merged and credited: chi-correlated RMFE width five exact recovering the chi AND term from a packed product of encoded operands. Here a single linear readout of the row determining the AND term must have width at least five and be injective; no product is formed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5185",
+      "relationship": "Merged and credited: one row-parity bit given to the decoder drops chi-correlated packing width to four. Here no side bit is given; a nonlinear four-bit readout exists but every linear readout determining the AND term is injective at width at least five."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5215",
+      "relationship": "Open: opening one width-five packed product leaks the whole chi row up to the constant pair. Here the leakage is forced by linearity of the readout itself, with no product opening, and the constant-pair ambiguity does not arise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/841",
+      "relationship": "Closed: exact linear-oracle answer-bit budget for deterministic checking of all 24 Keccak chi layers. Here a single chi row is classified exactly: linear readout width five and injectivity, against a nonlinear four-bit readout and three-bit impossibility from the eleven AND-term values."
+    }
+  ],
+  "research_direction": "Linear readout frontier for the chi AND term: width five and injective, nonlinear four attainable",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: with a_i the negated shifted row bit, the chi output at each coordinate is the lane bit XOR the chi AND term wt(a) at that coordinate, and wt is the AND term whose linear readout width is classified.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "If a decoder recovers wt(a) from the linear readout enc(f,a) for all rows, then for any kernel vector d with enc(f,d) = 0, linearity gives enc(f,a xor d) = enc(f,a), hence wt(a xor d) = wt(a) for every a. Taking a = 0 gives wt(d) = 0, which forces d constant: a one bit in d forces the next bit to be one, around the five-cycle. The all-ones vector is excluded by the singleton row e_0, whose AND term has first coordinate one while the complemented row has first coordinate zero. So the kernel is trivial, the readout is injective, and counting 32 rows against 2^m readout values gives m at least five. For the nonlinear side, wt(a) has no two cyclically adjacent ones, and the eleven patterns with that property are exactly its values, each attained by itself as a row; hence any three-bit readout identifies two of those eleven rows, which have different AND terms. The explicit four-bit table assigns one code per AND-term value over the 32 rows and the decoder returns the corresponding value, verified row by row."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-linear-readout-chi-and-term-width-five-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact linear-versus-nonlinear readout frontier for the chi AND term: kernel argument showing any linear readout determining the AND term is injective and has width at least five, eleven-value classification giving three-bit readout impossibility, explicit four-bit table readout and decoder verified over all 32 rows, and the anchor identifying wt with the pinned EthLib chi AND term at every coordinate."
+  },
+  "limitations": "Only one chi row and readouts of that row alone are classified; joint readouts across rows, rounds, or theta parity vectors, and readouts with side information, are not covered. The four-bit nonlinear readout is a table, not a circuit-size claim."
+}

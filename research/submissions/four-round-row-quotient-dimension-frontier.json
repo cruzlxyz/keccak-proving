@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: private degree-9 monomial cubes for the four-round Keccak row outputs, bitsliced truth-table identity-matrix certificate, degree-at-most-8 vanishing via ninth finite differences, and rank factorization giving k <= b.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "For every k, b and injective selection sel of k of the five row outputs (y=0, z=0, x=0..4) after EthLib KeccakBits rounds 0-3, if each selected output bit, as a function of the input state, equals a degree-at-most-8 polynomial wire over ZMod 2 (totalDegree <= 8) plus a ZMod 2-linear combination of b arbitrary helper functions, then k <= b. In particular the five row outputs are linearly independent modulo degree-at-most-8 wires (quotient dimension exactly five, since five helpers suffice), and a fourth-layer AND budget for the row is at least one gate per selected output, five for the full row, even with arbitrary sharing and mixing of helpers.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/four-round-row-quotient-dimension-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/four-round-row-quotient-dimension-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "Only rounds 0-3 and the row y=0, z=0 are treated; the conclusion is a quotient-dimension / helper-budget bound k <= b for representations modulo degree-at-most-8 wires, not a total AND-gate bound for four rounds or for the full 1600-bit state, and helpers are arbitrary functions (a fortiori fourth-layer AND gates), so the bound does not by itself price operand sharing inside the first three layers.",
+  "novelty": "Credited #1562 gives exactly one third-layer AND per selected row output after three rounds in the depth-three circuit model; this advances one full round to four rounds and generalizes the cut model (remainders any degree-at-most-8 wire, helpers arbitrary functions), via new private degree-9 monomials whose ninth finite differences form the identity matrix on the four-round row. Credited #1609 bounds full-state four-round depth-four stage widths 800/256/128/1600 and does not bound row-only helper representations; credited #646 gives exact degree 16/depth 4 for four rounds with no row quotient dimension or sharing bound. Corpus and gh searches 2026-12-22: 'quotient dimension' and 'fourth-layer' absent from credited text, no same-body open piece found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1562",
+      "relationship": "Credited three-round depth-three row bound: exactly one third-layer AND per selected row output, five for the row, in the depth-three circuit model. This submission moves to four rounds and arbitrary helpers modulo degree-at-most-8 wires."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1609",
+      "relationship": "Credited four-round depth-four full-state stage widths 800/256/128/1600 for all 1600 output bits. A row-only representation with shared helpers is not bounded by that stage-width statement; the quotient dimension here is a different quantity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/646",
+      "relationship": "Credited exact algebraic degree 16 and depth 4 for four Keccak rounds, a single-output depth statement. It gives no row quotient dimension, no sharing bound, and no per-selected-output fourth-layer budget."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Private degree-9 monomial search over the four-round row outputs: for each row output a 9-coordinate cube was found whose ninth finite difference is the identity matrix on the row (independent Python recomputation over FIPS rounds 0-3 with round constants), while degree-at-most-8 wires have vanishing ninth differences; a rank factorization then forces k <= b for any helper representation.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Defines the EthLib KeccakBits round function (theta/rho/pi/chi/iota) whose rounds 0-3 row outputs are the subject of the root theorem; the bitsliced certificate is proved equal to these rounds pointwise.",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits at the keccak-proving track pin"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Merged on keccak-proving research; duplicate searches for quotient dimension and fourth-layer row returned no same-body records on 2026-12-22.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1562",
+        "relationship": "Credited three-round row depth-three bound that this work extends by one round and a more general helper/remainder cut model; its fifth-difference certificates do not apply at four rounds.",
+        "title": "Three-round row depth-three AND bound (credited predecessor)"
+      }
+    ]
+  },
+  "research_direction": "Four-round Keccak row quotient dimension modulo degree-eight wires and fourth-layer AND budget",
+  "schema_version": 3,
+  "title": "Four Keccak rounds: row outputs have quotient dimension five modulo degree-eight wires, at least one fourth-layer AND per selected output"
+}

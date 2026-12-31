@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak-256 batches with shared sponge states and private endpoint selection",
+  "claim": "For q messages of capacity N on a common n-byte input, assume affine wires for the d binary length bits and payload bits, with effective length z_t saturated at N. I construct one chronological XOR/AND circuit returning every full EthLib Keccak-256 digest. Put L = floor(N/136). For i = 0 through L, let C_i count distinct functions from the register to the first i+1 padded rate blocks, extended by zeros beyond the padded message. For j = 1 through L, let D_j count distinct pairs of such a prefix function at depth j and the function min(j, floor(z_t/136)). Equality means equality on every input. The AND count is at most the smaller of P and H. Here P = q(9N + d) + 38,400 Σ_{i<L} C_i + 36,992 C_L + 256 Σ_{1≤j≤L} D_j. H sums the #3284 single-message budgets, 38,400 (floor(z_t/136)+1) − 1,408 for constant effective length and 36,992 + 38,656 L + 9N + d otherwise. Each permutation uses all 24 rounds and every result is the canonical 32-byte Ethereum digest.",
+  "novelty": "The fixed-length prefix schedule of #2571 and the private endpoint circuit of #3284 do not give the same sharing rule. I prove two separate congruences and compile one representative per class in each pass. Equal zero-extended padded prefixes suffice to reuse a sponge state. The selected digest also depends on which endpoint was reached. A short padded message may be an initial segment of a longer payload followed by a zero block. At the second state their readouts can differ. I retain all earlier wires and charge a 256-bit selection only once per prefix and capped-endpoint pair. For eight 400-byte buffers with a shared 9-bit length and port-specific XOR masks at byte 272, C = (1,1,8) and D = (1,8). The bound falls from 943,304 to 403,912 ANDs. Sharing the first endpoint selection accounts for 1,792 of the 539,392 saved. These figures instantiate the formula separately from the general Lean proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+      "relationship": "Its single-message construction supplies preparation, private block extension, the endpoint multiplexer, the full digest identity and the alternative independent upper bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "Shares padded prefixes in a common bank for jobs of individually fixed lengths. Here each endpoint can change with the register."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "The transitive dependency supplies the chronological affine bank, the 24-round gate construction and the four-lane readout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/970",
+      "relationship": "Characterizes terminal padding matching a continuation. The present construction distinguishes reuse of a state from reuse of a selected digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/206",
+      "relationship": "The mixed terminal and internal case already appears in this fixed-trie cost analysis. The new charge is indexed by functions of a private register."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Gives the earlier prefix-cache schedule on padded block streams. This proof constructs both the sponge and the private selections in one chronological gate bank."
+    }
+  ],
+  "research_direction": "Chronological XOR/AND upper bounds for batches of full EthLib Keccak-256 computations with private inputs.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+        "title": "One EthLib Keccak-256 circuit for a private binary byte length across any number of rate blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Its single-message construction supplies preparation, private block extension, the endpoint multiplexer, the full digest identity and the alternative independent upper bound.",
+        "priority_evidence": "Public PR #3284 opened on 2026-12-21."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+        "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Shares padded prefixes in a common bank for jobs of individually fixed lengths. Here each endpoint can change with the register.",
+        "priority_evidence": "Public PR #2571 opened on 2026-12-19."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "The transitive dependency supplies the chronological affine bank, the 24-round gate construction and the four-lane readout.",
+        "priority_evidence": "Public PR #784 opened on 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/970",
+        "title": "Formal proof: exact Keccak prefix reuse fibers",
+        "authors": [
+          "pao2c1"
+        ],
+        "priority_evidence": "Public PR #970 opened on 2026-12-13.",
+        "relationship": "Characterizes terminal padding matching a continuation. The present construction distinguishes reuse of a state from reuse of a selected digest."
+      }
+    ],
+    "discovery_basis": "Searched the current research tree, the public Keccak proof index and open and closed PRs for private lengths, batch hashing, selector sharing and routing. The contribution is the specific circuit construction and its proof for complete Ethereum digests. No priority claim is made for the general algebraic techniques."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-private-prefixes.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-private-prefixes.json --lean under Keccak Proving v7. The selected theorem is PrivatePrefixes.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3284-dc6ef9ba1bcf-27e72a64b781",
+      "use": "Invoke PrivateLength.result for H. For P use prepare, extend, chooseNext and correct, preserving loaded data and every earlier digest across representative extensions.",
+      "importance": "This provides the common binary length and payload model, the verified full permutation steps, and correctness of the selected digest including the separate padding block at an exact rate multiple."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex designed and proved the two class schedules, combined their bound with independent compilation and tested finite examples against a separate Ethereum Keccak-256 implementation."
+  },
+  "limitations": "The guaranteed budget is an upper bound with free XOR, constants and fanout. The equivalence classes concern functions on the entire input domain. Computing the best classes efficiently is outside the claim. The shared schedule pays for all q length decoders and masks, even when they coincide. The independent schedule may be preferable, especially for fixed lengths. The counts give no gas or runtime prediction."
+}

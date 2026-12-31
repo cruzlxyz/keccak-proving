@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "A quadratic Keccak-256 proof with one opening and a sharp channel budget",
+  "claim": "QuadraticPacket.result constructs sparse signed equations with exactly 92,160 witness cells per padded block and 256 additional digest equations. For arbitrary block contents the equations uniquely force the witness and exactly the output bits of the EthLib fold. For padded bytes a digest has a satisfying witness iff it is EthLib keccak256. Pack D=k+2 equations per row at distinct field nodes. Use any n,l with room for the equations in D times 2^n positions and cells in 2^l. The interactive check sends D-1 quotient coefficients, two per row coordinate, two terminal scalars and two per witness coordinate. It makes one authentic multilinear read. It has perfect completeness. A fixed failing witness passes with probability at most (3n+2D+2l)/2130706433^5 against adaptive messages, at most 2^-128 for numerator at most 129056130. With s=2n+D-2, Lean also proves at most (2+s%2) times 2^floor(s/2) positions, with equality iff D<=4. Thus for 64 padded blocks, D=3, n=21 and l=23 achieve the minimum 92 prover scalars in this format with error at most 115/q and 67 fresh draws. At D=16 there are 101 scalars and 63 draws.",
+  "novelty": "Balance signed triple parities around a known sign and store pre-chi bits so the same quadratic also checks chi, iota and the digest. Project in the row dimension first. Validity at D nodes forces the degree 2D-2 residual to be a multiple of the public node polynomial, so transmit the quotient. A wrong channel still witnesses a nonzero row polynomial. After sampling its variable, remove the known equality weights and reconstruct every constant without dividing by a challenge. Two revealed factors turn the running value into a third linear claim. A quadratic mix transposes all three onto one fixed trace, including affine offsets and repeated addresses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3332",
+      "relationship": "My previous odd-field check retains 47 product entries, 171 carry digits per 16-channel row, a deterministic trace link and four reads. Here the nonlinearities and the entire trace wiring are proved by a different packing with one authenticated evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3270",
+      "relationship": "My earlier single opening uses degree-nine messages followed by sixteen state-only terminal columns. I use two nonconstant coefficients per step, with a larger witness and a new two-value terminal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "I adapt the EthLib round traversal, sign representation and sparse wire compiler. The uniform quartic is replaced by quadratic rows with additional stored values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3109",
+      "relationship": "My 38,400-cell state-only argument prioritizes the number of stored cells. This construction trades cells for communication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3335",
+      "relationship": "I adapt the linear terminal idea to a difference of products and then route the combined scalar to one multilinear evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "The imported polynomial collision bound gives the adaptive estimate at each fresh scalar challenge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "The imported multilinear first-claim bound tests one fixed nonzero channel over every row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1704",
+      "relationship": "Earlier work on signed theta and chi constraints. I build on that line through the signed equations of #2636."
+    }
+  ],
+  "research_direction": "I-D. Interactive verification of all 24 rounds of every padded EthLib Keccak-256 block over KoalaBear^5 with a small scalar transcript.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3332",
+        "title": "feat(keccak): fold the packed product and carry audit into one compressed sumcheck",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My previous odd-field check retains 47 product entries, 171 carry digits per 16-channel row, a deterministic trace link and four reads. Here the nonlinearities and the entire trace wiring are proved by a different packing with one authenticated evaluation.",
+        "priority_evidence": "Credited head 95a292184dcaec1ef1ea9a9b86a73e6a284b0b67."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3270",
+        "title": "feat(keccak): verify mixed-length state traces with one opening",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier single opening uses degree-nine messages followed by sixteen state-only terminal columns. I use two nonconstant coefficients per step, with a larger witness and a new two-value terminal.",
+        "priority_evidence": "Credited head 38304ed6a9a4d921f1185a76374c2f9e9f08cd4b."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+        "title": "feat(keccak): prove a 53,760-value block trace and degree-five zerocheck",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "I adapt the EthLib round traversal, sign representation and sparse wire compiler. The uniform quartic is replaced by quadratic rows with additional stored values.",
+        "priority_evidence": "Credited head 8e1d959f997343a9281236d81a4e651031e90f12."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1704",
+        "title": "Sharp signed theta-to-chi transition cuts for 24 Keccak rounds: 76,800, 46,080 and 23,040 auxiliary cells",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Earlier work on signed theta and chi constraints. I build on that line through the signed equations of #2636.",
+        "priority_evidence": "Earlier PR at d6d2e80c643fa4631dda4d3aad30bf0da113cabe, cited by #2636."
+      }
+    ],
+    "discovery_basis": "Compared the credited signed trace, carry, terminal and one-opening constructions with the active queue and the packing in leanVM Annex C."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/quadratic-packet.json",
+    "reproduce": "Run pnp check research/submissions/quadratic-packet.json --lean. Inspect fill, round_unique, layout, divide, distinctBand, rowsSound, relaySound, openSound and construction."
+  },
+  "dependencies": [
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Count the exceptional challenges for the channel quotient, quadratic messages and the terminal linear reduction.",
+      "importance": "Controls the conditional error even for messages chosen after the previous draws."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Project a nonzero residual at one fixed channel over the Boolean row cube.",
+      "importance": "Gives the first n/q term independently of the number of invalid rows or channels."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, designed and proved the signed quadratic compiler, packet quotient and transcript with one final opening. Adapted earlier traversal and counting lemmas, proved the exact position bound at fixed cost and built an independent replay."
+  },
+  "limitations": "This changes the protocol. It uses signed odd-field interpolation in place of the binary RMFE in leanVM Annex C. It trades storage for communication, uses a fixed witness before the draws and assumes one authentic evaluation. Public wiring and weight evaluation can take linear work. The count excludes commitment proofs. No Fiat-Shamir or end-to-end timing claim."
+}

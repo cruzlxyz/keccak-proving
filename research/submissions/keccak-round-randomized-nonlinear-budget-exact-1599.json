@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact randomized nonlinear-layer budget of a Keccak round: 1599 output bits attain per-input success 3/4, above 3/4 needs 1600",
+  "claim": "Exact randomized nonlinear output-bit budget for one pinned EthLib KeccakBits round. A coin representation is an affine map plus m boxes, where each box contributes b nonlinear output bits: every output bit is an arbitrary Boolean function of the full input state, placed into the output state through a constant placement vector. For every round index, every finite coin list, and every b and m: if for every input state strictly more than 3/4 of the coins compute the round exactly, then 1600 <= m*b. The threshold is exact: for every round index there are four coin representations, each an affine map plus 1599 one-bit boxes, such that for every input state exactly 3 of the 4 coins compute the round. So saving even one nonlinear output bit below the deterministic 1600 budget caps per-input success at exactly 3/4, and 3/4 is attained with four coins.",
+  "novelty": "Crowding check 2026-12-23: PR and credited-slug searches for randomized, success probability, agreement fraction and 1599 find no randomized budget frontier for a full Keccak round. New content: the exact per-input success threshold 3/4 at 1599 versus 1600 nonlinear output bits, for arbitrary box output-bit functions with constant placement. The lower bound averages over coins and inputs to extract one coin agreeing on more than 3/4 of inputs, then a parallelogram identity for the chi polar form isolates all 1600 output coordinates through the m*b scalar output functions. Sharpness omits one chi gate bit and uses four affine translates whose two relevant linear forms cover all four Boolean pairs, so exactly one coin fails per input.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1945",
+      "relationship": "Closed unmerged randomized chi AND-gate success frontier: below 5n gates average success over coins and inputs is at most 3/4 in an XOR-AND span model for the chi layer. Here the object is the full pinned round including theta-rho-pi and iota, boxes have arbitrary output-bit functions with constant placement, success is per input for every input, and the exact threshold is 1599 versus 1600 total nonlinear output bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1394",
+      "relationship": "Closed unmerged randomized shared-coin packing frontier for chi AND lanes, success 2^(d-k) for packing k channels in width d. Here there is no channel packing: one full round, arbitrary box output-bit functions, per-input success threshold 3/4 at exactly 1599 versus 1600 nonlinear output bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1997",
+      "relationship": "Closed unmerged biased-input chi success frontier. Here inputs are uniform over the full 1600-bit state, the success guarantee is per input, and the resource is total nonlinear output bits of a full-round representation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1296",
+      "relationship": "Credited chi-layer approximate AND frontier trading total Hamming error against AND count. Here approximation is randomized exact computation per input, not Hamming error, and the layer represents the whole round with arbitrary box output-bit functions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1809",
+      "relationship": "Credited chi exact AND+XOR total-gate approximate frontier. Here XOR/affine cost is free, only nonlinear output bits are counted, and the exact 3/4 per-input success threshold for the full round is determined."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3078",
+      "relationship": "Credited exact 1600-AND frontier of one round on rate cosets, deterministic exact representation by ANDs of affine forms. Here representations are randomized, box output bits are arbitrary Boolean functions, and the result determines exactly how much per-input success one saved output bit costs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3408",
+      "relationship": "Queued deterministic one-layer S-box output-bit budget m*b>=1600 for exact representation, sharp at 320 five-bit boxes. Here exactness is relaxed to randomized per-input success: success above 3/4 still needs 1600 output bits, while 1599 attain exactly 3/4 per input with four coins, a different frontier with a counting/averaging step and a translate construction."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] nonlinear layer cost: exact randomized output-bit budget and per-input success threshold per round",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: round, chi, theta, rho, pi and iota step mappings",
+        "relationship": "The root theorem quantifies over EthLib KeccakBits.round at every round index; the proof uses the pinned theta-rho-pi linear layer, chi polar form, and iota constants.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-23 for a new true-Keccak family in the AND-gate cost target, avoiding depth-ladder, deterministic output-bit budget, rate-coset/readout/batch, single-coordinate chi, lane-AND, trace-rank and invariant forms. Averaging over coins and inputs turns per-input success above 3/4 into one coin agreeing on more than 3/4 of inputs; a parallelogram identity then isolates every output coordinate through the scalar box output functions. Omitting one chi gate bit and translating by four affine coins attains exactly 3/4 per input."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-randomized-nonlinear-budget-exact-1599.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact randomized nonlinear output-bit budget for a Keccak round: coin/input averaging, agreement counting over the full state space, parallelogram coordinate isolation uniform over slices, elementary GF(2) dimension lemma, and the sharp four-coin 1599-bit translate construction omitting one chi gate bit."
+  },
+  "limitations": "The budget is for a single nonlinear layer per coin with affine preprocessing and constant placement of box outputs, and success is exact computation of the full round per input; it does not bound multi-layer randomized circuits, adaptive coin use, or approximate output in Hamming distance."
+}

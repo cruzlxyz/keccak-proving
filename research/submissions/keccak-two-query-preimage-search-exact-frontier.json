@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two-query preimage search: exact advantage with unqueried fallback message",
+  "claim": "Exact two-query preimage search frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.preimageAdvantage, the one-permutation-call abstraction behind one-block Keccak-256 preimage security). For three messages with pairwise distinct encodings into a finite type A of size N>=3, any output o, and any target d whose output fibre has size f, there is an adversary making exactly two forward queries and zero inverse queries - query the first two encodings, return the first queried message whose hash is d, otherwise return a third, unqueried message - whose preimageAdvantage v is exactly (f(N-1)(N-2) + (N-f)(f(N-2) + (N-f-1)f)) / (N(N-1)(N-2)). The value decomposes as the zero-query value f/N plus a gain term (N-f)f(2N-f-3)/(N(N-1)(N-2)); the gain is strict iff 0 < f < N; v = 0 iff f = 0; v = 1 iff f >= N-2, so the search is already certain once at most two points lie outside the target fibre; v is at most three times the zero-query value, with equality iff f <= 1; and v strictly beats the two-chance value (f(N-1) + (N-f)f)/(N(N-1)) iff 0 < f < N-1, the exact contribution of the unqueried third chance.",
+  "novelty": "Upstream EthLib bounds preimageAdvantage above but gives no exact value for any adaptive forward-query preimage search adversary. Deleting the upstream bound and the credited inverse-extraction value, independent content remains: the target-hit selection mechanism (return the first queried message whose hash is the target, else an unqueried third message whose hash is a third fresh answer, with both cached answers known to miss the fibre), the exact value with denominator N(N-1)(N-2), the gain term and its strictness iff, the certainty threshold f >= N-2, the tripling cap with equality iff f <= 1, and the exact third-chance improvement over the two-chance value. This is not inverse extraction (no inverse query, no preimage recovery), not the multi-target bound (an upper bound for arbitrary adversaries, not an exact search value), and not the two-query birthday collision search (different game: target hitting by a single returned message, not output collision of a returned pair).",
+  "prior_art": [
+    {
+      "reference": "Our credited PR #4648 keccak-one-call-inverse-extraction-preimage-exact-frontier (900 points)",
+      "relationship": "One inverse query on a fibre point, returning a message encoding the extracted preimage; success depends on the encoding image size. This bundle makes two forward queries and zero inverse queries, selects by observed target hits with an unqueried fallback, and its value depends only on the target fibre size f; different attack mechanism and formula."
+    },
+    {
+      "reference": "Our credited PR #4492 keccak-one-call-multi-target-preimage-bound-exact-frontier",
+      "relationship": "Upper bound (q+1)(|T|F+|Z|)/(|A|-(q+1)) for arbitrary adversaries and target sets. This bundle gives the exact advantage of a specific two-query search adversary, its gain/saturation/tripling classification; no bound is reproved."
+    },
+    {
+      "reference": "Our credited PR #4690 keccak-two-query-birthday-collision-search-exact-frontier (475 points)",
+      "relationship": "Two forward queries for the collision game, returning a pair whose outputs collide, with non-uniform fibre sums. This bundle is the preimage game: a single returned message must hit a fixed target, selection is by target hit rather than pairwise collision, and the classification is in the single fibre size f with certainty threshold f >= N-2 and tripling cap."
+    },
+    {
+      "reference": "Our credited PR #4671 keccak-one-call-collision-extraction-exact-frontier (225 points) and #4653 feedback-return (475 points)",
+      "relationship": "Collision extraction recovers a fibre mate by an inverse query; feedback return chains the first answer as the second query. This bundle uses neither an inverse query nor answer feedback: both query inputs are fixed encodings and the third chance is an unqueried message."
+    },
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation preimageAdvantage_le (pinned EthLib stack)",
+      "relationship": "Upstream gives only an upper bound for arbitrary adversaries. This bundle gives the exact advantage of a specific two-query preimage search adversary and its gain, saturation and tripling classification."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation two-query preimage search exact advantage frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; preimageAdvantage, PermComp and IsQueryBoundP are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash preimage game whose two-query search advantage this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger/research tree of MuncleUscles/keccak-proving: 962 submissions, candidate slug 0, preimage-search 0, forward-search 0, fallback 0, preimage 2 (inverse-extraction, multi-target bound), two-query 2 (adaptive-chi lower bound, our two-query birthday collision search); no forward-query preimage search. (2) Bricks index pnp-tools-da044c0: preimageAdvantage 0, preimage-search 0, two-query 0, forward search 0. (3) GitHub PRs keccak-proving: preimageAdvantage 10 all closed (monotonicity, query thresholds, zero-advantage), preimage search 9 all closed (advice complexity, Lamport, thresholds), candidate slug 0 open same-mechanism competitor. pnp check (pnp-tools-da044c0, assembled bundle in /tmp) syntax-pass: estimatedStatementBytes 935, rawSpecBytes 187, sourceBytes 27691 zero import lines, bundleBytes 28477, estimatedEvidenceBytes 31912. Statement 11 parts (verifier conjunction splitting); plain simp/aesop probe fails on both query-bound parts, remaining parts are exact preimageAdvantage formula/iff/bound in the fibre size. lean --trust=0 verified, axioms propext/Classical.choice/Quot.sound. Claim lane: rescan cap/streak/open PRs and triviality before signing; not claimed, no PR opened by this reserve lane."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-query-preimage-search-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-two-query-preimage-search-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the two-query preimage search frontier: a two-forward-query, zero-inverse-query adversary returning the first queried message hitting the target and otherwise falling back to an unqueried third message, its exact preimageAdvantage for arbitrary target fibre size f, the decomposition into zero-query value plus gain term, strict-gain iff, zero and one saturation iffs (certainty already at f >= N-2), the at-most-tripling bound with equality iff f <= 1, and the strict improvement over the two-chance value iff 0 < f < N-1."
+  },
+  "limitations": "The exact value is for the stated two-query fallback adversary in the one-call permutation abstraction with three pairwise distinct encodings and N>=3; it is not an upper bound over all two-query adversaries and does not treat multi-block Keccak-256 beyond the one-call abstraction. The fibre size f is that of the output map o at the target d."
+}

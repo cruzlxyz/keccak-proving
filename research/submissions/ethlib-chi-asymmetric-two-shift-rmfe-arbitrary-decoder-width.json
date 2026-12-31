@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two-shift width bound for Keccak chi with separate linear encoders and arbitrary decoding",
+  "claim": "At a common site in k independent Keccak states, let u collect the complemented bits at x+1 and v the bits at x+2, wrapping modulo five. Encode u and v with possibly different GF(2)-linear maps A and B into binary polynomials of degrees below a and b. An arbitrary function D of the unreduced product A(u)B(v) returns k bits. Suppose adding each returned bit modulo two to the corresponding input bit gives EthLib.Cryptography.Models.KeccakBits.chi for every batch and site. Then 14k <= 5(a + b) + 12. For k = 64 this requires a + b >= 177, or d >= 89 when both widths equal d. Encoders and a decoder with a + b <= N exist exactly when N >= 12 for k = 5 and exactly when N >= 18 for k = 7.",
+  "novelty": "A product equality gives a determinant constraint between the two encoder images, not within either image. On one side let U and W contain the polynomials that stay in the image after multiplication by X and X^2, respectively. Let T contain f in U with Xf in U. Count the coordinates that see each of U, XU, (1+X)U, (1+X)T and XU + X^2 W. The last two supports together cover dim U + dim W because the endpoint spaces intersect in X^2 T. At a coordinate where both sides have a nonzero first-shift pair, each side hits at most two of its first three supports. A change between the first two readings of a chain forces readings (1,0,0), so both opposite endpoints vanish. This limits the combined count to six. If one side has no nonzero pair, it hits at most one support and the other hits at most five. Summing gives a width bound without decoder linearity or any relation between the encoders. The exact small budgets follow from this same bound and earlier tables.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L35-L76",
+      "relationship": "Defines State, xy and chi. Assigning the two neighbors at the origin realizes every pair of input vectors. Conversely the bit equation turns product recovery into chi at every site."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/89b91592fce8023a2c539dee8cb79ec63d610e62/research/artifacts/two-shift-width-bound.json",
+      "relationship": "Edgars Nemse proved 3k <= 2d + 3 for one shared encoder and arbitrary decoding. I adapt the dimension argument of Pencil.room and use the seven-channel tables from PencilSharp.result. The shared-encoder inequality is stronger in its own setting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/89b91592fce8023a2c539dee8cb79ec63d610e62/research/artifacts/sharp-binary-rmfe-gap-one.json",
+      "relationship": "Edgars Nemse supplied the five-channel width-six tables in GapOne.result. I check these and the seven-channel tables by summing decoded monomial products on basis pairs. Neither construction is new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/524313baf985b81c1a2d5ff1287fa258c7894532/research/artifacts/keccak-arbitrary-decoder-rmfe-width-frontier.json",
+      "relationship": "For separate linear encoders at a common width and arbitrary recovery, width k forces k <= 3 and identical encoders. The present bound applies even when neither side has minimum width and the two widths differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/77f442053b550e700f64f5fdbfb143a4b8db1014/research/artifacts/asymmetric-rmfe-width.json",
+      "relationship": "Gives a superlinear bound on the other operand for a mixing encoder of minimum width and a linear decoder. Here the decoder need not preserve sums."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/a7fee4241bc21c70670df8d81a5b8d615969489d/research/artifacts/asymmetric-packing-frontier.json",
+      "relationship": "Derives sharp asymptotic bounds when one encoder has little spare width and recovery is linear. The total-width inequality here uses equal products rather than linear relations among products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1993a167e6f47b9b3bcf82a16a4558da577132b8/research/artifacts/keccak-chi-row-linear-decoder-asymmetric-rmfe-frontier.json",
+      "relationship": "The five channels in a single row share input bits. Its total width of nine for linear decoding does not apply to the same site in five independent states."
+    }
+  ],
+  "research_direction": "GF(2) polynomial RMFE width for independent Keccak chi products with separate encoders",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The new argument pairs chain differences on one encoder with both shifted endpoints on the other. The comparison is limited to the cited results. The two-shift method, the coefficient window estimate and the two attaining tables predate this proof. I claim no priority for them."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chi-asymmetric-two-shift-rmfe-arbitrary-decoder-width.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-chi-asymmetric-two-shift-rmfe-arbitrary-decoder-width.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I formalized the cross-encoder support count, the reduction from chi and the total-width conclusions with AI assistance. I checked the credited tables in Lean using a common bilinear proof."
+  },
+  "limitations": "The model counts input coefficient slots for one unreduced product at a common site across independent states. Both encoders are linear. The decoder sees only the product. The result does not determine the optimum at 64 channels, classify the attaining width splits or count gates for a full round."
+}

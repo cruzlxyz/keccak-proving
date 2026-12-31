@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "XOR-free binary-polynomial RMFE packing of Keccak chi AND channels: width seven exact",
+  "claim": "Exact width for packing all five AND channels of a Keccak chi row into one binary-polynomial product when the shared encoder is XOR-free: every coefficient of the encoding is either zero or a single channel bit, so the encoder is pure wiring with possible repetition of a channel at several positions and no XOR gate. Width seven is attainable with coefficient positions 0..6 carrying a0, a1, a2, a3, 0, a4, a1: channel 1 is repeated at positions 1 and 6, position 4 is empty, and a linear decoder recovers the channels from product coefficients 0, 12, 10 for a0 b0, a1 b1, a4 b4, from coefficients 4 and 9 for a2 b2, and from coefficients 1, 6, 11 for a3 b3, the cross terms cancelling in pairs. Width six is impossible for every XOR-free encoder and every decoder, linear or not: each channel must occur at some position, five chosen occurrence positions leave one extra position, and either that position is empty or it repeats one channel. In all cases two operand pairs have the same carryless product but different AND vectors: either three monomial occurrence positions in arithmetic progression give a unit-times-unit product equal to a squared unit product, or the repeated channel sits at one of the four exceptional position pairs {0,3}, {1,4}, {2,3}, {2,5} with no such progression among the remaining positions, where an explicit two-pair collision with one repeated-channel factor applies. Width below six follows by padding with empty positions to width six. Applied to the pinned EthLib KeccakBits chi step, encoding the left operands !A(x+1,y,z) and the right operands A(x+2,y,z) of any chi row with this width-seven wiring encoder and multiplying once, the decoder returns exactly the five AND terms (!A(x+1,y,z)) AND A(x+2,y,z), x = 0..4, hence the chi output row xored with its input row. Consumer: GF(2)/RMFE channel packing of the chi layer where the priced resource is encoder mixing: repetition of one channel buys width seven with no encoder XOR at all, improving the monomial width nine, and width six provably forces a mixing coefficient form.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for XOR-free RMFE chi width seven (0 hits), singleton form encoder chi packing width (0), mixing necessary width six RMFE chi (0), repeated channel encoder polynomial chi AND (0), and the slug (0); SCOREBOARD/CHECKLIST grep XOR-free/singleton-form: no such family. The constraint object is encoder mixing, typed as zero: each encoder coefficient is zero or one channel bit. This is not monomial AP-free packing, where each channel occurs exactly once and width nine is needed; here one channel is repeated and one position is empty, attaining width seven. It is not five-tap width-seven packing, whose encoder support is five positions with a parity mixing form; here support is six positions with no mixing form at all, and the lower bound is that width six forces mixing. It is not decoder read-support packing, whose encoder mixes and whose decoder reads five coefficients at width eight; here the decoder is linear and reads eight coefficients. Exactness is typed within the XOR-free encoder class: width seven attainable by wiring and repetition, width six impossible for arbitrary decoders.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5008",
+      "relationship": "Merged: five-tap binary-polynomial RMFE packing at exact width seven with encoder support five and a parity mixing tap vector. Here encoder support is six positions, every coefficient form is a single channel bit or zero with channel 1 repeated, and width seven is exact within the XOR-free class because width six forces a mixing form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1686",
+      "relationship": "Merged: monomial-encoder binary polynomial RMFE packing is exactly AP-free exponent classification over GF(2), width nine for five channels, each channel at exactly one exponent. Here channels may repeat at several positions and positions may be empty; repetition attains width seven and width six is impossible for arbitrary decoders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5014",
+      "relationship": "Open: decoder read-support five exact at width eight with a mixing linear encoder. Here the priced resource is encoder mixing rather than decoder reads: the encoder has no XOR gate, width is seven, and the linear decoder reads eight product coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4307",
+      "relationship": "Closed: general linear-encoder polynomial RMFE width six for five chi AND channels with arbitrary decoder. Here width six is shown impossible without a mixing coefficient form, so the general width-six schemes necessarily mix; XOR-free schemes need width exactly seven."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3171",
+      "relationship": "Merged: joint support-versus-width criterion for a shared linear encoder and linear read masks under a total support budget. Here support is not the priced resource; coefficient forms are restricted to singletons or zero, the decoder in the impossibility direction is arbitrary, and exactness is width seven versus six in that class."
+    }
+  ],
+  "research_direction": "XOR-free binary-polynomial RMFE packing of Keccak chi AND channels, width seven exact",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: chi step mapping and state coordinates",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: the five AND terms (!A(x+1,y,z)) AND A(x+2,y,z) of a chi row are exactly what the width-seven XOR-free encoder, one carryless product, and the linear decoder recover.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Repeat channel 1 at positions 1 and 6 and leave position 4 empty, with channels 0,2,3,4 at positions 0,2,3,5. Product coefficients 0, 12, 10 are a0 b0, a1 b1, a4 b4; coefficient 4 plus coefficient 9 cancels the cross terms a1 b3 and a3 b1 leaving a2 b2; coefficients 1, 6, 11 cancel all cross terms leaving a3 b3. For width six, each channel occurs somewhere; choose one occurrence position per channel, leaving one extra position that is empty or repeats a channel. If three monomial occurrence positions form an arithmetic progression, the product of the two endpoint unit encodings equals the square of the midpoint unit encoding while their AND vectors differ. The only repeated-channel position pairs with no such progression among the other four positions are {0,3}, {1,4}, {2,3}, {2,5}, and each has an explicit collision between a product involving the repeated channel and a product of monomial encodings, again with different AND vectors. No linearity of the decoder is used in the lower bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-xor-free-binary-polynomial-rmfe-width-seven.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions and stub Finite.surjective_of_injective / Fintype.card_le_of_injective: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of exact width seven for XOR-free binary-polynomial RMFE packing of the five Keccak chi AND channels: a wiring encoder repeating channel 1 at positions 1 and 6 with position 4 empty and a linear decoder attains width seven, and width six is impossible for every XOR-free encoder and arbitrary decoder, via arithmetic-progression collisions and the four exceptional repeated-channel position pairs."
+  },
+  "limitations": "Exactness is within the XOR-free encoder class: one shared encoder whose every coefficient is zero or a single channel bit, one ordinary carryless binary-polynomial product, and a decoder reading that product. Width below six is excluded by padding with empty positions to a width-six XOR-free scheme. No claim is made about encoders with mixing coefficient forms (general width-six schemes exist and must mix, by this result), about different left and right encoders, about packing several chi rows or rounds into one product, about decoder read-support or gate counts in other cost models, or about the security of any construction."
+}

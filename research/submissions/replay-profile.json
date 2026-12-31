@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "At each Keccak GKR witness budget, one static layout minimizes every replay threshold",
+  "claim": "Fix any allowed depth d, h positive held blocks, H = h * (24/d) layer tasks, and any integer B from H through dH. For each task and each offset i below d, choose any stored offset at or before i in that segment. Charge distinct saved offsets per task, and count the intervening transitions for each read. Write B = Hb + c with 0 <= c < H. A single plan uses exactly B pre-chi slices. For every natural t the number of reads requiring at least t transitions equals (H-c) max(0,d-bt) + c max(0,d-(b+1)t). Every plan using at most B has at least that many, simultaneously for every t. The same plan minimizes the sum of every monotone natural-valued cost of the per-read replay length. Every legal plan restores the exact EthLib state that Shape.round requests, for arbitrary rows, even if the buffer is unspecified outside its stored keys. The proof recovers the actual segment and held block from the task index.",
+  "novelty": "For a single task, inject fast requests into pairs of stored key and distance. Balanced integer runs attain the bound for every threshold together. A global volume bound alone can be too low. For example, five anchors at depth 12 across two tasks could cover 25 reads at distances below five if capacity were pooled. The exact optimum still requires two of the 24 reads to replay at least five steps because each key belongs to just one task. A supporting line through the consecutive integer allocations b and b+1 handles this rounding loss separately at every threshold. Assign the extra key to exactly c tasks. A finite threshold expansion transports the result to all monotone additive penalties. Finally iterate the imported pre-chi transition on the exact reverse address to justify the charged replay.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/528",
+      "relationship": "Use compact_frontier for the exact streaming coordinates and transition for EthLib replay. Its no-adjacent-omissions policy has at most one restore step. Here there can be any gap within a segment, unequal allocations across tasks, and one optimum for every threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+      "relationship": "Proves a binomial total-cost frontier for recursive checkpoint schedules with a changing live set. Here the saved set is immutable across independent layer reads, and we optimize the whole replay distribution at a fixed total persistent budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+      "relationship": "Proves one-pass construction of the full witness and commitment table. We study readback after construction, charging only the saved pre-chi keys and the number of following steps for each read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/569",
+      "relationship": "Optimizes an exact encoding for first-fold product tables. Our keys name whole pre-chi slices before the three passes over a layer."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L71-L110",
+      "relationship": "Use exactly the segment-major task index, with one task for the shared padding block per segment if present."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L77-L91",
+      "relationship": "Apply Shape.round in reverse step order to the pre-chi snapshots of run_block. Each snapshot occupies 1,600 positions by eight words."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/lib.rs#L10-L22",
+      "relationship": "A restored layer can serve the product, skip and table passes before being discarded."
+    }
+  ],
+  "research_direction": "Keccak GKR. Optimize the retained witness and recover the exact pre-chi states for the Annex C layer schedule.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/528",
+        "title": "Cut stable GKR witness trace storage by up to 48% with provably optimal one-step layouts",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Use compact_frontier for the exact streaming coordinates and transition for EthLib replay. Its no-adjacent-omissions policy has at most one restore step. Here there can be any gap within a segment, unequal allocations across tasks, and one optimum for every threshold.",
+        "priority_evidence": "Merged 2026-12-11T16:03:59Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+        "title": "Formal: exact memory-time optimality and binomial checkpointing frontier for reverse-pass 24-round Keccak-f[1600] GKR witness generation",
+        "authors": [
+          "ikwuoz"
+        ],
+        "relationship": "Proves a binomial total-cost frontier for recursive checkpoint schedules with a changing live set. Here the saved set is immutable across independent layer reads, and we optimize the whole replay distribution at a fixed total persistent budget.",
+        "priority_evidence": "Merged 2026-12-07T23:49:03Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+        "title": "One-pass Keccak GKR witness and commitment-table equality",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Proves one-pass construction of the full witness and commitment table. We study readback after construction, charging only the saved pre-chi keys and the number of following steps for each read.",
+        "priority_evidence": "Merged 2026-12-21T06:45:41Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L71-L110",
+        "title": "Task layout and state lookup",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Use exactly the segment-major task index, with one task for the shared padding block per segment if present.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Compared the credited static one-step trace layout, recursive checkpointing, first-fold cache and fused witness construction with the pinned run_block and Layer.task source. Checked indexed bricks and open Keccak research submissions for related cache and reconstruction work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/replay-profile.json",
+    "reproduce": "Run pnp check research/submissions/replay-profile.json --lean using the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-528-d0cf1f92a6fb-2112505094d2",
+      "use": "Use compact_frontier for the exact inverse streaming coordinates and transition to implement each replay step on the imported EthLib state.",
+      "importance": "This ties variable replay lengths to the same schedule and official pre-chi semantics as the one-step cache proof."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived and proved the simultaneous replay bound, an attaining allocation, arbitrary monotone costs, and the task-indexed EthLib readback using the credited pre-chi theorem."
+  },
+  "limitations": "Static, segment-local snapshots. A read starts afresh at a saved pre-chi position in its own task. This excludes cross-task deduplication, dynamic replacement, compressed checkpoints and reconstruction from committed inputs. A restored layer may be held across the three passes. The theorem counts retained slices and following steps only. It excludes scratch allocation, commitment and input storage, construction work, parallel scheduling, elapsed time and machine arithmetic. It verifies the EthLib recurrence and indexing, with Rust correspondence checked separately."
+}

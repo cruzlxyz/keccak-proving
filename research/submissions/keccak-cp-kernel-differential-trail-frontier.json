@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Universal n-round Keccak-f[1600] differential trail frontier via CP-kernel dichotomy: 20/3 bits per round and 2^-160 for full 24 rounds (formal)",
+  "claim": "For every n : Nat, arbitrary round indices ir : Fin n -> Nat, and every differential trail tr : Fin (n + 1) -> EthLib.Cryptography.Models.KeccakBits.State with nonzero input difference tr 0 != 0, the product of one-round differential transition counts satisfies prod_{i<n} roundCount (ir i) (tr i.castSucc) (tr i.succ) <= 2^(1600*n - diffFloor n), where diffFloor n = 20*(n/3) + (0 if n%3=0; 4 if n%3=1 and n>=4; 2 if n=1; 8 if n%3=2). In particular, full 24-round Keccak-f[1600] satisfies prod_{i<24} roundCount i (tr i.castSucc) (tr i.succ) <= 2^38240 (differential trail probability <= 2^-160), and 3..10 rounds satisfy <= 2^-20, 2^-24, 2^-28, 2^-40, 2^-44, 2^-48, 2^-60, 2^-64. Three sharp structural laws anchor the dichotomy directly on EthLib.Cryptography.Models.KeccakBits.column and round: (1) non-CP-kernel 2-round bridge: if the intermediate state b has an odd-parity column, roundCount ir0 a b * roundCount ir1 b c <= 2^3184 (2^-16); (2) double-CP-kernel 3-round obstruction: if both intermediate states b, c lie in the column-parity kernel, roundCount ir0 a b * roundCount ir1 b c * roundCount ir2 c d <= 2^4778 (2^-22); (3) sharp 2-round CP-kernel attainment: for all ir0, ir1 there exist a != 0, b in the CP-kernel, and c with roundCount ir0 a b * roundCount ir1 b c = 2^3192 (exact 2^-8). The theorem statement uses zero self-definitions.",
+  "novelty": "Breaks past the active-row charge barrier (~5 bits/round) where all prior differential trail PRs on keccak-proving stopped (merged #2949 3r <= 2^-14, #3418 4r <= 2^-18, #3446 5r <= 2^-24, #3642 6r/7r <= 2^-30/2^-34, and open #3692 8r/9r/10r <= 2^-40/2^-46/2^-50). Instead of charging 2 bits per active row, we formalize the exact 5-bit chi differential weight w_diff in {0,2,3,4} via the affine derivative kernel factorization of chi, prove a column-pair pi-rho slice-dispersion inequality 3*(colWt_1 + colWt_2) <= 2*stateW(pi(rho(s))), establish the 16-bit non-CP-kernel 2-round bridge (either two theta-flipped slices give c1+c2=10 and W0+W1 >= 16, or single-slice D forces >= 1 odd column in all 64 slices and W0 >= 26), prove single-row 16-bit spread and the 22-bit double-CP-kernel 3-round obstruction using pairwise distinctness of all 25 rho offsets mod 64, and combine them by strong induction for all n. This improves every prior round count by 16x to 16,384x and gives the first >128-bit (160-bit) formal differential trail bound for full 24-round EthLib Keccak-f[1600].",
+  "prior_art": [
+    {
+      "reference": "Daemen & Van Assche, Differential Propagation Analysis of Keccak (FSE 2012, LNCS 7549, pp. 422-441)",
+      "relationship": "Introduces the column-parity kernel (CP-kernel) analysis and computer-aided differential trail weight bounds for Keccak-f[1600]. Here we construct a self-contained algebraic proof (column-pair pi-rho dispersion + affine chi weight + double-CP-kernel 22-bit obstruction) formalized in Lean 4 over pinned EthLib KeccakBits for all n >= 0."
+    },
+    {
+      "reference": "Merged PR #3642: Six- and seven-round Keccak-f[1600] differential trail frontier (2^-30 and 2^-34)",
+      "relationship": "Proves 6r <= 2^-30 and 7r <= 2^-34 using active-row charges (and notes those are optimal for the active-row charge system alone). Our CP-kernel and exact chi-weight proof improves 6r to 2^-40 (1,024x tighter), 7r to 2^-44 (1,024x tighter), and generalizes to every n including 24r <= 2^-160."
+    },
+    {
+      "reference": "Merged PRs #2949 (3r <= 2^-14), #3418 (4r <= 2^-18), and #3446 (5r <= 2^-24)",
+      "relationship": "Prior credited differential trail bounds for 3, 4, and 5 rounds via active-row charges. Our universal formula improves them to 3r <= 2^-20 (64x tighter), 4r <= 2^-24 (64x tighter), and 5r <= 2^-28 (16x tighter)."
+    },
+    {
+      "reference": "Open PR #3692: Eight-, nine- and ten-round Keccak-f[1600] differential trail frontier (2^-40, 2^-46, 2^-50)",
+      "relationship": "Active-row charge extension for 8, 9, and 10 rounds. Our universal bound yields 8r <= 2^-48 (256x tighter), 9r <= 2^-60 (16,384x tighter), 10r <= 2^-64 (16,384x tighter), plus all n and full 24 rounds."
+    }
+  ],
+  "research_direction": "Multi-round and full-permutation Keccak-f[1600] differential cryptanalysis via CP-kernel dichotomy and exact chi weights",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-642-34047-5_24",
+        "title": "Differential Propagation Analysis of Keccak",
+        "authors": [
+          "Joan Daemen",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Foundational CP-kernel analysis of Keccak-f differential propagation; here replaced with a fully algebraic column-pair dispersion and double-CP-kernel obstruction proof mechanized in Lean 4 over EthLib.Cryptography.Models.KeccakBits for all n.",
+        "priority_evidence": "FSE 2012 (LNCS 7549)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3642",
+        "title": "Six- and seven-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-30 and 2^-34 for every nonzero input difference (formal)",
+        "authors": [
+          "Ahtisham0"
+        ],
+        "relationship": "Prior state of the art on this track (2^-30 at 6r, 2^-34 at 7r via active-row charges). No code is copied; our Lean proof is written from scratch with exact chi weights, pi-rho column-pair dispersion, and CP-kernel dichotomy.",
+        "priority_evidence": "Merged on keccak-proving research on 2026-12-23."
+      }
+    ],
+    "discovery_basis": "Surveyed research/submissions/ and all open/merged differential trail PRs on MuncleUscles/keccak-proving on 2026-12-23 (#2949, #2360, #3418, #3446, #3642, open #3692). Derived the algebraic 2-column pi-rho dispersion inequality (3*(c1+c2) <= 2*W), non-CP-kernel 16-bit bridge, single-row 16-bit spread, and double-CP-kernel 22-bit obstruction, independently verified all row-level and slice-level inequalities in Python, and formalized the complete proof in Lean 4.36 passing Policy v7 and all 6 independent kernels."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cp-kernel-differential-trail-frontier.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-cp-kernel-differential-trail-frontier.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed the algebraic CP-kernel dichotomy, exact 5-bit chi affine kernel factorization, column-pair pi-rho dispersion lemma, double-CP-kernel 22-bit obstruction, and universal n-round induction; mechanized the complete Lean 4.36 proof over EthLib.Cryptography.Models.KeccakBits with zero self-definitions and verified Policy v7 and all six kernels locally."
+  },
+  "limitations": "Bounds apply to individual differential trail probabilities (product of one-round transition counts over EthLib.Cryptography.Models.KeccakBits.round), not differential hull probabilities summed over intermediate differences. The 2-round CP-kernel bound 2^-8 is proved sharp by an explicit witness; for n >= 3 the universal bound 2^(-diffFloor n) (e.g. 2^-20 at 3r, 2^-160 at 24r) is a provable upper bound and is not claimed to be tight (computer-aided Keccak-f[1600] trail searches achieve higher weights such as 32 at 3r and 135+ at 6r). Equivalence between EthLib's bit model and lane-level Keccak implementation is upstream EthLib, not reproved here."
+}

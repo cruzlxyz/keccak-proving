@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Arbitrary-decoder RMFE width frontier: nonlinear readout needs width k+1 for k>=4, square width forces A=B",
+  "claim": "For GF(2) binary-polynomial RMFE packing of k Keccak AND channels at width d (root let P: linear encoders A,B into degree-<d polynomials, channel i recovered by an arbitrary function F_i of the 2d-1 product coefficients, with no linearity assumption on F_i), every packing has k<=d, and square width d=k forces k<=3. Hence for k>=4 an arbitrary-function decoder still needs width d>=k+1: nonlinear readout buys no width below the linear-decoder floor. At square width the encoders are rigid: A=B for every k. Both bounds are sharp: three channels pack at width 3 and four channels pack at width 5 (explicit linear decoders). Downstream use: this bounds the RMFE channel-width frontier d*(k) under arbitrary decoding, so a Keccak GKR/sumcheck readout that replaces the linear coefficient readout by any nonlinear function of the product coefficients cannot pack k>=4 AND channels below width k+1; the width floor is not an artifact of decoder linearity. The EthLib Keccak chi lane equation is embedded in the same existential as the sharp constructions.",
+  "novelty": "New family: arbitrary-function (nonlinear) decoder RMFE width frontier with square-width rigidity. Proof is by monomial collisions: at square width, encoded monomials e_u,e_v and e_u',e_v' with u+v=u'+v' have identical product coefficients, so each channel form pair (row of A inverse, row of B inverse) satisfies a_u b_v=a_u' b_v' whenever u+v=u'+v'; swapping forces the two forms equal, and the resulting binary sequence has a_u a_v depending only on u+v, which classifies it as first-coefficient, top-coefficient, or evaluation-at-1. Three extremal forms cap square width at k<=3 and force A=B. This is not list decoding (#1298), operand locality (#1770), adjacent-window decoder locality (#3151), the linear-decoder width-k classification (#2671, linearity is essential there and is removed here), or additive-vs-arbitrary decoding of XORs of products (#852).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2671",
+      "relationship": "Merged linear-decoder frontier: k channels pack at width k iff k<=3, so d*(k)>=k+1 for k>=4. Here the decoder is an arbitrary function of the product coefficients, which the linear result does not cover; square width additionally forces A=B, with sharpness at k=3 width 3 and k=4 width 5."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/852",
+      "relationship": "Merged additive-decoder equivalence: an additive decoder exists iff some arbitrary function decodes every XOR of at most floor(k/4)+1 products, for a fixed additive encoder. Here a single product with arbitrary per-channel readout is classified at square width and the width floor d>=k+1 for k>=4 is proved directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3151",
+      "relationship": "Credited adjacent-window decoder RMFE: two-consecutive-coefficient linear decoders force d>=k+2 for k>=5. Here decoders are unrestricted functions of all product coefficients and the bounded quantity is the absolute width floor k+1 for k>=4."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1770",
+      "relationship": "Credited locally-decodable RMFE classification: one queried bit per operand forces width k and literal code bits. Here encoders are arbitrary linear maps and readout is an arbitrary function of the full product coefficient vector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1298",
+      "relationship": "Credited list-decodable RMFE frontier: width d forces list size 2^(k-d). Here decoding is exact and single-valued but nonlinear; no list is allowed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1221",
+      "relationship": "Open field-packing result: independent linear encoders with arbitrary decoding need field degree at least 2k-1 for parallel products. Here packing is GF(2) polynomial convolution (RMFE), not finite-field multiplication, and the frontier is width k+1 with square-width rigidity A=B."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3204",
+      "relationship": "Open nonlinear-encoder frontier: arbitrary-function encoders have width at least k and square width forces a common coordinate permutation. Here encoders are linear and the decoder is arbitrary; square width forces A=B and at most three channels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/14",
+      "relationship": "Credited nonlinear-decoder threshold results (one-extra-coefficient threshold; eight-channel minimum 11 even for nonlinear decoders, 3k<=2d+3). Here the exact square-width classification (three extremal channel forms, A=B) gives the general k>=4 width floor k+1 and sharp k=3/k=4 examples."
+    }
+  ],
+  "research_direction": "GF(2) RMFE width frontier d*(k) under arbitrary-function decoding, via monomial-collision classification of channel forms.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2671",
+        "title": "General RMFE width frontier: k Keccak AND channels pack at width k iff k <= 3",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Merged linear-decoder width-k classification; extended here to arbitrary-function decoders with square-width rigidity A=B.",
+        "priority_evidence": "Merged contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/852",
+        "title": "RMFE packing: additive decoder iff arbitrary function decodes XORs of products",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Merged additive-vs-arbitrary decoding equivalence for XORs of products; distinguished here by single-product arbitrary readout classification.",
+        "priority_evidence": "Merged contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-22: credited bricks index keyword scan for arbitrary decoder / square-width / nonlinear readout gave 0 hits (nonlinear decoder hits are the #14/#37 threshold results, distinguished in prior_art); live research tree (1262 paths, not truncated) slug and arbitrary-decoder path scan gave 0; GitHub PR search for slug, theorem name arbitrary_decoder_rmfe_width_frontier (0), square-width decoder, nonlinear readout, arbitrary/nonlinear decoder width returned only neighbours (#2671 linear width-k, #852 additive-vs-arbitrary XOR-of-products, #1221 field arbitrary decoding, #3204 nonlinear encoders, #3151/#1770/#1298 credited locality/list families), all distinguished in prior_art. Own open keccak PRs before opening: 1 (#2063 fallback)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-arbitrary-decoder-rmfe-width-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.LinearAlgebra.FiniteDimensional.Lemmas, Mathlib.LinearAlgebra.Dimension.DivisionRing, Mathlib.LinearAlgebra.Dimension.Constructions, Mathlib.LinearAlgebra.Matrix.NonsingularInverse, Mathlib.LinearAlgebra.Matrix.Notation], lean --trust=0; axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the arbitrary-function decoder RMFE width frontier, square-width rigidity A=B, and sharp three-at-width-three and four-at-width-five constructions."
+  },
+  "limitations": "Encoders are GF(2)-linear and the decoder sees exactly the 2d-1 product coefficients (no side information, no list output, no XOR-of-products input). The width floor is k+1 for k>=4; the exact arbitrary-decoder width for larger k (where linear constructions may already be optimal or not) is not determined here. Square-width rigidity A=B is proved for every k, but near-square widths d=k+1 are not classified."
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600]: 128-bit adaptive sumcheck for 19,200 cubic equations with no Booleanity checks in characteristic two",
+  "claim": "A 15-round interactive multilinear zerocheck reduces the full Keccak-f[1600] witness table to one residual-table opening. Against any adaptive prover the error is at most 45/q for q = |F|. It is strictly below 2^-128 in one run for q >= 2^135 and in two independent parallel runs for q >= 2^128, including GF(2^128).\n\nTheorem result fixes 19,200 parameter-free polynomials of total degree at most three over every finite field F of characteristic two, including GF(2). Each reads two adjacent states of 1,600 entries. There are no separate Booleanity equations or auxiliary variables. For any EthLib input A and any field extension E/F, the only common zero is the bit trace after rounds 2, 4, ..., 22 and the output of EthLib.Cryptography.Hash.Keccak.keccakF after round 24. Conversely that trace satisfies all equations. Any polynomial system over the algebraic closure projecting to exactly this trace needs at least 19,200 equations, even with arbitrary degree and finitely many auxiliary variables.\n\nPlace the residuals at any distinct 15-bit addresses and pad the remaining slots with zero. Write R for this table and R~ for its multilinear extension. The verifier draws z in F^15 and starts with claim zero for the sum over Boolean x of eq(z,x) R(x), where eq(z,y) is the product of 1 + z_i + y_i in characteristic two. Each round the prover sees z and only the earlier challenges. It sends g of degree at most two (three coefficients, 45 field elements in total). Check g(0) + g(1) against the current claim, draw r_i and continue with g(r_i). The last claim must equal eq(z,r) R~(r), expanded in the theorem as a sum over the occupied addresses.\n\nThe honest trace admits the all-zero prover for every z,r. For every other fixed field-valued trace and every prefix-dependent strategy, at most 45 q^29 of the q^30 uniform tapes pass all checks. The theorem proves the single-run and product-set security inequalities directly on these counts.",
+  "novelty": "Write a for the five quadratic inputs to the second chi and b for the proposed output row after removing the second round constant. For i = 0, 1, 2, 3 impose b_i + a_i + a_(i+2)(1 + b_(i+1)) = 0 with indices modulo five. The fifth equation is b_4 + a_4 + (1 + b_0)(b_1 + (1 + b_2)b_3 + b_0(b_0 + b_2)) = 0. The first four multiply a quadratic by at most a linear term. The fifth adds a_4 to terms of degree at most three in the linear entries of b.\n\nSet t = b_4 - chi(a)_4. Substitute backwards from b_4 using the first four equations. On the 32 Boolean input rows the fifth residual is t on 29 rows, t^2 on one and t^3 on two. All three vanish exactly when t = 0 in any field of characteristic two. The first four equations then force the rest of the honest row. This needs neither a field parameter nor a bit assumption on b. Induction certifies all twelve pairs. A chain of prime substitution kernels proves the matching equation lower bound for these boundaries over the algebraic closure.\n\nThe sumcheck exploits the smaller equation table: 19,200 entries fit in 15 address bits instead of 16. Extending the residuals themselves keeps the weighted polynomial quadratic in each variable. This changes the opening required, not the degree of the AIR. A single induction handles both phases. Restricting one coordinate at a time from a violated Boolean address bounds accidental zeros by 15/q. For each remaining z, a false claim must meet the honest partial sum in some round. Swapping a fresh scalar with that challenge leaves the prefix and both round polynomials unchanged. Counting roots of their nonzero difference costs at most 2/q per round, even with adaptive messages. The bound is an upper bound, not a claim of tightness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/6544135550e355c03f10b18316e14387476cbc09/research/submissions/keccak-mitm-degree3-frontier.json",
+      "relationship": "luclu's degree-three meet-in-the-middle construction uses 11 internal states. Its field batch adds 17,600 Booleanity equations to 19,200 inverse-chi equations for 36,800 total. The new checker retains the eleven states and degree bound but certifies their bits with the 19,200 equations alone."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/80cf7b8e27985b773498e12ff68e9845ddc0992f/research/submissions/keccak-char2-booleanity-frontier.json",
+      "relationship": "luclu's forward construction needs no intermediate Booleanity equations. Its two-round schedule reaches 19,200 equations at degree four by composing two quadratic rounds. Here no two quadratic inputs are multiplied. The fifth equation uses products only among proposed outputs, keeping the degree at most three."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/0d95ad40d1a98c7641d59a37dd4b0b31d412d297/research/submissions/keccak-mitm-gkr-frontier.json",
+      "relationship": "luclu's hybrid construction shows that chiInv alone admits non-Boolean rows mapping to zero whenever 3 divides |F| - 1. This includes GF(2^128) and GF(2^192). The new equations force the unique honest row over both fields and every extension without relying on chiInv. This comparison concerns individual rows."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L380-L413",
+      "relationship": "The pinned iota, round, keccakF and roundsFrom definitions specify the executable target. Only lane zero receives the round constant. The polynomial system is separate from the implementation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L59-L174",
+      "relationship": "lambdaSupport and the bit lemmas connect linear sums, chi and iota to the executable operations. The construction inserts the even round constant before the second linear map and removes the odd one from the proposal, in both cases only at indices below 64."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d636b014590542a769863e9bd4cc7bac05305b12/research/submissions/keccak-trace-zerocheck-exact-soundness.json",
+      "relationship": "acastellana proves tight adaptive soundness for 38,400 one-round equations with 16 cubic rounds and openings of trace columns. Here 19,200 paired cubics give 15 quadratic rounds by opening the residual extension instead. The opening assumptions differ, so message counts alone do not compare total prover costs."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Nullstellensatz.lean#L169-L180",
+      "relationship": "The Nullstellensatz puts the full checkpoint substitution kernel inside the radical of every system with this projected zero set."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/KrullsHeightTheorem.lean#L248-L252",
+      "relationship": "Krull's height theorem bounds the height of a minimal prime by the number of generators. The proof constructs a strict chain beneath the prime by fixing one coordinate at a time while leaving the auxiliary coordinates free."
+    }
+  ],
+  "research_direction": "Keccak witness tables: a 15-round adaptive sumcheck for a minimal extension-stable paired cubic AIR",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the fifth row equation by eliminating the first four output errors and checking the resulting powers on all Boolean input rows. Formalized the executable trace, the projection lower bound and a common coordinate-restriction argument for batching and adaptive sumcheck. No submitted proof is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-char2-zero-booleanity-cubic-air.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-char2-zero-booleanity-cubic-air.json --lean with the pinned Policy v7 tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the parameter-free row equations, executable trace equivalence, equation lower bound and adaptive interactive sumcheck reduction with AI assistance."
+  },
+  "limitations": "The final check assumes a correct evaluation oracle for the multilinear extension of the zero-padded residuals of the fixed witness. A witness-table opening alone does not authenticate these residuals. No polynomial commitment scheme, proof of oracle consistency, Fiat-Shamir transform or end-to-end cost improvement is provided. The 45 scalars count only the round polynomials per run.\n\nThe input is an EthLib bit state. The witness and its address map are fixed before the random challenges. Two-run soundness counts the product of independent executions with separate transcripts, not a joint prover reading both challenge streams. Exactness holds even over GF(2), where the error bound is vacuous. The 19,200 lower bound counts 17,600 internal coordinates and 1,600 output coordinates. It requires exact projection over the algebraic closure, not just over the base field or with a preassigned output."
+}

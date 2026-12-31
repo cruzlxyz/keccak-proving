@@ -1,0 +1,118 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Direct trace construction of every Keccak GKR skip tag and a sharp 174-bit evaluation window",
+  "claim": "For every eligible degree-128 challenge and every additive native encoding, one inverse product of conjugate differences and 127 trace updates give every tag bit and the lookup on all words of the pinned AtS elimination. For each nonempty subset of the 16 packs, reading the first n coefficients gives the exact weighted mixed sum for all pre-chi inputs and weights iff n is at least 174. This gives a 22-byte power lookup with two unused top bits.",
+  "novelty": "Interpolate only the high coefficient, then transpose multiplication by the challenge and correct its wrap by one trace bit. Prove tag agreement with the existing elimination for all 128 native units. Isolate the last RMFE column on a real EthLib state so that factoring off X^127 leaves a nonzero degree-46 tail after any strict prefix truncation. This proves sharpness after evaluation and yields a smaller byte table.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/209",
+      "relationship": "Use the full Frobenius orbit and nonvanishing below degree 128, both to establish independence of the serialized rows and to certify the strict evaluation cutoff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/307",
+      "relationship": "Use the tagged Gauss-Jordan specification to identify every dual row with the tag of a native basis element and show equality of the induced lookup on every word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Use the range of the actual RMFE_EMBED entries to recover the untruncated coefficient law, including bit 23 of column 15."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/321",
+      "relationship": "The prior splice bound leaves coefficients 174 through 191 zero under a high-limb hypothesis. Derive the bound from packed states and weights, then prove every shorter prefix changes an evaluated sum on one fixed family."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L68-L219",
+      "relationship": "The two conversions used by the four skipped coordinates, mixed-point products, low/high serialization and byte fold. The dual construction and 22-byte reader replace the two AtS tables without a protocol change."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L32-L53",
+      "relationship": "Use the product challenge outside the 64-bit subfield chosen by the honest prover."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L16-L51",
+      "relationship": "Use 16 instances in a pack, 24 bits per embedding and the pinned 16 masks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L38-L76",
+      "relationship": "The two adjacent columns of the actual theta, rho, pi output feed the mixed chi term."
+    }
+  ],
+  "research_direction": "Keccak GKR prover. Remove Gauss-Jordan from the skip kernel and shrink its power lookup from 24 to 22 byte tables at the pinned RMFE width.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/209",
+        "title": "leanVM's Keccak GKR layer, grind_sample's rule for s: outside the 2^64 subfield, s has a power basis and determines the product polynomial",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Use the full Frobenius orbit and nonvanishing below degree 128, both to establish independence of the serialized rows and to certify the strict evaluation cutoff.",
+        "priority_evidence": "Credited head 0ee2e3d66caed39fee41b4ae52eb0b6119f219ef."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/307",
+        "title": "leanVM's Keccak GKR prover, AtS::new: the Gauss-Jordan on the powers of s fails exactly on dependent inputs and returns the unique polynomial of each element",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Use the tagged Gauss-Jordan specification to identify every dual row with the tag of a native basis element and show equality of the induced lookup on every word.",
+        "priority_evidence": "Credited head 4a64b9c7b6ad8a93d8fc2138c42f954fbbc28f6d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+        "title": "leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Use the range of the actual RMFE_EMBED entries to recover the untruncated coefficient law, including bit 23 of column 15.",
+        "priority_evidence": "Credited head c45483b3c4b48e86b5f301c681596e9902cb67d9."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/321",
+        "title": "Formal lemma: leanVM Keccak AtS::eval preserves the two partial-product evaluations",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "The prior splice bound leaves coefficients 174 through 191 zero under a high-limb hypothesis. Derive the bound from packed states and weights, then prove every shorter prefix changes an evaluated sum on one fixed family.",
+        "priority_evidence": "Credited head 6a0facdcd2db65ead2670319b531c78915c4b9a8."
+      }
+    ],
+    "discovery_basis": "Read the pinned skip kernel, verifier constants, EthLib definitions, current research PRs and the credited power-basis, elimination, splice and packing results. Derived the dual update, then proved the minimum number of retained coefficients after evaluation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/dual-rows.json",
+    "reproduce": "Run pnp check research/submissions/dual-rows.json --lean. The PR includes a pinned Rust comparison of the two tables, products, full proofs and setup times."
+  },
+  "dependencies": [
+    {
+      "id": "pr-209-0ee2e3d66cae-5be3183f969e",
+      "use": "Use the full Frobenius orbit and nonvanishing below degree 128, both to establish independence of the serialized rows and to certify the strict evaluation cutoff.",
+      "importance": "The last coefficient is recovered by interpolation on this orbit. No shorter evaluation can reproduce the witness by cancellation at the challenge."
+    },
+    {
+      "id": "pr-307-4a64b9c7b6ad-588714c99e35",
+      "use": "Use the tagged Gauss-Jordan specification to identify every dual row with the tag of a native basis element and show equality of the induced lookup on every word.",
+      "importance": "The target is the exact tag table returned by the existing algorithm, including its byte representation in an arbitrary additive basis."
+    },
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "Use the range of the actual RMFE_EMBED entries to recover the untruncated coefficient law, including bit 23 of column 15.",
+      "importance": "The extremal product comes from an actual packed pre-chi state at the pinned 24-bit width."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived and proved the trace recurrence, tagged table identity and sharp evaluated width. Implemented both changes on the pinned Rust source and replayed full proofs."
+  },
+  "limitations": "The width is exact for retaining a common low coefficient prefix in the stable mixed-point interface with arbitrary position weights and input states. It does not lower-bound general encodings or require all interface witnesses to arise in an actual transcript. Lean proves the field recurrence, tag identity and evaluation criterion. Native trace masks, Rust lowering and CPU timings are separate reproducible checks."
+}

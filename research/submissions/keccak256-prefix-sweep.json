@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One Keccak-256 circuit for all requested byte prefixes with incremental first-round products",
+  "claim": "For one private n-byte message and a list of public lengths d_i ≤ n, a single chronological circuit supplies all the Ethereum Keccak-256 digests of those prefixes. For 512 outputs at lengths 0 through 511 the proved cap is 18,287,606 AND gates. This saves 708,291 against a specified 18,995,897-gate comparison using #2571 shared blocks and #784 short masks. The proof keeps earlier outputs available as the next private byte enters the circuit and the public padding moves. It covers the empty digest, repeated and unordered requests, and any number of full rate blocks.\n\nWith u distinct positive requested lengths, an upper bound is 21944 + 23616 floor(max(n−1,0)/136) + 38400 floor(n/136) + 35392 u. The theorem takes the minimum with the sum over requests of 38400 (floor(d_i/136)+1) − 1408. Its separate clause for n ≤ 511 uses the exact partial block update count. In the all-prefix case, 87,094 refreshes + 115,200 for three transitions + 18,085,312 for the 511 nonconstant digest continuations give the cap. The comparison assigns the same continuations and transitions, a free empty digest, 9,785 first-round products for lengths 1–20 and 491 tables of 1,600. The comparison is arithmetic external to the submitted theorem.",
+  "novelty": "The support test that retains an unaffected chi product appears in #428 for two equally padded messages. The new step is maintaining products of the unpadded partial block at every public byte boundary. For each endpoint, a public affine correction gives exactly the padded first round without disturbing the continuing state. A new byte changes its own positions and neighboring theta columns, transported by rho and pi. Recompute products incident to those operands, excluding inactive initial products. Carry the outputs through the full unpadded continuation at 136 bytes, seed the next table and repeat. The induction simultaneously supplies the old outputs and the live state in the same chronological bank. A kernel-checked packing argument proves 21,944 refreshes for the first block, 23,616 for later full blocks and 17,918 for the final 103 bytes. This works for adjacent lengths with different normalized data functions, which cannot be handled by a public padding shift alone.",
+  "limitations": "The lengths and schedule are public. Every prefix starts at byte zero. XOR, constants and fanout are free. The comparison isolates first-round sharing in a fixed family of circuits. Short-input specializations such as #777, #860 and #944 can change the absolute costs. No lower bound, optimality, improvement to a single permutation, security result or gas saving is claimed.",
+  "research_direction": "Upper bounds for the multiplicative complexity of batched full Ethereum Keccak-256 digests.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/428",
+        "title": "Kernel-checked joint Keccak256 for two variable final bytes (72,619 ANDs)",
+        "authors": [
+          "mieayam9"
+        ],
+        "priority_evidence": "Public PR #428 opened on 2026-12-09.",
+        "relationship": "The closest predecessor shares 1,428 first-round and 65 second-round products for two 64-byte inputs with independent final bytes. We use the same unaffected-product principle in round one. The new invariant handles changing lengths, distinct public padding positions, first-block liveness, full-block transitions and all earlier outputs in one bank. We make no second-round sharing claim."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+        "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #2571 opened on 2026-12-19.",
+        "relationship": "The direct dependency shares normalized blocks and affine siblings and provides residual rounds and the alternative batch bound. Newly appended private bytes change the normalized function. The sweep keeps only the products whose inputs have survived each transition."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public PR #784 opened on 2026-12-13.",
+        "relationship": "The transitive dependency provides the chronological AND model, short-message activity mask and 256-bit readout. Here activity is intersected with the affected products on each update in the first rate block."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+        "title": "Share Keccak gates across two-block digests with a common prefix",
+        "authors": [
+          "halihalibt"
+        ],
+        "priority_evidence": "Public PR #133 opened on 2026-12-06.",
+        "relationship": "Shares complete blocks and first-round products under public corrections for fixed sibling suffixes. The sweep uses public translations for padding and also handles the introduction of a new private byte."
+      }
+    ],
+    "discovery_basis": "Compared the research-branch records, open and closed public proposals, and the verified batch and mask dependencies. The closest product-mask precedent found was #428. The new contribution is its composition with a rolling unpadded table, public padding changes and full-state rollover in a circuit exposing arbitrary requested cuts. This search cannot establish global priority."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/428",
+      "relationship": "The closest predecessor shares 1,428 first-round and 65 second-round products for two 64-byte inputs with independent final bytes. We use the same unaffected-product principle in round one. The new invariant handles changing lengths, distinct public padding positions, first-block liveness, full-block transitions and all earlier outputs in one bank. We make no second-round sharing claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "The direct dependency shares normalized blocks and affine siblings and provides residual rounds and the alternative batch bound. Newly appended private bytes change the normalized function. The sweep keeps only the products whose inputs have survived each transition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "The transitive dependency provides the chronological AND model, short-message activity mask and 256-bit readout. Here activity is intersected with the affected products on each update in the first rate block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+      "relationship": "Shares complete blocks and first-round products under public corrections for fixed sibling suffixes. The sweep uses public translations for padding and also handles the introduction of a new private byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/194",
+      "relationship": "Interpolates internal products across a family of public byte values after a shared block. Our variable length family inserts private data at each step and retains the unpadded product table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/206",
+      "relationship": "Extends a shared prefix trie to arbitrary depth with fixed extensions. Our saving occurs within a partially occupied rate block, even before any complete common block exists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4181",
+      "relationship": "A precedent for relating extracted byte windows to the padded EthLib input. Here every requested cut has a public length and uses a common starting point."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/944",
+      "relationship": "Refines the first-round bound for individual short inputs. The numerical comparison below fixes a common readout and the #784 short masks for lengths 1 through 20. It is a schedule comparison and does not claim to beat every short-input specialization."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-prefix-sweep.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-prefix-sweep.json --lean with the pinned v7 Keccak Proving toolchain and credited dependencies. Target Sweep.result. For the all-prefix benchmark use n = 511, q = 512 and len i = i.val."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2571-01d24d158803-19f0b7281aa6",
+      "use": "Use SharedSponge.result for the separate endpoint fallback. Reuse the affine shift operation and the residual-round and digest lemmas to compile the sweep.",
+      "importance": "This gives a proved fallback for sparse requests and lets the cached unpadded products serve each padded digest in a single legal circuit with the #784 readout."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the rolling circuit proof, exact mask counts, digest composition and executable replay. The proof uses #2571 and #784. The replay uses #784 readout tables from the earlier paired-reads demo. The review identified #428 as the closest earlier use of variable-input product masks."
+  }
+}

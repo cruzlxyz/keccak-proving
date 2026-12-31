@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak rotational defect: 500 forced zero, 57 one, 1043 sharp (formal)",
+  "claim": "Contribution.result machine-checks the complete rotational defect of three consecutive Keccak-f[1600] rounds (indices 0, 1, 2) in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, EthLib 212d502f). Rotating every lane by one bit commutes with theta, rho, pi and chi, so the only defect source is iota: each round injects defect exactly at the lane-(0,0) slices where the round-constant bit differs from its rotation by one (2 slices in round 0, 6 in round 1, 10 in round 2). Propagating the abstract defect class (forced false, forced true, unknown) through the linear layer, where the defect bit is the XOR of the eleven theta/rho/pi input defect bits, and through chi, where a known defect bit propagates only when both neighbouring linear-layer defect bits are forced false, gives after three rounds a complete partition of the 1600 defect positions for every base state: 500 positions have defect bit false for all states, 57 positions have defect bit true for all states, and the remaining 1043 positions take both values, certified by eight explicit witness states whose defects are computed in a lane-list model proved equal to the bit model. The root theorem states all three parts: the forced bits via the abstract class function, sharpness of every unknown position, and the exact counts (500, 57, 1043).",
+  "novelty": "Rotational results on this track are single-round equivariance statements: iota-free rounds commute with lane rotations and one round's defect is a single lane-(0,0) constant. None propagates that defect through further rounds. This bundle is the first multi-round rotational-defect classification: after three rounds the defect is neither a constant nor generic -- 557 of 1600 bits are completely determined (500 forced zero, 57 forced one) for every base state, and the other 1043 are proved sharp by witnesses, so the partition is exact, not an over-approximation. A random defect would determine no bit; the forced-one bits in particular are a distinguisher no single-round equivariance statement implies.",
+  "limitations": "The classification is for rotation by exactly one bit, rounds 0, 1, 2 in that order, in the pinned EthLib bit model. No claim is made for other rotation amounts, other starting rounds, four or more rounds, or the full 24-round permutation; the abstract propagation is exact for these three rounds only because chi unknown-propagation has not yet smeared the forced region, and the same method at four rounds leaves far fewer forced bits. Equivalence of the bit model with the lane implementation is upstream EthLib, not reproved; the lane-list model used for witnesses is proved equal to the bit model here.",
+  "research_direction": "Rotational cryptanalysis and rotational-defect distinguishers for reduced-round Keccak-f[1600]",
+  "prior_art": [
+    {
+      "reference": "Open PR #150: Keccak-f[1600] rounds without constants commute with every lane rotation; the round constants break this symmetry",
+      "relationship": "Single-round equivariance: constant-free rounds commute with lane rotation and iota breaks it. Here that one-round defect is propagated through three full rounds and classified position by position: 500 forced zero, 57 forced one, 1043 sharp. Commutation alone gives none of the forced bits after rounds 1 and 2."
+    },
+    {
+      "reference": "Open PR #3709 (resubmission of closed #3063): Exact lane-rotation frontier of pinned EthLib Keccak rounds: iota-free commute, unique defect, 1,512 nonzero, weight spectrum",
+      "relationship": "One round's defect is a unique lane-(0,0) constant RC xor rotl RC, nonzero for 1512 of 1536 round/rotation pairs. Here the defect after three rounds is state-dependent and spread over all lanes; the content is exactly which of its 1600 bits the nonlinear chi propagation still forces, which the single-round constant formula does not determine."
+    },
+    {
+      "reference": "Open PR #3338: Exact lane-mask equivariance frontier of EthLib Keccak: chi/pi always, theta/rho iff constant mask, iota iff round-constant support (formal)",
+      "relationship": "Which lane masks commute with each step map. Here no mask commutation is classified; a fixed rotation by one is composed with three rounds and the resulting defect bits are partitioned into forced zero, forced one and sharp positions."
+    },
+    {
+      "reference": "Merged PR #2949: Three-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-14 for every nonzero input difference (formal)",
+      "relationship": "Bounds differential trail probabilities over three rounds. Rotational defect is not a differential trail: the two compared executions differ by a lane rotation, not an XOR difference, and the conclusion is exact forced bits for every state, not a probability bound."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-three-round-rotational-defect-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-rotational-defect-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak writer refill avoiding the in-claim four-round impossible differential, the lane-parity, round-domain and chi-quiet inventory, the local five-round differential trail, and the absorb, degree and generic sampling families. The abstract defect propagation (diagonal, off-diagonal, full pair classes) was computed from the pinned rho offsets and round constants, giving round-by-round forced counts (1598/2/0, 1530/26/44, 500/57/1043); eight witness states covering both values at every unknown position were found by random search and are machine-checked. GitHub search found no multi-round rotational-defect classification on the track. Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

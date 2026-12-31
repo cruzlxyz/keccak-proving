@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Bertoni equation-(6) closed form rate frontier: zero iff cost zero, cost one exactly 2^-c at every rate, rate-increasing iff cost at least two",
+  "claim": "Selected theorem SpongeBoundRate.result, over the pinned EthLib indifferentiability declaration spongeBound (EthLib.Cryptography.Proofs.Indifferentiability), the Bertoni-Daemen-Peeters-Van Assche equation-(6) closed form ((1-2^-r)N^2+(1+2^-r)N)/2^(c+1) for a sponge of rate r, capacity c and cost N. For every r, c, N: (1) spongeBound r c N = 0 iff N = 0; (2) at cost one the bound is exactly 2^-c, independent of the rate; (3) for any larger rate r' > r, spongeBound r c N < spongeBound r' c N iff N is at least 2, so the closed form is rate-blind exactly through the first query and strictly rate-increasing from the second query on; (4) the bound is strictly increasing in the cost N; (5) for any larger capacity c' > c, spongeBound r c' N < spongeBound r c N iff N is at least 1. Mechanism: the rate enters only through q = 2^-r with coefficient N - N^2, which vanishes at N = 0 and N = 1 and is strictly negative from N = 2 on, while q strictly decreases in r.",
+  "novelty": "Checked 2026-12-23, three gates. Bricks 4594 spongeBound hits: overcharge deficit #3430, nontriviality at Keccak-256/512 parameters #2209/#2533, convexity second difference #3600, sharp constant #2529; none states the generic rate frontier of the closed form, the cost-one value 2^-c at every rate, or the iff classification of strict rate increase. GitHub fresh search on keccak-proving: spongeBound in title 5 hits (#2533/#3430/#3600/#2209/#2529, all fixed-parameter or deficit/convexity), spongeBound+rate+frontier no generic-rate closed-form frontier. Distinct from #3236 (rate sensitivity of the exact term spongeExact below saturation, a different declaration) and from our in-flight #3704 (linear floor under spongeExact): this is the exact parameter frontier of the equation-(6) closed form itself, for all r, c, N with no saturation hypothesis.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3236",
+      "relationship": "Closed rate-sensitivity frontier for the exact Lemma-5 term spongeExact below saturation. Different declaration: the equation-(6) closed form spongeBound, its cost-one exact value and its cost/capacity strictness are not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3430",
+      "relationship": "Merged two-sided pin of the overcharge spongeBound minus spongeExact. A deficit estimate between the two terms; the closed form's own rate frontier is not classified there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2209",
+      "relationship": "Closed nontriviality frontier at fixed Keccak-256 parameters r=1088, c=512. The generic all-rate classification and cost-one value are not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3600",
+      "relationship": "Closed convexity frontier: second difference in N at fixed Keccak-256 parameters. Rate dependence is not classified there."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Indifferentiability spongeExact_le_spongeBound (pinned EthLib)",
+      "relationship": "Upstream proves only the exact term is at most the closed form. The closed form's zero/cost-one/rate/cost/capacity exact frontier is new here."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, On the indifferentiability of the sponge construction, Eurocrypt 2008, equation (6)",
+      "relationship": "Source of the closed form; the exact rate frontier formalized here is not in the pinned EthLib development."
+    }
+  ],
+  "research_direction": "Tight sponge indifferentiability: exact parameter frontier of the Bertoni equation-(6) closed form over pinned EthLib spongeBound",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Pinned EthLib spongeBound; rate enters only through q=2^-r with coefficient N-N^2. Three-gate dedup 2026-12-23 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-bound-rate-exact-frontier.json",
+    "reproduce": "At EthLib root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle import (EthLib.Cryptography.Proofs.Indifferentiability) + artifact source; theorem SpongeBoundRate.result, no sorry/native_decide/bv_decide, axioms propext/Classical.choice/Quot.sound. Then pnp format both JSON files and pnp check the submission with OPEN_MATH_PROBLEM_DIR=tools/config-keccak-proving."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks full-text and open/merged PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI)."
+  },
+  "limitations": "This pins the exact parameter dependence of the equation-(6) closed form; it does not reprove sponge indifferentiability itself and does not improve asymptotic security levels."
+}

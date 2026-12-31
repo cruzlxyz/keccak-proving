@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp birthday frontier for hash collisions beside duplexing calls",
+  "claim": "For an adaptive computation over the duplex random-oracle spec that makes at most Q hash queries (coins and duplexing calls uncounted), the probability that the cached hashes contain two messages with one digest is at most (Q(Q-1)/2)/|Dg|, the sharp birthday bound. For Q>1 and |Dg|>0 this is strictly below the upstream Q^2/|Dg| bound. The hash-side collision risk beside free duplexing calls is exactly the standard birthday term, with no factor lost to the duplex interface.",
+  "novelty": "Upstream EthLib prEvent_hashCollision_le proves only Q*Q/|Dg| and explicitly notes it is looser than the standard Q(Q-1)/(2|Dg|). This result proves the sharp standard term for the same adaptive duplex computation, charging the k-th fresh hash answer at most k/|Dg| instead of Q/|Dg| for every query, and shows it is strictly smaller for Q>1. Different construction and event from duplex relabelling, seeded-duplex programmed challenges, shadow-book capacity collisions, rooted-path freshness and sponge extraction. Three-gate search 2026-12-21: PR searches isDuplexHashQuery/hashCollision 0, merged searches 0.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Sponge/Duplex/HashCollision.lean prEvent_hashCollision_le (EthLib 212d502f)",
+      "relationship": "Upstream loose Q^2/|Dg| bound for the same event, explicitly noted as looser than the standard bound; no sharp term, no strict-improvement statement."
+    },
+    {
+      "reference": "EthLib Proofs/Merkle/RandomOracle/Collision.lean prEvent_collision_cacheQuery_le, prEvent_collision_le (EthLib 212d502f)",
+      "relationship": "Fresh-answer charge cache-size/|Dg| and loose birthday bound for a plain random oracle without the duplex interface."
+    },
+    {
+      "reference": "Duplex relabel exact frontier (open #3110), seeded-duplex programmed challenge (credited #2978), duplex book CapCollision first-lighting (merit-rejected #2837), VStruct rooted-path freshness (merit-rejected #2961)",
+      "relationship": "Relabelling invariance, seeded challenge programming, shadow-book capacity collisions and path-simulator freshness; none bounds hash collisions beside duplexing calls."
+    }
+  ],
+  "research_direction": "Keccak duplex indifferentiability: sharp hash-collision birthday bound beside duplexing calls",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "PR search 2026-12-21 isDuplexHashQuery/hashCollision/prEvent_hashCollision total 0; research-tree evidence in candidates/keccak-ethlib-duplex-hashcollision-sharp-birthday-frontier.md.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Duplex/HashCollision.lean",
+        "relationship": "Pinned upstream loose hash-collision bound beside duplexing calls whose sharp form this result adds; import anchor module.",
+        "title": "EthLib Proofs/Sponge/Duplex/HashCollision.lean at pin 212d502f: collisions of the hash beside the duplexing calls"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Signatures verified in local pinned EthLib 212d502f checkout; anchored proof compiled against its oleans, 2026-12-21.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/BadOnBudget.lean",
+        "relationship": "Pinned upstream budget-potential union bound used with a cache-size-sensitive potential.",
+        "title": "EthLib Proofs/BadOnBudget.lean at pin 212d502f: a bad event charged to a query budget"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-21: PR search repo:MuncleUscles/keccak-proving isDuplexHashQuery 0, hashCollision 0, prEvent_hashCollision 0, merged variants 0, open birthday 0, sharp birthday 0; research tree recursive untruncated 1196 paths, hashcollision/birthday/duplex-hash slugs 0, collision only squeeze256 adaptive transcripts (different event). Pinned EthLib 212d502f signatures verified in local pinned checkout and by anchored compile."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-duplex-hashcollision-sharp-birthday-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-duplex-hashcollision-sharp-birthday-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the duplex hash-collision family after the three-gate check showed isDuplexHashQuery/hashCollision unoccupied while duplex relabel and seeded-duplex are in flight and shadow-book/rooted-path families are merit-rejected; sharpened the upstream loose Q^2/|Dg| bound (upstream explicitly notes it is looser than the standard bound) to Q(Q-1)/(2|Dg|) by charging each fresh hash answer at the current cache size over |Dg| through a budget potential summing Q-1, Q-2, ...; proved strict improvement for Q>1. AI assistance used for search and drafting; machine-checked anchored proof."
+  },
+  "limitations": "Statement is the ideal-world bound beside duplexing calls: both random oracles start empty, only hash queries are counted, and it does not bound the real-world indifferentiability error (upstream duplex bound) or attain equality for general Q (the bound is the standard union-bound birthday term, exact at Q=2). Anchored proof compiled locally against EthLib 212d502f oleans (lean --trust=0, axioms within propext/Classical.choice/Quot.sound, 2026-12-21); hosted Lean remains decisive. Merit risk medium: jury could read the birthday bound as textbook; counterweight is the adaptive duplex interface (coins and duplexing calls free, only hash queries counted) and that upstream left the bound explicitly loose by a factor near 2."
+}

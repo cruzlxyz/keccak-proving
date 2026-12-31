@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak algebraic immunity at least three: no quadratic annihilator (formal)",
+  "claim": "Contribution.result machine-checks that the output bit at coordinate (4,2,0) after Keccak-f[1600] rounds 0, 1 and 2 of the pinned EthLib KeccakBits model (EthLib 212d502f) has algebraic immunity at least three: every quadratic Boolean function of the 1600 input bits, characterised by vanishing third derivative over every cube, that vanishes wherever the output bit takes a prescribed value is identically zero.  In particular neither the bit nor its complement has a nonzero quadratic annihilator, so a degree-two annihilator equation for this three-round bit does not exist.",
+  "novelty": "Algebraic immunity was previously priced for one Keccak round (exactly two), for chi components and for the second chi iterate (parity component three, other components two).  Those are one-nonlinear-layer or two-chi-layer statements in the variables entering the layer.  Here the annihilator is quadratic in the original input variables and the bit has passed three full rounds theta-rho-pi-chi-iota, so the statement is the first three-round algebraic-immunity bound for a Keccak-f output bit in input variables.  The proof exhibits seven input directions whose theta images are single bits and which propagate through the first two chi layers along probability-one paths into the three factors of the final chi gate; on every coset of their span the output bit is an explicit seven-variable function of algebraic immunity three, uniformly in the coset constants.",
+  "limitations": "The bound is algebraic immunity at least three for one output coordinate after rounds 0 to 2; it does not determine the exact immunity, does not cover cubic annihilators, fast algebraic relations with a low-degree multiple, or the full 24-round permutation, and it is stated for the pinned bit model rather than the lane implementation.",
+  "research_direction": "Algebraic immunity and annihilator bounds for reduced-round Keccak-f output bits",
+  "prior_art": [
+    {
+      "reference": "Closed PR #1217: Exact algebraic immunity two of one Keccak round output bit: no affine annihilator on either side",
+      "relationship": "One round, affine annihilators excluded and the bit itself quadratic.  Here three rounds in input variables and quadratic annihilators excluded on both sides."
+    },
+    {
+      "reference": "Closed PR #954: Exact algebraic immunity three of the parity component of the second Keccak chi iterate: no quadratic annihilator, explicit cubic",
+      "relationship": "Two chi layers in the variables entering the first chi, for the parity component.  Here three full rounds including theta, rho, pi and iota, for a single output bit in the original input variables, with no cubic annihilator claimed."
+    },
+    {
+      "reference": "Merged PR #1682: Exact algebraic immunity of inverse Keccak chi components: two for every nonzero mask except parity, three for parity",
+      "relationship": "Inverse chi components in row variables.  Here the forward three-round permutation bit in full-state input variables."
+    },
+    {
+      "reference": "EthLib pinned KeccakBits round definition (Proofs/Models/KeccakBits.lean, EthLib 212d502f)",
+      "relationship": "Defines theta, rho, pi, chi, iota and round used for the anchored statement; upstream states no annihilator bound."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-three-round-algebraic-immunity-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-algebraic-immunity-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Post-purge Keccak refill under the merit screen, algebraic cryptanalysis family: GitHub search found algebraic-immunity records only for one round, chi components, inverse chi and the second chi iterate, none for a three-round output bit in input variables; slug absent from research.  Seven probability-one propagation paths were searched computationally and verified against random states before formalisation.  Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

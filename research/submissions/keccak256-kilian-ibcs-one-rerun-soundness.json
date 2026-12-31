@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One-rerun soundness for Kilian and interactive BCS with Keccak-256 Merkle openings",
+  "claim": "KeccakRerun.result uses finite weighted tapes X and positions Z split into r rounds by j. The answer alphabet is nonempty. The redraw s_i(x,y) uses an independent tape y. Redrawing again at i forgets the first redraw, and the redrawn tape has the original law. A causal table keeps each answer fixed under redraw at its round. The relation o records checked answers. Write L_i for the number of positions in round i and kappa_i for the probability that x and s_i(x,y) give distinct answers at a common position in that round.\n\nOne causal table minimizes conditional disagreement at every position. Its probability of any disagreement in round i is at most sqrt(L_i kappa_i). For any acceptance test W on partial views, suppose every causal table allows an accepting compatible view with probability at most eps. Then W on o accepts with probability at most eps + sum_i sqrt(L_i kappa_i). With all positions in one round the loss is just that round's term. Perfect binding gives the bound eps.\n\nFor positive q, N and k, enumerate q nonadaptive queries from the tape. Allow fewer than k distinct queried positions to disagree in the ideal soundness premise. The loss is at most sqrt(q (q + |Z|/N) win) / k. Choose a uniform query index, redraw at its round and stop at the first tape asking that position, with at most N draws. The win probability counts a conflict anywhere in that round on this first hit. A finite prediction experiment refutes both omitting the length factor and replacing the square root by its radicand. A table chosen after the challenge always succeeds in this experiment and admits no conflicting answer checked against that table.\n\nFor a complete tree of depth d, hash an injective 32-byte answer encoding, hash ordered child digests up the address, then hash the depth byte followed by the top digest. If every reported answer verifies to a causal root and equal-size hash inputs in the checked set are collision-free, all kappa_i vanish and the ordinary bound is eps. For q separate depth-d openings per Keccak layer, r layers give rq openings and rq(d+2) Keccak-256 calls. Each call squeezes one keccakF evaluation. The layer readout takes the state after its indexed round. EthLib keccakF equals the run of ROUNDS rounds, so the full 24-layer schedule uses 24q openings and 24q(d+2) calls.",
+  "novelty": "Anthropic's Lean formalization in KilianSoundness.lean, InteractiveBCS.lean and Witnesses.lean proves the abstract bounds and separate necessity examples. This extension connects them to executable EthLib Keccak-256. The authentication proof works backwards through a list of actual hash inputs. It uses injectivity only within each input size on the supplied set, via the equality of the bit sponge and the executable digest. The same trace counts one-block calls for round-indexed reads. A common conditional second-moment proof handles both a single selected discrepancy per round and weighted charges for targeted queries. Minimizing over the finite sets of disagreeing tapes removes the finite alphabet assumption. One prediction experiment witnesses all three failed variants.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/kilian-bcs-soundness",
+      "relationship": "Anthropic's Lean formalization gives plur and kilian in KilianSoundness.lean, ibcs and ibcsRobust in InteractiveBCS.lean, and binding_gives_eps, no_length_false, no_root_false and no_causal_false in Witnesses.lean. The length in no_length_false counts positions under the square root. The depth prefix here separately specifies the Merkle array length."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "OneBlock.lean gives keccak256_of_size_lt, BitsSponge.lean gives KeccakBits.keccak256_eq and Rounds.lean gives keccakF_eq_rounds. These identify the verifier calls, the collision-freeness premise and the layer endpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f96b3fedf737ec87d77fe3ef6462f4040f8ada69/research/submissions/keccak256-merkle-path-position-binding-exact-frontier.json",
+      "relationship": "The merged path result treats depth two in an ideal permutation model. This proof treats byte-coded depths and a local equal-size injectivity premise, then transfers IOP soundness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/18a8710764b37a2db9b8e7e659ff3ab82fe93297/research/submissions/kp-keccak256-merkle-tree-layered-gkr-soundness.json",
+      "relationship": "The layered GKR result checks a committed Merkle tree with exact openings. Here the cost concerns authenticating individual round-oracle reads. The soundness of the underlying IOP is a premise."
+    }
+  ],
+  "research_direction": "Keccak GKR round-oracle authentication and causal IOP soundness",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/kilian-bcs-soundness",
+        "title": "Soundness of Kilian's protocol and interactive BCS from one rerun",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "The Lean files supply the plurality argument, causal rerun analysis, targeted sampling bound and witness specifications. The proof here adapts these arguments under the CC0-1.0 option and adds the EthLib authentication and accounting results.",
+        "priority_evidence": "Commit a9d52cd52f439085d5bcb306a8c318cd258878e9 contains KilianSoundness.lean, InteractiveBCS.lean, Witnesses.lean and their theorem index."
+      }
+    ],
+    "discovery_basis": "The abstract opening check leaves the authenticated input domain and the number of permutation calls unspecified. The extension uses a depth-prefixed binary tree and follows the messages in each verification path."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-kilian-ibcs-one-rerun-soundness.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-kilian-ibcs-one-rerun-soundness.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted the finite probability proofs and formalized conditional extraction, the prediction example, EthLib Merkle verification and the layer read schedule with AI assistance."
+  },
+  "limitations": "Classical finite tapes. The two redraw laws are hypotheses. For independent public coins the intended redraw keeps the key and challenges before i and replaces the suffix. The test W can require the openings used by an adaptive verifier. The targeted query list depends only on the tape. Its first-hit probability uses the exact recurrence from zero: add the probability of a hit with conflict to the miss probability times the remaining success probability. The proof assumes ideal soundness for compatible views, not an error estimate for a particular GKR verifier.\n\nThe Merkle implication applies to checked answers with a fixed address per position. It permits repeated addresses. The depth byte encodes log base two of the physical leaf count, not necessarily the number of queried positions. Depth ranges from 0 to 255. Injectivity on equal-size messages in the specified set is conditional, not a global property of the compression function. A depth-one constant tree has one message at each size 32, 64 and 33, so the premise holds for both addresses without a hash assumption. The count covers separate path checks for arbitrary digest-valued layer readouts. The state at layer i is rounds 0 (i+1) A. The round list stops after 24 steps even if the read schedule is longer. The count excludes tree construction, sharing, sumcheck arithmetic and runtime. No concrete security level, Fiat-Shamir conversion or deployed verifier is asserted."
+}

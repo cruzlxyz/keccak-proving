@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Eight-address Keccak-f row sumcheck with a shared left operand, optimal branch width and exact adaptive error",
+  "claim": "For every natural k and finite field K of characteristic two with decidable equality and size q >= 32, take B = 2^k parallel EthLib keccakF calls, n = k+13 and R = 7680 B. There is a fixed test for arbitrary Boolean traces of 25 states per call, fixed before the draws. It combines five chi errors into one value per row. The first five powers starting at 1 of the chosen t are binary-linearly independent. The shared left operand takes exactly eight values. On every row pair the sum H + A P + (A D)^2 equals the specified weighted sum of the five error bits and vanishes exactly for a correct chi row. Across all rows this is equivalent to the full sequence of EthLib round prefixes ending at keccakF. A, P, D and H are XOR-affine on traces. For every fixed row weighting, the weighted sum has a representation by 2R products or as F + G^2 with R products per branch. The productWidth model adds products of XOR-affine forms and an affine term. With all weights nonzero, any such representation valid on every trace, including variable starting states, needs at least 2R products across the two branches, hence width at least R and at least 2R products without squaring. A public injection into the n-bit cube fixes the zero-padded layout. The prover sends one scalar after the random mask, two per quadratic fold and one before the final random challenge, for 2n+2 in total. The verifier makes one exact XOR-affine trace query. With fresh uniform field draws and unrestricted adaptive scalar replies, valid traces can always pass. The exact maximum acceptance probability on false traces is E = 1 - (1-1/q)^(n+2) (1-2/q)^n <= (3n+2)/q. A change of one final bit attains E. Two fresh passes on the same false trace give at most E^2 even with adaptive continuation. The tapeBounds count at q = 2^128 and k = 9 gives B = 512, n = 22, R = 3932160, 46 scalars per pass, error <= 68/2^128 and two-pass error <= 4624/2^256 < 2^-243. At the same q for k <= 30 the two-pass error is <= 131^2/2^256 < 2^-241.",
+  "novelty": "The contribution is the degree-five-compatible shared operand and its integration into a quadratic verifier for all 24 rounds. The weighted-row product frontier, cross-row polar-rank argument and one-opening terminal protocol are prior work. For x before chi use A = x0 + t x1 + t^2 x3, P = x2 + t x4 + t^4 x0 and D = x2 + x4 + t x0. Squaring the second product and correcting one linear bit separates all five errors even at q = 32. The polar minor on columns 0 through 3 has determinant (c4 c1)^2. Independent choices of all pre-chi bits produce R such blocks. For mask weights w the relay announces the sum of w A D before beta. This leaves one product per row with right factor w^2 P + beta w D. Interpolation follows weighting. The last announcement combines three interpolated columns in one affine read. Finite maxima before each draw give exact adaptive scores. The second pass supplies the continuation score at every accepting leaf.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/e122f85face10c0169618888d4cdab828bf57d21/research/submissions/keccak-batch-tail.json",
+      "relationship": "BatchTail proves a weighted product frontier with polar rank and pooled squares. This work claims no priority for that frontier. It counts affine products in two branches on Boolean traces and integrates the common operand into a verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/105774624afc581e3094df65653d81e68002728b/research/submissions/chi-one-product-field-thresholds.json",
+      "relationship": "Octet (https://github.com/MuncleUscles/keccak-proving/blob/579db0bb6fdfb0c0a5f4a8b5625274c2e2f059dc/research/submissions/octet-orbit-chi.json) uses one GF(256) product with additive decoding. The cited threshold result gives a corrected product from binary degree six, where z -> z^2 + t^3 z can remove its nuisance coordinate. Our shared operand also works in degree five."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9b4404db14d4ef2df7b2341b7c67d7487772752d/research/submissions/chi-row-two-product-width-dichotomy.json",
+      "relationship": "Two products with additive readout recover all five adjacent ANDs in binary degree three with a linear bypass or four without. Here the two products share an eight-value operand for one weighted error test. We do not claim a minimum field size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/882ab668dd051129e93bd6fdbc92f6cf20a0fda9/research/submissions/keccak-weighted-cut-circuit-frontier.json",
+      "relationship": "The cut frontier gives exact XOR-AND counts for binary masks on independent pre-chi states, even with gate reuse. The bound here concerns products of XOR-affine forms in two field-valued branches on Boolean traces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5875c61977a8c2fd4ca09b22df882a7de8c4b2a8/research/submissions/keccakf-five-port-quadratic-gkr-optimal-communication.json",
+      "relationship": "The five-port GKR work credits Albert Castellana's earlier cross-row polar-rank argument for the 640-product lower bound on the all-ones chi sum of one state, even with free squarings. Here the bound applies to fixed nonzero row weights across the trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/cd898d459356e0af35fb37acca7f9e6468781655/research/submissions/keccak-trace-zerocheck-exact-soundness.json",
+      "relationship": "This full-trace zerocheck and NineFold (https://github.com/MuncleUscles/keccak-proving/blob/62567beb7cc82601e6e8203b265c6f813684737b/research/submissions/keccak-nine-fold-zerocheck.json) prove sharp adaptive error for different layouts. PairCheck (https://github.com/MuncleUscles/keccak-proving/blob/1c7b8ba097b52158bd1ee70c43cf7ff9c68797a5/research/submissions/kp-ethlib-batch-keccak-packed-bit-rounds-soundness.json) uses Frobenius in batch interpolation. Here each address carries five errors and the two branches share an operand within the row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f1554f25a2bbee6f00bb45332663cd98bac600a5/research/submissions/keccak-unpacked-gkr-exact-adaptive-rounds.json",
+      "relationship": "Unpacked GKR proves exact adaptive soundness and attainment with eleven quadratic folds and one opening per round. Here one sumcheck covers all 24 transitions of a fixed trace, with an extra announcement for the squared branch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/53f7bfbc734b1043572e5148729a0f3b22f9b2e3/research/submissions/position-relay.json",
+      "relationship": "Position Relay already weights before folding, opens one factor and uses a fresh challenge to combine the terminal checks. The private-transcript single-query verifier (https://github.com/MuncleUscles/keccak-proving/blob/3fb6f5017cc50a5a1f556546c6d19de6cb8c376a/research/submissions/keccak256-private-transcript-single-query-sumcheck.json) uses the same terminal affine check with masks for transcript simulation in padded Keccak-256. Here the shared operand lets that protocol finish the row sumcheck on a fixed Keccak-f trace with one XOR-affine query."
+    }
+  ],
+  "research_direction": "Keccak-specific quadratic sumcheck with one product per row after the relay and one affine trace query",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original Lean construction on the pinned libraries. The prior records establish related rank, packing and trace tests. The degree-five formula and integrated adaptive game were developed without importing their proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-eight-address-frobenius-row-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-eight-address-frobenius-row-sumcheck.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the row construction, trace equivalence, product bounds and adaptive verifier in Lean with AI assistance."
+  },
+  "limitations": "The width counts products of XOR-affine inputs with field-linear aggregation in each branch, not arbitrary circuits. The one product count concerns the integrand after the relay. Computing the first announcement still costs work. Masks with zero entries are included in soundness but not the converse. The verifier assumes a fixed bit trace, fresh uniform draws and an exact authenticated read. The scalar count excludes authentication. There is no commitment, Fiat-Shamir, runtime or implementation security claim."
+}

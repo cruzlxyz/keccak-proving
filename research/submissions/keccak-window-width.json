@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact right width for simultaneous Keccak χ windows with raw left coefficients",
+  "claim": "Let k=m+w with m positive. Multiply a raw k-coefficient binary polynomial by one additively encoded right vector. For each right index j request at least the left index min(j+w,k−1). For j<m allow any further indices from j through j+w, and for j≥m allow every index. Additive readouts of the corresponding EthLib χ bit changes exist exactly at right widths d ≥ 1+(m−1)(m+2w)/2+wk. This includes all w+1 cyclic alignments. With 64 channels, diagonal and next-left alignment together need 2080 right slots versus 2017 for the diagonal.",
+  "novelty": "Each last index forces a triangle of independent shifts even when endpoints repeat. For attainment pair opposite columns with spacings increasing from w+1. Eliminate a pair by divisibility by 1+X^(k+w+1). The quotient has degree below the pair index, so its carry misses both protected intervals. A shorter factor handles the odd center. Full blocks for the wrapping columns then recover all their products without increasing the endpoint lower bound.",
+  "limitations": "Only right coefficient width is priced. The left wiring is fixed. Each independent pair uses the χ change at coordinate (0,0,0) with its two neighboring inputs set to realize the product. No balanced width, decoder runtime or full round gate count is claimed.",
+  "research_direction": "Binary polynomial channel packing for simultaneous Keccak χ operand alignments",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3118",
+      "relationship": "The single diagonal fills the triangular lower bound. Its paired shifts would interfere with a wider requested interval. This theorem recovers whole windows and all wrapping columns at the cost of the endpoints alone."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/891",
+      "relationship": "The triangular independence argument gives the diagonal lower bound. Here several right columns can have the same final left index, with a separate readout for each."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4831",
+      "relationship": "A field dimension lower bound for two cyclic alignments with arbitrary input maps. Here the left polynomial is raw, the product unreduced and the right width exact for arbitrary window lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3135",
+      "relationship": "Polynomial division at readout changes the model. Here both right encoding and readout are additive."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3118",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Systematic attainment",
+        "relationship": "The single diagonal fills the triangular lower bound. Its paired shifts would interfere with a wider requested interval. This theorem recovers whole windows and all wrapping columns at the cost of the endpoints alone.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/891",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "title": "Coefficient-systematic width",
+        "relationship": "The triangular independence argument gives the diagonal lower bound. Here several right columns can have the same final left index, with a separate readout for each.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4831",
+        "authors": [
+          "williamscarried0-netizen"
+        ],
+        "title": "Joint diagonal and adjacent products",
+        "relationship": "A field dimension lower bound for two cyclic alignments with arbitrary input maps. Here the left polynomial is raw, the product unreduced and the right width exact for arbitrary window lengths.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3135",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Nonlinear systematic decoding",
+        "relationship": "Polynomial division at readout changes the model. Here both right encoding and readout are additive.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "I compared the fixed left diagonal theorem with joint adjacent readout. Repeated clipped endpoints suggested allocating full blocks only where a cyclic window wraps."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-window-width.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakWindowWidth.optimal using the four listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the window construction and matching lower bound, native reduction, Lean proof and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

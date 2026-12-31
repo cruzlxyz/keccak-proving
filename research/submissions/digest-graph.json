@@ -1,0 +1,118 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One interactive check for multiple roots of a shared Keccak-256 circuit with no intermediate openings",
+  "claim": "For every finite acyclic circuit whose nodes apply EthLib keccak256 to two ordered 32-byte operands, construct one verifier before the public leaves, requested nodes and output bytes are known. Prove unique evaluation, perfect completeness and adaptive false-accept probability at most (h + sum_r (240 n_r + 409)) / 2130706433^5. Here h bits address the requested bits and n_r bits address 320 rows per job at level r. The theorem derives the strict 128-bit threshold. One terminal linear check of public inputs suffices with no authenticated internal evaluations.",
+  "novelty": "Earlier schedules copy a whole sponge state or open a boundary table. Two independent digest operands require a new transpose through truncation and the padded 512-bit payload, including duplicate incidences and skip edges. Prove that each overwrite removes exactly one old contribution. Mix the remaining functional with the weighted pair inputs in the final seven-port challenge, then recurse through arbitrary widths. This gives one verification of all requested roots with no per-edge message.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3320",
+      "relationship": "Closest schedule. My earlier jobs absorb public blocks into one prior register and keep whole states. This graph wires two computed 32-byte digests into a new 64-byte message at each node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3401",
+      "relationship": "Adapted my signed gates, residual handling and compressed adaptive game. The published root is specialized to one fixed stream. This protocol composes arbitrary hash levels without any table evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Formal work on deduplicating Merkle multiproofs. This proof checks the actual hash evaluation of a supplied circuit and handles shared operands, arbitrary fan-out, cross-level edges and multiple roots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Use the signed round identity for every active gate on every level."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Use polynomial agreement under a uniform challenge throughout the adaptive game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Use the first-claim separation estimate for all requested roots together."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L78-L106",
+      "relationship": "Use message concatenation, byte order and the exact locations of the two padding bits."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L417-L423",
+      "relationship": "Every node computes the pinned executable Keccak-256 on the ordered concatenation."
+    }
+  ],
+  "research_direction": "I-D. Compose 24-round EthLib pair hashes over the KoalaBear quintic field with fresh interactive challenges at each level of a public computation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3401",
+        "title": "feat(keccak): verify a padded stream with one opening of its inter-block states",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Adapted my signed gates, residual handling and compressed adaptive game. The published root is specialized to one fixed stream. This protocol composes arbitrary hash levels without any table evaluation.",
+        "priority_evidence": "Credited head 7c890d52fea7ffe4f839e9ca95fcb605dae26526."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+        "title": "Signed Keccak-f[1600] over KoalaBear^5: sharp 48-challenge error for a full-table sumcheck reduction",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Use the signed round identity for every active gate on every level.",
+        "priority_evidence": "Credited head 17a5216e7f386e33d7297d40e5f5ca0b1497adf6."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Use polynomial agreement under a uniform challenge throughout the adaptive game.",
+        "priority_evidence": "Credited head 06ecc1b9e3add8320333fe06746672a0a17d9cb3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+        "title": "leanVM's Keccak GKR proof, its first challenge: a wrong output word survives at most k/|E| points, and grinding_bits(k) reaches 125 bits",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Use the first-claim separation estimate for all requested roots together.",
+        "priority_evidence": "Credited head 6a0df110f244f65da21f636fa720d36e69a88688."
+      }
+    ],
+    "discovery_basis": "Checked credited Keccak DAG, copying and signed sumcheck work, active research PRs, and the pinned EthLib byte model. Reused the signed permutation proofs in #3401 at source level because its exported theorem checks one linear stream. Snapped the three underlying results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/digest-graph.json",
+    "reproduce": "Run pnp check research/submissions/digest-graph.json --lean. The PR includes the separate field and transcript replay."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Use signed round equations on the actual Keccak rotations and post-iota bits.",
+      "importance": "Each graph level has 24 rounds and passes a single functional of the incoming child digests to the previous levels."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply its univariate agreement count to each adaptive gate and polynomial check.",
+      "importance": "The uniform conditional average bounds every challenge in the composed graph game."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Apply the equality-table collision estimate to the 256 exposed bits of the requested root.",
+      "importance": "This reduces a wrong public digest to a single wrong field claim before the first layer."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the ordered pair input and output maps, graph evaluation, functional transport, recursive soundness and joint readout. Built a separate transcript replay with viem and the pinned Rust hash."
+  },
+  "limitations": "Interactive uniform field draws and a public graph with an earlier-level ordering are assumed. The inputs are public 32-byte values. Edges concatenate without sorting, tags or other encoding. Binding and collision resistance are outside the statement. Field-message counts exclude public data, and the verifier computes public linear maps. No Fiat-Shamir, binary packing, PCS or runtime claim."
+}

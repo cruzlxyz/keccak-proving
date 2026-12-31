@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Target-set one-call collision frontier: linear bound beats birthday term for small digest sets",
+  "claim": "Exact target-set collision frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.collisionAdvantage and oneCallHash, the one-permutation-call abstraction behind one-block Keccak-256 collision security). The target-set advantage is the collision advantage for the tagged output that sends an answer to inl of its digest when the digest lies in a target finset T and to inr of the answer itself otherwise, so two answers collide for it exactly when their digests collide inside T. For every injective encoding e into a finite type A with image in a finset Z of at most K points, every output o whose fibres have at most F points, every target finset T, and every adversary g making at most q permutation calls, with no extra hypotheses: the target-set advantage is at most (q+2)(|T|F+K)/(|A|-q-2), linear in q+2 with no birthday term; its numerator is strictly below the upstream collision bound numerator choose (q+2) 2 * F + (q+2)K when F>0 and 2|T|<q+1; it is at most the unrestricted collisionAdvantage and at most 1. For one-block Keccak-256 (F=2^1344, K<=2^1088, |A|=2^1600) a collision forced into a prescribed set of t digests (for example a proof-of-work style prefix set) costs the adversary the tF target fibre at each step instead of the quadratic birthday fibre term.",
+  "novelty": "Upstream EthLib proves only the unrestricted collision bound collisionAdvantage_le, (choose (q+2) 2 * F + (q+2)K)/(|A|-(q+2)), whose fibre term is quadratic because the shared-output set grows with the cache. No upstream theorem restricts the collision digest to a target set T. Deleting the upstream bound, the frontier remains independent content: a direct bad-event analysis of the lazy permutation cache where a new pair creates a target-set collision only when its answer lies in the target fibre, a set of at most |T|F points at every step regardless of cache size, giving the linear bound, the strict gap to the birthday bound exactly when 2|T|<q+1 and F>0, domination by collisionAdvantage. This is not the multi-target preimage mechanism: there the shared term was the encoding set across targets for a single returned message; here two returned messages must collide inside T and the capped quantity is the shared-output set.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage_le, collisionAdvantage_eq_lazy, prEvent_bad_lazy_le (pinned EthLib stack)",
+      "relationship": "Upstream bounds unrestricted collisions by (choose (q+2) 2 * F + (q+2)K)/(|A|-(q+2)). This bundle bounds collisions whose digest lies in a target set T by (q+2)(|T|F+K)/(|A|-q-2), proves its numerator strictly below the upstream numerator when 2|T|<q+1 and F>0, and dominates it by collisionAdvantage; upstream states none of these."
+    },
+    {
+      "reference": "Our credited PR #4286 keccak-one-call-fixed-pair-collision-exact-frontier (475 points) and #4492 keccak-one-call-multi-target-preimage-bound-exact-frontier (150 points)",
+      "relationship": "Different families: fixed-pair collision fibre law for two fixed messages, and multi-target preimage bound for one returned message hitting a target set. This bundle is an adaptive adversary returning two distinct messages colliding inside a prescribed digest set; no fixed-pair or preimage value is claimed."
+    },
+    {
+      "reference": "Closed PR #3434 sequential-denominator frontier for one-block Keccak-256 collision bound and credited duplex/inner/two-block collision submissions in MuncleUscles/keccak-proving",
+      "relationship": "Those refine denominators or treat sponge/duplex/two-block collision games. This bundle is the one-call permutation game with a target-set restriction capping the shared-output set; different mechanism and formula."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation target-set collision bound versus birthday collision bound",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; collisionAdvantage, oneCallHash, collisionRun and prEvent_bad_lazy_le are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash collision game and its unrestricted birthday bound that this bundle restricts to target digest sets with a linear bound.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-26 CST. (1) Live credited ledger: research branch tree of MuncleUscles/keccak-proving, 908 submissions, collision slugs only duplex hashcollision/capcollision, our fixed-pair collision, adaptive squeeze256 transcripts, inner collision and two-block bound; target slugs only multitarget sponge dichotomy, our multi-target preimage and packed width52; no target-set collision. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: collisionAdvantage 0, CollidesIn 0, target-set 0, sharedOutputs 0. (3) GitHub PR search in keccak-proving: target-set collision 0, output-set collision 0, CollidesIn 0, collisionAdvantage 9 closed hits disclosed in prior_art (none is a target-set bound). Cap from evidence branch index.json via intake-cap computeIdentityStats: creditedAllTime 7, credited14d 7, decided14d 28, cap 4, penalty streak 0/8 after credited #4492, own open keccak PRs 0, no intake pause. Triviality fixed-tactic probe per part (rfl/simp/aesop/omega/decide/trivial/simp_all) 0/5."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-call-target-set-collision-bound-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-call-target-set-collision-bound-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the target-set one-call collision frontier: bound (q+2)(|T|F+K)/(|A|-q-2) by direct lazy-cache bad-event analysis where the shared-output set is capped by the target fibre |T|F at every step (the both-outside case is excluded by the partial-bijection cache invariant), strict numerator improvement over the upstream birthday collision bound when 2|T|<q+1 and F>0, domination by the unrestricted collision advantage, and the probability bound 1."
+  },
+  "limitations": "The bound is for the one-call hash abstraction with injective encoding image in Z and output fibres at most F; multi-block Keccak-256 is covered only through the one-block instantiation values stated in the claim, not proved as a separate part. Strictness is stated for the bound numerator and needs F>0 and 2|T|<q+1; for large T the upstream birthday bound can be smaller and no exact target-set advantage value is claimed."
+}

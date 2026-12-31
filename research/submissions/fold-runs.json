@@ -1,0 +1,118 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR input openings without the block padding table",
+  "claim": "Work over a characteristic-two field with k ≥ 5 pack variables, 16 instances per pack and 32 packs per block. Given W written blocks, split them into runs of at most eight blocks using r = min(k − 5, 3) low block coordinates. Group four gathered bytes per block and instance. If the padding bit is one, complement the bytes of written blocks only, and add one once after the fold. First, for every committed column and pack point this equals the uncomplemented run sum plus the explicit sum of omitted block weights when the bit is set. The new expression omits the separate 2^(k−5)-entry block table. Second, for any proposed padding state per segment this computation gives both the input claim for all segment, position and instance weights and the true committed evaluations for all low and pack points if and only if every omitted state word equals the proposed fill, bit for bit. This includes zero written blocks, a short last run, and no padding.",
+  "novelty": "The gathered byte at 16b+i has bit w from instance i of pack 4w+b. I prove the coordinate map through two transposes, unfold four byte lookups, split the equality weights at the run boundary and sum an exact truncated rectangle. The block weights have total mass one. In characteristic two, flipping the written bytes therefore accounts for the entire omitted suffix with one final bit. For necessity, first specialize the four low coordinates to select one instance. Then select a single pack, forcing the bit at that exact omitted word. No independent-weights assumption on the equality tables is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/open.rs#L94-L154",
+      "relationship": "The original computes the block equality table and reduces its suffix. I remove that table by complementing written bytes when the supplied state bit is set. The first conjunct compares the two expressions directly."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/witness.rs#L364-L393",
+      "relationship": "The column writer repeats the lanes of one empty-input block. My theorem takes arbitrary committed words and identifies the exact condition needed of their suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+      "relationship": "Closest earlier fold theorem. I import Ko.slices_spec for the stable transpose, byte table and slice laws. I transpose a second time to account for the experimental byte order and group the written prefix into partial runs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Imported Ke.eq_tables for the split at the run boundary and for the unit mass and Boolean identities of the serial equality table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Imported Kn.open_inputs_complete to relate the optimized per-instance and low-point expressions to the committed opening. I use Boolean points in both directions of the layout to recover the full omitted suffix from the latter expression."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/262",
+      "relationship": "Proves the repeated-block and column layout on the write side. The present result treats the read side and quantifies over every possible stored suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+      "relationship": "Streams the stable opening using recomputation after the low challenge. Here the change is inside the experimental pack fold, before that challenge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3001",
+      "relationship": "My prior proof optimizes stable table sizes. I adapt its short Boolean selector lemma PackBanks.bit_weights, credited in the source. The partial-run implementation and exact criterion for dropping a block table are new."
+    }
+  ],
+  "research_direction": "Remove the block padding table from the experimental Keccak GKR prover and characterize agreement with the full committed opening.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/open.rs#L94-L154",
+        "title": "fold_packs in the experimental Keccak prover",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The original computes the block equality table and reduces its suffix. I remove that table by complementing written bytes when the supplied state bit is set. The first conjunct compares the two expressions directly.",
+        "priority_evidence": "Source at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+        "title": "leanVM's Keccak GKR prover, opening: open.rs slices with transpose64 and BitFold evaluates every slot bit at a pack point",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest earlier fold theorem. I import Ko.slices_spec for the stable transpose, byte table and slice laws. I transpose a second time to account for the experimental byte order and group the written prefix into partial runs.",
+        "priority_evidence": "Credited head a1149aa6fc9037fd2a0904eb4f00cbbf1e918d78."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+        "title": "leanVM's Keccak GKR prover, open_inputs end to end: the opening at [low, pack] is the input claim with instance weights eq(low, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Imported Kn.open_inputs_complete to relate the optimized per-instance and low-point expressions to the committed opening. I use Boolean points in both directions of the layout to recover the full omitted suffix from the latter expression.",
+        "priority_evidence": "Credited head af237da4b0222aa6950d20463049e4ca4723a72a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3001",
+        "title": "feat(keccak): minimize lookup storage in the GKR input opening",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My prior proof optimizes stable table sizes. I adapt its short Boolean selector lemma PackBanks.bit_weights, credited in the source. The partial-run implementation and exact criterion for dropping a block table are new.",
+        "priority_evidence": "Credited head 1d690f1008cc7d795fe4ecde47bdf8a8efd4030c."
+      }
+    ],
+    "discovery_basis": "Compared pnp list and bricks, accepted Keccak opening and packing proofs, all competing open research titles, the stable opening and leanVM d3228718 experimental fold_packs, bit transpose, BitFold and slot layout. The closest proofs cover the stable byte fold or write side."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fold-runs.json",
+    "reproduce": "Run pnp check research/submissions/fold-runs.json --lean. See address, prefixSum, tailMass, original, openIff, exactTail and FoldRuns.result. The statement uses Ko.transpose64, Ko.table, Ke.serial, Ke.eqv, Kn.col, Kn.slotw and Kn.inputClaim from the three credited proofs."
+  },
+  "dependencies": [
+    {
+      "id": "pr-174-a1149aa6fc90-37d0243a12d3",
+      "use": "Connect the committed slice and its byte lookups to the packed words.",
+      "importance": "This is the stable opening whose entries the run traversal must reproduce. Its bit and lookup laws supply the comparison at each coordinate."
+    },
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Split the serial equality kernel at the five within-block variables and the run boundary.",
+      "importance": "A run scales many byte sums together. The tensor law identifies the scale and the serial weights without treating the pack variables as independent tables."
+    },
+    {
+      "id": "pr-184-af237da4b022-17f0a7bde3d0",
+      "use": "Transport equality of the two implementations through the input opening.",
+      "importance": "Connects the weighted per-instance sum and evaluation at the concatenated low and pack point to the original claim, including all slot coordinates."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the byte and run layout, padding-table elimination, opening equivalence and exact converse. Reused the credited slice, equality and opening proofs and adapted the selector from my earlier #3001. Tested a local Rust variant against the pinned source."
+  },
+  "limitations": "This is a field-level functional theorem about state slots, with separate local Rust tests. It starts from the bits of committed words, uses the specified transpose and fold interfaces, and leaves witness generation, SIMD instruction semantics, spare columns and protocol soundness outside the claim. It removes one allocation from the expression. It gives no runtime or peak-memory guarantee. The proposed fill must be available to the reader."
+}

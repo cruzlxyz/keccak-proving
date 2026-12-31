@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Perfect transcript simulation for padded EthLib Keccak-256 with one authenticated affine query",
+  "claim": "For each public byte length L < 2^64 and finite characteristic-two field with decidable equality and size q > 2, one sumcheck verifier checks a private Keccak-256 computation. With B = floor(L/136)+1, the binary-address table passes every row equation exactly when there is a unique L-byte message whose bit encoding is the supplied field vector, whose 24 post-round states per block form the supplied trace and whose executable EthLib keccak256 equals the public 32-byte digest. The column evaluator agrees with the table at every Boolean address. The table columns and the single terminal query are jointly affine in the entries and masks for fixed query parameters. After announcement a and challenge beta the verifier compares beta A' + a B + C' at the challenge point with beta a plus the final sumcheck claim. For any valid table and any equality point, honest responses are causal and always pass. For every deterministic policy choosing each coordinate after its coefficient pair using only the prefix so far, with the first coordinate outside {0,1}, and any final challenge policy after the announcement, the masks permute the prover messages. For any lawful PolyFun sampling semantics and uniform draw, the complete view has the same distribution as uniform prover messages with the same challenges and an accepting decision. Here n = ceil(log2(38400B+8L+256)) <= 73. Masks and messages each consist of 2n+1 field elements, with two per coordinate and one final scalar. The block counts at 0, 135 and 136 bytes are 1, 1 and 2. At 64 bytes n = 16 and the prover sends 33 field elements. For every invalid fixed table, every mask fixed before challenges and every causal prover, independent uniform equality coordinates, first coordinate outside {0,1}, remaining coordinates and final challenge give acceptance probability at most (3n-1)/q + 3/(q-2). This bound is strictly below 2^-128 for q >= 2^136, or already q >= 2^134 at L = 64.",
+  "novelty": "The reduction combines a private bitness check, all padded sponge transitions and a complete transcript simulator. For the multilinear extensions A,B,C of the zero-padded table AB+C=0, write Z=X1(X1-1). Add rho Z to A and Z times a linear polynomial in X1 plus Z times separate linear and quadratic terms in every later variable to C. The first cubic has two fixed zero endpoints on valid rows. Later quadratics eliminate their constant using the previous claim. The announcement a recovers rho at any legal first challenge. Each later coefficient pair then determines its two masks, leaving the initial pair to determine the two remaining scalars. A causal fixed point transfers this injectivity to adaptive transcripts. After a, the fresh beta checks only beta A' + a B + C' against beta a plus the final claim. The soundness proof charges n/q for the equality test, 3/(q-2) for the first polynomial, 2(n-1)/q for the rest and 1/q for the terminal check.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5fb45c25f09449196168efc9c3b5ea890a084fc3/research/submissions/keccak-chi-sumcheck-coefficient-leak-mask-degree.json",
+      "relationship": "Analyzes leakage and masking degree on one chi slice outside characteristic two. Here all transmitted scalars of a characteristic-two sponge proof are simulated jointly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/cd898d459356e0af35fb37acca7f9e6468781655/research/submissions/keccak-trace-zerocheck-exact-soundness.json",
+      "relationship": "Counts rejecting tapes for a committed permutation trace without these masks. The new verifier handles private message bits and a variable number of absorptions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/62567beb7cc82601e6e8203b265c6f813684737b/research/submissions/keccak-nine-fold-zerocheck.json",
+      "relationship": "Compresses binary trace defects to nine rounds with many terminal values. Here the aim is an exactly simulatable transcript and one affine query, not minimum address dimension."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/028e04bfe575f81e7d09b873a88d7665bdc99b50/research/submissions/keccak-trace-single-opening.json",
+      "relationship": "Reduces odd-field column evaluations to a single multilinear trace opening. The present query is an affine combination on the augmented witness, not a single point opening of the original trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/42b4fb746af046c36e5fb97ff6a531fde49d8da7/research/submissions/kp-ethlib-keccak-gf4-grid-frobenius-twist-hidden-call-soundness.json",
+      "relationship": "Uses a ternary grid and rational pin for hidden permutation calls. Here privacy is a distributional equality for the entire specified exchange, not just a hidden input model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/afc6bd0ec07f99c4629656b30538754445a00fea/research/submissions/keccak-full-lambda-chi-gkr-wiring-tensor-cp-rank.json",
+      "relationship": "Studies coordinate wiring ranks in a layer reduction. This proof neither estimates tensor ranks nor optimizes a five-port quadratic layout for arbitrary linear output weights."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Supplies the executable hash bridge and bit order. Privacy for the fixed permutation is distinct from an exact product indifferentiability bound for a sponge with a random permutation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "The round and absorption model specifies the honest states. All round bits enter one binary table, rather than using reciprocal time points on a norm fiber and an extension-field opening."
+    }
+  ],
+  "research_direction": "Private sumcheck for full padded Keccak-256 with a single authenticated linear combination",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Independent construction and proof of the mask permutation, causal policy composition and terminal soundness calculation over the pinned executable bit model. No credited bundle or external proof port is used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-private-transcript-single-query-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-private-transcript-single-query-sumcheck.json --lean with the policy-pinned verifier for theorem result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and formalized the affine table, masked protocol, adaptive view simulator and soundness proof with AI assistance."
+  },
+  "limitations": "Interactive information-theoretic model. The augmented witness and masks are fixed before the equality challenge. Authentication of exactly the prescribed affine query is ideal and its cost is excluded. The view consists of the equality point, transmitted pairs, announcement, coordinate challenges, final challenge and decision bit. No unrestricted malicious-verifier zero knowledge, commitment binding or hiding, Fiat-Shamir security, prover runtime or implemented verifier cost is claimed."
+}

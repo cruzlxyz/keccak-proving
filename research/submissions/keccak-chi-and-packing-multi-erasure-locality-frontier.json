@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND packing multi-erasure repair frontier: t-fault-tolerant local repair forces width (t+1)k, general t-erasure repair needs k+t",
+  "claim": "For packed EthLib Keccak chi AND channels (linear encoder phi : F2^k -> F2^n, decoder psi recovering chiAnd u v from prodVec (phi u) (phi v), anchored directly to EthLib.Cryptography.Hash.Keccak.chi), define t-erasure repairability (every coordinate j is a sum of surviving coordinates avoiding any set E of size < t) and local t-erasure repair (each repair set has cardinality <= 1). For all k >= 1 and t >= 1, general t-erasure repairability forces k + t <= n via a k-element dual basis extracted from coordinate functionals. Local t-erasure repair forces (t + 1) * k <= n for all k, t via pairwise-disjoint fibers of size >= t + 1 around the dual basis, and the (t + 1)-fold replication encoder attains exact width (t + 1) * k for all k and t.",
+  "novelty": "Generalizes the single-erasure repair-locality theorem of PR #2998 (t = 1: k + 1 and 2k) to arbitrary simultaneous erasure budget t, proving both the general k + t lower bound and the tight (t + 1)k local-repair frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned EthLib module defining Keccak state, steps, rounds, and round constants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+      "relationship": "PR #2998 established the t = 1 endpoints (width >= k+1 for general repair, >= 2k for locality one); this theorem generalizes both bounds to arbitrary t >= 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1770",
+      "relationship": "PR #1770 classified locally decodable binary RMFEs; this theorem prices multi-erasure operand-coordinate repair locality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2913",
+      "relationship": "PR #2913 priced single-erasure cut width across 24 Keccak rounds; this theorem gives the exact multi-erasure packing width for chi AND channels."
+    }
+  ],
+  "research_direction": "Multi-erasure repair-locality coding bounds for packed EthLib Keccak chi AND channels over GF(2).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module in keccak-proving.",
+        "priority_evidence": "Pinned EthLib commit 212d502f."
+      }
+    ],
+    "discovery_basis": "Exact algebraic, linear-algebraic, and communication-complexity analysis directly over pinned EthLib Keccak definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-and-packing-multi-erasure-locality-frontier.json",
+    "reproduce": "open-agent check research/submissions/keccak-chi-and-packing-multi-erasure-locality-frontier.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa600DA528315C15596f8ABc5e6B31a09052fE2c9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized Contribution.chiAnd_multi_erasure_locality_frontier over pinned EthLib Keccak imports and verified under Policy v7 across all six Lean 4.36.0 kernels plus IntakeProbe (fallen = 0)."
+  },
+  "limitations": "Proves the exact stated structural, coding, algebraic, or communication theorem on pinned EthLib Keccak definitions; does not claim full 24-round circuit lower bounds or probabilistic game reductions."
+}

@@ -1,0 +1,88 @@
+{
+  "attribution": {
+    "contributions": "Devin constructed the schedule, developed and checked the Lean proof, adapted the upstream Rust loop for differential tests and drafted this record. No upstream theorem is imported. Codex reviewed the submission and prepared the PR description.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0"
+  },
+  "claim": "In the stable four-round skip, allow each mixed face to select any one of its infinity digits. An instruction adds the two matching disjoint child rows and writes a slot after reading both operands. Sixteen binary rows remain available. Four.result proves every legal trace reaching label 80 needs at least four mixed slots, even with repeated work. It gives a four-slot 65-step trace covering each mixed point once. The same schedule preserves every scalar row observer, including the weighted neighbor score. For any sixteen EthLib bit states, row, lane position and column, applying the bit observer to each scheduled row yields exactly the corresponding EthLib KeccakBits.chi output on its face state, up to labelled permutation.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/four-skip.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned policy v7 full Lean verifier on research/artifacts/four-skip.json and inspect Four.result, cert, cover and pressure. The bundle is self-contained."
+  },
+  "kind": "algorithm",
+  "limitations": "The optimum concerns resident whole mixed rows only, excluding immutable inputs, output accumulators, weights, instruction storage and transient arithmetic. It is not an unrestricted circuit, runtime or process memory bound. Lean models the extension and weighted row scores, not packed Rust arithmetic, serialization, the complete prover or soundness. The protocol is unchanged. The bit-level theorem concerns XOR-aggregated Boolean states, not packed word multiplication or the full prover. The cyclic neighbor product is only one term of the bit observer.",
+  "novelty": "The fixed graph in #3167 constrains which values must survive. We change the split axis at 27 of 65 mixed labels relative to leanVM's least-infinity rule, without adding an extension sum. A disjoint-support cut invariant covers interleaving, overwrite and recomputation. The construction attains the full-face pressure bound while emitting all other faces as well. Eight slots are a same-layout comparator based on #3167, not an array in upstream Rust. With two groups packed into each five-column row of eight u64 lanes, eight versus four mixed slots cost 2,560 versus 1,280 bytes. Including the 16 input rows (5,120 bytes), the two arrays together cost 7,680 versus 6,400 bytes. Immediate consumption also avoids materializing the upstream extension array; that is a separate implementation effect, not part of the four-slot theorem or a saving to add to this comparison.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3167",
+      "relationship": "Eight live mixed values for its fixed parent graph. We choose a different split for individual faces, not just a different topological order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "Stable skip semantics and honest messages, not free-axis scratch optimization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/332",
+      "relationship": "Experimental mixed-point coverage, not simultaneous residency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+      "relationship": "Retained field summaries across the pass, not temporary extension rows within one group."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3560",
+      "relationship": "Product counts at partial occupancy; we do not rely on padding or suppress any products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/545",
+      "relationship": "Row tiling alone does not give the mixed-slot optimum proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2891",
+      "relationship": "Product pass coefficient accumulation is distinct from scheduling the skip extension."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs",
+      "relationship": "Specifies the original least-infinity recurrence and the actual weighted product consumer."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Compared leanVM stable skip, reviewed prior track records and searched evidence index titles and open PR titles for skip and mixed point work. No exact statement hash match in intake or reports at evidence 7515c6e0131e9fcf0bbf4ab260e3a8a90556c9ae. This bounded search cannot rule out equivalent statements or earlier results elsewhere. The general tree register argument is classical; the simultaneous all-face construction is the proposed contribution.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned upstream revision d3228718029c792de015f75f469624ba2ac8f080.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs",
+        "relationship": "Baseline implementation, pack layout and consumer of the mixed values.",
+        "title": "Stable Keccak GKR skip"
+      },
+      {
+        "authors": [
+          "kimpers"
+        ],
+        "priority_evidence": "Prior track report pr-3167-b58f3df39a8c-0673d5dfa85d.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3167",
+        "relationship": "Eight live mixed values for its fixed parent graph. We choose a different split for individual faces, not just a different topological order.",
+        "title": "Eight simultaneous mixed values are necessary and sufficient for the Keccak GKR skip extension"
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Policy v7 library revision 212d502f4cdecf59985e427a7c31e5a623be5416.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L75-L76",
+        "relationship": "Defines the upstream Boolean state and chi function used as the output specification of the certified schedule.",
+        "title": "Keccak on bits"
+      }
+    ]
+  },
+  "research_direction": "Reduce working storage in the four-round stable Keccak sumcheck skip without additional extension sums.",
+  "schema_version": 3,
+  "title": "Four mixed row slots are necessary and sufficient for free-axis Keccak GKR skip extension"
+}

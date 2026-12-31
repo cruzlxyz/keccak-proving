@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Optimal column placement for signed theta corrections and a 97-scalar Keccak-256 round",
+  "claim": "EdgeTheta.result uses a field of size Q = 2130706433^5 with 2 nonzero. Assign each of the 320 signed theta corrections to any n-bit row. On each row consider the sum of the assigned weighted leads times their two neighboring column values. Allow an additive r-scalar sketch per row on arbitrary lead and column vectors. Require the centered second difference of the sum to vanish along every kernel direction, as it must for affine recovery on each fiber. Then 160 ≤ 2^n floor(r/2), 24 ≤ 3n+r, and equality in the latter forces n=r=6. The proof constructs this layout and the six readings. The second conjunct verifies an interactive sponge with six coordinates and six side values at the correction step. The two outer stages use nine coordinates each. The 97 scalars per round give 2328 per padded block. The EthLib Keccak-256 digest admits probability-one acceptance. Any other 32-byte output has adaptive acceptance at most (2328 B+255)/Q for B padded blocks, strictly below 2^-128 through 55436 blocks.",
+  "novelty": "Consecutive centers (2i+1,s-i) modulo (5,64) use both ends of the edge from (2i,s-i) to (2i+2,s-i-1). Five edges need six side values. This includes the wrap where the last endpoint shares the first lane but has another bit offset. It saves nine cubic coefficients for four extra side values, or 120 scalars and 72 draws per block compared with my #3335. For the converse use even-slice centers. Their 320 endpoints are distinct. In any placement some row contains at least 160/2^n of these edges. Set all other leads to zero and extend arbitrary triples on the matching. Append one checksum per triple to the sketch. The midpoint identities at single-coordinate bases force every pair product of a kernel triple to vanish, so the checksums make this augmented map injective. Counting works for merely additive sketches and yields the rounded capacity inequality.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3335",
+      "relationship": "Closest work. I reuse my weighted-leading-port verifier and its two outer stages. The middle stage there uses one correction per address. Its lower bound fixes the terminal polynomial before minimizing linear sketches. The new theorem minimizes over placements and dimensions and accounts for shared endpoints and additive sketches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3315",
+      "relationship": "My earlier degree-minimal split supplies the cubic and quartic first stage, the intermediate table and signed chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3302",
+      "relationship": "My previous nine-bit interpolation placed each correction at a separate address and sent all ports. Here 64 rows share right and left reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+      "relationship": "My padded-sponge verifier supplied the public absorption and byte projection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+      "relationship": "My scalar permutation game introduced the omitted constants and adaptive composition used in the sponge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Previous adaptive GKR game for the Annex C schedule. I change the signed table organization, communication and public verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Credited and imported. Identifies the signed three-stage calculation with the actual EthLib round on every input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Credited and imported. Gives the polynomial substitution bound at every adaptive challenge, including the degree-six endpoint reduction."
+    }
+  ],
+  "research_direction": "I-D. Minimize the combined sumcheck and terminal communication cost across column layouts, then use the minimizing layout in a full signed sponge verifier.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3335",
+        "title": "feat(keccak): prove a tight 12-value terminal bound and verify a 102-scalar round",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Closest work. I reuse my weighted-leading-port verifier and its two outer stages. The middle stage there uses one correction per address. Its lower bound fixes the terminal polynomial before minimizing linear sketches. The new theorem minimizes over placements and dimensions and accounts for shared endpoints and additive sketches.",
+        "priority_evidence": "PR head bd46b413095ea70133d6eca6fdbe8e60fdd1df06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+        "title": "Signed Keccak-f[1600] over KoalaBear^5: sharp 48-challenge error for a full-table sumcheck reduction",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Credited and imported. Identifies the signed three-stage calculation with the actual EthLib round on every input.",
+        "priority_evidence": "PR head 17a5216e7f386e33d7297d40e5f5ca0b1497adf6."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Credited and imported. Gives the polynomial substitution bound at every adaptive challenge, including the degree-six endpoint reduction.",
+        "priority_evidence": "PR head 06ecc1b9e3add8320333fe06746672a0a17d9cb3."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L269-L422",
+        "title": "EthLib Keccak bit sponge and byte conversion",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The statement uses the actual padded blocks, absorption and Keccak-256 byte digest.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "I inspected credited proofs, the live queue, my earlier signed stages and the pinned EthLib definitions. I noticed that stepping by two columns and decreasing the bit offset makes consecutive corrections share a port. I generalized interpolation to variable table widths and developed the even-slice matching argument for arbitrary placements. I reuse the earlier sponge game and finite-difference identities."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/edge-theta.json",
+    "reproduce": "Run pnp check research/submissions/edge-theta.json --lean. EdgeTheta.result contains the cost and equality conditions and the full adaptive game."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Identify the five-edge column contraction and the other two stages with the signed EthLib round at each output.",
+      "importance": "Binds the new indexing and all 24 rounds to the pinned sponge."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply the conditional polynomial root bound at each coordinate, terminal challenge and digest draw.",
+      "importance": "The compressed correction has six cubic draws and a degree-six batched query. The continuation can depend on all earlier draws."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I designed the indexing, proved the placement and additive measurement bound, integrated the new verifier with the padded sponge in Lean and compared separate prover and verifier implementations against pinned Rust digests."
+  },
+  "limitations": "The minimum only concerns the stated correction model with three field coefficients per address bit and one fixed additive sketch per row. Terminal values are unrestricted and the proof gives no global minimum over other representations, nonlinear messages, correlations among reachable states or adaptive encodings inside a row. The 97-scalar round is an upper bound. The game uses independent uniform challenges. It does not instantiate Fiat-Shamir, commitments or the pinned binary prover."
+}

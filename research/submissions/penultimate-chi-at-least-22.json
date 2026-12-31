@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Penultimate Keccak chi slice needs at least 22 AND products: no 21-product diagonal-basis program computes the EthLib chi column-parity and diagonal outputs",
+  "claim": "For every alpha : Nat -> Nat and masks : List Nat, PenultRoot.penultimate_no_21 proves not ChiEncoding alpha masks, where ChiEncoding (verbatim from credited #4045, EthLib chi / State.ofFn / laneIndex load-bearing in the definition closure) says 21 affine-product gates -- five carrying parity coefficients alpha 0..4 and identity diagonal coefficients, sixteen carrying parity coefficients masks and diagonal coefficients delta -- compute the five column-parity outputs and five diagonal outputs of the penultimate Keccak chi slice. Composed with credited pr-403's reduction of a 21-gate slice to this diagonal form (disclosed, not reproved, exactly #4045's scope), the penultimate slice cost interval moves [21,24] -> [22,24].",
+  "novelty": "Credited pr-403 proved >=21 with 30 aggregate slack profiles; credited #4045 (ours) excluded the penultimate chi slice profiles with n18 <= 2, and open #1001/#415 exclude four zero-slack profiles / bridge three of them. None excludes a 21-product diagonal-basis program outright. This bundle closes the relaxation completely: second finite differences reduce any ChiEncoding to 16 residual gates with sorted masks, demand <= capacity at all 32 queries and full residual equations; tight-query containment is proved by block-diagonal rank (active factors lie in the block column spans); feasible mask count vectors are classified by an 11,613-node staged packed Farkas tree (48 subtrees, decide +kernel) into exactly 231 forced entries plus one base set; every forced entry and the base set is obstructed by its tight-query containment plus residual equation. The frontier number itself moves, not a profile subcase.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving#403 (credited)",
+      "relationship": "21-product lower bound, diagonal-basis reduction, half-rank accounting, 30 aggregate slack profiles. The bridge from product programs to diagonal form is this credited reduction, disclosed and not reproved, as in credited #4045."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#4045 (credited, ours)",
+      "relationship": "Penultimate chi n18 >= 3 via universal Koszul Farkas certificate; ChiEncoding/chiBit/AffineForm statement form copied verbatim from its v4.lean. This bundle excludes all 21-product diagonal programs, not only low-n18 profiles."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#284 (credited)",
+      "relationship": "24-product upper bound; with pr-403 sets the [21,24] interval narrowed here to [22,24] modulo the pr-403 bridge."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#1001 (open)",
+      "relationship": "All-31-query/Koszul relaxation excluding four zero-slack profiles with separate certificates; stale since 2026-12-14, subsumed by the complete classification here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#415 (open)",
+      "relationship": "Circuit-span bridge for three parity exclusions; stale since 2026-12-09, different statement."
+    }
+  ],
+  "research_direction": "Penultimate chi slice exact AND cost: close the [22,24] interval from below; two-round chi-theta-chi AND accounting consumer.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Exact mask-relaxation analysis 2026-12-28/29: branch-and-bound over mask count vectors (11,613 nodes, 5,575 Farkas leaves, 232 solution leaves = 231 forced entries + base), packed staged certificates kernel-checked in Lean; containment by block-diagonal rank; reduction by second finite differences over ZMod 2. All certificates are verified inside the bundle (decide +kernel staged checks), no solver trust."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/penultimate-chi-at-least-22.json",
+    "reproduce": "Lean 4.36 compile of the artifact source with the listed Mathlib/EthLib imports: theorem PenultRoot.penultimate_no_21, axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide. Staged Farkas-tree and forced-entry checks are decide +kernel inside the source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEC60Dc4dEf2b229B73853C17ba0B3e62A5559FA1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Mask-relaxation branch-and-bound and packed certificate generation, staged Farkas-tree classification, forced-entry/base obstruction, block-diagonal rank containment, second-finite-difference reduction, EthLib-anchored root statement (ChiEncoding form from credited #4045), Lean formalization and gate checks. No credited dependency bundles declared; pr-403's bridge is cited, not used as a dependency."
+  },
+  "limitations": "The theorem excludes 21-product programs in diagonal basis form (ChiEncoding). The step from an arbitrary 21-gate penultimate slice to diagonal form is credited pr-403's reduction, disclosed here and not reproved in this bundle (same scope convention as credited #4045); the [22,24] interval claim is modulo that bridge. No claim about 22 or 23 products, and no hardness claim: this is circuit/AND-gate accounting for the chi slice."
+}

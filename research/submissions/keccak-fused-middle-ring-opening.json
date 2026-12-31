@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Fuse the Keccak midpoint into the ring opening and omit 14 prover scalars",
+  "claim": "For a finite field E of characteristic two with decidable equality, take arbitrary x, segment t, scalar c and point and table entries. Write J for the layer-zero projection of the 47 coefficients P plus the weighted round constants at indices 11 and 23. Let last be t times the lane-weighted output. For every continuation K the guard J=c+last with K at c+last is equivalent to c=J+last and c=folded+last with K at J. Here folded sums the same projection by 16 mask rows with iota inside. Both sides pass the same low weights, pack and segment point, bit weights and P.\nFor any c assume q=|E|=2^128, F_i(u)=u^(2^i), F_64(x)=x and the first 64 conjugates of x distinct. Take h>=9, n=h+6, k>=0, 0<=a<2^k and any 64-bit stack of length 2^(n+k) with column offset 2^n*a. Fix all points and 64 reports s. Let H be the weighted 25-lane EthLib State midpoint read from slots 25..49, z the true slices at the low, pack and slot point, d=c+H and good mean s=z on 64 entries. W applies the placement selector to the sum of the midpoint and ring weights. T adds c to the ring target.\nThe following conditions characterize exactly H, W, the predicate that pairing W with the stack equals T, and its counts N and M for one and two ordered checks. H equals the placed midpoint pairing. W equals its Boolean interpolation everywhere. For rows f,g in E^8 a check passes iff d+sum_p f_p F_(8p)((Ag)_p)=0. A[p,b]=F_(128-8p)(sum_j x^j F_(8p+b)(s_j+z_j)). Its rank r is zero iff good. N=q^7(q^8-q^(8-r)) plus q^(16-r) when d=0, plus zero otherwise. M=N^2. If d=0 and good, all pairs pass. If d!=0 then N<q^15 and good implies N=0. Unless d=0 and good, N+q^14<=2q^15 and 2^254 M<q^32.",
+  "novelty": "Core advances: shifted joint-rank fiber count and fused stack opening. Recover c from the first 47 coefficients before the draw, add its midpoint weight inside placement (no mixing coin), undo outer Frobenius on 64 moments, Vandermonde separates slices. The rank of A counts row pairs for each shift.\nAt leanEthereum/leanVM@d3228718029c792de015f75f469624ba2ac8f080 formal/Statement: Keccak.lean:22-28, Verifier/Keccak.lean:41-44,100-117,152-214, Layout.lean:36-57,82-98, RingSwitch.lean:22-63, Lib.lean:74-84,105-111. Protocol compare: Keccak/Gkr.lean:78-93,162,195-196,424-458,722-728, RingMap.lean:254,295,352,386, RingFidelity.lean:119-125,200-207. Schedule (Prover/Keccak.lean:98-113, Script.lean:118-136, Verifier/Bus.lean:35-54): omits 14 scalars (committed, six 2-scalar rounds, word), keeping 12 layers, 4+6 input rounds and 64 reports. 1 check saves 6 draws/1 claim, 2 checks use +10 draws, same claim count (Prover/Prove.lean:56-62, Prover/Whir.lean:42-47,70-79,138-144). Unlike separate middle-state baselines (https://github.com/MuncleUscles/keccak-proving/blob/22cefa1aa03d3c780e312b1561f00897f2400fc5/research/submissions/keccak-gkr-middle-state-opening-error-12.json), this fuses the midpoint into ring weight with exact shifted rank counts.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1020624ba3bc544abee7988668be902f9af0286b/research/submissions/line-open.json",
+      "relationship": "Interpolates openings on a line. Here ring test absorbs midpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1fd30b407db607770dc6ae79f00864e5b6edeed9/research/submissions/drop-scalar.json",
+      "relationship": "Recovers a coefficient from a fixed claim. Here coefficients determine c."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4fb8d342a87ba3808d5012560ccd3ba79590538c/research/submissions/annex-c-ring-fiber-count.json",
+      "relationship": "Counts homogeneous ring test via exceptional rows. Here shift can be nonzero."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5bfef489512bb9c772ef5a0f644a6e79897b1983/research/submissions/ring-budget.json",
+      "relationship": "Optimizes unshifted map. Compare https://github.com/MuncleUscles/keccak-proving/blob/6c7b404d26a2ad15f553df5885755fa2ac101884/research/submissions/slot-stream.json (optimizes final word check, removed here). Here weight and target include midpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/bb09b752ae50f400b1b0129eca09879a4cb5cac9/research/submissions/leanvm-ring-response-spectrum.json",
+      "relationship": "Fixes inner row, varies outer. Compare https://github.com/MuncleUscles/verified-ethereum/blob/bb09b752ae50f400b1b0129eca09879a4cb5cac9/research/submissions/leanvm-ringswitch-soundness-exact.json (unshifted). Both vary here with shift."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/bb09b752ae50f400b1b0129eca09879a4cb5cac9/research/submissions/leanvm-keccak-ring-switch-sound.json",
+      "relationship": "Composes separate column and ring claims. Here we change the opening."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/dd4183f58439a46b1bb10aa4a9749d050d2d3b76/research/submissions/keccak-gkr-verifier-projection-swap.json",
+      "relationship": "ProjectSwap.result proves 47-to-16 row swap (matching upstream Rmfe.projected_eq). Compare https://github.com/MuncleUscles/keccak-proving/blob/cbeadbae4e0a2a92a8859260494a140df8dddd12/research/submissions/keccak-gkr-verifier-rank-one-first-claim.json. Here iota folds inside to recover c."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/14eaf9fa00c1dad34c9c7e22413f378a544b458a/research/submissions/keccak-two-turn-fourteen-scalar-slice-switch.json",
+      "relationship": "Replaces 64-slice report with two 7-scalar turns. Here all 64 reports stay and midpoint fuses into ring switch."
+    }
+  ],
+  "research_direction": "Keccak GKR reductions for the two 12-round segments of leanVM",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived layer-zero midpoint recovery, fused ring-switch weight, and shifted rank count from pinned leanVM verifier formulas, then formalized a standalone Lean proof. Checked related merged Keccak/ring submissions and pinned sources. No proof ports or credited bundle imports."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fused-middle-ring-opening.json",
+    "reproduce": "Run pnp check research/submissions/keccak-fused-middle-ring-opening.json --lean with the pinned image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalized the fused opening and shifted count with AI assistance."
+  },
+  "limitations": "Finite sums, not compiled leanVM equivalence or a formal cost theorem. The midpoint stays committed. Only its weighted value is checked. Two independent uniform row pairs on the same fixed reports give error below 2^-254 for the reduction to true stack claims. One check need not reach 128 bits. No commitment, batching, full GKR or Fiat-Shamir guarantee."
+}

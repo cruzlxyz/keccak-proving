@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "k-collision multiplicity frontier: heavy-output cap beats birthday and target-set bounds",
+  "claim": "Exact k-collision frontier for the pinned EthLib one-call hash abstraction (EthLib.Cryptography.LazyPermutation.lazyPermImpl, CollidesIn and sharedOutputs in Proofs.OneCallPermutation, the one-permutation-call model behind one-block Keccak-256 collision security with A the 1600-bit state, output squeeze256 of fibre size 2^1344 and encoding set of size at most 2^1088). For every output o with fibres of at most F points, every encoding finset Z of at most K points, every target digest finset T, every k at least 2 and every adversary g making at most q permutation calls, with no extra hypotheses, let v be the chance the lazy run ever caches k distinct encodings in Z whose answers share one digest in T. Then v is at most (choose(q,2)/(k-1)*F+q*K)/(|A|-q) by the heavy-output multiplicity cap: a new pair creating the k-collision has a digest already hit by k-1 distinct encodings in Z, and at most length/(k-1) digests are that heavy since their cached fibres are disjoint; v is also at most q*(|T|*F+K)/(|A|-q) by the target cap; for k at least 3, F positive, q at least 2 and q below |A|, v is strictly below the upstream birthday collision bound (choose(q,2)*F+q*K)/(|A|-q); and when choose(q,2)/(k-1) is below q*|T| with F positive and q below |A|, v is strictly below the target-cap bound. Evaluating k returned messages costs k further calls, so a returned k-collision is covered by applying the bound at q+k.",
+  "novelty": "Upstream EthLib proves only the pair collision bound collisionAdvantage_le with numerator choose(q+2,2)*F+(q+2)*K, via sharedOutputs capped by length*F. No upstream theorem bounds k-collisions for k at least 3, and subsetting the pair bound gives no improvement, as the closed PR #3916 shows. Deleting the upstream bound, the frontier remains independent content: a new pair completing a k-collision must land on a heavy digest already hit by k-1 distinct encodings in Z, at most length/(k-1) digests are heavy because their cached fibres are disjoint, giving the choose(q,2)/(k-1) fibre term, strict below birthday for k at least 3, together with the target cap q*|T|*F and the exact regime where multiplicity beats the target cap. This is not the target-set mechanism, which caps shared outputs by a fixed digest set for pairs, nor multi-target preimage, which bounds one returned message hitting a target set; here k distinct encodings must share one digest and the cap comes from output multiplicity in the cache.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage_le, CollidesIn, sharedOutputs, card_sharedOutputs_le, prEvent_bad_lazy_le (pinned EthLib 212d502f)",
+      "relationship": "Upstream bounds pair collisions by (choose(q,2)*F+q*K)/(|A|-q) in cache form. This bundle bounds k distinct encodings sharing a digest in T by (choose(q,2)/(k-1)*F+q*K)/(|A|-q) and by q*(|T|*F+K)/(|A|-q), proves strict improvement over the birthday bound for k at least 3 and over the target cap in the stated regime, and dominates it by the CollidesIn event; upstream states none of these."
+    },
+    {
+      "reference": "Closed PR #3916 One-block Keccak-256 has no Joux cascade: multicollisions cost the birthday bound in MuncleUscles/keccak-proving (closed unmerged, merit rejected)",
+      "relationship": "That bundle bounded triple collisions by the unchanged upstream collision bound by subsetting. This bundle proves a strictly smaller numerator for k at least 3 by the heavy-output multiplicity cap, which #3916 did not have."
+    },
+    {
+      "reference": "Our credited PR #4540 keccak-one-call-target-set-collision-bound-exact-frontier (150 points) and #4492 keccak-one-call-multi-target-preimage-bound-exact-frontier (150 points)",
+      "relationship": "Different families: pair collisions with digest in a target set capped by |T|*F, and one returned message hitting a target set. This bundle requires k distinct encodings with one common digest and caps heavy digests by length/(k-1); the target cap here is one of two competing caps with an exact strictness regime between them."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation k-collision bound by heavy-output multiplicity cap",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; lazyPermImpl, CollidesIn, sharedOutputs and prEvent_bad_lazy_le are present at the keccak pin (EthLib 212d502f) in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash lazy permutation game and pair collision bound that this bundle extends to k-collisions by output multiplicity.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-26 CST. (1) Live credited ledger: research branch tree of MuncleUscles/keccak-proving, 923 submissions, multicoll 0, k-collision 0, same-digest 0 slugs; collision slugs only duplex hashcollision/capcollision, our fixed-pair and target-set collisions, adaptive squeeze256 transcripts, inner collision and two-block bound. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: collisionAdvantage 0, CollidesIn 0, sharedOutputs 0, multi-collision 0, k-collision 0. (3) GitHub PR search in keccak-proving: multicollision 6 closed hits including #3916 one-block multicollisions cost the birthday bound (closed unmerged, merit rejected; disclosed in prior_art, it only subsets the collision bound), k-collision hits are RMFE/chi packing noise, none is a multiplicity-capped k-collision bound. Cap from evidence branch index.json via intake-cap computeIdentityStats: creditedAllTime 8, credited14d 8, decided14d 29, cap 4, penalty streak 0/8 after credited #4540, own open keccak PRs 0, no intake pause. Triviality probe aesop per part 0/5. Statement let-shared estimate 1080B/raw216B, non-let expanded estimate 5635B, artifact 12850B, source zero import, assembled lean --trust=0 axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-call-k-collision-multiplicity-bound-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-call-k-collision-multiplicity-bound-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the one-call k-collision multiplicity frontier: heavy-output counting lemma (at most length/(k-1) digests hit by k-1 distinct encodings in Z, by disjoint cached fibres), creation lemma for a new pair completing a k-collision in a target digest set, the multiplicity bound (choose(q,2)/(k-1)*F+q*K)/(|A|-q), the target-cap bound q*(|T|*F+K)/(|A|-q), strict improvement over the upstream birthday bound for k at least 3, and strict improvement over the target cap in the stated regime."
+  },
+  "limitations": "The bound is for the lazy-cache event that k distinct encodings in Z with a common digest in T ever appear during q permutation calls; a returned k-collision is covered only after charging k further calls to evaluate the returned messages. The multiplicity bound improves the birthday numerator by the factor k-1 in the fibre term and is not claimed to be the tight k-collision order. Strictness needs the stated regimes and q below |A|; for large q the denominator is zero and the bound is trivial."
+}

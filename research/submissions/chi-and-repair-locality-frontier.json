@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND packing repair locality: width k+1 forces global repair and even-weight image, locality one forces width 2k",
+  "claim": "For packed Keccak chi AND channels -- a linear encoder phi of width n for k>=1 channels and a decoder psi with psi(prodVec (phi u) (phi v)) = chiAnd u v for all u v, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) and prodVec is the coordinatewise product of the packed operands -- we price repair of a lost packed coordinate from the surviving coordinates of the same packed operand, a repair set S not containing j with phi u j = sum_{t in S} phi u t for all u. If every packed coordinate is repairable, the width is at least k+1: width k would make phi a bijection and a coordinate could not be a sum of the others. At width exactly k+1 the repair structure collapses completely: every repair set for every coordinate is forced to be all k other coordinates, and the encoder image is exactly the even-weight subspace {w | sum_j w j = 0}; the parity encoder (the k channels plus their parity) attains this. At the other endpoint, repair locality one -- every coordinate repairable from at most one other coordinate -- forces width at least 2k, because each coordinate form in a basis of the dual must be duplicated by its unique repair partner; the repetition encoder (two copies of the k channels) attains width 2k with locality one. So single-redundancy chi AND packing buys no local repair at all, and single-coordinate repair costs a full second copy.",
+  "novelty": "First repair-locality frontier for packed Keccak chi AND channels on this track: global five-track PR searches for 'repair locality', 'locally repairable', 'regenerating code', 'share repair' and 'encoder repair' hit only Reed-Solomon/LeanDA storage-code pieces on pq-theory/verified-ethereum and no chi AND packing piece; theorem name and slug searches are 0 on all five tracks and the keccak bricks ledger has no repair/locality entry. The exact endpoints -- width k+1 iff global repair with even-weight image, locality one iff width at least 2k -- are proved for the chiAnd packing model itself, with chiAnd anchored in EthLib chi inside the core ChiPack definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1770, locally decodable binary RMFE exact classification (merged/credited)",
+      "relationship": "Decoder-side locality: recovering one AND channel by querying one bit per operand. Here encoder-side storage locality: repairing a lost packed coordinate from surviving coordinates of the same operand, with exact width/locality endpoints."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2655, local-encoder RMFE bandwidth frontier (open)",
+      "relationship": "Encoder coordinate bandwidth (how many input channels a packed coordinate reads). Here repair locality (how many surviving packed coordinates rebuild a lost one); different resource and argument (annihilator dimension one versus bandwidth counting)."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1090, erasure-resilient binary RMFE width k+t (closed) and PR #1202, erasure+error joint frontier (closed)",
+      "relationship": "Decoder tolerates erased product coordinates at width cost. Here the packed operand itself is repaired before multiplication; at single redundancy repair is forced global and the image is classified as even-weight."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #1368, LRC Cadambe-Mazumdar frontier (closed), and MuncleUscles/verified-ethereum PR #3039, locally repairable LeanDA row code (open)",
+      "relationship": "Locally repairable storage codes for Reed-Solomon/LeanDA rows. Here the code is constrained to be a chi AND packing encoder with a product decoder, and the exact endpoints plus even-weight image classification are for that packing model; no general LRC bound is claimed."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1393, weight-readout binary RMFE exact width frontier (closed)",
+      "relationship": "Decoder sees only the product weight, width 2^k-1. Here decoder sees the full product and the priced resource is repair locality of encoder coordinates."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1798, cyclic no-adjacent-ones RMFE width 2k (closed), and PR #2382/#2598, constant-weight/balanced encoder frontiers (closed)",
+      "relationship": "Constrained encoder images (no adjacent ones, constant weight). Here the constraint is repairability of every coordinate, and at width k+1 the image is proved to be exactly the even-weight subspace rather than assumed constrained."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2860, bilinear flattening defect frontier (merged, credited 475, same author)",
+      "relationship": "Product-term count frontier for bilinear decompositions of the packed product. Here coordinate repair locality of the packed operand encoder itself; different resource (width vs repair) and argument."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2974, form-rectangle area frontier (open, same author)",
+      "relationship": "Input form support-rectangle area frontier for decompositions. Here storage repair of encoder coordinates; no decomposition resource is priced."
+    }
+  ],
+  "research_direction": "Keccak chi AND packing repair-locality frontier: global repair at width k+1, width 2k at locality one.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and decoder recovery of chiAnd u v is the core ChiPack definition.",
+        "priority_evidence": "Three-gate duplicate check 2026-12-21, refreshed before submission: research slug submission/artifact 404; PR search theorem name 0, 'repair locality' keccak 0 relevant (cross-track storage-code pieces disclosed in prior_art); bricks ledger repair/locality 0; global check per checklist 31.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1770",
+        "title": "Locally decodable binary RMFE exact classification (merged)",
+        "relationship": "Nearest neighbour: decoder query locality for the same packing model; this submission prices encoder coordinate repair locality instead.",
+        "priority_evidence": "Nearest neighbours are cross-track storage-code repair pieces and this author's decomposition-resource frontiers #2860/#2974, all disclosed in prior_art; none prices packed-operand coordinate repair.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: prices storage repair of packed chi AND operands, complementing width, erasure, list-decoding, locally decodable and weight-readout results with the exact repair-locality endpoints k+1/global and 2k/locality-one."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-repair-locality-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-repair-locality-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (18,946 declarations, no _private.Candidate), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 13,600 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact repair-locality endpoints for packed Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the core ChiPack definition: repairable width at least k+1, forced global repair and even-weight image classification at width k+1 via the one-dimensional annihilator, parity attainment, locality-one width at least 2k via duplicated basis coordinate forms, and repetition attainment; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Diagonal (coordinatewise-product) binary packing with a linear encoder and arbitrary decoder only; repair is exact reconstruction of one packed coordinate as the sum of a subset of the other coordinates of the same packed operand, for all inputs. Polynomial-product RMFE repair, approximate/list repair, repair bandwidth with helper downloads of linear combinations, and the general width-versus-locality curve between the two endpoints are not classified."
+}

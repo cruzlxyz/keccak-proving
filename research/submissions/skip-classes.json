@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact product count for partially filled groups in the four-round Keccak GKR skip",
+  "claim": "Fix any characteristic-two field, n from 0 to 16, and the 65 mixed addresses of Ks.mixed. Each coordinate vector has n arbitrary entries followed by copies of a common value, possibly nonzero and different on the two sides. Intersect each address face with the first n packs. The actual extension equals the sum, on this intersection, of pack values plus their padding value. The two cyclic neighbors give the same product as the EthLib chi readout with its linear corrections. The least number of shared field scalars for linear decoding of all mixed products is exactly the number of distinct nonempty intersections. With any supplied set D of diagonal products of centered inputs, delete precisely the singleton intersections in D. This is necessary even for arbitrary nonlinear shared scalars and arbitrary free terms depending on either side alone. One product of sums per retained intersection attains the bound.",
+  "novelty": "Padding cancels in every mixed face by flipping an infinity digit. Different full faces can then restrict to the same nonempty subset. For the converse, I prove every nonempty prefix intersection is determined by a pair of its packs. Complement all varying bits of its largest pack. At the highest differing bit an actual pack agrees with the complement and the higher bits, so the complement stays below the prefix boundary. Taking a mixed difference cancels both one-sided terms. Probing the determining pair of a largest remaining class isolates its coefficient in any linear dependence. This proves the matching lower bound even with diagonal side information. For eight active packs the 65 mixed products reduce to 27, or 19 with all centered diagonals.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3167",
+      "relationship": "My scheduling result for the 65 mixed extensions. Its product identity transports the reduced table to the EthLib chi readout. Here a class can disappear or cover many addresses, and the lower bound allows arbitrary encoders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "I import the actual Ks.extend to Ks.tv equality for the skip kernel to identify exactly which pack coordinates contribute at each address."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+      "relationship": "My earlier storage theorem concerns all 65 field elements after aggregating arbitrary independent groups. This submission optimizes within one group with a common suffix, before aggregation. It uses a different inclusion argument for exact linear readout dimension."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/707",
+      "relationship": "Compresses runs of padding blocks in table.rs after the skip. This proof concerns the mixed products in skip.rs inside even a single partially filled block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/332",
+      "relationship": "The experimental kernel enumerates and evaluates the ternary grid. The new algorithm identifies which grid entries can share a product and which are identically zero."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L38-L147",
+      "relationship": "The four-digit mixed points, binary extension, two groups per block and the weighted product loop."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L120-L186",
+      "relationship": "Every padded instance starts at zero and undergoes the same round operations. Repeated packs therefore stay identical even when their values are nonzero."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L208-L244",
+      "relationship": "The batch builder has the instance count. The prototype uses only this boundary to plan the two groups."
+    }
+  ],
+  "research_direction": "I-D. Reduce work inside the stable leanVM Keccak skip while preserving the internal mixed table, sumcheck messages and verifier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3167",
+        "title": "feat(keccak): prove eight live slots suffice and are necessary for skip extension",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My scheduling result for the 65 mixed extensions. Its product identity transports the reduced table to the EthLib chi readout. Here a class can disappear or cover many addresses, and the lower bound allows arbitrary encoders.",
+        "priority_evidence": "Credited head b58f3df39a8cfc156cd95f20c85fe454a338aaa2."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+        "title": "leanVM's Keccak GKR prover, the skip: extend fills {0,1,inf}^4 with the packs' values, and the four skip rounds send honest polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "I import the actual Ks.extend to Ks.tv equality for the skip kernel to identify exactly which pack coordinates contribute at each address.",
+        "priority_evidence": "Credited head 89358d1242e61547f1663b2597e37c6081f00a19."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+        "title": "feat(keccak): prove the exact storage cost of four GKR skip rounds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier storage theorem concerns all 65 field elements after aggregating arbitrary independent groups. This submission optimizes within one group with a common suffix, before aggregation. It uses a different inclusion argument for exact linear readout dimension.",
+        "priority_evidence": "Credited head b5f83d056fba3a0a8485f3dc5c4b154fe515291c."
+      }
+    ],
+    "discovery_basis": "Compared the credited skip schedule, storage, extension and post-skip padding proofs with the active research queue and traced the stable Rust group layout and padding calls."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/skip-classes.json",
+    "reproduce": "Run pnp check research/submissions/skip-classes.json --lean. Inspect below, corners, trim, implement, sensors, necessary and readout. The PR supplies independent counts, weighted block comparisons and complete batch replays."
+  },
+  "dependencies": [
+    {
+      "id": "pr-168-89358d1242e6-ef12f872969e",
+      "use": "Use Ks.skip_rounds for the actual fold at every mixed address, including repeated infinity digits.",
+      "importance": "The bound concerns the actual Ks.extend products. Their coefficients must agree with the face selectors before padding can be eliminated."
+    },
+    {
+      "id": "pr-3167-b58f3df39a8c-0673d5dfa85d",
+      "use": "Apply the scheduled extension identity on the two cyclic neighbors and transport its EthLib chi readout through the reduced product table.",
+      "importance": "This ties reuse to all 65 positions of the Keccak skip kernel and its actual Boolean chi readout."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the exact prefix classification and lower bound with side information, proved the two links to credited results, and tested a reduced kernel against the pinned prover and verifier."
+  },
+  "limitations": "The lower bound is local to one pair of arbitrary field vectors and a linear decoder. It does not bound nonlinear readout, cross-position aggregation, storage or the cost of the whole prover. The suffix equality is an explicit hypothesis. The Rust replay uses the known batch length on generated padded witnesses, with no free diagonals. Timings describe the block kernel on this machine."
+}

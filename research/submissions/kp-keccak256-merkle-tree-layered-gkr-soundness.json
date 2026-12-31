@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "All-field layered GKR for a committed Keccak-256 Merkle tree: 48 sumchecks and error at most (385h + 528)/q",
+  "claim": "MerkleGKR.layered constructs a public-coin reduction for every depth h >= 1 and every finite field of size q, including characteristic two. The 2^h leaves and the 2^h-1 internal digests are ordered 32-byte vectors. For every pair, the 64-byte concatenation pads to one 136-byte block, and squeezing the single EthLib keccakF result gives exactly executable EthLib keccak256. The heap equations use both child addresses. They admit a table for every leaf assignment. Every valid table passes for the genuine root on every tape with a causal honest prover. For each fixed table and every adaptive prover, one exceptional set B works for every claimed root. Outside B, acceptance implies both every internal equation and equality to the independently recursively computed leaf-to-root hash. Thus, even for a single incorrect internal digest with a correct root, all accepting tapes lie in B. The integer inequalities are q |B| <= (385h + 528) |tapes| and, when q > 2^128 (385h + 528), 2^128 |B| < |tapes|.\n\nAll nodes, across all depths, share the same 48 sumchecks. The initial h-coordinate projection compares 256 digest columns. Each layer takes a fresh 11-coordinate multilinear projection of the 1,600 claimed values, followed by h sumcheck challenges on node addresses. A predecessor vector is sent only after those challenges. The next projection is fresh conditional on that reply. The first half of a round implements theta-rho-pi at individual degree <= 11, the second chi-iota at <= 3. Multiplication by the equality weight gives degree caps 12 and 4. The budget is h + 24 (11 + 12h + 11 + 4h), with no union bound over nodes or digest bits. The last equality is an exact vector MLE opening of the padded child-input table.",
+  "novelty": "The reduction uses a committed internal digest table to put all Merkle edges, including edges between different tree levels, on one h-dimensional address cube. This trades authenticated digest and child-input views for a number of permutation layers independent of tree depth. No round states are committed. The protocol checks the fixed table itself rather than only requested outputs. It works over arbitrary finite fields, uses two h-round sumchecks per permutation round, never propagates a carry claim between tree levels and extracts the whole heap relation even if the bad internal node has no effect on the root. A fresh 11-axis mask compresses an arbitrary field-valued vector claim before each node sumcheck. Arithmetic XOR a+b-2ab avoids a sign encoding or division by two. The formal proof pays for a wrong scalar or a wrong predecessor report, using agreement at the actual terminal point, not agreement as functions. It composes this with exact bit taps on the byte squeeze and a separate heap-depth induction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/735",
+      "relationship": "Source for the scalar sumcheck interface. Instead of counting the rejecting tapes of a characteristic-two trace zerocheck, this proof uses a common conditional counting lemma for scalar soundness, mask collisions and propagation of false claims."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1162",
+      "relationship": "Earlier contributor work on arbitrary segments of one sponge uses a KoalaBear extension, signed quadratic layers and a dense mask. This construction has no segmented absorption or signed gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Counts deduplicated Merkle multiproof permutations and reduces root disagreements to collisions. Here the problem is interactive verification of all fixed nodes without a collision assumption."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR with parallel node-address sumchecks and exact committed-table extraction",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak implementation and bit-model proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Executable hash and round semantics. The pinned Basic, Rounds, BitsPermutation and BitsSponge results connect the arithmetic gates and byte taps to those definitions.",
+        "priority_evidence": "Policy v7 EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/735",
+        "title": "Committed-trace zerocheck over EthLib's full Keccak permutation",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Adapted the causal scalar verifier and section-degree interface (CC0-1.0 OR MIT OR Apache-2.0). The scalar analysis is proved here via a direct conditional root count. No external Lean bundle is imported; the permutation endpoint uses EthLib keccakF_eq_rounds.",
+        "priority_evidence": "Merged pr-735-d636b0145905-3ef832c5a461, bundle 1c47b81ddd1bd52727d178c5506015267d410b83063a2a6099ece9f152ed780d."
+      }
+    ],
+    "discovery_basis": "Compared credited Merkle, sponge, and trace sumcheck results including #735, #1162, and #178. This extension formalizes a fixed-table, characteristic-independent data-parallel layered GKR reduction over all positive tree depths and its exact EthLib leaf-to-root extraction proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kp-keccak256-merkle-tree-layered-gkr-soundness.json",
+    "reproduce": "Run pnp check research/submissions/kp-keccak256-merkle-tree-layered-gkr-soundness.json --lean with the pinned policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and verified the all-field layered GKR Merkle-tree soundness and EthLib keccak256 extraction proof with AI assistance."
+  },
+  "limitations": "Interactive information-theoretic soundness in the exact opening model. Leaves and internal bytes are fixed before the tape. The verifier uses an authentic root lookup, digest-column MLEs and a vector MLE on the deterministically wired padded child inputs of that same table. It does not authenticate independently supplied derived columns or implement a polynomial commitment. Direct evaluation can take linear work. The spare node address repeats an existing job. Reports are full 1,600-element vectors and are not masked for privacy: this is the sumcheck soundness component, not a zero-knowledge simulator, Fiat-Shamir transform, or deployed leanVM verifier. The error estimate is an upper bound, not an optimality assertion. No collision resistance, runtime or proof-size improvement over a production implementation is claimed."
+}

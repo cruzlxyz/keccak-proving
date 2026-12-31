@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Triangular frontier for duplex capacity-collision bound: N(N+1)/(2|C|)",
+  "claim": "For a duplex game of total cost at most N in the EthLib shadow world (augShadow), a capacity collision CapCollision occurs with probability at most N(N+1)/(2|C|), where C is the capacity type. Each new answer is charged only the capacities already in the book plus one, (bookSize+1)/|C|, instead of the upstream flat N/|C| per unit cost, so the charges form the triangular sum 1+2+...+N over |C| rather than N charges of N/|C|.",
+  "novelty": "Upstream EthLib prEvent_capCollision_le proves only N*(N/|C|) because prEvent_capCollision_step bounds the capsOf list length bookSize+1 by the total budget N at every step. This result instantiates that step bound at the current book size and runs a triangular potential b(2N+1-b)/(2|C|) over the remaining budget, giving N(N+1)/(2|C|), about half the upstream duplex capacity-collision term that feeds duplexIndiffBound. Different from the closed first-lighting classification of the same book (#2837, when the collision flag first lights, no probability bound), from the open duplex simplified-bound frontier (#3323, evaluating N^2/2^510), from budget-merging accounting (#3295), and from switching-product (#3292) and sequential-denominator (#3434) sharpenings of other games' terms.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Sponge/Duplex/Disagree.lean prEvent_capCollision_step, prEvent_capCollision_le, prEvent_flag_le (EthLib 212d502f)",
+      "relationship": "Upstream step and run bounds N/|C| per unit cost and N^2/|C| total; the step proof internally charges (bookSize+1)/|C| before relaxing bookSize+1 to N. No triangular form."
+    },
+    {
+      "reference": "EthLib Proofs/Sponge/Duplex/Indifferentiability.lean duplexIndiffBound (EthLib 212d502f)",
+      "relationship": "Duplex indifferentiability bound adds the N^2/|C| capacity-collision term this result halves to N(N+1)/(2|C|)."
+    },
+    {
+      "reference": "Closed #2837 duplex book CapCollision first-lighting frontier; open #3323 duplex simplified-bound frontier; open #3295 query-budget merging; credited #3292 switching product; judging #3434 sequential denominator",
+      "relationship": "First-lighting classification, simplified-bound evaluation, budget merging, and other games' term sharpenings; none charges duplex capacity collisions triangularly by current book size."
+    }
+  ],
+  "research_direction": "Keccak duplex indifferentiability: triangular capacity-collision bound",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "PR search 2026-12-22 prEvent_capCollision_le/bookSize total 0; CapCollision only closed #2837 first-lighting.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Duplex/Disagree.lean",
+        "relationship": "Pinned upstream duplex disagreement/capacity-collision bounds whose triangular sharpening this result adds; import anchor module.",
+        "title": "EthLib Proofs/Sponge/Duplex/Disagree.lean at pin 212d502f: duplex worlds disagree only after a capacity collision"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Signatures verified in local pinned EthLib 212d502f checkout; anchored proof compiled against its oleans, 2026-12-22.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Duplex/Indifferentiability.lean",
+        "relationship": "Pinned duplex indifferentiability bound duplexIndiffBound consuming the N^2/|C| capacity term sharpened here.",
+        "title": "EthLib Proofs/Sponge/Duplex/Indifferentiability.lean at pin 212d502f: sponge with duplexing calls indifferentiability"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-22: PR search repo:MuncleUscles/keccak-proving CapCollision 1 closed (#2837 first-lighting, distinct), prEvent_capCollision_le 0, bookSize 0, capsOf 1 closed (#2837); spongeIndiffBound/duplexIndiffBound occupied by open #3295/#3323 bound evaluations, distinct. Protocol pin da044c0f per 15:22 monitor live check, local config consistent. Pinned EthLib 212d502f signatures verified in local checkout and by anchored compile exit 0 (axioms propext/Classical.choice/Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-duplex-capcollision-triangular-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-duplex-capcollision-triangular-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the duplex capacity-collision triangular family after the three-gate check showed CapCollision occupied only by the closed first-lighting classification and prEvent_capCollision_le/bookSize unoccupied. Reproved the run bound with a triangular budget potential, instantiating the upstream step bound at the current book size instead of the total budget, and charging coin/hash steps zero via the book update. AI assistance used for search and drafting; machine-checked anchored proof."
+  },
+  "limitations": "Statement is the generic EthLib duplex shadow-world capacity-collision bound for any padding, initial state, hash cost and discipline predicate, at the same generality as upstream prEvent_capCollision_le; it does not restate the full duplex indifferentiability theorem or the flag bound. Anchored proof compiled locally against EthLib 212d502f oleans (lean --trust=0, axioms propext/Classical.choice/Quot.sound, 2026-12-22); hosted Lean remains decisive. Merit risk medium: bound-sharpening form, counterweighted by halving the leading duplex capacity term in the same form as the credited switching product frontier."
+}

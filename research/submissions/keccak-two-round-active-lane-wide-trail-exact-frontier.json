@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-round active-lane wide-trail frontier of EthLib Keccak-f[1600]: four lanes, masked pairs extremal (formal)",
+  "claim": "Stated over pinned EthLib Keccak (EthLib 212d502f) declarations State.lane, State.column, theta, rho, pi, chi, lambda=pi o rho o theta: lanes e counts the active (nonzero) lanes of a state. Contribution.keccak_twoRound_activeLane_wideTrail_exact_frontier proves the exact two-round active-lane wide-trail frontier for Keccak-f[1600]. For every state s and nonzero difference d, with b = chi(s xor d) xor chi(s) the chi-layer output difference, lanes d + lanes (lambda b) >= 4: over two consecutive chi layers, input-difference active lanes plus next linear-layer active lanes total at least four. Equality holds iff d is a same-column equal pair (exactly two active lanes (x,y1),(x,y2), y1<>y2, both value u<>0) and the state masks the pair: u & s.lane (x+1) yi = 0 and (~s.lane (x-1) yi) & u = 0 for i=1,2, in which case b=d. An explicit equality trail is exhibited, so the bound 4 is attained. This is the lane-activity wide-trail obstacle for differential trails through consecutive Keccak rounds: no trail can keep both chi-layer inputs within three active lanes in total, and the extremal trails are exactly the masked same-column pairs.",
+  "novelty": "First exact active-lane wide-trail bound across two consecutive chi layers with a complete equality classification including the state masking conditions. The proof combines the lambda lane-branch bound (equality only for same-column equal pairs) with chi row-support confinement: a single-lane difference forces at least four active lanes after lambda (theta correction in a column outside the single active row, or correction-free propagation forcing all five columns of that row active), and a two-lane difference with a one-lane lambda output would force every row of b active. Prior cards bound one linear layer alone or trail probabilities; neither classifies the extremal two-round lane trails or their state conditions.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #3091 (Keccak linear-layer lane branch cliff: lambda in+out active lanes at least 4, single lane explodes to 11)",
+      "relationship": "One linear layer only. This card lifts the branch bound across a chi layer: input difference lanes plus lambda output lanes over two consecutive chi layers, with equality classification of the difference and the state."
+    },
+    {
+      "reference": "Closed PR #2794/#2212 (exact two-round differential trail frontier: trail probability at most 2^-8, attained)",
+      "relationship": "Bounds trail probability via active chi rows. This card bounds active lanes, a different trail quantity, and classifies all extremal trails exactly."
+    },
+    {
+      "reference": "Closed PR #877 (exact differential branch number of one full Keccak round is four, same-column pair)",
+      "relationship": "Bit-weight branch number of a single round. This card is the lane-activity wide trail over two chi layers with state masking conditions."
+    },
+    {
+      "reference": "Merged keccak-three-round-cone-threshold-exact-frontier and keccak-round-exact-support-all-lane-diffusion-frontier",
+      "relationship": "Dependence-cone diffusion thresholds. This card is a differential-trail activity bound, not a dependence cone."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] differential cryptanalysis: exact wide-trail active-lane bounds over consecutive rounds and extremal trail classification.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-24: research-branch tree (1,594 paths, 757 artifact slugs) has no wide-trail/active-lane slug; GitHub PR search in MuncleUscles/keccak-proving for wide trail (2 irrelevant), lane branch (closed #3091, one linear layer), two-round active (closed #2794/#2212 trail probability), trail active lanes (no match), chi derivative lambda lanes (no match). Derived the bound from the lambda lane-branch equality case plus chi row-support confinement and theta-correction column forcing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-round-active-lane-wide-trail-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-two-round-active-lane-wide-trail-exact-frontier.json; locally Lean 4.36.0 lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the two-round active-lane wide-trail target after duplicate search over merged slugs and open+closed PR keyword search, derived the bound and equality classification (masked same-column equal pairs), and formalized the proof over pinned EthLib theta/rho/pi/chi/lambda declarations."
+  },
+  "limitations": "Lane-activity bound over two consecutive chi layers; it does not bound trail probability directly (active-row counts govern that) and does not extend the classification to three or more rounds."
+}

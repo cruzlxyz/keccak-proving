@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 indifferentiability at the exact Bertoni product without additive corrections",
+  "claim": "For Keccak-256 over a uniformly random permutation of the 1600-bit state, result proves Indifferentiable keccak256Over keccak256Cost (spongeExact 1088 512). This directly discharges the open hypothesis of pinned EthLib's keccak256Indifferentiable_of_spongeExact. For every adaptive single-stage game of cost at most N on every run, the absolute difference in acceptance probabilities between the real system and a random oracle with a simulator is at most spongeExact 1088 512 N. For N < 2^512, this bound is the exact Bertoni et al. Lemma 5 term 1 - prod_{0 <= i < N} ((1 - (i + 1)/2^512) / (1 - i/2^1600)). For N >= 2^512, the bound is 1. One simulator with a fixed initial state serves all games and budgets. It asks the random oracle at most once per forward or inverse permutation call. Each such call costs one unit. Hashing any byte string returns 256 bits and costs one unit per 136-byte block after pad10*1 padding. Coins are free.",
+  "novelty": "Bertoni, Daemen, Peeters, and Van Assche gave the exact product bound (Eurocrypt 2008, Section 4.3, Lemma 5 and Theorem 2). The original contribution is a direct proof that EthLib's existing simulator meets this bound for Keccak-256 even though it samples with replacement. This refutes the suggestion in the pinned Simulator.lean header that the simplification rules out the Lemma 5 bound. Neither Algorithm 3's sampling without replacement nor its saturation check is needed. In particular, result directly discharges the open hypothesis of pinned EthLib's keccak256Indifferentiable_of_spongeExact. Instead of a PRP/PRF switch, the proof compares each adaptive transcript directly with the uniform permutations compatible with its answers. Each fixed permutation contributes to at most one branch of a draw. After the game, replay uses only padded blocks already charged to the game. A swap injection shows that the mass of compatible permutations dominates the mass of completed good transcripts. On the final budgeted call, the recorded pairs must still form a partial bijection, but the capacity need not be fresh because no later block can use it. Assigning the first product factor to that call leaves enough room for state repeats and the product denominators, with no additive correction.",
+  "prior_art": [
+    {
+      "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+      "relationship": "Bertoni, Daemen, Peeters, and Van Assche, On the Indifferentiability of the Sponge Construction (Eurocrypt 2008), Section 4.3. Lemma 5 states the exact product for N < 2^c. Theorem 2 uses it for the padded sponge with Algorithm 3. The formula is theirs. The new proof concerns EthLib's different simulator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5033a9749615a49de78af9aadc238165149e9497/research/submissions/keccak256-indifferentiable-tight.json",
+      "relationship": "This merged proof reaches the equation (6) closed form spongeBound by PRP/PRF switching. Its intermediate tightBound adds C(N,2)/2^1600 for switching and C(N,2)/2^1344 for state collisions to a capacity product bound that omits the Lemma 5 denominators. At Keccak-256 parameters, tightBound > spongeExact for every N >= 2. The direct proof here needs neither additive term."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/commit/1e8afdb6ef57611ebc3a04662b4c99ae715bb752",
+      "relationship": "This post-pin EthLib proof uses the same PRP/PRF switch and additive terms in spongeTightBound, then derives spongeBound. It proves Keccak256Indifferentiable but leaves the stronger spongeExact premise open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1e66f7de40f159e456e1359b118bfcb934ea8e87/research/submissions/keccak256-exact-term-indifferentiability.json",
+      "relationship": "This closed, unmerged submission builds on the merged switching proof. It retains C(N,2)/2^1344 + 3*C(N,2)/2^1600 on top of spongeExact. Here the bound is spongeExact alone, without importing either bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/3493ad18a8dd4f49d014a1c37104127ce47d837f/research/submissions/keccak256-bertoni-exact-term-128bit-query-frontier.json",
+      "relationship": "This merged analysis proves the 2^-128 thresholds of the two bound functions, not a game bound. With result, its spongeExact threshold N <= N_e (N_e about 2^192.5) now applies unconditionally to EthLib's Keccak-256 game over a uniform permutation. Compared with spongeBound, this recovers 6,521,908,912,666,391,106 unit-cost queries (about 2^62.5) at 128-bit security."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Indifferentiability.lean",
+      "relationship": "Defines keccak256Cost. Its keccak256Indifferentiable_of_spongeExact takes exactly the proposition proved by result and derives the closed form, not conversely. The game and spongeExact come from Proofs/Indifferentiability.lean."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Sponge.lean",
+      "relationship": "Provides the pad10*1 sponge equivalence, the block cost identity and the state and digest bijections. Its game bound includes a permutation switching term and a larger capacity term."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Simulator.lean",
+      "relationship": "Supplies simulator and asksOnce_simulator. The header says its distance is a collision bound, not the term of Lemma 5. The proof here establishes the Lemma 5 upper bound for Keccak-256 without changing the simulator."
+    }
+  ],
+  "research_direction": "Exact indifferentiability bounds for the padded Keccak-256 sponge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The discovery is an independent proof for EthLib's replacement-sampling simulator, not the simulator or the product stated by Bertoni, Daemen, Peeters, and Van Assche (Eurocrypt 2008, Section 4.3, Lemma 5 and Theorem 2). I developed the argument from the pinned game, simulator and padding interfaces. I showed that compatible permutations dominate the probability of completed good transcripts and that the final call needs no fresh capacity. This yields the exact bound without Algorithm 3's sampling without replacement or saturation checks, contrary to the pinned Simulator.lean header. I checked the cited paper, EthLib revisions and related Keccak submissions, not the full literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-sponge-exact-product-indifferentiability.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-sponge-exact-product-indifferentiability.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the transcript weights, completion argument, product comparison and standalone Lean proof with AI assistance."
+  },
+  "limitations": "The permutation is uniformly random. This result does not establish random permutation behavior for the fixed Keccak-f permutation. It covers single-stage games with a fixed 256-bit digest, not multi-stage composition or variable output lengths. The cost counts queries and padded blocks, not running time."
+}

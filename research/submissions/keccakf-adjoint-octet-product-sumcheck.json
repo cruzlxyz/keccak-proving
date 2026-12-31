@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] sumcheck without a successor column: two pre-chi reads and a bijection at any 200 seeds",
+  "research_direction": "Quadratic sumcheck for all 24 EthLib Keccak-f rounds using backward weight transport and octet packing",
+  "claim": "Over every finite field K of characteristic two with decidable equality and q = 2^192 elements, there is a single g in K for all inputs and layouts. Fix an input I and a continuation T of 24 EthLib states indexed from 0. Put S = (I,T), with T[23] the claimed output. Call T correct if T[t] is the result of the first t+1 rounds on I for every t.\n\nFor bit site j = (x,y,z), write b(j) for its EthLib bit index, j+d for shifting x by d modulo five and U[j] for the bit of U at b(j) cast into K. Let h(j,i) indicate that b(i) belongs to lambdaSupport at b(j). For seed a in K set w_0(j) = a^floor(b(j)/8) * g^(24*(b(j) mod 8)) and w_(n+1)(i) = sum_j w_n(j)*(h(j,i)+g*h(j+2,i)). Put v_t = w_(23-t) and L_t = lambda(S[t]).\n\nUse any bijection from 16-bit addresses to the 38,400 pairs (t,j) and 27,136 padding slots. The two columns are A_a(t,j) = v_t(j)*(1+g+L_t[j+1]) and B(t,j) = L_t[j+2], both zero on padding. Write <w,U> = sum_j w(j)*U[j]. Start at c_a = <w_24,I> + <w_0,T[23]> + sum_t <v_t,iota(t,zero)>. Put D_a(T) = c_a + sum_u A_a(u)*B(u). For any ordered 200 distinct seeds the map from T to its 200 values of D is bijective. Some incorrect T gives zero on the first 199 and one on the last.\n\nFix T before sampling a. In turn i from 0 to 15, a strategy f takes a and the list of earlier draws and gives a pair (u,v) before draw r_i. Update s from its initial c_a by s <- u + s*r_i + v*r_i*(r_i-1). Accept exactly when the final s equals MLE(A_a,r)*MLE(B,r). MLE(P,r) sums P(b) over Boolean addresses b with weight the product of r_i at set bits and 1-r_i elsewhere.\n\nFor correct T, T[23] = keccakF(I), D vanishes at every seed and some strategy passes every tape. For any incorrect T, at most 199 seeds give zero and every strategy rejects on at least R = (q-199)*(q-2)^16 tapes. Since 2^184*(q^17-R) < q^17, independent uniform draws give error below 2^-184.",
+  "novelty": "Raw bit packing keeps an affine term containing the successor. Instead, add g to the first chi factor and move the compensating multiple of the second neighbor back through lambda along with the unshifted linear term. Every internal state then occurs twice with the same weight. Only the input, output and round constants remain outside the product. The terminal comparison needs neither a successor evaluation nor a separate affine remainder.\n\nThe issue is whether the cancellations hide errors. Order the XOR differences between proposed and computed successors from last round to first. For any starting weight, expand their transported sum in powers of g with state coefficients. If the tail has coefficients U, combine the head difference followed by H(U) with lambda(U) followed by zero, using XOR. Here H shifts the output lanes of lambda by two columns. Since H is injective, reading the coefficients backwards detects every nonzero difference.\n\nWithin one octet, bit offset l and reverse round k occupy power 24*l+k. These are exactly the 192 independent powers of a binary power basis generator. Vandermonde inversion at any 200 seeds separates the octets. Applying this to the XOR of two difference sequences recovers equality of the continuations, and the two spaces have the same size. The quadratic folding and root count are standard. The new step is retaining this bijection while removing the successor term across all 24 rounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/fd361a8880bb3f90a2ccf754ac18c2d1987b171f/research/submissions/keccakf-online-masked-cubic-folding-optimal-relay.json",
+      "relationship": "Same-wallet residual packing uses 300 GF(2^128) blocks, a relay and an affine opening. Same-wallet NineFold (https://github.com/MuncleUscles/keccak-proving/blob/62567beb7cc82601e6e8203b265c6f813684737b/research/submissions/keccak-nine-fold-zerocheck.json) checks the full trace in 9 quadratic rounds and proves md >= 38400 for fixed additive compression. At 192 bits, 199 cells fall short. Our 200-seed bijection meets the floor (200 * 192 = 38400) for all 24 rounds without a successor column or affine remainder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/cf8bb7c9075488f68a7d3f89edd0b5eeef9dc807/research/submissions/kp-telescoping-round-diff-gkr-trace-soundness.json",
+      "relationship": "Same-wallet scalar powers track the first fault. Our packed responses separate all continuations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c88844e25545747dff40c264409cfd714b922e94/research/submissions/keccak-mitm-adjoint-zerocheck-frontier.json",
+      "relationship": "Uses the lambda adjoint at two-round joins. We sum two transposes over 24 rounds without inverse chi or checkpoints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/cd898d459356e0af35fb37acca7f9e6468781655/research/submissions/keccak-trace-zerocheck-exact-soundness.json",
+      "relationship": "Its cubic uses a successor column and 16 equality draws. We use one seed and 16 quadratic turns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/eec961218473ceb277ebb028fbab9a30d98e50b3/research/submissions/keccakf-quotient-row-sumcheck.json",
+      "relationship": "Same-wallet row packing drops one nuisance coefficient. Our product preserves all coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4a7c975d22c5627cb0a3077a6d1beb2d642d337b/research/submissions/keccakf-paired-cell-quintic-zerocheck.json",
+      "relationship": "The same-wallet quintic pairs bits in even rounds. We keep Boolean states and open two columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/24154fbe0b5d0d19d8d9331f53439df60aab42db/research/submissions/keccak-cubic-columns.json",
+      "relationship": "Its local cubic uses three additive columns. For the NineFold terminal over GF(2^192), the same-wallet frontier (https://github.com/MuncleUscles/keccak-proving/blob/bd71d4c8fe9fdcbdf813b38585b9dda989f61de1/research/submissions/keccakf-ninefold-adaptive-terminal-read-frontier.json) proves that 49 adaptive or 97 simultaneous XOR-additive reads are optimal. Our terminal instead opens two transformed pre-chi columns: MLE(A_a, r) and MLE(B, r)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "Its lambda, chi and iota equations yield our shifted transport and triangular map."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the shifted recurrence by using the same generator in the chi factor and the backward weights. Proved the last coefficient recovers the tail through an injective lane shift, then interleaved the 24 powers across each octet. The proof uses the pinned libraries directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-adjoint-octet-product-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-adjoint-octet-product-sumcheck.json --lean with the pinned Policy v7 image for Lean 4.36.0. The selected theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the backward weight rule, octet bijection, sharp seed bound and adaptive sumcheck proof with AI assistance."
+  },
+  "limitations": "This covers one Keccak-f[1600] permutation, not a sponge. The Boolean continuation, including its claimed output, and the layout are fixed before the independent uniform draws. The field has exactly 2^192 elements. The two exact evaluations concern transformed columns, one weighted by the seed. They are not two ordinary openings of a raw state commitment. The 200 seeds describe a bijection, not a requirement to sample 200 seeds in one run. Sharpness concerns the initial test only. The theorem does not price weight generation, authentication, proof bytes or runtime, prove transcript optimality or include Fiat-Shamir."
+}

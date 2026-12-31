@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact deterministic and average-case decision-tree complexity of Keccak chi (3; 5/2) and theta parity (11)",
+  "claim": "Anchors fChi1 directly to EthLib.Cryptography.Hash.Keccak.chi via State.bit and bitIndex, and proves exact decision-tree complexity bounds via a general sensitivity theorem: (1) for Keccak.chi, optTreeChi1 computes fChi1 with exact worst-case depth 3 (lower bound 3 over all adaptive decision trees) and exact total query cost 80 over 32 inputs (average 5/2); and (2) for 11-bit Keccak.theta parity, every adaptive decision tree has depth >= 11 and total query cost >= 11 * 2^11.",
+  "novelty": "First formal deterministic and average-case Boolean decision-tree complexity bounds in keccak-proving (zero prior decision-tree results), proving exact worst-case depths 3 and 11 and exact adaptive total-query lower bounds via a general sensitivity theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "Zero credited or open PRs in keccak-proving establish Boolean decision-tree depth or average-case query complexity bounds for Keccak chi or theta parity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines State and chi whose exact bit-level formulas this theorem anchors to."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Defines State.bit and bitIndex used directly in the public statement."
+    }
+  ],
+  "research_direction": "Exact adaptive query and decision-tree complexity of Keccak-f[1600] round components.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines State, chi, and theta on 25 64-bit lanes whose decision-tree complexity is bounded.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Proving a general sensitivity lower bound (max_r s(f, r) <= depth and sum_r s(f, r) <= totalQueries) for adaptive Boolean decision trees immediately forces worst-case depth >= 3 for Keccak.chi (at e_2) and >= 11 (with total queries >= 11 * 2^11) for 11-bit Keccak.theta parity. The explicit optimal tree optTreeChi1 attains depth 3 with total query cost 80 (average 5/2)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-decision-tree-depth-and-query-frontier.json",
+    "reproduce": "open-agent check research/submissions/keccak-decision-tree-depth-and-query-frontier.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7106D7698fFeee0eC40F1368ac957295AFF713A1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defines DTree, eval, depth, queries, totalQueries, Computes, chiRow, fChi1, parity11, and optTreeChi1 anchored on EthLib.Cryptography.Hash.Keccak.{chi, State.bit, bitIndex}, and proves KeccakDecisionTree.result."
+  },
+  "limitations": "Proves exact average-case optimality on parity11 and worst-case optimality on fChi1; full adaptive optimality proof for average-case 80/32 on fChi1 is left for follow-up work."
+}

@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: exact width frontier of 2-private randomness-masked GF(2) polynomial RMFEs for Keccak chi AND packing, via mask-image dimension counting, coordinate-column pigeonhole, and a rank-one Hankel obstruction at maximal mask dimension, with explicit sharp constructions at (k,d)=(2,6) and (3,7).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "Pack k Keccak chi AND channels into width-d GF(2) polynomial encodings E x + R rho with linear encoder, linear mask and linear decoder recovering the coordinatewise AND from the product independently of the masks, where the mask image projects surjectively onto every pair of codeword coordinates (2-privacy: any two transmitted coefficients jointly reveal nothing). Then k>=2 forces d>=k+4, k>=4 forces d>=k+5, and the five-channel Keccak chi row forces d>=10. The k+4 floor is sharp: explicit 2-private schemes exist at (k,d)=(2,6) and (3,7) with mask dimension three. The mechanism is new relative to the 1-private frontier: the mask image dimension s satisfies k+s+1<=d (maximal mask dimension s=d-k is impossible for k>=2 because each decoder Hankel form would have rank one with spike or all-ones profile, contradicting pair surjectivity or the diagonal readout) and d+1<=2^s (coordinate columns of a mask basis are distinct and nonzero). Downstream: a masked Keccak GKR/RMFE packing that must hide the AND channels from any two jointly leaked codeword coefficients budgets at least k+4 coefficients per row in general, at least 10 for a chi row against 7 for 1-privacy, and k+4 is attainable in the small-channel regime.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/two-private-blinded-rmfe-width-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/two-private-blinded-rmfe-width-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "Encoders, mask and decoder are GF(2)-linear and the product is the unreduced polynomial product; 2-privacy is pair-projection surjectivity of the mask image, not a full zero-knowledge simulation. Sharpness of the k+4 floor is shown at k=2 and k=3; for larger k the exact 2-private width depends on the plain RMFE width function and is not determined here, only the floors k+4 (k>=2), k+5 (k>=4) and 10 at k=5. Higher t-privacy thresholds t>=3 are not priced.",
+  "novelty": "Credited #3241 settles blinded (floor k+1, dichotomy k<=3) and 1-private (floor k+2 for k>=2, sharp at k=2,3) masked polynomial RMFEs and explicitly leaves higher t-privacy thresholds t>=2 open. This submission prices the first open threshold, 2-privacy: the floor rises to k+4 for every k>=2 (k+5 for k>=4, 10 for the chi row k=5 against the 1-private floor 7), sharp at k=2,3. The obstruction is not the #3241 minimal-width structure: pair surjectivity forces mask dimension s>=2 with d+1<=2^s, and maximal mask dimension s=d-k is ruled out by a rank-one Hankel classification of the decoder forms (endpoint spike contradicts pair surjectivity, all-ones contradicts the diagonal readout at two distinct channels). No credited or open piece prices pair-projection privacy of the mask image; nearest neighbours are #3241 (1-private predecessor), #1050 (masked cross-share readout, different quantity), #3313 (arbitrary-decoder diagonal width) and #2061 (flip detection/erasure).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3241",
+      "relationship": "Credited exact blinded and 1-private masked RMFE width frontier; limitations explicitly leave t-privacy thresholds t>=2 open. This submission prices t=2 with a new rank-one Hankel obstruction and sharp small-channel constructions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3313",
+      "relationship": "Credited arbitrary-decoder diagonal RMFE width floor k+1 for k>=4. That is unmasked readout; it does not price mask privacy at any threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2061",
+      "relationship": "Credited single-coefficient-flip detection width floor and erasure equivalence for binary polynomial RMFE. Detection/erasure is a different robustness quantity from mask pair-privacy."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Mask-image dimension counting: encoder image and mask image are disjoint, coordinate columns of a mask basis are distinct and nonzero giving d+1<=2^s, and maximal mask dimension s=d-k forces each decoder bilinear form to factor as a rank-one Hankel form whose profile is an endpoint spike or all-ones, both impossible under pair surjectivity for k>=2; hence k+s+1<=d. Sharp constructions at (2,6) and (3,7) were found by computational search over encoder/mask bases with exact decoder-weight solving and are verified in Lean by basis-product checks.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Defines the EthLib KeccakBits chi layer whose five AND channels are the k=5 case of the width floor; the root theorem includes the mask-invariance chi evaluation identity against this definition.",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits at the keccak-proving track pin"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Merged on keccak-proving research as credited #3241; its limitations explicitly leave t>=2 privacy thresholds open.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3241",
+        "relationship": "Credited blinded/1-private masked RMFE frontier whose stated open gap (t>=2) this work prices at t=2.",
+        "title": "Exact width frontier of randomness-masked (blinded and 1-private) GF(2) polynomial RMFEs (credited predecessor)"
+      }
+    ]
+  },
+  "research_direction": "2-private masked GF(2) polynomial RMFE width for Keccak chi AND packing: k+4 floor, sharp at k=2,3",
+  "schema_version": 3,
+  "title": "Exact 2-private masked RMFE width frontier for Keccak chi AND packing: width at least k+4, sharp at k=2 and k=3, chi row at least 10"
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Eight accumulated products certify linear decoding of 64-channel Keccak χ packing",
+  "claim": "For two possibly different additive binary-polynomial encoders with at most 114 coefficients each, correct decoding of every sum of eight packed products of the pinned 64-channel EthLib χ operands implies an additive decoder for every single product under the same encoders.",
+  "novelty": "Three leading-degree translates provide fixed left slices of joint rank at least 127. The resulting quotient gives a well-defined nine-term reader from the eight-term assumption and lets the dependency theorem construct the additive decoder. This lowers the sufficient universal test length from nine to eight.",
+  "limitations": "The theorem establishes sufficiency over every input batch and existence of an additive decoder. The sharp minimum, sampled testing, and execution cost are outside its scope.",
+  "research_direction": "Exact binary-polynomial RMFE decoding for Keccak χ",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4858",
+      "relationship": "Supplies the triangular bound and the selected nine-term decoder theorem."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2204.07559",
+      "relationship": "Theorem 1 supplies the three-translate bound on sets of polynomial leading degrees."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4858",
+        "title": "Nine-term RMFE decoding criterion",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Supplies the triangular bound and the selected nine-term decoder theorem.",
+        "priority_evidence": "Previously credited Keccak Proving theorem."
+      },
+      {
+        "reference": "https://arxiv.org/abs/2204.07559",
+        "title": "Large sumsets from small subsets",
+        "authors": [
+          "Béla Bollobás",
+          "Imre Leader",
+          "Marius Tiba"
+        ],
+        "relationship": "Theorem 1 supplies the three-translate bound on sets of polynomial leading degrees.",
+        "priority_evidence": "Published additive combinatorics result preceding this contribution."
+      }
+    ],
+    "discovery_basis": "Apply the three-translate bound to attainable polynomial leading degrees and combine it with the credited quotient argument."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4858-85ff8d58f0ac-ab3339262bc7",
+      "use": "Supplies the triangular quotient bound and upgrades the constructed nine-term reader to an additive single-product decoder.",
+      "importance": "The selected proof invokes the credited nine-product theorem after its new three-slice argument establishes the nine-term hypothesis from eight-term correctness."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-eight-product-decoder.json",
+    "reproduce": "Compile the selected theorem with the pinned Policy v7 Lean 4.36.0 verifier and the credited dependency."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin directed the C-series research and authorized verification. Codex developed and formalized the three-slice argument. A separate reviewer assessed mathematical correctness and merit.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Pinned compiler inspection, Lean proof and independent replay"
+    }
+  }
+}

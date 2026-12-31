@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two-state depth-8 and three-state depth-6 EthLib Keccak witnesses with sharp bank work and a 128-bit Toeplitz junction check",
+  "claim": "KC.result constructs a layered verification relation, not a low-depth hash evaluator. Each checkpoint exposes two parallel lists of unary affine maps and 1,600-bit AND banks with a bypass register. The inverse bank pair actually uses EthLib chi as its intermediate result. Every accepted checkpoint vector is in bijection with its virtual input and reads out EthLib rounds 0 R, for all R ≤ 24. At R = 24 this is keccakF.\n\nFor C = c+1 committed states and depth cap j, a meeting schedule exists iff R ≤ C(j + floor(j/2)). If the first state must be the input (zero initial backward rounds), the exact capacity drops to Cj + (C−1)floor(j/2). In this model the least total active bank count is R + max(0,R−Cj). Full coverage forces every arm to saturate. At 24 rounds the two-state optimum is depth 8, positions [4,16], 32 banks (51,200 AND slots). Three states give depth 6, positions [0,9,18], 30 banks (48,000 slots): the input itself and two internal states. This schedule saturates the supplied-input capacity of 24. The theorem excludes both smaller depth at the same count and fewer checkpoints at the same depth for each point.\n\nFor every positive block count N and every full-round schedule, the very same arms check the chained EthLib keccak256 byte sponge. Messages with that padded count map injectively to N by C state tables, each message has exactly one satisfying table, and the table's final squeeze is the executable digest. The equations include the padded 136-byte absorb and unchanged capacity, not just the internal joins. In any fixed ordering of M = 1600NC equality bits, a single 128-bit binary linear check using M+127 independent seed bits accepts a valid table for every seed. For a fixed invalid table exactly one seed in 2^128 passes, by a finite tape bijection, even though adjacent coefficients share 127 bits.",
+  "novelty": "This extends the virtual-state technique of crypto-notes 000012, not its custom permutation or its 1344-bit block specialization. I compiled actual EthLib State round intervals in both directions, then optimized active binary AND banks jointly with depth by allocating forward and inverse budgets separately. In particular the depth-6 schedule uses only six backward rounds rather than greedily spending nine, and places the short interval first to expose the input directly. Saturation and the converse account for all schedules of this form, including idle arms.\n\nThe byte interface is part of the proof: a common valid table forces identical padded lanes by cancellation, hence identical bytes and identical messages, with the library handling even exact-block and single-padding-byte cases. I also batch internal and cross-block checks together with a short Toeplitz seed. A rightmost discrepancy makes the overwrite of a 128-bit seed window triangular; splitting off its syndrome gives the exact false-accept count. Neither that argument nor schedule optimization assumes a round verifier or an ideal permutation. The comparison is to dense independent masks, not a claim of optimal randomness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1162",
+      "relationship": "Merged segmented padded Keccak GKR checks signed forward segments over an odd field with an adaptive verifier. Here committed states are inside intervals and generate both endpoints, and only the terminal equation batching is randomized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/566",
+      "relationship": "Merged checkpoint replay bounds assume immutable endpoints and charge for recovering individual boundaries after erasure. This relation has virtual endpoints, no erasure model and a simultaneous depth and active-bank objective."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/498",
+      "relationship": "Merged inverse chi two-layer AND optima concern unrestricted affine mixing. Our regular chi-intermediate bank pair is not gate-optimal; our lower bound is only for meeting schedules with this cost convention."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/768",
+      "relationship": "Merged dense masking of padded sponge links. Here a single short binary Toeplitz tape covers both virtual internal junctions and absorb links, and the permutation arms are compiled directly."
+    }
+  ],
+  "research_direction": "Keccak-specific layered arithmetization: trade committed states for active AND banks and batch all padded-sponge junction equations at 128 bits.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/main/notes/000012-pq-zcash",
+        "title": "Shrinking a hash-based proof with a tower of hidden Keccak layers, Section D and recursion/keccak-layer-tower",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "MIT / CC0-1.0, Anthropic PBC. Lemmas 7–8, KeccakChi, VirtualKeccakTrace and CallSystem supply the chi-intermediate inverse, virtual endpoints, schedule capacity, meeting argument and two-state depth-8 example. The EthLib bank compiler, work converse and minimizer, byte-table injection and short-seed batching are this extension. No external Lean module imported.",
+        "priority_evidence": "Public crypto-notes 000012-pq-zcash, especially its Section D and Lean README, inspected before writing this bundle."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography",
+        "title": "EthLib Keccak executable definitions and proofs",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Policy v7 baseline. Uses State bit and lane laws, step linearity and injectivity, runs of rounds, padding injectivity, lane decoding and sponge/absorb equalities. No second choice of rotation offsets, constants or padding suffix.",
+        "priority_evidence": "Pinned by Keccak proving Policy v7 at EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2026/109",
+        "title": "Concretely Efficient Blind Signatures Based on VOLE-in-the-Head Proofs and the MAYO Trapdoor",
+        "authors": [
+          "Carsten Baum",
+          "Marvin Beckmann",
+          "Ward Beullens",
+          "Shibam Mukherjee",
+          "Christian Rechberger"
+        ],
+        "relationship": "Prior forward/backward Keccak meeting technique credited by Section D of the note. No claim to invent the two-direction construction; this proof addresses the EthLib verification relation, not signatures.",
+        "priority_evidence": "IACR ePrint 2026/109 is identified as a predecessor in the cited note."
+      },
+      {
+        "reference": "https://doi.org/10.1007/3-540-48658-5_15",
+        "title": "LFSR-based Hashing and Authentication",
+        "authors": [
+          "Hugo Krawczyk"
+        ],
+        "relationship": "Background on universal hashing with Toeplitz matrices. The matrix idea is classical. We use a full independent diagonal tape, not an LFSR or computational pseudorandom generator, and prove its exact count for the Keccak residual.",
+        "priority_evidence": "Published in CRYPTO 1994, well before this EthLib instantiation."
+      }
+    ],
+    "discovery_basis": "Checked the public reference, merged Keccak results on segmentation, inverse chi, replay and sponge-link checks, and pinned EthLib APIs. Proofs here are local apart from pinned imports; no prior submission bundle is a proof dependency."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kp-ethlib-keccak-depth8-checkpoint-layer-circuit.json",
+    "reproduce": "Run pnp check research/submissions/kp-ethlib-keccak-depth8-checkpoint-layer-circuit.json --lean under Keccak Policy v7. The selected theorem is KC.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and extended the cited virtual checkpoint construction onto pinned EthLib with AI assistance, including schedule optimization, byte-level witness uniqueness and Toeplitz soundness."
+  },
+  "limitations": "Depth measures the parallel verification arms on supplied checkpoints, not direct Keccak evaluation. Affine maps, including the noncomputable inverse of the linear permutation, wiring and public byte operations are free. Active slots count this regular 1600-AND bank model, not all XOR/AND circuits, prover times or packed left operands. No optimality beyond the specified schedules. Soundness is for a fixed message, table and bit order before fresh uniform seed sampling; squeeze equality is checked separately. This is a layered relation and terminal randomized check, not a full adaptive GKR, commitment, Fiat–Shamir or zero-knowledge protocol."
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak-256 sponge paths: prefix criterion, message filing and dyadic query bounds",
+  "claim": "FiledPaths.result cuts messages followed by KeccakBits.padding into blocks extended by zero above the rate. At R = 8 times Keccak.RATE_256 the path for messageBits agrees with cutting the bits of Keccak.pad and has length keccak256Cost. Equality after appending zero blocks recovers the byte message and the number of appended blocks. For all positive rates paths are nonempty. Equality after zero extensions recovers rate, input bits and extension count, and also the tag and original message for suffixes 01 and 1111. For any positive r, message m, natural s and fixed suffix t, the path for m at r is a proper prefix of some path for n followed by t at s iff r <= s. At R the one-block path for 01 prefixes the two-block path for its padded bits followed by 1111. In contrast, zero filling 1 and 10 to R bits gives the same block. On every finite tree of nonempty paths closed under taking nonempty parents, filing finite input-functional databases is injective. Lookup is exactly reachability from the Keccak zero state by EthLib sponge absorption and database steps. Leftovers are exactly pairs whose input labels no allowed step from a reached parent. If equal reached capacities imply equal paths, the count of occupied nonroot paths plus the leftover count equals database size. For c >= 25 let e = floor((c - 10)/3). Then 9e > c and 15q sqrt((q + 4)/2^c) is at most 1/2 for natural q <= 2^e but exceeds 1/2 at 2^(e+1). Capacities 256, 448, 512, 768 and 1024 give exponents 82, 146, 167, 252 and 338. The theorem evaluates e at 1600 - R. For all natural c,q and real p,p' with p' >= 0, sqrt(p) <= sqrt(p') + 12q sqrt((q + 4)/2^c) implies p <= 2p' + 288q^2(q + 4)/2^c.",
+  "novelty": "The proper-prefix criterion separates ordinary prefixes from the zero extensions used for squeezing. It gives both directions for arbitrary rates and target suffixes. The filing proof uses a relational fold on the pinned 256 plus 832 plus 512 bit state and counts edges from reached paths. It needs no inverse functionality. The dyadic calculation gives a uniform next-power cutoff for the scalar expression in Anthropic's Lean formalization.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000094-sponge-quantum-indifferentiable",
+      "relationship": "Anthropic's Lean formalization in lean/QuantumSponge proves sponge compliance, filing, the quantum bound and search transfer. See Definitions/Constructions.lean, Hashing/MultiRate.lean, Filing/Tables.lean and Statements.lean. Its SHA-3 family does not require arbitrary prefix disjointness."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Sponge.lean",
+      "relationship": "Provides the Keccak sponge representation. The proof also uses the byte and bit correspondence from BitsSponge and absorb injectivity from Sponge.Basic."
+    }
+  ],
+  "research_direction": "Keccak-256 pad10*1 message filing and arithmetic for quantum sponge indifferentiability",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000094-sponge-quantum-indifferentiable",
+        "title": "000094: The sponge is a random oracle up to the quantum collision attack",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "The note and its Lean proofs supply the padding condition, message filing construction and query constants. This extension uses EthLib and distinguishes two prefix conditions.",
+        "priority_evidence": "The cited revision contains the paper and the Lean development in lean/QuantumSponge."
+      }
+    ],
+    "discovery_basis": "A terminal one bounds the source rate. Repacking each source word at the target rate realizes the converse."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-quantum-sponge-filing-indifferentiability.json",
+    "reproduce": "pnp check research/submissions/keccak256-quantum-sponge-filing-indifferentiability.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the prefix criterion, filing argument and scalar bounds with AI assistance."
+  },
+  "limitations": "Ordinary prefix disjointness is false. Untagged Keccak bytes are considered separately from the two tagged bit domains. The zero-fill example is a path equality, not a game separation. Filing specifies the table including root lookup, not a quantum transition operator. This does not construct a three-query simulator, bound its collision amplitude, prove the square-root premise or derive indifferentiability. The dyadic cutoff and c/9 comparison concern the formula, not measured advantage."
+}

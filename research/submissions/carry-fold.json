@@ -1,0 +1,112 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Fuse the packed Keccak product and carry audit into 2n+67 scalars and four reads, including the output bits",
+  "claim": "CarryFold.result checks a family of padded EthLib Keccak-256 computations over the field of order Q=2130706433^5. Pack the chi sites of all 24 rounds of every block into 2^n rows of 16 channels. The linked trace and the field-valued carry lists are fixed before all draws. Each channel puts its output bit and up to 13 carry digits at distinct four-bit addresses. Addresses can use any injection. Send one 47-coefficient packet after drawing channel and row weights. After a fresh product challenge, send four triples to reduce the address, then n+4 pairs to reduce the row and channel. One combined output-and-digit evaluation plus three input evaluations close the game. The script types give 47+12+2(n+4)=2n+67 field elements and 2n+13 independent uniform draws. At n=16 this is 99 elements versus 167 for the two cubic scripts of #3242 with endpoint compression. Any false digest OR any non-Boolean carry entry bounds acceptance by (3n+84)/Q for every causal prover, even for trace slots with collisions. For n<=64 the error is at most 2^-146. Conversely, any injective trace layout and correct digest family admit linked witnesses and replies passing every tape. The proof covers first-round absorption, all 24 rounds, every block boundary, and the EthLib squeeze.",
+  "novelty": "My #3242 shares randomness between two distinct cubic scripts and still needs the full contraction of the output bits. Here one claim carries both relations. Use degree zero for the decoded output and carry discrepancy, degrees 1 through 13 for the weighted bitness errors, and degrees 14 through 60 for the packed product difference, shifting it by s^14. I prove coefficient separation even when the packet was chosen after the row and channel weights. This avoids another mixing challenge. The output address contributes the bit and the whole packet gate. The other addresses contribute carry decoding and bitness. Summing over the channel kernel recovers the packet exactly once. Reducing addresses first leaves a quadratic on the shared row and channel kernel. Its weighted endpoint constraint recovers the missing constant using multiplication only, including at zero and one. I prove completeness and adaptive error for both compressed recurrences and identify the four terminal reads on the original tables.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3242",
+      "relationship": "My closest prior submission checks two cubic streams with a shared prefix, reads all output bits for one contraction and audits the digit table separately. This proof folds the output bits and the packet into that table and changes the messages, final reads and error calculation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3067",
+      "relationship": "Credited direct dependency. I reuse linked witnesses for completeness and adapt the structural digest argument, the packet bound and the uniform counting lemmas. The soundness proof for the combined verifier is new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/331",
+      "relationship": "Credited direct dependency. I specialize the adaptive occupancy result to the two possible channel tables arising from a nonzero digit residual or an incorrect signal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/429",
+      "relationship": "The public carry list lengths and canonical packed guard comparison are supplied transitively by #3067. I allow raw field inputs of the same shape."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "The row separation step uses the credited first claim theorem after the channel test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply root counting to the degree-60 comparison and both adaptive message recurrences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/427",
+      "relationship": "Use the checked-list notion of Booleanity and the binary value bound to show that legal carries cannot hide a wrong bit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "The pinned embedding and projection tables determine the packet and sixteen decoded outputs."
+    }
+  ],
+  "research_direction": "I-D. Compress carry-corrected RMFE sumcheck over KoalaBear^5 and remove the full output-bit contraction from the interactive verifier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3242",
+        "title": "feat(keccak): audit all 171 carry digits per packed row with one opening",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My closest prior submission checks two cubic streams with a shared prefix, reads all output bits for one contraction and audits the digit table separately. This proof folds the output bits and the packet into that table and changes the messages, final reads and error calculation.",
+        "priority_evidence": "PR head ee7d3ff2580895477f6a6afbddda500b20950655."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3067",
+        "title": "feat(keccak): check a full batch of chi gates with one carry-corrected sumcheck",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Credited direct dependency. I reuse linked witnesses for completeness and adapt the structural digest argument, the packet bound and the uniform counting lemmas. The soundness proof for the combined verifier is new.",
+        "priority_evidence": "Merged 2026-12-21T14:22:39Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/331",
+        "title": "I-D: bound adaptive candidate-stack multiplicity in the pinned verifier",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Credited direct dependency. I specialize the adaptive occupancy result to the two possible channel tables arising from a nonzero digit residual or an incorrect signal.",
+        "priority_evidence": "Merged 2026-12-08T00:51:23Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L16-L166",
+        "title": "leanVM packed verifier",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use the pinned tables and the polynomial product structure. The trace link removes iota in bits and the guard applies a checked odd-field parity correction.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "I compared my two-cubic verifier with the pinned coefficient projections and the weighted endpoint convention. I derived a disjoint polynomial encoding of the three discrepancies and an address-first elimination order that leaves a quadratic under the known kernel. I tested a full quintic-field realization with Rust traces and EthLib digests."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/carry-fold.json",
+    "reproduce": "Run pnp check research/submissions/carry-fold.json --lean with the enrolled Keccak verifier. The exported theorem is CarryFold.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-331-3132e0b192d4-ee5ece533e57",
+      "use": "Apply the adaptive opening bound to detect unequal sixteen-channel vectors under four shared mixing challenges.",
+      "importance": "The location and bit residual at a fixed digit can differ on a single channel. The four draws must detect that before the polynomial comparison."
+    },
+    {
+      "id": "pr-3067-f3533033da52-bda09a8b87ee",
+      "use": "Extract linked honest witnesses from the packed trace theorem. Prove the packet value for all product challenges by specializing its transcript to both Boolean endpoints recursively.",
+      "importance": "The new prover must exist on the exact padded multi-block EthLib execution. The old all-tape conclusion yields that execution while its old protocol is not used for the new soundness bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex"
+    },
+    "contributions": "With Codex, I reused the packet and counting infrastructure cited above. I developed the shifted identity, joint output and digit table, compressed messages, endpoint recovery and adaptive error proof. I also implemented a separate quintic-field replay."
+  },
+  "limitations": "Public-coin trace protocol. The linked Boolean wiring and exact list lengths remain deterministic conditions. Four terminal values are truthful evaluations of fixed tables. This proof does not supply a commitment, opening proofs, Fiat-Shamir, grinding or a full succinct proof of trace wiring. It uses the pinned binary RMFE tables with odd-field carry correction and changes the transcript. The field-element count excludes commitments, opening proofs and trace data. The 3n+84 numerator is larger than 4n+50 for n<34, equal at 34 and lower above 34. The reduction saves communication across that entire range. It makes no claim to a running-time improvement."
+}

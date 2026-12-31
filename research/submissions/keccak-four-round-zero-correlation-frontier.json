@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four-round full-state Keccak-f[1600] zero-correlation linear hull frontier: all 102,400 CP-kernel pairs, exact balance, duality, and sharpness",
+  "claim": "Over EthLib.Cryptography.Models.KeccakBits.{State, round, pi, rho}, let dotFn a b be the GF(2) inner product over all 1,600 state bits, walshFn F u v = sum_{s : State} (-1)^(dotFn u s xor dotFn v (F s)) be the exact full-state Walsh-Hadamard correlation over all 2^1600 states, roundsFn rcs s = rcs.foldl (fun st ir => round ir st) s, oneHotFn x0 y0 z0 be the single-bit mask at (x0, y0, z0), and cpMaskFn z0 = oneHotFn 0 0 z0 xor oneHotFn 0 1 z0 be the 2-bit CP-kernel input mask at slice z0. We formally and unconditionally prove four unified theorems in one self-def-free statement: (0) Universal full-state Walsh-Hadamard composition law: for all F, G : State -> State and all u, v : State, 2^1600 * walshFn (G o F) u v = sum_{m : State} walshFn F u m * walshFn G m v; (1) Universal 1-, 2-, 3-, and 4-round exact zero-correlation linear hulls, exact full-state balance, and inverse duality across ALL 64 input slices x ALL 1,600 single-bit output masks (102,400 full-state mask pairs) and ALL arbitrary round-index quadruples (ir0, ir1, ir2, ir3 : Nat): walshFn (roundsFn [ir0]) (cpMaskFn z0) (oneHotFn x4 y4 z4) = 0, walshFn (roundsFn [ir0, ir1]) (cpMaskFn z0) (oneHotFn x4 y4 z4) = 0, walshFn (roundsFn [ir0, ir1, ir2]) (cpMaskFn z0) (oneHotFn x4 y4 z4) = 0, walshFn (roundsFn [ir0, ir1, ir2, ir3]) (cpMaskFn z0) (oneHotFn x4 y4 z4) = 0, exact 2^1599-of-2^1600 state balance |{s : State | dotFn (cpMaskFn z0) s = dotFn (oneHotFn x4 y4 z4) (roundsFn [ir0, ir1, ir2, ir3] s)}| = 2^1599, and for every two-sided inverse F of roundsFn [ir0, ir1, ir2, ir3], walshFn F (oneHotFn x4 y4 z4) (cpMaskFn z0) = 0; (2) Exact two-sided bijection existence for arbitrary 4-round Keccak-f[1600]; and (3) Exact nonzero linear hull sharpness: (a) 1-round exact correlation |walshFn (roundsFn [ir0]) (cpMaskFn z0) (pi (rho (cpMaskFn z0)))| = 2^1598 for all ir0, z0, and (b) 2-round exact unique-trail correlation |walshFn (roundsFn [ir0, ir1]) uIn (oneHotFn 0 0 z2)| = 2^1589 for an explicit witness uIn for all ir0, ir1, z2, proving the CP-kernel input hypothesis is strictly necessary. Zero self-definitions and zero unproved hypotheses appear in the theorem statement.",
+  "novelty": "Establishes the first mechanized 4-round full-state Keccak-f[1600] zero-correlation linear hull theorem on this track, advancing past prior 3-round zero-correlation attempts (closed PR #3577) and providing the exact linear-hull counterpart to the 4-round impossible-differential frontier (merged PR #3330), simultaneously across all 102,400 (z0, x4, y4, z4) full-state pairs and all round-index quadruples over pinned EthLib.Cryptography.Models.KeccakBits. Key proof ingredients: (a) full-state Walsh-Hadamard composition and 320-row chi factorization (walsh chi a v = prod_{rc : Fin 5 x Fin 64} walsh5 (rowOf a rc) (rowOf v rc)) together with the exact GF(2) adjoint lambdaT = thetaT o rhoT o piT and exact two-sided inverse of arbitrary round lists; (b) exact 10-bit inverse basis C_0..C_9 of lambdaT for the two active rows (0, 0) and (3, 36) of a0Base = pi (rho (cpMaskFn 0)), verified simultaneously via a 10-bit V10 pass so any valid 1-round mask u1 determines a1 = linCombC (u1ToV10 u1) uniquely; (c) 2.5-round backward chi-LAT + lambdaT support propagation from oneHot x4 y4 0 yielding 138..262 guaranteed-zero bits in a1, from which a greedy 25-point shared pool per lane (x4, y4) verified against memoized u3/a2 support masks feeds pure-Nat 1-pass GF(2)^10 linear-combination certificates across all 1,600 single-bit outputs, forcing either row (0, 0) or row (3, 36) of u1 to vanish and contradicting walsh chi a0Base u1 != 0; (d) unified 1-, 2-, and 3-round zero-correlation proofs (active-row mismatch: 2 vs 1 at r=1, <=2 vs >=3 via 3-row witnesses at r=2, and >=31 on rows y in {0,1} vs <=30 algebraically at r=3) plus z-shift equivariance lifting to all 64 input slices; and (e) exact nonzero linear hull sharpness at r=1 (+/-2^1598) and r=2 (+/-2^1589 via unique-trail collapse onto u1Star = lambdaT (oneHot 0 0 z2)).",
+  "prior_art": [
+    {
+      "reference": "Closed PR #3577: Three-round zero-correlation linear distinguisher for Keccak-f[1600]",
+      "relationship": "Only prior zero-correlation linear hull attempt on this track, targeting 3 rounds and closed without merge. Our submission proves exact 1-, 2-, 3-, and 4-round full-state zero-correlation linear hulls across all 102,400 CP-kernel-to-single-bit pairs and all round constants over EthLib.Cryptography.Models.KeccakBits, together with exact 2^1599 balance, inverse duality, bijection existence, and exact nonzero sharpness at r=1 and r=2."
+    },
+    {
+      "reference": "Merged PR #3330: Four-round impossible differential frontier for Keccak-f[1600]",
+      "relationship": "Prior 4-round miss-in-the-middle distinguisher on this track in the differential setting. Our submission establishes the dual linear-hull setting: universal 4-round exact zero-correlation linear hulls over all 2^1600 states via Walsh-Hadamard composition, exact 320-row chi LAT factorization, and 10-bit inverse-adjoint rank contradictions across all 1,600 output bits."
+    },
+    {
+      "reference": "Merged PR #3897 (differential CP-kernel trail frontier) and Open PRs #4099 / #4114 (forward deg-16 and inverse deg-81 algebraic degree frontiers) (luclu)",
+      "relationship": "Disjoint cryptanalytic directions (differential trail weight bounds and higher-order ANF algebraic degree). This submission addresses exact full-state Walsh-Hadamard linear hull correlations and zero-correlation distinguishers."
+    },
+    {
+      "reference": "Bogdanov & Rijmen, Linear Hulls with Correlation Zero and Linear Cryptanalysis of Block Ciphers (DCC 2014) and AlTawy & Youssef, Watch Your Constants / Zero-Correlation Linear Cryptanalysis of Reduced-Round Keccak",
+      "relationship": "Foundational theory of zero-correlation linear hulls and miss-in-the-middle linear distinguishers on Keccak-f; here mechanized unconditionally over pinned EthLib.Cryptography.Models.KeccakBits through 4 full rounds across all 102,400 pairs."
+    }
+  ],
+  "research_direction": "Exact full-state Walsh-Hadamard linear hull analysis and 4-round zero-correlation linear distinguishers for EthLib Keccak-f[1600]",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3330",
+        "title": "Four-round impossible differential frontier for Keccak-f[1600]",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Prior merged 4-round impossible-differential distinguisher on this track; our submission proves the dual 4-round exact zero-correlation linear hull frontier across all 102,400 full-state pairs over EthLib.Cryptography.Models.KeccakBits with no copied code.",
+        "priority_evidence": "Merged on keccak-proving research."
+      },
+      {
+        "reference": "https://doi.org/10.1007/s10623-012-9697-z",
+        "title": "Linear hulls with correlation zero and linear cryptanalysis of block ciphers",
+        "authors": [
+          "Andrey Bogdanov",
+          "Vincent Rijmen"
+        ],
+        "relationship": "Foundational theory of zero-correlation linear hulls; here mechanized in Lean 4 over EthLib.Cryptography.Models.KeccakBits for 1 to 4 rounds with exact 2^1599 balance, inverse duality, and sharpness witnesses.",
+        "priority_evidence": "Designs, Codes and Cryptography 70(3), 2014."
+      }
+    ],
+    "discovery_basis": "Audited open, merged, and closed PRs on MuncleUscles/keccak-proving on 2026-12-24 (finding zero merged or open 4-round zero-correlation linear hull results, with only closed 3-round #3577). Derived the exact 10-bit inverse-adjoint basis C_0..C_9 of lambdaT for a0Base = pi (rho (cpMaskFn 0)), computed 2.5-round backward chi-LAT + lambdaT support masks for all 25 (x4, y4) lanes, constructed greedy 25-point shared pools per lane covering all 64 slice offsets z4 via pure-Nat 1-pass GF(2)^10 linear-combination certificates, proved 1/2/3/4-round zero-correlation, exact 2^1599 balance, inverse duality, bijection existence, and 1-round/2-round exact nonzero sharpness, and verified locally under Lean 4.36 --trust=0 -DwarningAsError=true, Policy v7 (self_defs=0, stmt_bytes=19,546 B), and all six independent kernels."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-four-round-zero-correlation-frontier.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-four-round-zero-correlation-frontier.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated and mechanized the full-state Walsh-Hadamard composition law, 320-row chi LAT factorization, exact adjoint lambdaT and two-sided arbitrary-round inverse, 10-bit inverse-adjoint basis C_0..C_9, 2.5-round backward support soundness with 25-point shared pools per lane and 1,600 pure-Nat 1-pass GF(2)^10 rank certificates, unified 1/2/3/4-round zero-correlation hulls across all 102,400 pairs with exact 2^1599 balance and inverse duality, and exact r=1 (+/-2^1598) and r=2 (+/-2^1589) nonzero sharpness witnesses; verified Policy v7 (self_defs=0, stmt_bytes=19,546 B) and all six independent kernels locally."
+  },
+  "limitations": "Part (0) holds universally for all functions F, G : State -> State; Part (1) proves exact zero-correlation linear hulls, exact 2^1599 state balance, and inverse duality for r in {1, 2, 3, 4} across all 64 CP-kernel slices z0 and all 1,600 single-bit output masks (x4, y4, z4) for arbitrary round-index sequences; 5-round zero-correlation linear hulls are not claimed here (after 2.5 backward rounds from a single output bit, a1Supp already leaves 138..262 zero bits, and one further round saturates full support). Part (3) establishes sharp nonzero correlations at r = 1 (+/-2^1598) and r = 2 (+/-2^1589). Equivalence between EthLib bit-level KeccakBits and lane-level implementations is upstream EthLib, not reproved here."
+}

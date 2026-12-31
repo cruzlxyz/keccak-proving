@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND nonlinear packing frontier: arbitrary-function encoders have width at least k, and width k forces both to be the same coordinate permutation",
+  "claim": "For packed Keccak chi AND channels with arbitrary-function encoders -- a left encoder phi and a right encoder gamma, both arbitrary functions from k channels to m coordinates with no linearity, affinity, weight or monotonicity hypothesis, and an arbitrary decoder psi recovering chiAnd u v from the coordinatewise product of phi u and gamma v, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) -- the width satisfies m >= k and both encoders are injective, by probing with the all-ones operand. At width exactly k the encoders are rigid: both are the same coordinate permutation. The zero operand is the unique preimage of the zero packed vector; a preimage of a unit packed vector probed against unit operands gives three distinct ANDs through only two packed products unless it is itself a unit operand, so unit packed vectors have unit preimages on both sides; the decoder value at a unit packed vector is nonzero, forcing the left and right atom indices to agree, and then every coordinate of both encoders reads off that one channel. Every coordinate permutation attains width k, so nonlinearity and asymmetry buy nothing at minimum width and the fully nonlinear minimum-width frontier is exact.",
+  "novelty": "First fully nonlinear minimum-width rigidity frontier for diagonal packed Keccak chi AND channels on this track: global five-track PR and code searches for the theorem name and ChiPackNL hit nothing, and the global bricks ledger has no nonlinear-encoder entry. The nearest neighbours assume affine encoders (#1771, closed), exact weight preservation (#2107, closed), linear asymmetric encoders (#3166, open) or treat nonlinear decoding for polynomial packing (#1233, merged); here both encoders are arbitrary functions with no hypothesis at all, and width k still forces one common coordinate permutation, with chiAnd anchored in EthLib chi inside the core ChiPackNL definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1771, optimal affine AND packing rigidity (closed)",
+      "relationship": "Affine left and right encoders at width k are the same coordinate permutation. Here the encoders are arbitrary functions with no affinity or linearity hypothesis; the atom argument replaces the affine structure entirely."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2107, weight-preserving binary RMFE exact width k (closed)",
+      "relationship": "Single encoder assumed to preserve Hamming weight exactly, width k forces a coordinate permutation. Here two arbitrary-function encoders with no weight hypothesis, forced to be the same permutation."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3166, chi AND asymmetric packing frontier (open, same author)",
+      "relationship": "Two linear encoders are Hamming-weight nondecreasing at any width and width k forces a common permutation. Here linearity is dropped completely; the resource is encoder nonlinearity itself, and no weight statement is made."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1233, nonlinear-decoder and fully nonlinear binary RMFE packing frontier (merged)",
+      "relationship": "Polynomial (unreduced-product), binary-field and integral-domain packing with nonlinear decoding. Here diagonal coordinatewise-product packing; the encoders, not only the decoder, are arbitrary functions."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3034, chi AND dense-encoder frontier (closed, merit rejected 0 points, same author), and PR #3124, chi AND chain encoder frontier (open, same author)",
+      "relationship": "Minimum coordinate row weight and nested coordinate supports for linear encoders. Here no row-weight or support structure is priced; encoder nonlinearity at minimum width is the resource."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2998, chi AND repair locality (merged, credited, same author)",
+      "relationship": "Coordinate repair locality for the linear single-encoder model. Here arbitrary-function encoders and minimum-width rigidity; no repair resource is priced."
+    }
+  ],
+  "research_direction": "Keccak chi AND nonlinear packing frontier: arbitrary-function encoders rigid at width k.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and decoder recovery of chiAnd u v is the core ChiPackNL definition.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-21 before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks; PR search theorem name chiAnd_nonlinear_encoder_frontier 0 and ChiPackNL 0; candidate gate global bricks ledger 4,039 entries theorem/ChiPackNL/'nonlinear encoder' 0 and five-track code search 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1771",
+        "relationship": "Nearest neighbour: affine encoders at width k are the same coordinate permutation; this submission removes affinity and linearity entirely for both encoders.",
+        "title": "Optimal affine AND packing rigidity (closed)",
+        "priority_evidence": "Nearest neighbours affine rigidity #1771 (closed), weight-preserving #2107 (closed), linear asymmetric #3166 (open, same author), nonlinear-decoder polynomial packing #1233 (merged), dense #3034 (merit rejected), chain #3124 (open) and repair locality #2998 (credited, same author), all disclosed in prior_art; none drops every encoder hypothesis for diagonal packing.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: removes every encoder hypothesis (linearity, affinity, weight preservation, monotonicity) from diagonal chi AND packing and shows the minimum-width classification is unchanged, complementing the linear asymmetric, dense-encoder, repair-locality and chain-support results with the exact fully nonlinear frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-nonlinear-encoder-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-nonlinear-encoder-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (6,374 declarations checked, no _private.Candidate/congr_simp/splitter), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 5,383 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact fully nonlinear minimum-width frontier for packed Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the core ChiPackNL definition: arbitrary-function left and right encoders have width at least k and are injective, width exactly k forces both to be the same coordinate permutation, and permutations attain it; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Diagonal (coordinatewise-product) binary packing with arbitrary-function left/right encoders of equal width m and an arbitrary decoder only. The classification at widths strictly between k and 2k-1, unequal operand widths, and polynomial (unreduced-product) nonlinear packing are not classified; injectivity and the width floor are proved for the diagonal model only."
+}

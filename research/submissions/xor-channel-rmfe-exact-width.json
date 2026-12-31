@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "XOR-channel RMFE exact width 2k in truncated convolution, EthLib LANES width 50",
+  "claim": "In the truncated-convolution model over GF(2)[x]/(x^d), where affine encoders E1(a)=u0+U(a), E2(b)=v0+V(b) and an affine decoder see only product coefficients below d, Contribution.result proves: (1) every scheme recovering coordinatewise XOR a xor b for k channels at width d satisfies 2k<=d; (2) every d>=2k admits such a scheme, by E(a)=x+sum a_i x^(2i) on both sides with the decoder reading odd coefficients 2i+1; (3) anchored at pinned EthLib Keccak LANES=25, a scheme exists iff 50<=d. Hence exact width is 2k, and width 2k-1 is impossible in this truncated model, unlike the untruncated channel model where the decoder reads all product coefficients.",
+  "novelty": "XOR is the missing operation in the affine-encoder polynomial-product channel series (addition, carry, maximum, gcd, rotation, multiplication are merged; XOR was absent). The carrier is truncated convolution in GF(2)[x]/(x^d), the standard RMFE tri-model algebra, not coordinatewise AND packing with an arbitrary decoder. The lower bound is structural: bilinear expansion forces decoder-annihilated cross terms and encoder recovery against the opposite constant; valuation families of the two encoder images plus a complement count give 2k<=d in all cases, with no finite search.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PRs 1340, 2062, 2296, coordinate AND-packed Boolean operation widths (closed, unmerged)",
+      "relationship": "Coordinatewise AND packing with arbitrary decoder, XOR/XNOR width 2k there. Here polynomial truncated-convolution carrier with affine decoder; different carrier and decoder class, same numeral by a different mechanism."
+    },
+    {
+      "reference": "keccak-proving PR 1268, integer-addition channel (merged); PRs 1255 carry, 2933 maximum, 2097 gcd, 1814 rotation, 2127 multiplication",
+      "relationship": "Same affine-encoder polynomial-product channel family for other operations, untruncated decoder reading all product coefficients. XOR was the missing operation; here the decoder is truncated below d and exact width is 2k."
+    },
+    {
+      "reference": "keccak-proving PR 2648, XOR carrier recovering AND (closed)",
+      "relationship": "Inverse direction: XOR carrier, AND target. Here convolution carrier, XOR target."
+    },
+    {
+      "reference": "keccak-proving PRs 2984, 3141 and open PR 1215, AND carrier / joint AND-XOR recovery",
+      "relationship": "Simultaneous AND and XOR recovery lower bounds. Here XOR alone in truncated convolution, exact iff."
+    },
+    {
+      "reference": "keccak-proving PR 1903, decoder-annihilated RMFE width at least 2k",
+      "relationship": "AND/RMFE annihilation constraint. Here annihilation is derived from the XOR requirement, not assumed, and matching construction gives exactness."
+    },
+    {
+      "reference": "keccak-proving PR 1243, cyclic-convolution even-width lower bound 2k; PR 2928 tensor RMFE LANES frontier (merged, own)",
+      "relationship": "Cyclic convolution and tensor composition are different carriers/questions. Here truncated (nilpotent) convolution, single XOR channel operation."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary-polynomial channel packing: XOR operation exact width",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-21: credited slugs file (423 entries) grep xor/additive/affine-encoder hits only keccak-theta-depth-xor-minima and xor-and-gate-elimination-lower-bound; bricks index title grep xor/additive/affine-encoder/channel-classification hits only #852 additive decoder, a different object. GitHub search open+merged: channel operation series has addition/carry/maximum/gcd/rotation/multiplication merged and no XOR; closest XOR-width work is closed unmerged coordinate AND-packing #1340/#2062/#2296. No open or credited same-object PR found. Imports verified in pinned EthLib root import graph: EthLib -> Cryptography -> Hash -> Keccak, LANES=25 in EthLib.Cryptography.Hash.Keccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xor-channel-rmfe-exact-width.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak]. Replica with LANES=25 stub prepended (same definition as pinned): lean --trust=0 exit 0; theorem Contribution.result, axioms propext, Classical.choice, Quot.sound. Source 29999 bytes, no sorry/native_decide/bv_decide, no macro/notation/syntax declarations, no import lines in source; decide occurs only as Bool-valued decide predicates / Bool universal decide, no large-literal decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x69d3f440CA63A7fbf33dE925b9eF38C442329F12",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the proof, exact frontier statement, and submission record with AI assistance."
+  },
+  "limitations": "Exactness is for the truncated model only: encoders and decoder are affine and only product coefficients below d are visible; it does not claim the untruncated width, nonlinear encoders, or arbitrary decoders. Sc is a self-defined scheme predicate in the artifact source, expanded in the statement-size estimate in the proof note. The LANES clause is the k=25 instance of the general iff, included as the pinned EthLib anchor."
+}

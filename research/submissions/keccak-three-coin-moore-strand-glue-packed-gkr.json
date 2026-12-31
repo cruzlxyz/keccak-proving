@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Packed EthLib chi openings for GKR: Moore separation, strand gluing and a 128-bit stratified sampling bound",
+  "claim": "Over a field extending F_p for prime p, the Moore matrix on s F_p-independent elements has nonzero determinant and acts injectively. Honest folds satisfy every conjugate equation even without independence. With independence, evaluate nonzero polynomials of distinct degrees at distinct points and divide by x^P with x^P nonzero. If the point count exceeds every degree, the table map is injective and all conjugate checks pass exactly for the honest fold. GF(2^108) contains 18 elements independent over F_2 and fixed by raising to 2^18. For p = 2, EthLib chi equals v0 + (1 + v1)v2 on the three consecutive input bits. One packed output symbol per row and its successive squares determine all s weighted gate folds. Strand j sums coefficients at e i + j with weights tau^i, unchanged by any block cutoff B with degree below eB. In characteristic two with e positive and tau nonzero, weight a(0) and reversed weights a(j)/tau at e-j for 0 < j < e combine rows into N with an added mask multiple. The constant coefficient modulo X^e + tau recovers the weighted strands plus the mask contribution. For a remainder r of degree below e, divisibility of N + X^(e m) r gives the same total as tau^m r[0], even after multiplying by X^k. Separately, reverse weights at P-1-i extract the weighted sum of coefficients M+i for i < P at index P-1+M. Interleaving chi gates realizes weights a(j) tau^i by one remainder per table entry. The resulting table satisfies all packed equations. On a t by m grid of distinct points with the same denominator condition and nonzero polynomials of distinct degrees at most D, a different table agrees at most D times. For any received word, two distinct tables have agreement intersections of size at most D. For L sets of size at least B on n points with such intersections, L(B^2 - nD) <= n(B - D) if D <= B. If n + D < 2B all indices coincide. For positive t and m, if t nonnegative entries sum to at most B, the product of their ratios to m is at most (B/(t m))^t. For any grid subset S the fraction of stratified draws in S is at most (|S|/(t m))^t. Thus a fixed incorrect fold passes with fraction at most (D/(t m))^t, at most 2^(-128) when t >= 128 and 2D <= t m.",
+  "novelty": "Anthropic's Lean formalization proves the separate algebraic and counting results. Here mapping the polynomials and points by Frobenius compares two arbitrary tables without a finite ambient field. Applying that comparison to the intersection of agreement sets supplies the premise for Corrádi. Applying it to the interleaved EthLib gate table bounds the exact count of accepting draws. The gate side uses input bits, while the opened side uses actual chi output bits. The row weights stay outside the Frobenius powers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/three-coin-bit-iop",
+      "relationship": "Anthropic's Lean formalization in MooreCorradiLemmas.lean supplies the starting proofs for the determinant, conjugate claims, example basis, strand identities, Corrádi bounds and stratification. Adapted under its CC0-1.0 option."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "The pinned bit_chi theorem specifies the three input positions. The extension relates this Boolean formula to a quadratic gate over F_2 and to the packed remainder test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1ef958b489e82505c9f78734d936877e1fe4a6ca/research/artifacts/poly-rmfe-chi-frobenius-power-decoder-frontier.json",
+      "relationship": "The merged result decodes Frobenius powers of an unreduced binary polynomial RMFE codeword. Here field conjugates separate row folds, with no RMFE decoder premise or width claim."
+    }
+  ],
+  "research_direction": "Policy v7 category 3: soundness of packed Keccak chi layer openings for GKR",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/three-coin-bit-iop",
+        "title": "Lean for the proof with three challenges",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Extends the Lean proofs of Lemmas 1, 2(a,b), the strand formulas of Lemma 3 and the conjugate steps of Lemma 4 and Theorem 1 to a packed EthLib chi layer.",
+        "priority_evidence": "MooreCorradiLemmas.lean at a9d52cd52f439085d5bcb306a8c318cd258878e9."
+      }
+    ],
+    "discovery_basis": "Compared the pinned Lean statements with EthLib bit_chi and the merged polynomial decoder result. Derived the direct table comparison and chi remainder test."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-coin-moore-strand-glue-packed-gkr.json",
+    "reproduce": "Run pnp check research/submissions/keccak-three-coin-moore-strand-glue-packed-gkr.json --lean on the pinned Policy v7 image. Select ChiStrands.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted Anthropic's Lean formalization and proved the EthLib chi layer reduction and agreement bounds with AI assistance."
+  },
+  "limitations": "This is a layer opening check, not a full three-challenge protocol, a proof of all 24 rounds, a commitment scheme or a zero knowledge theorem. A raw column contains one symbol for each row. A Laurent column need not determine the whole table on its own. The sampling bound assumes exact chi openings and a table fixed before independent uniform draws, one per stratum. It applies to an incorrect folded table, not to changes preserving that fold. The 128-bit bound comes from stratification, not from the field size. For example take the displayed basis, t = 128, m = 2, D = 127, P = 1, monomials of degrees 0 through 127 and 256 distinct nonzero field points. Two blocks of two strands and tau = 1 already give nonempty gate sums."
+}

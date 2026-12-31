@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Compressed Keccak GKR across layers with a sound zero-weight stop and adaptive tape bound",
+  "claim": "Fix a field E of order 2^128 in characteristic two, a finite row set, any map from m-bit addresses to rows, sixteen packed input states per row and a verifier-order list of row-dependent indices below 24. Check a scalar contraction of EthLib KeccakBits.stateBit after folding KeccakBits.round in forward order. The verifier derives the iota words from EthLib Keccak.RC. Initial instance mass is nonzero and pushed row weights sum to one. These hypotheses hold for equality weights. A 24-entry list in reverse order checks a serial permutation. With a segment bit and indices 12*(segment+1)-step-1, twelve steps cover the two halves on given starting states. ScaledLayer.result fixes the actual embedding by coefficients and the restoration polynomial by support {0,1,4,15,46}. Each prefix sends 46 field entries before the product challenge, full degree-at-most-three sumcheck messages and, on continuation, just two entries before beta. The relation uses multiplication to carry the scaled claim. Zero folded weight terminates precisely when the terminal sumcheck value is zero. The terminal table comparison is direct. A true contraction has a causal strategy accepting all tapes. For a false contraction, any adaptive strategy and every finite set S of accepted tapes satisfy |S| + (N-B)^L <= N^L for L layers, N = |E|^(m+13), B = (3m+81)|E|^(m+12), with natural subtraction. This counts full tapes even after early termination.",
+  "novelty": "The missing input coefficient depends on the preceding missing output, and a zero folded weight can eliminate the whole remaining game. Neither one-layer codec supplies the simulation at that prefix. Reconstruct one ordinary product before its challenge. Recover the first terminal component before beta on advancing prefixes. At a stop, supply the true triple only to the proof so every successful stop lies in the charged one-layer event, with no conditioning on a nonzero random factor. Off that event the next false claim has a nonzero scale and the correct padded transpose, so count all its continuations inductively. This gives the product-form rejection count. An independent construction establishes completeness on every branch. The two messages use 48 scalars per continuing layer in place of 50, saving 24 over twelve steps or 48 over twenty-four with the same full-polynomial sumcheck format.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3120",
+      "relationship": "My 46-coordinate product codec starts at a known unscaled projection. Here the next target is a numerator after subtracting scaled iota. I use the five entries to check the first sumcheck value by cross multiplication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3131",
+      "relationship": "My terminal pair identity is local to one fold. I rederive its scaled form and handle a zero of the full folded weight by stopping. The proof must charge such a stop even when the pair and all later messages are absent."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3088",
+      "relationship": "My two-half game sends a whole product and three values, with a word test at the start. I adapt its zero padding, iota and honest-strategy proofs to a general row map and a compressed scalar game with an early exit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/732",
+      "relationship": "Use the concrete degree and packing law to instantiate the sumcheck and identify the sixteen evaluation weights at each new prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Use its history convention, full cubic relation and per-layer machinery. A single fixed constant per layer and its original position continuation do not provide the segmented, zero-padded compressed recursion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+      "relationship": "The all-challenges nonvanishing theorem lets the next numerator and multiplier be valid on every advancing branch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "The exact leanVM mask tables are the input to the public coefficient specification and both credited dependencies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1162",
+      "relationship": "Different segmented reduction for padded digests in odd characteristic. This proof concerns the binary packed scalar game and its message sizes."
+    }
+  ],
+  "research_direction": "I-D, binary Annex C interactive reduction. Prove the two compressed messages compose across Keccak layers with early termination.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3120",
+        "title": "Lossless 46-scalar Keccak GKR products with a minimum-support recovery direction",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My 46-coordinate product codec starts at a known unscaled projection. Here the next target is a numerator after subtracting scaled iota. I use the five entries to check the first sumcheck value by cross multiplication.",
+        "priority_evidence": "PR head 119f988e0d0931b58f29d40f535c23de9b529f8c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3131",
+        "title": "feat(keccak): prove a two-scalar beta fold with no division",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My terminal pair identity is local to one fold. I rederive its scaled form and handle a zero of the full folded weight by stopping. The proof must charge such a stop even when the pair and all later messages are absent.",
+        "priority_evidence": "PR head c506ecb8643f8a16ac3146f3199b62f64648949e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3088",
+        "title": "feat(keccak): verify both halves with twelve packed layers and zero padding",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My two-half game sends a whole product and three values, with a word test at the start. I adapt its zero padding, iota and honest-strategy proofs to a general row map and a compressed scalar game with an early exit.",
+        "priority_evidence": "PR head 1d51ec24a0792ef694fcae449a49eaab2b5d809c."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L16-L198",
+        "title": "leanVM packed Keccak verifier",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The product and final triple at lines 130 and 167 are the baseline messages. Lines 141–146 and 187–198 specify the round constants and the three shifts.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Compared the configured leanVM verifier and Annex C with accepted Keccak proofs, the public brick index and open research PRs. Adapted my earlier correction, padding and lane-layout arguments and the layer proof of #364. The public output uses https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L108-L112 and stateBit at lines 194–195. The new result jointly transports both reductions through adaptive histories, including truncated ones."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/scaled-layer.json",
+    "reproduce": "Run pnp check research/submissions/scaled-layer.json --lean. Inspect restore_valid, first_iff, shadow, step, extend, sound, build, BitsLayout.connect and ScaledLayer.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-732-7b4ebca50b4b-6cc36f6dcb17",
+      "use": "Apply RmfePacking.result in actual. Identify the map by coefficient extensionality and apply the degree and projection laws in the layer and honest-step arguments.",
+      "importance": "Ties the table contraction to real Keccak chi and controls the degree charge on every row."
+    },
+    {
+      "id": "pr-3120-119f988e0d09-a49370a4ae2a",
+      "use": "Apply ProductCode.result to the five marked coefficients in ray_accept and to the all-challenges lane mass in sum_ne.",
+      "importance": "One law restores the projection without a transmitted constant. The other keeps the scale and next projection valid whenever the recursion continues."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the coupled recurrence and branch simulation, generalized the segmented game, and proved its honest strategy and adaptive counting bound in Lean."
+  },
+  "limitations": "This is an interactive scalar theorem for fixed tables and uniform field tapes. It does not supply an initial word test, commitment openings, consistency of the two middle states, sponge padding, grinding, Fiat–Shamir or an odd-characteristic KoalaBear^5 reduction. The 448 unused position addresses have weight zero. The message count compares the two stated payloads only. ML.sc uses complete polynomials whereas the pinned transcript.rs lines 214–236 infer a coefficient. There is no claim about net Rust proof length or runtime. See leanVM d3228718, doc/leanvm/body/c-keccak-gkr.tex lines 128–151."
+}

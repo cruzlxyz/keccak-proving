@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adjacent-window decoder RMFE width frontier: d at least k+2 for k at least 5, sharp at k=5",
+  "claim": "For GF(2) binary-polynomial RMFE packing of k Keccak AND channels at width d (root let P: linear encoders A,B into degree-<d polynomials, product coefficients indexed by u+v, channel i recovered by a GF(2)-linear decoder h_i), suppose every channel decoder is adjacent-window local: its support is contained in some pair {t,t+1} of consecutive product coefficients. Then for every k>=5, d>=k+2. The bound is sharp at k=5: an explicit width-7 packing exists whose five decoders read supports {0}, {8}, {2,3}, {12}, {8,9}. Downstream use: this bounds the RMFE channel-width frontier d*(k) under two-coefficient adjacent decoder locality for binary Keccak AND-channel packing: a design that restricts each channel readout to one adjacent coefficient pair must budget width at least k+2 (for k>=5), rather than any sub-(k+2) packing, and width 7 is already attainable at k=5. The EthLib Keccak chi lane equation is embedded in the same existential as the sharp construction.",
+  "novelty": "New family: general-k width lower bound for adjacent-window (support-diameter at most 1) product-coefficient decoders in GF(2) polynomial RMFE, sharp at k=5. This is not the credited locally-decodable classification (#1770, one queried bit per operand), not list decoding (#1298), not shared burst reads (#1230), and not a single-k slice: the lower bound holds for all k>=5. Proof: rank/kernel dimension forces every decoder support to the low end (<=2) or high end (>=2d-4) when d<=k+1; among k>=5 channels three share a side, and the resulting 3-channel width-3 Hankel subpacking is impossible because its decoder coefficients are forced to a single endpoint monomial, making two channel equations proportional.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1770",
+      "relationship": "Credited locally-decodable RMFE classification: one queried bit per operand forces width k and literal code bits. Here locality is on product-coefficient decoder support (adjacent pair), encoders are arbitrary linear maps, and the conclusion is d>=k+2 for k>=5 with a k=5 width-7 construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1298",
+      "relationship": "Credited list-decodable RMFE frontier: width d forces list size 2^(k-d). Here decoding is exact with a single adjacent-window linear decoder; no list is allowed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1230",
+      "relationship": "Burst-read lower bound: shared contiguous coefficient reads need at least 2k-1. Here each channel has its own adjacent pair {t,t+1} (windows may differ per channel), and the width bound is k+2, sharp at k=5."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2032",
+      "relationship": "Total encoder-decoder sparsity exactly 2k (also #1845). Here the constraint is decoder support diameter/position, not total sparsity, and the bounded quantity is width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2159",
+      "relationship": "Decoder even-support parity frontier. Here support parity is unrestricted; support must lie in one adjacent pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2655",
+      "relationship": "Local-encoder bandwidth frontier. Here encoders are unrestricted linear maps and locality is imposed on the decoder window instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1131",
+      "relationship": "Coefficient-read budget for full vector readout. Here readout is per-channel exact recovery from an adjacent coefficient pair, bounding packing width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/896",
+      "relationship": "Multi-dot readout frontier counting dot products from product coefficients. Here each decoder is a GF(2)-linear combination supported on two consecutive coefficients, and width is bounded below."
+    }
+  ],
+  "research_direction": "GF(2) RMFE width frontier d*(k) under adjacent-window decoder locality, via rank/kernel classification and Hankel impossibility.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1770",
+        "title": "Locally decodable binary RMFE exact classification",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Credited operand-query locality classification; extended here to adjacent product-coefficient decoder locality with a general-k width lower bound.",
+        "priority_evidence": "Merged contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1230",
+        "title": "Keccak RMFE burst-read lower bound",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Shared contiguous coefficient reads; distinguished here by per-channel adjacent windows.",
+        "priority_evidence": "Closed contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-21: credited bricks index (370 titles/theorems) keyword scan for adjacent-window, decoder support, coefficient locality, consecutive coefficient, window decoder and support diameter gave 0 hits; live research tree (1204 paths, not truncated) slug scan gave 0 adjacent-window/decoder-support slugs, only locally-decodable and list-decodable neighbours; GitHub open+merged+closed PR search for slug, theorem name, \"adjacent window\" RMFE, \"adjacent-window\" decoder, \"two consecutive\" coefficients RMFE and \"decoder support\" diameter RMFE all returned 0. Nearest results (#1770, #1298, #1230, #2032/#1845, #2159, #2655, #1131, #896) distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-adjacent-window-decoder-rmfe-width-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.LinearAlgebra.FiniteDimensional.Lemmas, Mathlib.LinearAlgebra.Dimension.DivisionRing, Mathlib.LinearAlgebra.Dimension.Constructions, Mathlib.LinearAlgebra.Matrix.Notation], lean --trust=0; axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the adjacent-window decoder RMFE width lower bound for all k>=5 and the sharp k=5 width-7 construction."
+  },
+  "limitations": "Decoder locality is support diameter at most 1 (one adjacent coefficient pair per channel, windows may differ); arbitrary two-coefficient supports with larger gaps and q>=3 decoders are not bounded here. Encoders are GF(2)-linear and decoding is exact linear combination of product coefficients. Sharpness is proved at k=5 only; no k>=6 construction at width k+2 is claimed. The bound does not by itself determine the unrestricted RMFE width d*(k)."
+}

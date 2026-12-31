@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One Keccak-256 circuit for variable offsets and lengths with shared address selection",
+  "claim": "For q jobs on one n-byte register, let each offset a_t and length l_t have s and d affine input bits respectively. Assume a_t + N ≤ n for every input. A single chronological XOR/AND circuit outputs all 32-byte EthLib Keccak-256 digests of the slices starting at a_t with length min(l_t,N), including overlapping slices and saturated codes. For bit i below s, let c_i count distinct functions m ↦ floor(a_t(m)/2^i) whose parity varies. Routing costs at most the sum of 8 c_i (N + 2^i − 1) ANDs. Add per job 36,992 + 38,656 floor(N/136) + 9N + d if the effective length varies, or 38,400 (floor(b/136)+1) − 1,408 at constant effective length b. This includes pad10*1, all 24 rounds per permutation and the correct readout for every input.",
+  "novelty": "The selected payload generally fails the affine-input premise of #3284. I construct a shared high-to-low address network, then transfer whole sponge circuits through its nonlinear outputs. After processing bit i, the live strip holds N + 2^i − 1 bytes for every request, enough for all remaining displacements. One product per bit selects between two subranges of the parent. Equal high-address functions reuse the product family and constant choices use none. The proof preserves earlier wires and output states across the entire batch. For eight offsets 8x + t, 0 ≤ t < 8, x a common ten-bit input and N = 136, the three low choices are fixed and the ten upper levels are shared. The routing bound is 76,272 ANDs versus 610,176 applying this construction separately, even though all starts differ. This arithmetic illustrates the bound, with no optimality claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+      "relationship": "Closest result and direct proof dependency. PrivateLength.result takes payload bits affine in the input. A private offset usually makes even the first payload bit nonlinear. I instantiate the theorem on an extended register and substitute routed products for the tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "This earlier batch theorem uses equal padded block prefixes at fixed lengths to share sponge states. Here jobs can have completely different payloads and lengths. The sharing happens in address selection. I generalize the proof of SharedSponge.single to substitute previously computed gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "Transitive dependency through #2571. Lord-Bogdanoff supplies the chronological affine bank and simultaneous product extension, and the 24-round sponge construction uses the decoder from #284."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/106",
+      "relationship": "Studies the cost impact of witness positions for given layouts. Here the offset varies within one circuit as part of the input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1986",
+      "relationship": "Closed submission about sharing a unary length selector for padding. Our length computations are independent. Different requests can instead share the selection of source bytes before padding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2920",
+      "relationship": "Closed submission on the semantics of zero-extended word reads. This result constructs all byte windows in one gate bank and includes the cost of hashing each one."
+    }
+  ],
+  "research_direction": "I-B. Multiplicative upper bound for full pad10*1 EthLib Keccak-256 digests on batches of dynamically addressed byte slices.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+        "title": "One EthLib Keccak-256 circuit for a private binary byte length across any number of rate blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Closest result and direct proof dependency. PrivateLength.result takes payload bits affine in the input. A private offset usually makes even the first payload bit nonlinear. I instantiate the theorem on an extended register and substitute routed products for the tail.",
+        "priority_evidence": "Public PR #3284 opened on 2026-12-21."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+        "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "This earlier batch theorem uses equal padded block prefixes at fixed lengths to share sponge states. Here jobs can have completely different payloads and lengths. The sharing happens in address selection. I generalize the proof of SharedSponge.single to substitute previously computed gates.",
+        "priority_evidence": "Public PR #2571 opened on 2026-12-19."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Transitive dependency through #2571. Lord-Bogdanoff supplies the chronological affine bank and simultaneous product extension, and the 24-round sponge construction uses the decoder from #284.",
+        "priority_evidence": "Public PR #784 opened on 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/106",
+        "title": "Research note: witness position, not only width, sets the Keccak-256 first-round AND cost",
+        "authors": [
+          "vi468"
+        ],
+        "relationship": "Studies the cost impact of witness positions for given layouts. Here the offset varies within one circuit as part of the input.",
+        "priority_evidence": "Public PR #106 opened on 2026-12-05."
+      }
+    ],
+    "discovery_basis": "Reviewed the Keccak research tree and credited brick list, open PRs and keyword matches on closed PRs for variable starts, addresses, windows, private lengths, reads and shared selectors. Terminology and indexing limit the search. Binary shifters and single-bit multiplexers are standard. The contribution is the formal shared bound and end-to-end composition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-private-window.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-private-window.json --lean with the pinned Keccak Proving Policy v7. The selected theorem is WindowHash.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3284-dc6ef9ba1bcf-27e72a64b781",
+      "use": "Apply PrivateLength.result to a fixed register extended by the routed window and pull every product back through the shared selection circuit.",
+      "importance": "This supplies the complete dynamic pad, absorption, all 24 rounds per block and selected 32-byte result for nonlinear window data."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the shared address invariant, extended the chronological gate substitution argument, proved the ByteArray and digest composition lemmas and checked the result. The cited dependencies provide the sponge and private-length implementations."
+  },
+  "limitations": "Gate upper bound with free affine operations and fanout. Offsets and lengths may be correlated. Every full N-byte window must fit even if the requested length is smaller. Sharing uses equality of functions on all inputs, not accidental equality at one input. Distinct functions are counted mathematically, with no efficient equality test assumed. Hashing is charged separately per job. No optimality, privacy protocol, side-channel, backend timing, GKR, gas or milestone result is claimed."
+}

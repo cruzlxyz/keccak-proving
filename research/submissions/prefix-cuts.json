@@ -1,0 +1,118 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A single field opening for Keccak-256 prefix forests with arbitrary checkpoint cuts",
+  "claim": "For public schedules of EthLib absorptions with direct and stored edges, construct one interactive verifier for the requested Keccak-256 bytes and every checkpoint cell. Direct edges advance in slot order. Stored edges may point to any slot. Given path equations for the padded inputs, prove perfect completeness and adaptive error at most (h + 2 l + sum_r (240 n_r + 409)) / 2130706433^5. The h, l and n_r coordinates address output checks, stored field cells and 320 gates per active job. Only one authenticated multilinear evaluation of the field table is used. No Boolean promise is required.",
+  "novelty": "Two independent inductions separate the real message order from the verification schedule. Extend the signed three-stage permutation protocol to arbitrary field vectors first. Then simultaneous checkpoint agreement forces all those vectors back to the exact signed prefix states by path length, even for backward checkpoint references. A single reverse pass combines idle outputs, repeated reads and negative checkpoint terms, so no per-cut authentication or separate sign test is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3401",
+      "relationship": "Closest. I reuse the compressed signed gates, carry, byte lemmas and terminal sumcheck. This theorem permits any cut placement and proves sign validity even for an arbitrary field opening table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3320",
+      "relationship": "Shared-prefix copying in my earlier schedule routes earlier slots. New checkpoint edges may point to the same slot or later slots, including edges between different prefix branches with shared parents."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3602",
+      "relationship": "I reuse my field-independent register transpose and schedule induction from head 69b245779dc4. Pair hashing has public leaves and no cuts. Here every edge carries the full absorbed state and circuit order differs from hash order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Use the signed round identity on the image of bit signs, after extending the permutation game to the whole field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Use polynomial agreement under a uniform challenge at every sumcheck round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Use the first projection estimate on all checkpoint discrepancies and digest bits at once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/296",
+      "relationship": "The prior recurrence minimizes repeated evaluations with a bounded live cache. These cuts count fixed authenticated states and permit one evaluation per distinct prefix."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L417-L423",
+      "relationship": "The actual output targets are the pinned executable EthLib Keccak-256 digests of the requested byte arrays."
+    }
+  ],
+  "research_direction": "I-D. Verify shared 24-round EthLib sponge paths over the KoalaBear quintic field with independently chosen checkpoint storage and parallel depth.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3401",
+        "title": "feat(keccak): verify a padded stream with one opening of its inter-block states",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Closest. I reuse the compressed signed gates, carry, byte lemmas and terminal sumcheck. This theorem permits any cut placement and proves sign validity even for an arbitrary field opening table.",
+        "priority_evidence": "Credited head 7c890d52fea7ffe4f839e9ca95fcb605dae26526."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+        "title": "Signed Keccak-f[1600] over KoalaBear^5: sharp 48-challenge error for a full-table sumcheck reduction",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Use the signed round identity on the image of bit signs, after extending the permutation game to the whole field.",
+        "priority_evidence": "Credited head 17a5216e7f386e33d7297d40e5f5ca0b1497adf6."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Use polynomial agreement under a uniform challenge at every sumcheck round.",
+        "priority_evidence": "Credited head 06ecc1b9e3add8320333fe06746672a0a17d9cb3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+        "title": "leanVM's Keccak GKR proof, its first challenge: a wrong output word survives at most k/|E| points, and grinding_bits(k) reaches 125 bits",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Use the first projection estimate on all checkpoint discrepancies and digest bits at once.",
+        "priority_evidence": "Credited head 6a0df110f244f65da21f636fa720d36e69a88688."
+      }
+    ],
+    "discovery_basis": "Compared prefix schedules, replay caches, single-stream opening proofs and the live Keccak registry. Reused gate and scheduling lemmas from my earlier work at source level since its roots require Boolean inputs or earlier edges. Snapped the three credited facts used in this proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/prefix-cuts.json",
+    "reproduce": "Run pnp check research/submissions/prefix-cuts.json --lean. The PR includes the field and transcript replay with fixed inputs."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Imports B_ce47165661a650c34ce029bb13cf18edd7c8979b846a424eef731bc2d23821e6.SignedWalk.sharp (pr-761-17a5216e7f38-79d289d1e632) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_ce47165661a650c34ce029bb13cf18edd7c8979b846a424eef731bc2d23821e6.SignedWalk.sharp from pr-761-17a5216e7f38-79d289d1e632 eliminates reproving SignedWalk.sharp from scratch."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Imports B_430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835.Contribution.result (pr-88-06ecc1b9e3ad-4dbda1379290) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835.Contribution.result from pr-88-06ecc1b9e3ad-4dbda1379290 eliminates reproving Contribution.result from scratch."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Imports B_591571cd30fb482c4949178fca8afa35368531209f88a34ac837cf33e445d86e.Ky.first_claim_sound (pr-210-6a0df110f244-4e4858b8dddf) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_591571cd30fb482c4949178fca8afa35368531209f88a34ac837cf33e445d86e.Ky.first_claim_sound from pr-210-6a0df110f244-4e4858b8dddf eliminates reproving Ky.first_claim_sound from scratch."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the arbitrary-field permutation, two orders of induction, schedule transport, one-opening soundness and byte identification. Built an independent transcript replay with checkpoint certificates and two hash references."
+  },
+  "limitations": "The public blocks and paths must match the specified EthLib padding. The table is fixed before uniform interactive field draws. One authentic MLE is assumed. The proof excludes commitment costs, public linear-map work, Fiat-Shamir, privacy, binary packing and deployment performance. The optional replay checks its greedy checkpoint counts with disjoint path certificates. The Lean theorem accepts any valid placement."
+}

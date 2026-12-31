@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR step sumcheck: compact two-channel tensor weights with exact native transcript preservation",
+  "claim": "For the current unified Keccak GKR opening, KeccakStepCompact.result establishes the exact four-low-bit pack tensor binding law, arbitrary suffix equality-weight binding and marginalization, and equality of the native zero/infinity round scores with a two-channel factored contraction. The scored row inputs are the weighted bits of arbitrary pinned EthLib Keccak checkpoint states, including spare-column contribution and gamma batching, after any earlier prescribed folds. The factored schedule stores only the two value columns of the native step sumcheck, the small low factors, and marginal tail tables, instead of folding both weight columns in every row. It preserves the transmitted polynomial coefficients and terminal weights without changing protocol, field, or verification procedure.",
+  "novelty": "Credited #529 and #3756 compact storage/scheduling for the post-skip GKR layer table, not the two weight channels of the opening step sumcheck. #4841 concerns slot-owned slice accumulators; #4919 caches products for the later slot sumcheck; #5077 optimizes verifier word-window weights. Here the native open.rs step_sumcheck uses four fields per row: a0 is mu[t mod 16] times the high pack equality weight, a1 is the instance equality table. We retain only b0,b1; the low four variables update a 16-entry vector, higher variables update a scalar prefix and suffix equality marginals. Grouped unreduced dot products recover each native round message without using or folding dense weight rows. The exact Rust replay on current 982946bf also uses the pinned F192 and existing transcript interface: 84 synthetic profiles and 8 generated Keccak checkpoint batches, 52,032 byte-identical step transcripts and matching terminal challenges. Across n=512..32768, first-fold row-buffer payload changes from 6n field cells to 3n+n/2+n/16+16 (at least 40% reduction), excluding inputs and fixed per-worker scratch. Timings are isolated, one-thread shared-host measurements; no end-to-end protocol speed or cryptographic security claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+      "relationship": "Credited bit-reversed in-place post-skip layer table layout, not factorized weight columns of opening step messages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3756",
+      "relationship": "Credited minimal parallel waves for natural-order post-skip table folds; different stage and storage model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4841",
+      "relationship": "Credited slot-owned checkpoint and spare-slice accumulation; different later stage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4919",
+      "relationship": "Credited committed-output product reuse for slot sumcheck; not the step tensor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5077",
+      "relationship": "Credited word-window weight generator equivalence on the verifier, not the prover step sumcheck."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/982946bf6b0b49253ab427531560723dc5967a58/crates/prover/keccak_gkr/src/open.rs",
+      "relationship": "Current native rows_and_sums and step_sumcheck, including mu/pack and instance weights, gamma-batched step sums."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/982946bf6b0b49253ab427531560723dc5967a58/crates/prover/primitives/src/multilinear.rs",
+      "relationship": "Native F192 low-variable interpolation and least-significant-first equality weights."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned bit-state and stateBit indexing used in the formal score for checkpoint lanes."
+    }
+  ],
+  "research_direction": "Memory-bounded Keccak-specific GKR opening step contractions with exact native round semantics.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Inspected native unified opening, existing post-skip and slot-sumcheck proposals, and identified the two distinct tensor weight channels. Implemented the alternative in a test module using native F192 arithmetic and transcript."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-compact-step-tensor.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-compact-step-tensor.json --lean. Extract the Rust replay comment in the source and append it to crates/prover/keccak_gkr/src/open.rs at leanVM 982946bf6b0b49253ab427531560723dc5967a58. Using Rust 1.101.0, run cargo test --locked --release -p keccak_gkr --lib open::tensor_step_compact_replay -- --nocapture --test-threads=1, which tests generated committed states and synthetic independent rows."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Identified the two-channel tensor representation, wrote the factor and score proofs, and implemented an exact native transcript replay."
+  },
+  "limitations": "The formal proof is an algebraic round-level refinement over a characteristic-two commutative ring, not a Rust machine-code refinement or a proof of GKR soundness. It concerns the opening step sumcheck only, not the preceding step_sums or subsequent slot opening. Native timing covers this isolated stage with one thread. Memory accounting is explicit live row and factor table payload, not process RSS, excludes input arrays, per-worker accumulator and local temporaries, and depends on the padded step count. No cryptographic parameters change."
+}

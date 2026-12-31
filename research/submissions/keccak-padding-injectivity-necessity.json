@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Non-injective sponge padding cannot be indifferentiable: a padding collision forces advantage 1 - 2^-256",
+  "claim": "Contribution.result proves that injectivity of the padding is necessary for indifferentiability of a Keccak-256 sponge. For an arbitrary padding function pad from byte strings to lists of Keccak-256 sponge blocks (BitVec 256 x BitVec 832) that is not injective, and for the padded sponge hash that absorbs pad msg from the zero state under a permutation of the EthLib Keccak state (via EthLib.Cryptography.Sponge.absorbAll, spongeEquiv and digestEquiv) and squeezes the 256-bit digest, there are two distinct messages m and m' with pad m = pad m' such that every EthLib.Cryptography.Indifferentiability.Indifferentiable bound epsilon for this padded sponge, at any hash cost function, satisfies 1 <= 2^-256 + epsilon (cost m + cost m'). The equality distinguisher that queries the hash at m and m' always succeeds in the real world, since identical padded blocks give identical digests under every permutation, and succeeds with chance exactly 2^-256 against a random oracle, where the two answers are independent uniform 256-bit digests. EthLib keccakPadding pad10*1 is injective, so this is exactly the defect its pad_injective field excludes: no simulator and no bound below 1 - 2^-256 at the two-query cost can rescue a non-injective padding.",
+  "novelty": "Credited work proves the positive direction: tight sponge indifferentiability upper bounds for the injective pad10*1 padding, pad10*1 injectivity itself, and delimited-suffix domain separation. None states the converse lower bound inside EthLib's Indifferentiable definition: that a single padding collision already forces every indifferentiability bound to be at least 1 - 2^-256 at the cost of the two colliding queries, for an arbitrary padding function and arbitrary cost function. Searches for indifferentiability lower bound, indifferentiability necessity, non-injective padding, pad_injective necessity and padding collision advantage found no such result.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #411: tight Keccak-256 sponge indifferentiability bound",
+      "relationship": "Proves the positive indifferentiability upper bound for the injective pad10*1 sponge. Here the converse is proved: without injectivity every bound is at least 1 - 2^-256 at the two-query cost, so the injectivity hypothesis cannot be dropped."
+    },
+    {
+      "reference": "keccak-proving PR #172: pad10*1 Keccak-256 injectivity",
+      "relationship": "Establishes that EthLib keccakPadding is injective. Here that property is shown necessary in general: any padding function into Keccak-256 blocks that fails injectivity makes the padded sponge distinguishable with advantage 1 - 2^-256."
+    },
+    {
+      "reference": "EthLib Proofs/Indifferentiability.lean: Indifferentiable and Indifferentiable.prEvent_le_add; Proofs/Sponge/Basic.lean: Padding.pad_injective",
+      "relationship": "Defines indifferentiability and requires pad_injective as a structure field without proving it necessary. Here the necessity is proved inside that exact definition via the equality distinguisher, with the random-oracle success chance computed exactly as 2^-256."
+    }
+  ],
+  "research_direction": "keccak: sponge indifferentiability, padding injectivity necessity, equality distinguisher lower bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge-Based Pseudo-Random Numbers and Indifferentiability",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Defines sponge indifferentiability and requires an injective padding in its Section 3.3; here that requirement is proved necessary with an exact advantage lower bound in the EthLib formalization.",
+        "priority_evidence": "Published by the Keccak team as the sponge indifferentiability reference, Eurocrypt 2008."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], the sponge construction and pad10*1 whose injectivity is shown necessary for indifferentiability here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Take two distinct messages with the same padded block list. Absorbing identical blocks from the zero state gives identical digests under every permutation, so the two-query equality game succeeds with probability 1 in the real world. In the random-oracle world the two answers are independent uniform 256-bit digests, equal with probability exactly 2^-256 by counting the diagonal of the digest square. EthLib Indifferentiable.prEvent_le_add then forces 1 <= 2^-256 + epsilon (cost m + cost m') for every cost function and bound epsilon. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-padding-injectivity-necessity.json",
+    "reproduce": "pnp check research/submissions/keccak-padding-injectivity-necessity.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, necessity lower-bound derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is the Keccak-256 sponge shape (rate blocks BitVec 256 x BitVec 832, 512-bit capacity, one 256-bit squeeze) over a uniform permutation, for an arbitrary padding function and cost function; other rates, capacities, output lengths and the fixed Keccak-f[1600] permutation itself are not bounded here. The bound is at the cost of the two colliding hash queries."
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Five-round Keccak-f[1600] boomerang trail frontier: quartet trail probability at most 2^-25 for distinct legs (formal)",
+  "claim": "For five consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, EthLib 212d502f, arbitrary round indices ir1..ir5, hence arbitrary iota constants), every boomerang quartet trail with distinct top and side differences at each round boundary has trail probability at most 2^-25. Formally, with qcount ir d u b w the number of base states s such that round ir (s xor d) = round ir s xor b, round ir (s xor u) = round ir s xor w, and round ir (s xor u xor d) = round ir (s xor u) xor b, the product of the five quartet counts along d0,u0 -> d1,u1 -> d2,u2 -> d3,u3 -> d4,u4 -> b,w is at most 2^7975 = 2^(5*1600-25) for all differences with d0 and u0 nonzero and d_i != u_i at each boundary i=0,1,2,3,4. The proof factors each quartet count over the 320 chi rows (a row with distinct nonzero top and side input differences has quartet count at most 4 of 32, by a derivative-kernel intersection argument; a row with exactly one nonzero input difference has count at most 8), charges each round 2 bits per union-active row plus 1 extra bit per both-active distinct row, and uses support equality act d_{i+1} = act (lambda d_i) for possible transitions, where lambda = pi o rho o theta and act counts active chi rows. Branch pairing alone (act v + act (lambda v) >= 4) decays at five rounds: the alternating one/three active-row pattern on both legs would only force a 2^-23 trail bound. The extra two bits come from theta spread: a difference supported on a single chi row has at least five active rows after lambda, because the theta correction at the next slice is true on a whole column, so the alternating pattern cannot persist through the interior boundaries and the charge stays at five bits per round, matching the four-round rate over a fifth round.",
+  "novelty": "The merged four-round boomerang trail frontier (#2703) prices quartet trails at 2^-20 over four rounds and makes no five-round claim; the merged one-round boomerang spectrum (#1725) states multi-round boomerang trails are not treated. A routine fifth round of branch pairing does not sustain the four-round rate: it decays to 2^-23, because the extremal active-row pattern alternates one and three rows. This bundle proves the rate is in fact sustained at five rounds, 2^-25, by ruling out that pattern with the theta-spread fact (one active row forces five active rows after lambda) applied at every interior boundary on both legs jointly with the union/distinct-row quartet charge. Nearest records are the four-round boomerang trail, the one-round boomerang spectrum, the chi-row boomerang spectrum and the single-leg differential trail frontiers; none prices a five-round quartet trail or the joint two-leg charge with theta spread.",
+  "limitations": "The bound is for the boomerang quartet trail probability (product of the five one-round quartet transition probabilities) of five consecutive rounds in the pinned EthLib bit model, for arbitrary round indices and arbitrary intermediate differences with distinct top and side differences at each boundary; the joint five-round boomerang probability summed over intermediate differences (the boomerang hull) is not bounded here, and 2^-25 is not claimed sharp or attained. Degenerate trails with d_i = u_i at some boundary are excluded. No rectangle hull, AND-gate, RMFE or GKR cost claim is made. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib (round_ofLanes), not reproved.",
+  "research_direction": "Boomerang quartet trail probability frontiers for reduced-round Keccak-f[1600]",
+  "prior_art": [
+    {
+      "reference": "Merged PR #2703: Four-round Keccak-f[1600] boomerang trail frontier: quartet trail probability at most 2^-20 for distinct legs (formal)",
+      "relationship": "Four rounds only, by branch pairing of the union/distinct-row charge; no five-round claim, and branch pairing alone decays to 2^-23 at five rounds. Here a fifth round is priced at the sustained rate 2^-25 using theta spread of a single active row at the interior boundaries; no dependency is reused."
+    },
+    {
+      "reference": "Merged PR #1725: Exact boomerang spectrum of one Keccak-f[1600] round: counts are 0 or 2^k for 320 <= k <= 1598, every exponent attained (formal)",
+      "relationship": "One round only; its limitations state multi-round boomerang trails are not treated. This bundle prices five-round quartet trails with intermediate top and side differences; no dependency is reused."
+    },
+    {
+      "reference": "Credited: Four-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-16 for every nonzero input difference (formal)",
+      "relationship": "Single-leg differential trail; the side leg of a quartet is not priced. This bundle charges both legs jointly (union-active rows plus both-active distinct rows) over five rounds and gains nine bits over that single-leg four-round bound for distinct-leg quartet trails."
+    },
+    {
+      "reference": "EthLib pinned Keccak bit model and lane equivalence (Proofs/Models/KeccakBits, Proofs/Hash/Keccak/BitsPermutation, Proofs/Hash/Keccak/Rounds at EthLib 212d502f)",
+      "relationship": "Defines round/theta/rho/pi/chi/iota on bits and proves round_ofLanes and round injectivity; the linear-layer injectivity used here is transported from upstream lane rounds. No boomerang trail bound is stated there."
+    },
+    {
+      "reference": "FIPS 202, Keccak-f[1600] step mappings theta, rho, pi, chi, iota",
+      "relationship": "Defines the round whose boomerang quartet propagation is bounded; no trail bound."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-five-round-boomerang-trail-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-five-round-boomerang-trail-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak refill under the merit screen, round-linked boomerang family: the merged four-round quartet trail bound makes no five-round claim, and GitHub/corpus search found no five-round boomerang, rectangle or quartet trail result. The charge analysis was computed before formalisation: branch pairing alone gives 2^-23 at five rounds (extremal alternating one/three active rows on both legs), and theta spread of a single active row to five rows rules that pattern out, restoring five bits per round. Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

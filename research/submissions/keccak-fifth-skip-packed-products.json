@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two packed products for the fifth Keccak GKR skip round",
+  "claim": "At each mixed point of four native pack coordinates, two carry-less multiplications of 64-bit operands recover the low, high and infinity coefficients needed by the proposed fifth skip round. Packing uses strides 32 and 16. The Lean theorem verifies the weighted scores on the pinned Keccak bit layout and proves any single-word linear decoder needs at least 141 output bits on legal embedded probes.",
+  "novelty": "The two overlapping products keep the native stride-32 operand and reconstruct all three 47-bit profiles. At the 65 mixed addresses this needs two raw products apiece. The 16 binary addresses reuse both side scores and need one product each for infinity. A full group therefore needs 146 raw products per position, compared with 211 for separate evaluation. The three-axis native span gives a matching limit for the local full-panel interface.",
+  "limitations": "The product count is for the unweighted polynomial products in a full group. A full-width primitive and XOR decoding are required. The count excludes weight multiplications and makes no runtime claim. The lower bound assumes a fixed XOR-linear decoder of the product word and applies per mixed point. End-to-end prover integration and partial-group optimization are separate work.",
+  "research_direction": "Native coefficient recovery for the fifth Keccak GKR prepass round proposed in leanVM #721",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/issues/721",
+      "relationship": "Identifies the extra round as a prover-only option for reducing tail work."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L65-L147",
+      "relationship": "Provides the two half groups, the stride-32 packing, and the existing binary inputs to the skip."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/182",
+      "relationship": "Establishes the existing four-round boundary and the source of its binary values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3560",
+      "relationship": "Counts products within one four-coordinate half. The present schedule combines two halves and a fifth infinity coefficient."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4696",
+      "relationship": "Establishes the 47-dimensional single-panel span. The present lower bound combines three independently reachable panels."
+    },
+    {
+      "reference": "https://web.maths.unsw.edu.au/~davidharvey/talks/kronecker-talk.pdf",
+      "relationship": "Prior art for recovering overlapping packed polynomial coefficients from multiple products."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/issues/721",
+        "title": "LeanVM proposal for a fifth skip round",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Identifies the extra round as a prover-only option for reducing tail work.",
+        "priority_evidence": "Pinned upstream source, published prior art or public contribution preceding this proof."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L65-L147",
+        "title": "Pinned stable skip kernel",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Provides the two half groups, the stride-32 packing, and the existing binary inputs to the skip.",
+        "priority_evidence": "Pinned upstream source, published prior art or public contribution preceding this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3560",
+        "title": "Exact partial-group mixed products",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Counts products within one four-coordinate half. The present schedule combines two halves and a fifth infinity coefficient.",
+        "priority_evidence": "Pinned upstream source, published prior art or public contribution preceding this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4696",
+        "title": "Span of native binary product coefficients",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Establishes the 47-dimensional single-panel span. The present lower bound combines three independently reachable panels.",
+        "priority_evidence": "Pinned upstream source, published prior art or public contribution preceding this proof."
+      }
+    ],
+    "discovery_basis": "The pinned four-round extension already packs two halves at stride 32. A second packed evaluation at stride 16 gives a binary quotient with bounded degree and a disjoint low-high split."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fifth-skip-packed-products.json",
+    "reproduce": "Run the pinned Policy v7 verifier under Lean 4.36.0 on the selected theorem named in the artifact."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the Keccak Proving scope. Codex developed the native schedule, Lean proof and numerical replay.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Pinned-source review, Lean, and independent coefficient replay"
+    }
+  }
+}

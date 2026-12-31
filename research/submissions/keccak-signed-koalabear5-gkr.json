@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Zero-internal-witness signed 24-round EthLib Keccak-256 GKR over KoalaBear^5 (>140-bit soundness) and sharp signed degree/graph frontiers",
+  "claim": "KeccakSignedGkr.result (self_defs=0, stmt_bytes=19,942 B) over pinned EthLib.Cryptography.Models.KeccakBits.{keccak256, padded, permutation, column, theta, index, xy, zcoord, rhoOffset, roundConstantBit} proves four coupled results for odd-characteristic signed ({+1, -1}) Keccak-256 arithmetization and GKR proving:\n\n1. Single-permutation correspondence and zero-Booleanity multi-block pad10*1 keccak256 equivalence: Over any finite field F of odd cardinality (2 != 0), false -> +1 and true -> -1 maps XOR to multiplication and yields a polynomial 24-round signedPerm (chiGate(u0,u1,u2) = u0*((1-u1)+u2+u1*u2)/2, column = prod_{y=0}^4 a(x,y,z), theta = a*C(x+4,z)*C(x+1,z+63)) with signedPerm (encSt a) = encSt (permutation a). For any ByteArray msg with B = (padded 1088 msg).length / 1088 <= 2^k and 32-byte digest dig, dig = keccak256 msg iff there exists an inter-block post-absorb witness table A : TabF F (with B = 1 -> A = 0, i.e., zero committed cells for all <136-byte messages including 64-byte Merkle nodes, and (B-1)*1600 cells in general) such that signedPerm (Aeff A t) = Tgt A t on all active coordinates—with zero Booleanity checks because M_t^2 = 1 inductively forces A_t in {+1,-1}^{1600}.\n\n2. 24-round y-factored Gruen-normalized signed GKR for full multi-block keccak256 (>140-bit KoalaBear^5 soundness): Each round uses three sumcheck layers with zero internal round witnesses committed: Layer 1 (chi + pi o rho + iota, deg 4, k+11 rounds, 2-point pack collapse via beta_1), Layer 2 (y-factored 320-slot theta-apply absorbing W_b into A_W(t,x,z) = sum_y W_b a, cutting domain 4x from 1600 to 320, deg 3, k Gruen + 9 rounds, beta_2), and Layer 3 (W_C-absorbed column parity, deg 5, k Gruen + 9 rounds, Horner gamma-batching into the next round's 2-point claim). Total challenges totC = 73k + 779. Valid dig = keccak256 msg admits a causal honest prover passing every tape (with A = 0 when B = 1); for any dig != keccak256 msg, witness A, and causal adaptive prover prv, accepting tapes are covered by <= (289k + 2987) * |F|^(totC - 1) tapes. Over KoalaBear^5 (|F| = 2130706433^5), (289k + 2987) * 2^140 < 2130706433^5 for all k <= 64 (>140 bits adaptive soundness).\n\n3. Exact signed algebraic degree frontiers (Walsh-Fourier): Over any odd-cardinality finite field F, no polynomial of total degree < 3 represents signed chi, < 5 signed column, < 11 fused signed theta, or < 5 signed chi^{-1}.\n\n4. Implicit degree-2 signed chi graph dichotomy (|F| = 3 vs |F| > 3): For 2*u_i*v_i = (1-u_{i+1}) + u_{i+2} + u_{i+1}*u_{i+2} on F^5, Boolean u forces v = sgn(chi(u)); |F| = 3 enforces u_i^2 = v_i^2 = 1 automatically; every odd |F| > 3 admits u_0 = 0 with valid v having arbitrary v_0 = c for all c in F.",
+  "novelty": "Resolves Challenge I-D end-to-end with a zero-internal-witness, zero-Booleanity 24-round signed ({+1,-1}) KoalaBear^5 GKR protocol directly anchored to full multi-block pad10*1 EthLib.KeccakBits.keccak256, paired with matching Walsh-Fourier algebraic degree lower bounds and an exact implicit degree-2 chi graph soundness dichotomy. Original proof steps: (a) inductive zero-Booleanity multi-block sponge reduction proving M_t^2 = 1 eliminates all Booleanity checks and reduces committed witness cells to 0 for single-block (<136-byte) messages and (B-1)*1600 for B-block messages; (b) explicit (pi o rho)^{-1} bijection + y-factored 320-slot Gruen-normalized 3-layer per-round GKR decomposition (72 layers, 73k+779 challenges) with full causal adaptive soundness bound (289k+2987)/|F| (< 2^{-140} on KoalaBear^5 for k <= 64); (c) odd-characteristic Walsh-Fourier annihilation lemma yielding exact degree frontiers deg(chi)=3, deg(column)=5, deg(fused theta)=11, deg(chi^{-1})=5; and (d) exact |F|=3 vs |F|>3 dichotomy for implicit degree-2 signed chi via explicit rational zero-lane forgery u = (0, t, (t-1)/(t+1), 1, 1), v = (c, t^{-1}, (t+1)/(t-1), 0, (1+t)/2).",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Models.KeccakBits (pinned EthLib@212d502f)",
+      "relationship": "Provides the canonical multi-block pad10*1 keccak256 and 24-round Keccak-f[1600] specification (keccak256, padded, permutation, column, theta, index, xy, zcoord, rhoOffset, roundConstantBit) to which our signed GKR protocol, zero-Booleanity sponge equivalence, and algebraic frontiers are directly anchored."
+    },
+    {
+      "reference": "keccak-proving PR #4773 (53,120-row KoalaBear^5 cyclotomic zerocheck, merged 5b6837c4)",
+      "relationship": "PR #4773 eliminated Booleanity rows inside a 24-round flat witness table (53,120 active rows/call with intermediate round states committed). This work eliminates ALL internal round witnesses completely via a 24-round y-factored Gruen GKR protocol directly proving full multi-block pad10*1 keccak256 (0 committed cells for <136-byte inputs) with >140-bit KoalaBear^5 adaptive soundness, and establishes the sharp Walsh-Fourier degree frontiers and implicit degree-2 chi dichotomy."
+    },
+    {
+      "reference": "keccak-proving PR #4723 (79-scalar batched Keccak sumcheck) and PR #4590 / #4675 (binary-field Keccak GKR)",
+      "relationship": "PR #4723 proved a prime-field 24-round Keccak sumcheck with committed round traces and Booleanity rows, while PRs #4590/#4675 studied binary-field (CharP 2) GKR circuits. This work delivers a prime-field extension (KoalaBear^5) zero-internal-witness, zero-Booleanity 24-round GKR directly for full multi-block keccak256."
+    }
+  ],
+  "research_direction": "Zero-internal-witness signed prime-field Keccak-256 GKR proving over KoalaBear^5 (Challenge I-D) and exact signed algebraic degree/graph frontiers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived and formalized from scratch in Lean 4.36 over pinned EthLib.Cryptography.Models.KeccakBits. Designed the y-factored 320-slot Gruen-normalized 3-layer per-round signed GKR architecture (eliminating all internal round witnesses and all Booleanity checks, collapsing 2-point pack weights in Layer 1, factoring y into A_W in Layer 2, and absorbing W_C in Layer 3), proved full causal adaptive soundness <= (289k+2987)*|F|^(73k+778) (>140-bit KoalaBear^5 security for k <= 64), and established the matching Walsh-Fourier degree frontiers (3, 5, 11, 5) and implicit degree-2 chi graph |F|=3 vs |F|>3 dichotomy. Verified locally under Lean 4.36 --trust=0 -DwarningAsError=true (18.6s), Policy v7 (self_defs=0, artifact=247,513 B, source=242,752 B, stmt_bytes=19,942 B, proof.ndjson=66.1 MB, 1,243,776 nodes, bundle_hash=375472a3fe76c6f0bd2ddc0bcacfada58381b803e152c47fe8e3899121fce922, statement_hash=20356ce8238264faddca5d09a269c7b0a1562e2b93e4808a7ab23a5ca8dbf285), and all six independent kernels (leanchecker 11.9s, leanchecker-paranoid 13.9s, lean4lean 18.1s, nanoda_bin 3.4s, con-leche 10.1s, con-ron 12.4s)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-signed-koalabear5-gkr.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-signed-koalabear5-gkr.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed and mechanized the zero-internal-witness, zero-Booleanity 24-round y-factored Gruen signed GKR protocol for full multi-block EthLib.KeccakBits.keccak256 with >140-bit KoalaBear^5 causal adaptive soundness, sharp Walsh-Fourier degree lower bounds (chi=3, column=5, fused theta=11, chi^{-1}=5), and the exact |F|=3 vs |F|>3 implicit degree-2 signed chi graph dichotomy; verified locally under Policy v7 (self_defs=0, stmt_bytes=19,942 B) and all six independent kernels."
+  },
+  "limitations": "Proves exact algebraic equivalence, Walsh-Fourier degree lower bounds, implicit degree-2 chi graph dichotomy, and information-theoretic interactive GKR completeness and >140-bit KoalaBear^5 causal adaptive soundness for multi-block keccak256. Polynomial commitment instantiation (WHIR/FRI/Basefold openings of the final Aeff evaluation—zero openings when B=1—and Fiat-Shamir compilation) are orthogonal and handled by the outer proof system."
+}

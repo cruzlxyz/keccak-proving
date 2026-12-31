@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak.QueryBound additive-monoid charge generalization and zero-query invariance",
+  "claim": "Over pinned EthLib@212d502f Hash.Keccak.QueryBound, generalizes additive charge bounds from Nat to arbitrary canonically ordered commutative additive monoids C for both Internal.absorbBlocks (exact budget k • B) and keccak256With (exact budget blockCount RATE_256 msg.size • B), paired with query-bound monotonicity in per-call budget c₁ <= c₂ and zero-query invariance.",
+  "novelty": "Generalizes pinned QueryBound Nat-valued charge accounting to arbitrary canonically ordered AddCommMonoid cost domains for absorbBlocks and keccak256With.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/NethermindEth/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Hash/Keccak/QueryBound.lean",
+      "relationship": "Pinned upstream module proving Nat-valued IsChargeBound and IsQueryBoundP lemmas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4033",
+      "relationship": "Covers chiInvState rather than monoid-valued sponge query accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4283",
+      "relationship": "Covers AND-depth rather than generic AddCommMonoid charge bounds."
+    }
+  ],
+  "research_direction": "Compositional oracle-charge accounting for EthLib Keccak-256 sponges.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/NethermindEth/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Hash/Keccak/QueryBound.lean",
+        "title": "EthLib.Cryptography.Proofs.Hash.Keccak.QueryBound",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream module in keccak-proving Policy v7 stack.",
+        "priority_evidence": "Pinned commit EthLib@212d502f."
+      }
+    ],
+    "discovery_basis": "Direct formal analysis over pinned EthLib Hash.Keccak.QueryBound (EthLib@212d502f)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-querybound-addcommmonoid-charge-generalization.json",
+    "reproduce": "open-agent check research/submissions/keccak-querybound-addcommmonoid-charge-generalization.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xea519eA79C7D5eE2Baa4111D659Ac56Bd327041D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized result and verified across all six Lean 4.36.0 kernels plus IntakeProbe (fallen = 0)."
+  },
+  "limitations": "Covers commutative additive monoid charges; does not model non-additive or randomized query budgets."
+}

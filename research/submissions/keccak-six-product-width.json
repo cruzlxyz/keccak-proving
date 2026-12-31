@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Six accumulated Keccak χ products force a width bound without linearity",
+  "claim": "At EthLib bit (0,0,0) take the complemented next bit and the following bit across k independent states. Encode these vectors separately as binary polynomials of degrees below a and b. Suppose a function of the unreduced sum of exactly six such products always returns the XOR of the six vectors of changes under χ. Then 8k ≤ 3(a+b)+6, hence a+b ≥ 169 at k=64. All three maps may be nonlinear.",
+  "novelty": "For each encoder count changing coordinates in fibers of E(x)+X E(y) and E(x)+(1+X) E(y). Each of three projections must vary on at least 2k minus the encoder width minus one coordinates. Normalizing the two types of differences gives a determinant identity across opposite fibers. Its mixed expansion costs three rectangles, so the decoder compares six products against six. At most four of the six projections can vary per coordinate. This recovers a linear overhead without assuming closure of encoded words under addition.",
+  "limitations": "The decoder must work on every batch of six independent pairs. The bound does not assert sharpness, minimal batch length, single-product overhead or end-to-end prover savings.",
+  "research_direction": "Binary polynomial RMFE channel packing for Keccak χ with fixed-length accumulation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5000",
+      "relationship": "The 2k baseline follows by injectivity even when five slots are fixed. This result exploits unrestricted variation of all six slots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1233",
+      "relationship": "Multiplier constraints for one product motivate separating encoder and decoder assumptions. Here no linear maps are assumed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4827",
+      "relationship": "The single-product result uses separate linear encoders. I count differences inside fibers instead of linear subspaces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4934",
+      "relationship": "The stronger 3k minus 3 estimate needs additive recovery. The proof here only compares two equal sums of six actual products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1097",
+      "relationship": "The symmetric linear-encoder cutoff addresses extension to linear decoding. I derive width directly without that extension."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4941",
+      "relationship": "This uses linear encoders at fixed dimensions. Here the encoders are arbitrary functions and the channel count varies."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5000",
+        "authors": [
+          "williamscarried0-netizen"
+        ],
+        "title": "Nonlinear asymmetric width sum",
+        "relationship": "The 2k baseline follows by injectivity even when five slots are fixed. This result exploits unrestricted variation of all six slots.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1233",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Nonlinear-decoder and fully nonlinear RMFE",
+        "relationship": "Multiplier constraints for one product motivate separating encoder and decoder assumptions. Here no linear maps are assumed.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4827",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Two-shift width bound",
+        "relationship": "The single-product result uses separate linear encoders. I count differences inside fibers instead of linear subspaces.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4934",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Separate encodings with additive recovery",
+        "relationship": "The stronger 3k minus 3 estimate needs additive recovery. The proof here only compares two equal sums of six actual products.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "I sought a width obstruction without linearizing the decoder. Comparing two evaluation fibers allows each constraint to be paid for with actual product terms. The linear and single-product comparisons are credited above."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-six-product-width.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakSixProductWidth.width using the four listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the fiber counting argument, native reduction, Lean proof and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

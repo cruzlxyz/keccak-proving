@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact multi-round GF(2) ANF degree upper bound min(2^nr, 1600) for EthLib Keccak-p[1600, nr] and Keccak-f[1600]",
+  "claim": "Proves directly on EthLib.Cryptography.Hash.Keccak.keccakP over MvPolynomial (Fin 1600) (ZMod 2) that for every round count nr in 0..24 and every output bit (x, y, z), there exists a multivariate polynomial over ZMod 2 computing that bit of keccakP nr A with totalDegree <= min (2^nr, 1600) (covering full 24-round keccakF at nr = 24).",
+  "novelty": "First formal bit-exact multi-round GF(2) ANF degree upper bound min(2^nr, 1600) across all 0..24 rounds of EthLib.Cryptography.Hash.Keccak.keccakP and full keccakF using Boolean square-free reduction over MvPolynomial (Fin 1600) (ZMod 2).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "Defines rounds/keccakP and proves keccakF_eq_rounds; this theorem proves the bit-exact GF(2) MvPolynomial degree upper bound min(2^nr, 1600) across all rounds."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "Keccak reference §2.3 showing chi is quadratic while theta, rho, pi, iota are affine over GF(2)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "No credited or open PR establishes the formal MvPolynomial (Fin 1600) (ZMod 2) total-degree bound min(2^nr, 1600) for EthLib keccakP and keccakF."
+    }
+  ],
+  "research_direction": "Multi-round algebraic degree bounds for Keccak-p[1600, nr] and full 24-round Keccak-f[1600] permutations over GF(2).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak.lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines theta, rho, pi, chi, iota, round, keccakF, and ROUNDS.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Because a^e = a for all a in ZMod 2 and e >= 1, square-free reduction sqFree preserves evaluation on all 1600-bit states while bounding totalDegree by min(p.totalDegree, 1600). Affine steps preserve degree d while chi maps d to min(2*d, 1600), yielding min(2^nr, 1600) by induction on rounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multi-round-anf-degree-bound.json",
+    "reproduce": "open-agent check research/submissions/keccak-multi-round-anf-degree-bound.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7106D7698fFeee0eC40F1368ac957295AFF713A1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves KpKeccakMultiRoundAnfDegree.result with square-free MvPolynomial reduction, bit-level UInt64 operator translations, and per-step degree preservation helpers over ZMod 2."
+  },
+  "limitations": "Proves upper bounds on ANF total degree for forward keccakP and keccakF; exact degree equality at large round counts is outside this theorem."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600]: invertible square inputs bind unrestricted witnesses and give decision rank 153,600",
+  "claim": "Let F be a field of characteristic 2130706433 with decidable equality and q = 2130706433^5 elements. For one Keccak-f[1600] permutation take an unrestricted witness w of 153600 field elements. Encode the public EthLib lane states I and O by the signs of ofLanes, false as 1 and true as -1. Call this pair e.\n\nThere are shifts d_z independent of the endpoints, public targets t_z affine on pairs of 1600 field entries, and a fixed layout on 18-bit addresses. For each nonzero z set R_z(i) = z^i w_i + d_z(i), starting at i = 0. Each I fixes a single v such that for every O and w, the identities sum_i R_z(i)^2 = t_z(e) for all nonzero z hold exactly when w = v and O = Keccak.keccakF I.\n\nFor each z and each public field pair with at least one solution, deciding this single equality on every w by m fixed F-linear measurements followed by an arbitrary predicate is possible iff m >= 153600. The predicate need not recover the sum. Since 2^17 < 153600 <= 2^18, a static table of such measurements indexed by binary addresses needs at least 18 address bits.\n\nPad R_z with 108544 zeros. Draw z uniformly from the nonzero elements. Start at t_z(e). In step j the prover sends u,v using only z and the preceding draws. Draw a fresh uniform x_j and add x_j u + (x_j^2 - 1)v. After 18 steps compare the claim to the square of one affine read, the sum over addresses b of R_z(b) times the product of x_j over set bits of b. The correct pair has a strategy with zero rejecting tapes. For any other fixed witness or output every strategy rejects on at least (q-1-310398)(q-2)^18 of the (q-1)q^18 tapes. Acceptance is strictly below 2^-136.",
+  "novelty": "Use 6400 square inputs per round as coordinates, not just checks. Raw cells hold the current 1600 signs A, four successive parity prefixes per column, the theta correction D, the routed theta state B and the chi correction T. For XOR use (a+b)^2 = 2+2h with output sign h. For two neighboring parity signs use (a+2b)^2 = 5+4D. The two chi neighbors b,c obey (b+c)^2 = 4T+2b-2c. The last XOR checks the successor with the iota sign removed. Starting at the input, these equations force every cell without a Boolean promise.\n\nThe square inputs form a basis. In the kernel each final column parity equals -2 times the parity at offset (2,-1). After 320 shifts the index returns but the multiplier is not 1. Five cyclic pair sums kill B, then T vanishes. Undoing rho and pi leaves A equal to minus D down each column. The first prefix sum kills D and the others kill the remaining prefixes.\n\nIn these coordinates weight each square residual and the 1600 input equalities by distinct even powers of z, from 0 to 310398. Completing squares absorbs the witness-linear part into the shifts. A wrong pair gives a nonzero polynomial. Outside its roots an invalid claim remains false after each adaptive step on at least q-2 draws.\n\nFor the converse, translating by any vector in the measurement kernel preserves the entire nonempty equality set. Reflect one shifted coordinate before translating and compare squared sums. Repeat at the translated point to force that translation coordinate to vanish. Thus even membership forces injectivity. The earlier Boolean batch check already has the same 36-scalar transcript at k = 2, apart from the new seed and target.",
+  "limitations": "The table is fixed before the seed. The field and independent uniform draws are assumptions. One exact authenticated affine read may touch the entire table. The 36 scalars exclude authentication. This uses more witness cells than the signed quartic and cubic checks. The rank bound concerns only fixed linear measurements deciding one seeded equality on all witnesses. It is not a lower bound on interaction, authentication or other representations. This is a permutation check, not a sponge, a commitment scheme, a Fiat-Shamir proof or the Annex C transcript.",
+  "research_direction": "Interactive verification of all 24 Keccak-f rounds by shifted squares over unrestricted field entries",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/eb12b5fa5928e41e3020cfee32c3e04f06603630/research/artifacts/ethlib-keccakf-quintic-square-packed-sumcheck.json",
+      "relationship": "The quintic Boolean batch check already uses KoalaBear^5, two scalars per step, the same update and the square of one affine read. At k = 2 it sends 36 scalars for four calls. I reuse its coefficient fold and causal tape decomposition. Here a single unrestricted table replaces Boolean traces and carries. A fresh nonzero seed and invertible square inputs replace bounded integer sums and independent powers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ba75b519d51be5159e7152b0b94f6eaafaf7adbc/research/artifacts/keccakf-signed-parity-eight-port-zerocheck.json",
+      "relationship": "The eight-port quartic already binds 44480 unrestricted cells for one permutation by propagating signs, sending 70 prover scalars and 6 terminal reports. Its six-report bound asks when the mixed gate becomes affine on each fiber. Here an invertible square layout uses more cells to cut communication to 36 prover scalars with zero terminal reports, and the converse concerns deciding one equality, with no affine restriction on the decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d3e9775fe79d3b7e2860dc67ff7568b53a6fb66a/research/artifacts/keccakf-post-theta-cubic-batch-zerocheck.json",
+      "relationship": "The six-port post-theta cubic already handles unrestricted batches with one affine read. It uses three coefficients per step and four terminal reports. Here each square has its own independent input coordinate and there are no terminal reports. The nonzero seed both weights the residuals and permits completion of every square."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L112",
+      "relationship": "The bit model defines the column parities, theta, rho, pi, chi, iota, round and permutation used to identify the unique assignment. The proof follows the round order of FIPS 202 sections 3.2 to 3.4."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean#L23-L205",
+      "relationship": "Uses ofLanes, rhoOffset_lt, permutation_ofLanes and toLanes_ofLanes to connect the signed computation to the full EthLib lane permutation and recover equality of the public outputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L384-L398",
+      "relationship": "The public result checks Keccak.keccakF on complete lane states. The internal square equations are a separate representation, not a change to the lane implementation."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I compared the Boolean square fold and the signed quartic and cubic layouts in the research history. The new construction makes the square inputs independent, completes the weighted residuals over all nonzero seeds and proves the exact decision rank for those same equations. The proof uses the pinned libraries directly, without importing a research bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-invertible-square-ports-decision-rank.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-invertible-square-ports-decision-rank.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the invertible square layout, unrestricted binding, shifted identities, adaptive rejection bound and decision rank with AI assistance."
+  }
+}

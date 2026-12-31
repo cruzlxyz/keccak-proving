@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] over every odd finite field: 38,400 cubic transitions and 7,360 quartic column checks without sign tests",
+  "claim": "CrossedCubic.result takes a finite field F of size q with decidable equality and 2 != 0, two EthLib Keccak lane states I and O, and any fixed witness W. A bit has sign 1 for false and -1 for true. Each of the 23 internal cuts holds 1,600 entries U and 320 entries P, for 44,160 unrestricted field elements. Good means O = Keccak.keccakF I and, after each of the first 23 rounds, U holds the signs after applying theta to that state and P holds the column parity signs before theta.\n\nThe input supplies its signed theta state. The last transition targets the signed output with both neighboring parities set to 1. At each bit, A, B and C read three consecutive rho-pi positions of the incoming plane. Let k be the iota mask sign, u the outgoing entry, and L and R the outgoing left and right parity entries, with R one bit back. Use (J,H,E) = (A,R,L) for y = 1, (L,A,R) for y = 2 and (L,R,A) otherwise. The transition row is (2ku,J,H,1,E,1+B,C-1,1,1). The column row is (P,u0,u1,u2,L,R,u3,u4,0). Both use G(a,b,c,d,e,f,g,h,v) = abcd - e(fgh + 2v).\n\n1. All 45,760 active rows vanish under G if and only if Good holds. The rows index 24 x 1,600 transitions of degree at most three and 23 x 320 columns of degree at most four. The table uses a fixed bijection and zero padding to 65,536 rows.\n2. If Good holds, some strategy accepts all q^17 random tapes. Draw rho uniformly and start with claim c = 0. For half sizes m from 32,768 down to 1, the strategy sends a polynomial p of degree at most four using only rho and previous draws. Check p(0) + rho^m p(1) = c before drawing uniform z. Set c = p(z) and fold each pair of rows i and i+m with weights 1-z and z. Finally check c against G of the exact remaining row.\n3. If Good fails, every such strategy accepts at most 45,823 q^16 tapes. For q >= 2^144 the accepted count times 2^128 is strictly less than q^17.",
+  "novelty": "The two exceptional transitions move different neighboring parities across the equation. If X is the next raw sign column, the equations give u1 R = X1 L and u2 L = X2 R. The other three give ui L R = Xi. Row zero forces L R to be nonzero. Multiplying P u0 u1 u2 = L R u3 u4 by (L R)^2 now leaves a common L R on both sides. Cancelling it fixes P before any neighboring entry is known to be a sign. Once every P is fixed, the transitions recover U. This local argument avoids a field order condition and a separate correction plane. The crossed (L, R) construction needs neither the 4,416 links of the 48,576-cell asymmetric parity-elimination cubic layout (44b3373d) nor the separate quadratic check of the 44,480-cell two-residual eight-port quartic layout (ba75b519). The same nine ports support a weighted sumcheck. Its error numerator is 45,759 from the initial polynomial and four per fold for 16 folds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/fa7ee2e703844b366ef7c58517b6efade6b634cd/research/artifacts/keccak-signed-zero-bool-cyclotomic-zerocheck.json",
+      "relationship": "ValidTp4' uses symmetric neighboring factors in a 45,760-row quartic system. It is exact over KoalaBear^5 but admits noncanonical witnesses through 3-torsion. The cubic system over KoalaBear^5 uses 53,120 rows. Our crossed system keeps 45,760 rows, limits transitions to degree at most 3 and gives exact recovery over every odd finite field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b1c81f99a23cd23059d97fa49fa42ae6c5237c8b/research/artifacts/keccakf-post-theta-cubic-batch-zerocheck.json",
+      "relationship": "The 512-call post-theta cubic batch check uses 51,520 cells per call, including a correction entry in each internal column. It performs 7,360 square tests per call and ends with 1 affine read for the batch. Our single-permutation layout uses 44,160 cells, quartic column checks and 8 folded reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/44b3373d7c2c589a4d33eb8a1a2eb6922deba914/research/artifacts/keccak-parity-elimination.json",
+      "relationship": "The parity-elimination layout uses 48,576 unrestricted cells and 50,176 pure-cubic equations per call over every odd finite field. It stores post-theta parities q and sparse pre-theta parities p at x = 1, 3, 4, uses 4,416 cross-column link checks and ends with 1 exact affine read. Our crossed (L, R) transitions eliminate q, x-column splitting and all 4,416 link checks. This brings the count to 44,160 cells and 45,760 rows at the cost of quartic columns, single-permutation scope and 8 folded reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ba75b519d51be5159e7152b0b94f6eaafaf7adbc/research/artifacts/keccakf-signed-parity-eight-port-zerocheck.json",
+      "relationship": "The eight-port layout uses 44,480 unrestricted cells and 46,080 active rows over every odd finite field. It pairs an 8-port quartic polynomial with a separate quadratic check a^2 = u^2 and ends with 6 reports and 1 affine read. Our single-polynomial layout drops the quadratic residual, lowers all 38,400 transitions to degree at most 3 and saves 320 cells and 320 active rows. It uses 8 affine reads and 1 public selector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d3e78c0598eb741c1bc3f32cf0872ac0315c5402/research/artifacts/keccak-compact-zerocheck.json",
+      "relationship": "The sponge layout stores 53,760 values per block, with 320 column values, 320 correction values and 1,600 output values per round. It uses a single 9-port quartic and a degree-5 interactive zerocheck over odd finite fields. Our 44,160-entry table covers one permutation with cubic transitions and degree-4 sumcheck folds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean",
+      "relationship": "The bit model and round_ofLanes identify the signed transition inputs and the next raw bits. The proof uses toLanes_ofLanes to recover equality of the final lane states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "The round splitting lemmas identify the 23 internal states. The identity keccakF_eq_rounds connects the last cut to the full lane permutation."
+    }
+  ],
+  "research_direction": "Field-independent signed constraints and adaptive sumcheck for all 24 rounds of Keccak-f[1600]",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I derived the crossed (L, R) transition pair and the local quartic column cancellation by comparing the cited merged signed post-theta and signed parity systems. I checked merged keccak-proving records and the pinned EthLib sources. I did not conduct an exhaustive external literature search. The standalone Lean formalization uses EthLib and Mathlib without importing a research bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-crossed-cubic-transitions-quartic-columns.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-crossed-cubic-transitions-quartic-columns.json --lean with Policy v7, Lean 4.36.0, EthLib@212d502f and ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10. Check CrossedCubic.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the crossed transition and column argument, formalized the lane equivalence and adaptive tape count, and checked the proof with AI assistance."
+  },
+  "limitations": "The check covers one 24-round permutation, not a padded hash or a batch. The input, output and witness are fixed before rho. The verifier uses independent uniform challenges and exact values for eight folded affine reads and the public selector. The theorem does not supply a commitment scheme, a Fiat-Shamir transform or a concrete evaluation algorithm for the chosen bijection. The small error guarantee requires a large enough field. The proof claims neither optimal row count nor a communication or runtime advantage."
+}

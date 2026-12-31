@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Degree-17 weighted zerocheck of all 24 EthLib Keccak-f rounds from raw bits",
+  "claim": "For m calls, 38400m <= 2^n, odd field order q >= 18n times 2^128, fix 25 Boolean states per call. For any injection of round sites into n bits there are 34 signed affine reads of adjacent state bits and one gate of line degree at most 17. The check vanishes on the cube exactly for native EthLib traces ending at keccakF. After uniform weights z, send 17 coefficients before each fresh uniform r_i. Compare the sum of coefficients times (r_i^j - z_i), j=1..17, to the gate on the reads at r. For nonempty batches 17n+34 < 23n+3 counting message and answer scalars at equal address width. Honest transcripts always pass. Every causal strategy on a false trace passes with probability at most 18n/q and at most 2^-128.",
+  "novelty": "Group the adjusted successor with eleven signs. Split the three groups as 5+7, 5+6 and 5+6. Multiply the signed equality by the three short products on Boolean inputs and cancel squares before extension. Two complementary terms use 17 factors. Random weighting replaces unweighted counting, so the characteristic imposes no separate batch cap. The verifier evaluates only linear combinations of signed bits before the final gate.",
+  "limitations": "Fixed Boolean traces, exact affine reads and independent uniform randomness. More reads than #5022 and additional weights on call coordinates. No claim of optimality, lower runtime, commitment implementation, Fiat-Shamir or padded hashing.",
+  "research_direction": "Weighted raw-state sumcheck for Keccak-f[1600]",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+      "relationship": "Degree 23 with three counters and at most p-1 calls. We use random call weights, 34 affine reads and degree 17."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4780",
+      "relationship": "Uses separate signed layers. Here one gate checks adjacent raw states without intermediate layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "Verifies separate chi and theta constraints. Here the sign product can change the residual sign."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5037",
+      "relationship": "Earlier work on a binary residual oracle. We use odd fields and affine reads of Boolean state bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5031",
+      "relationship": "Packs chi checks with intermediate data. Our trace contains only round boundaries."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Raw-bit unweighted sumcheck",
+        "relationship": "Degree 23 with three counters and at most p-1 calls. We use random call weights, 34 affine reads and degree 17.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4780",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Signed GKR",
+        "relationship": "Uses separate signed layers. Here one gate checks adjacent raw states without intermediate layers.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Nonnegative gates",
+        "relationship": "Verifies separate chi and theta constraints. Here the sign product can change the residual sign.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5037",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Weighted descent",
+        "relationship": "Earlier work on a binary residual oracle. We use odd fields and affine reads of Boolean state bits.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "Investigated the weighted case excluded by #5022 and balanced the sign products before extension."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-split-sign-trace.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakSplitSignTrace.result using the ten listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the sign split and weighted folds, native reduction, Lean proof and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR input opening: exact slot-owned checkpoint and spare-slice accumulation",
+  "claim": "SlotOwnership.result proves that the native 256-step bit-transposed low table and high-chunk weighted fold compute all 64 opening slices of every checkpoint lane of the EthLib Keccak round trace and all spare columns, for arbitrary worker assignment. Regrouping by exclusive slot owner instead of arbitrary chunk/slot tasks with dense per-worker output vectors preserves each output exactly, and the resulting coefficient equals the direct weighted bit sum. The encoding reads the exact x+5y lane order, checkpoint round prefix, 32 byte groups of eight steps and 64-bit little-endian lane words. Applied to leanVM slot_slices, the candidate retains BitFold, equality tables, all committed words and final reduction, but uses one 64-entry unreduced accumulator per active task rather than a full slot table per worker. Subsequent opening equations see the same complete coefficient vector.",
+  "novelty": "Prior #3006 proves a retained-state bound for a different single-pass opening interface; #2955 proves sparse slot sumcheck message costs; #3606 targets stable output evaluation. This contribution concerns the native final input slices (including unweighted spare slots) and arbitrary worker assignment at the exact 256-step bit transpose. The older pinned spare_slices uses the same dense reducer for the spare columns; current slot_slices uses it for every committed slot. At current depth 6, 128 slots, F192Unreduced occupies 48 bytes and the worker accumulator drops from 393216 to 3072 bytes (99.2% reduction), also removing the full-vector merges and dispatcher identity vector. The native test matched 360448 comparisons on each of three replays over 11 configurations (random committed lanes including spare and Boolean step points). At n=512 and depth 6, paired 4-thread medians improved 3.975x and 1.271x in independent local replays; at depth 8, 1.358x and 3.917x. Runtime varies at larger workloads, so the preferred deployment scope is small batches with many slots or constrained scratch memory. This is a specific Keccak GKR opening schedule, not a whole prover latency claim.",
+  "limitations": "The formal model proves exact lane and coefficient-level equivalence, not a concurrent scheduler implementation or full cryptographic soundness theorem. The native replay runs the actual original and revised Rust functions with arbitrary words, which subsume checkpoint and spare values. Memory accounting covers unreduced accumulators and excludes persistent witness, BitFold, local transpose scratch and final output. Runtime gains are workload and hardware dependent; several more modest or regressing larger layouts are reported, so preserve the original path where timing is dominant. No changes to transcript, lookup weights or commitment scheme.",
+  "research_direction": "I-D: Keccak-specific GKR opening over 256-step transposed checkpoint and spare slices, with slot-local memory ownership.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3006",
+      "relationship": "Exact retained-state size for a single-pass stable input opening; not native per-worker reduction ownership."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2955",
+      "relationship": "Sparse slot sumcheck coefficient cost, after the slice vector exists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3606",
+      "relationship": "Stable output-word evaluation and product counts, not final input slice scheduling."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/open.rs",
+      "relationship": "Older pinned spare_slices uses the same dense per-worker reduction on spare slots."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3cf25b5b1ea920edbeb08ce4e4058d35e5f84b5/crates/prover/keccak_gkr/src/open.rs",
+      "relationship": "Current slot_slices exact native source, original function and revised slot-local benchmark."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned Keccak round bit model used in the final proposition directly."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Inspected the pinned and current native opening code and prior GKR opening PRs. Identified disjoint destination ownership and proved exact transpose, arbitrary worker regrouping and checkpoint/spare coefficient fold."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-slot-owned-opening.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-slot-owned-opening.json --lean. Native test module in artifact compares exact current slot_slices with slot-owned accumulation using identical BitFold, then reports paired timings and storage counts."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Identified the slot-local reducer, proved the packed checkpoint and spare slice equality, ran exact native replays and reported memory and timing trade-offs."
+  }
+}

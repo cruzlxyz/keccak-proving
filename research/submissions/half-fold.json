@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One packed twelve-layer game for both halves of the EthLib Keccak permutation",
+  "claim": "Fix input and claimed output tables for 2^m packs of sixteen permutations, with one extra high bit selecting the half. The first half uses EthLib rounds 0 through 11. The second uses 12 through 23. Each half is checked against its own input row. Identifying the first output table with the second input table makes a check of the middle and end states of a single computation. The same low and pack point serves both halves. Over any finite characteristic-two field E, correct rows have a causal prover passing every tape. Suppose the 64 word weights distinguish all binary words and at least one half is wrong at one instance. For any adaptive strategy, every set of accepting tapes occupies at most (37k+870)/|E| of all tapes, k=m+4. The verifier contracts each lane into a single field element and folds lanes and segments, followed by twelve packed product, sumcheck and beta steps. This count uses exact table access at the start and the end.",
+  "novelty": "The scalar packed game of #364 and #732 assumes a single iota constant across each layer. Its round list cannot give the high segment bit a second round schedule. Prove a layer identity moving the public, pack-dependent correction into the incoming scalar. Apply that identity at every transient pack weight, transport honest strategies and bound all accepting continuations after each fresh tape prefix. The initial word grouping eliminates six bit draws compared with sampling a bit position. A disagreement in any bit survives full word encoding. The lane, instance and combined pack/segment tests therefore cost only k+6. Set all three data tables to zero on the 448 unused positions. Prove the weighted sum is unchanged and transfer the terminal fold to weights restricted to addresses below 1600. A single history then checks the two EthLib round ranges in parallel. This is a finite counting result in the pnp binary packing model. The upstream leanVM proof separately gives a round-by-round program specification with openings and grinding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/732",
+      "relationship": "Reuse the actual 16-input binary packing, its projection law and exact degree, including #273. Replace one shared round constant by two selected by the high bit of the pack."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Apply the first-claim theorem to each random axis. An explicit 25 by 64 reindexing and injective word encoding justify the five-coordinate lane test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Reuse ML.one_layer, ML.sc_hon and ML.r_cnt. Replace the out-of-domain address fallback by zero padding, reprove the terminal opening using the sum exchange of #146, and compose both schedules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2940",
+      "relationship": "Relates commitment-input witness tables across different GKR depths. Here the task is verifying the segment outputs against a fixed table with a randomized game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3071",
+      "relationship": "My earlier 24-layer proof binds padding and digests with a common constant at each layer. Reuse its lane and bit correspondence and finite counting lemmas. This proof replaces the game, the word test and the schedule."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L16-L198",
+      "relationship": "Lines 16–51 give the 16, 24 and 47 packing dimensions and both masks. Lines 129–198 give the segment-weighted iota, product, sumchecks and beta. Lines 242–271 use word weights and the last high bit for the segment."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L126-L157",
+      "relationship": "Keep the k+6 start and twelve terms of 3k+72. Exact access to both tables leaves no opening sumcheck in this model."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Gkr.lean#L1004-L1025",
+      "relationship": "Upstream proves a verifier-program statement with output and input openings, a stable candidate set and per-group loss. We prove an explicit count of entire random tapes for the direct table game over arbitrary finite binary extension fields."
+    }
+  ],
+  "research_direction": "Challenge I-D. Prove the word-weighted start and adaptive layer bound of the two-segment binary Annex C reduction.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/732",
+        "title": "Add leanvm-rmfe-tables-gkr-packing-degree-23: the pinned RMFE tables are a packing of exact degree 23 for the Keccak GKR theorems",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Reuse the actual 16-input binary packing, its projection law and exact degree, including #273. Replace one shared round constant by two selected by the high bit of the pack.",
+        "priority_evidence": "Merged 2026-12-12T21:27:46Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+        "title": "leanVM's Keccak GKR proof, its first challenge: a wrong output word survives at most k/|E| points, and grinding_bits(k) reaches 125 bits",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Apply the first-claim theorem to each random axis. An explicit 25 by 64 reindexing and injective word encoding justify the five-coordinate lane test.",
+        "priority_evidence": "Merged 2026-12-07T23:28:56Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+        "title": "24-round Keccak-f[1600] Annex C GKR completeness and adaptive soundness",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Reuse ML.one_layer, ML.sc_hon and ML.r_cnt. Replace the out-of-domain address fallback by zero padding, reprove the terminal opening using the sum exchange of #146, and compose both schedules.",
+        "priority_evidence": "Merged 2026-12-08T12:39:56Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3071",
+        "title": "Packed binary GKR for a whole batch of padded EthLib Keccak-256 transitions",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier 24-layer proof binds padding and digests with a common constant at each layer. Reuse its lane and bit correspondence and finite counting lemmas. This proof replaces the game, the word test and the schedule.",
+        "priority_evidence": "Pinned revision c11c632c47bbe99cb6a5ef933ee3958e8c392dd2."
+      }
+    ],
+    "discovery_basis": "Read the pinned two-segment schedule, verifier and upstream formal specification, the #732 closure and #210. Compared the scope of #2940 and my unsegmented #3071. Adapted the one-step argument in #364 and the fold and sum exchange of #146 to zero padding and different constants per segment."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/half-fold.json",
+    "reproduce": "Run pnp check research/submissions/half-fold.json --lean using the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-732-7b4ebca50b4b-6cc36f6dcb17",
+      "use": "Supply the concrete degree-23 binary packing and its product projection law for both twelve-round segments.",
+      "importance": "The one-layer passage needs the actual embedding on sixteen inputs at each position and the exact product-degree budget of 46."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Apply first-claim soundness to the lane, within-pack and joint pack/segment coordinates of a differing half.",
+      "importance": "It bounds the tapes on which word contraction hides an incorrect middle or end state before any layer is played."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the public correction, adaptive count, honest strategy, word grouping and exact EthLib two-half schedule. Reused my earlier lane correspondence and counting arguments. Adapted the opening argument of #146. Compared 36 deterministic transcripts with pinned Rust routines at 16, 32 and 64 permutations, including compressed coefficients and the zeroed position tail."
+  },
+  "limitations": "Fixed row tables, independent uniform field challenges and direct access to the scalar contractions. To interpret this as a chain the caller must use the same middle table on both sides. The two slot openings of Annex C are outside the game, so the 32/|E| opening terms are excluded. The 64 basis elements must encode binary words injectively in the soundness direction. Sumcheck messages are whole degree-at-most-three polynomials, with pack equalities included in the polynomial. The Rust verifier uses normalized cofactors. Translation of compressed transcripts was checked by local replay and is outside the Lean theorem. This is an interactive characteristic-two result. It excludes the odd-field target, padded-message wiring, PCS, Fiat-Shamir and grinding. It does not claim a full I-D closure."
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact worker and storage frontier for natural-order Keccak GKR table folds",
+  "claim": "Count addresses in pairs of 1600-field rows. With 2n input units and s spare units, place the contiguous input at u and the contiguous output at v. Job j reads units u+2j and u+2j+1 and writes v+j. A distinct reader of that destination must be in a strictly earlier wave. For w positive workers put G(0)=C(0)=0, G(t+1)=2^(t+1) for s<=1 and G(t+1)=2G(t)+s otherwise. Set C(t+1)=min(C(t)+w,G(t+1)). Some placement and schedule of at most r waves exist iff n<=C(r). An explicit schedule achieves it for every n.\n\nSuppose addition is characteristic two. At challenge b in {0,1}, if source row 2j+b encodes an EthLib bit state A, the scheduled output row j encodes A. With kappa=1 and unit equality weight its zero score equals the weighted bit sum of EthLib chi(A), for arbitrary weights. The other source rows are unconstrained.\n\nFor n=2^k, every legal first schedule followed by the proved disjoint-window folds preserves the entire sequence of post-skip Keccak score triples, last 1600-field row and final response state of the credited bit-reversed kernel. Each subsequent m-job fold uses ceil(m/w) waves and no legal placement can do better. The last pair is consumed directly. With s=0 the modeled table payload is 4n rows versus 6n in Tables::new. For 128 input rows and eight workers, the first fold takes exactly six waves without spares, five with three spare pairs and four with eight spare pairs.",
+  "novelty": "A single in-place table with bit reversal is known from #529. I keep the pinned natural order throughout. The proof assigns distinct outward ranks to jobs for every relative window displacement, including shifts beyond either end and the single-spare case. It bounds completed jobs both by the geometric reach of the read dependencies and by the wave width. A centered destination for s<=1 and a left-aligned destination with shifted input otherwise attain the combined bound, including odd worker counts. A memory invariant shows that every read still sees its original row. I use this to transport a complete adaptive round loop and prove subsequent folds fit in disjoint intervals within the same allocation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+      "relationship": "Closest prior layout. I use the proved transcript equivalence of bit-reversed halves and adjacent input pairs to relate my ordinary-order in-arena computation to the verified parallel kernel. The prior layout changes physical row order, so it is outside my lower-bound class."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+      "relationship": "Sequential, alias-safe contraction is already known. Here each worker consumes four rows and writes two, and different workers in a single wave must never clobber each other’s inputs. I optimize over all two-row-aligned windows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/543",
+      "relationship": "The earlier result exploits missing segments. This proof works on arbitrary dense rows and needs no zero-segment hypothesis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/707",
+      "relationship": "Repeated-padding compression identifies equal rows. I schedule all tasks, including on tables with distinct data and no padding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "The normalized round algebra predates this work. My change is to the placement and order of the physical reads and writes, with the score of each round kept fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3584",
+      "relationship": "The normalized-basis result includes a weighted Boolean chi score. Here the physical row written by every legal schedule selects a specified EthLib input under a Boolean challenge. The raw, unscaled score then equals the weighted chi of that selected input for arbitrary weights, including zeros."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs#L19-L219",
+      "relationship": "Tables::new reserves the full and half tables. In natural order fold_rows reduces four rows into two per full chunk, with a terminal two-to-one fold. The optional high score is read for zero coordinates."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L129-L158",
+      "relationship": "The normalized round issues a challenge before the fold. The Lean comparison allows an arbitrary deterministic state transition after the three score components."
+    }
+  ],
+  "research_direction": "Keccak GKR. Minimize parallel waves with a fixed storage budget while preserving natural row order, the full transcript and Boolean chi scores.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+        "title": "Remove one-third of the stable Keccak GKR fold table with a verified parallel layout",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Closest prior layout. I use the proved transcript equivalence of bit-reversed halves and adjacent input pairs to relate my ordinary-order in-arena computation to the verified parallel kernel. The prior layout changes physical row order, so it is outside my lower-bound class.",
+        "priority_evidence": "Credited head 3091328e0726c6d80686844ea2ad04aa21126089."
+      }
+    ],
+    "discovery_basis": "I compared the pinned table allocator, fold_rows and prove_rounds with the credited contiguous-compaction, bit-reversal, missing-segment, padding score-cache and normalized-score results. I checked open research titles and the live Keccak brick index for overlap. This search does not establish global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fold-arena.json",
+    "reproduce": "Run pnp check research/submissions/fold-arena.json --lean. In FoldArena, see ranked and limited for necessity, achieve for the schedule, memory for the physical read invariant, bitwise and selected for the EthLib chi score, clean and bridge for the complete transcript. The PR includes an exhaustive small-instance scheduling check and a standalone differential Rust test."
+  },
+  "dependencies": [
+    {
+      "id": "pr-529-3091328e0726-af13701a45ce",
+      "use": "Use ParallelFold.keccak_parallel_fold to identify the transcript, final 1600-field row and response state produced by the new natural-order wave schedule with the one-table bit-reversed kernel for the same weights and adaptive responses.",
+      "importance": "This connects a physical overwrite schedule to the verified Keccak score and existing parallel reference, including the optional h(1) component. The contiguous placement lower bound and matching scheduler require separate arguments."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the displacement and worker bounds, constructed the attaining placements, formalized the memory, weighted chi and transcript arguments in Lean and tested both the optimality formula and the pinned Rust implementation."
+  },
+  "limitations": "The optimum concerns two-row-aligned contiguous windows, fixed four-row jobs, whole-wave synchronization and no staging of inputs between jobs. A job can load both of its own results before storing. The input may be filled at the chosen offset. Permutations, split tasks, read barriers within waves, arbitrary compression and prefetched row buffers change the model. Only the field table payload is counted. Weights, transcript, worker registers and score reductions are separate. The algebra uses a semiring. The Boolean specialization assumes x+x=0 for every field element. The theorem is over mathematical indices with representable allocations assumed for use in Rust. It treats the score and deterministic response interface of #529 after the skip. SIMD correspondence and pinned transcript serialization are tested on finite cases only. No elapsed-time, soundness or end-to-end proof-size improvement is claimed."
+}

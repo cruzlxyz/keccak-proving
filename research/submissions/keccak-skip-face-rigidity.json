@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Optimal five-lane Keccak GKR skip products separate by face",
+  "claim": "Fix one EthLib row and bit slice in a full group of sixteen packs. A face fixes or frees each of four pack bits. For each of 81 faces and each lane x the target is the cross coefficients of the product of the face sums at x+1 and x+2 modulo five. Products may mix all 80 inputs in both operands with binary coefficients. Readout is linear over a finite field. In characteristic two the polar coefficient on a pair of inputs is the binary determinant of their two labels.\n\nFaces.result proves that the native masks work, that at least 405 products are required, and that equality forces a partition into five gates per face. Each gate repeats one pair of five-lane masks throughout that face and vanishes elsewhere on this row. Each face gives an invertible local map on its five edge coordinates.\n\nAs a corollary, granting the 80 individual vertex products for free leaves exactly 325 additional products. Adjoin those 80 columns to any proposed implementation and apply the full theorem. The native masks attain the count. The upstream product pass carries aggregated binary data. It does not promise these 80 separate values.",
+  "novelty": "Counting independent outputs would permit an arbitrary change of basis across the faces. At equality the decoder is injective, so each gate must inherit the same-lane zeros and the invariance of probe columns under swapping any pack coordinate. Two independent binary labels in a live gate recover both coefficients at every input. The lane supports align, and coordinate exchange makes the common support a face. Inverting the readout on the adjacent probes then forces each five-dimensional block to be invertible. An optimizer can restrict its search for minimal circuits to separate faces without assuming facial operands.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs",
+      "relationship": "leanEthereum contributors — Supplies the 16 packs, face extensions and five adjacent products before weighting. Its binary values are aggregated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3560",
+      "relationship": "kimpers — Proves exact single-pair counts. We credit the distinguishing pair idea for the span step. The new inference constrains each joint five-lane gate at equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4467",
+      "relationship": "helvb — Optimizes scratch with facial extension operands. Here both forms may initially use arbitrary pack and lane subsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+      "relationship": "kimpers — Studies retained information after aggregation. Here costs are individual product gates before weighting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "JspIIV — Establishes face semantics. We focus on the cross coefficients of the individual products."
+    }
+  ],
+  "research_direction": "Structure of minimum product schedules for the four-round stable Keccak GKR skip before weighting",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs",
+        "title": "Stable Keccak GKR skip kernel",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Supplies the 16 packs, face extensions and five adjacent products before weighting. Its binary values are aggregated.",
+        "priority_evidence": "Public before this contribution on 26 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3560",
+        "title": "Mixed products for partial groups",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Proves exact single-pair counts. We credit the distinguishing pair idea for the span step. The new inference constrains each joint five-lane gate at equality.",
+        "priority_evidence": "Public before this contribution on 26 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4467",
+        "title": "Free-axis skip schedule",
+        "authors": [
+          "helvb"
+        ],
+        "relationship": "Optimizes scratch with facial extension operands. Here both forms may initially use arbitrary pack and lane subsets.",
+        "priority_evidence": "Public before this contribution on 26 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+        "title": "Stable skip extension and honest polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Establishes face semantics. We focus on the cross coefficients of the individual products.",
+        "priority_evidence": "Public before this contribution on 26 December 2026."
+      }
+    ],
+    "discovery_basis": "Compared single-pair counting, skip memory and extension schedules with the pinned product loop. The independent step is forced facial support for unrestricted joint binary operand masks. No imported contribution proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-skip-face-rigidity.json",
+    "reproduce": "Run pnp check research/submissions/keccak-skip-face-rigidity.json --lean under policy v7 and Lean 4.36.0. Check Faces.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin directed the research. Codex developed the face rigidity theorem and Lean proof with separate correctness and merit reviews.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Native kernel review, Lean development and independent reviews"
+    },
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD"
+  },
+  "limitations": "Formal cross coefficients only. The indicators make sense over any finite field, with the XOR product interpretation in characteristic two. Squares, nonlinear readouts, wider operand coefficients, cross-row computation, aggregate-only methods, Rust equivalence, protocol soundness and runtime are outside the theorem."
+}

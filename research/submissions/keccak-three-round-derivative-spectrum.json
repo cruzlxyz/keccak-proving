@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak derivative spectrum: unique detecting cube, exact constant masks (formal)",
+  "claim": "Contribution.result machine-checks the exact cube-derivative spectrum of the output bit at coordinate (4,2,0) after three Keccak-f[1600] rounds of arbitrary indices in the pinned EthLib KeccakBits model (EthLib 212d502f), along seven explicit directions D0 to D6 spread over many slices.  For every direction mask below 128, the cube derivative (XOR sum of the output bit over the subcube spanned by the selected directions) is identically 1 for all round indices and base states if and only if the mask is 1 (D0 alone), 6 ({D1,D2}), 72 ({D3,D6}) or 112 ({D4,D5,D6}); and it is identically 0 if and only if the mask is none of those four and none of the ten nonconstant masks 0, 2, 4, 8, 16, 32, 48, 64, 80, 96.  In particular {D4,D5,D6} is the unique detecting cube of dimension at least three in this family, its superpoly is identically 1, no cube of dimension at least four detects, and flipping the input along D0 flips this output bit with probability one.",
+  "novelty": "Cube results for three Keccak rounds previously gave dimension thresholds: every affine 9-cube vanishes and an 8-cube can detect, and slice-supported cubes of dimension six or seven vanish on every output bit.  Those are vanishing statements for arbitrary or slice directions; they do not identify a detecting cube, prove its superpoly is identically 1, or classify the constant derivatives of a direction family.  Here all 128 masks of a seven-direction family whose theta images are single bits propagating through the first two chi layers into the three factors of the final chi gate are classified exactly, for arbitrary round indices: four masks have derivative identically 1, ten are nonconstant with explicit intermediate-bit formulas, and the remaining 114 vanish identically.",
+  "limitations": "The spectrum is for one output coordinate after three rounds and for the seven named directions; it does not classify derivatives along arbitrary directions, other output bits, or more rounds, and it is stated for the pinned bit model rather than the lane implementation.  The ten nonconstant masks are shown nonconstant by explicit base states at rounds 0, 1, 2; their derivative formulas in intermediate bits are proved in the bundle but are not part of the headline statement.",
+  "research_direction": "Cube, integral and differential cryptanalysis of reduced-round Keccak-f",
+  "prior_art": [
+    {
+      "reference": "Merged PR #3592: Keccak three-round cube superpoly exact threshold: every affine 9-cube vanishes, an 8-cube does not",
+      "relationship": "Arbitrary-direction dimension threshold (degree at most 8, sharp).  Here an exact mask-by-mask derivative spectrum for a specific seven-direction family, including a detecting 3-cube with superpoly identically 1 and its uniqueness in the family."
+    },
+    {
+      "reference": "Merged PR #2787: Three-round Keccak-f[1600] slice integral frontier: every seven-cube in one slice has vanishing cube sum on every output bit",
+      "relationship": "Vanishing for slice-supported directions.  Here directions spread over many slices, and the headline cube has superpoly identically 1 rather than vanishing."
+    },
+    {
+      "reference": "Open PR #3070: Exact three-round Keccak slice-degree frontier: every six-cube in one slice vanishes and five is attained",
+      "relationship": "Sharp slice-degree five.  Here no slice restriction and a complete constant-derivative classification over 128 masks."
+    },
+    {
+      "reference": "Open PR #2437: Keccak one-round cube superpoly exact frontier: dim>=3 vanishes, sharp 2-cubes are chi edges",
+      "relationship": "One round in lambda coordinates.  Here three full theta-rho-pi-chi-iota rounds in input variables."
+    },
+    {
+      "reference": "Merged PR #3801: Three-round Keccak algebraic immunity at least three: no quadratic annihilator",
+      "relationship": "Same output bit and seven-direction restriction, algebraic-immunity conclusion.  Here the derivative/cube spectrum of that restriction, a different mechanism and consumer."
+    },
+    {
+      "reference": "EthLib pinned KeccakBits round definition (Proofs/Models/KeccakBits.lean, EthLib 212d502f)",
+      "relationship": "Defines theta, rho, pi, chi, iota and round used for the anchored statement; upstream states no derivative spectrum."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-three-round-derivative-spectrum.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-derivative-spectrum.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak refill: corpus and GitHub search found three-round cube records only as dimension thresholds and slice vanishing, with no derivative spectrum or detecting-cube identity for a spread direction family; slug absent from research.  The spectrum was verified by exact evaluation over random base states for all 128 masks before formalisation.  Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cyclic-convolution monomial packing of Keccak chi AND channels: four channels need width exactly nine",
+  "claim": "Exact width frontier for packing Keccak chi AND channels into one cyclic convolution multiplication with a monomial encoder and an arbitrary linear decoder. Fix a width m and exponents e_i in Z/m. The encoder sends a channel vector a to the word whose coefficient at position t is the xor of a_i over i with e_i = t; the packed product is the cyclic convolution over GF(2), coefficient t being the xor over pairs (p,q) with p+q = t in Z/m of the two input coefficients; the decoder is any GF(2)-linear map from width-m words back to channel vectors. Then a linear decoder recovering every channel product a_i AND b_i from the single packed product exists if and only if the exponents are progression-free modulo m in the strong sense: e_i + e_j = 2 e_l in Z/m forces i = j = l, for all channels i, j, l and every number of channels and every width. In particular four chi AND channels pack at width nine, with exponents 0, 1, 3, 4, and no choice of exponents and no linear decoder packs four channels at any width at most eight: width nine is exact for four channels. All five AND channels of a chi row pack at width seventeen with exponents 0, 1, 3, 7, 8, and five channels do not pack at width at most eight. Applied to the pinned EthLib KeccakBits chi step, the packed product of the first four AND operands of any chi row, encoded at exponents 0, 1, 3, 4, linearly decodes to the four AND terms of that row, hence to the first four chi output bits xored with their input bits. Consumer: rotation-equivariant channel packing for GF(2)/RMFE-style proving of the chi layer, where one cyclic convolution multiplication in F2[x]/(x^m+1) replaces the individual AND gates and the width is the packed word size.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for cyclic monomial packing, AP-free cyclic exponents (0 hits), rotation convolution packing (0 hits), capacity guessing and channel packing. The priced object is one cyclic convolution multiplication with a monomial encoder and an arbitrary linear decoder, classified exactly by strong progression-freeness of the exponents modulo the width, with the exact width nine for four channels and a width-seventeen packing of the full five-channel chi row. This is not the non-cyclic polynomial monomial packing, where exponents live in the integers and width is governed by the largest exponent sum; here sums wrap modulo the width, diagonal sums 2 e_l can collide with cross sums through the wrap, and the exact width for four channels is nine rather than the polynomial width. It is also not a cyclic-code packing with a minimum-distance requirement and not a rotation-equivariant encoder orbit classification for pointwise products.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1686",
+      "relationship": "Merged monomial-encoder binary polynomial RMFE packing is exactly AP-free exponent classification, for ordinary polynomial multiplication over the integers. Here the multiplication is cyclic convolution modulo the width, sums wrap in Z/m, the decoder is arbitrary linear, and the exact width for four channels is nine with wrap collisions excluded by the strong progression-free condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3860",
+      "relationship": "Closed, not merged: monomial GF(2) packing of Keccak AND channels is exactly progression-free exponents with exact widths to eight channels in the polynomial model. Here the algebra is the cyclic convolution ring F2[x]/(x^m+1) and the frontier is stated for the chi row channels with the EthLib chi equation in the root statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2521",
+      "relationship": "Closed, not merged: width twelve for cyclic-code RMFE packing of the five Keccak chi AND channels with minimum distance three. Here there is no minimum-distance requirement; the encoder is monomial, the decoder arbitrary linear, four channels have exact width nine and five channels pack at width seventeen."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2685",
+      "relationship": "Closed, not merged: rotation-equivariant AND-packing classification for the five Keccak chi channels with pointwise products of orbit encodings. Here the product is a single cyclic convolution of monomial encodings, not a pointwise product, and the classification is progression-freeness of exponents modulo the width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4307",
+      "relationship": "Closed, not merged: width six for five Keccak chi AND channels in polynomial RMFE packing with arbitrary decoders. Here cyclic convolution wrapping changes the frontier: four channels already need width nine and the five-channel row packs at width seventeen."
+    }
+  ],
+  "research_direction": "Cyclic-convolution monomial packing of Keccak chi AND channels, exact width nine for four channels",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: chi step mapping and state coordinates",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: the first four AND terms of a chi row, (!A (x+1) y z) AND A (x+2) y z for x = 0..3, are recovered by a linear decoder from one width-nine cyclic convolution product of their monomial encodings, giving the chi output bits xored with the input bits.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Expanding the cyclic convolution of two monomial encodings gives, at coefficient t, the xor over channel pairs (i,j) with e_i+e_j = t in Z/m of a_i AND b_j. At a diagonal position t = 2 e_l this coefficient equals a_l AND b_l for all inputs exactly when no other pair (i,j) has e_i+e_j = 2 e_l, which is the strong progression-free condition; reading the diagonal coefficients is then a linear decoder. Conversely, feeding unit channel vectors shows the packed product for channels i,j equals that for l,l whenever e_i+e_j = 2 e_l, so any decoder forces i = j = l. Exponents 0,1,3,4 modulo 9 and 0,1,3,7,8 modulo 17 are progression-free, and a finite check over exponent tuples shows four channels always contain a progression at every width at most eight."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cyclic-convolution-monomial-packing-width-nine.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stderr and stdout empty, axioms propext/Quot.sound, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact cyclic-convolution monomial packing frontier for Keccak chi AND channels: progression-free exponent classification for arbitrary linear decoders, exact width nine for four channels, width-seventeen packing of the five-channel chi row."
+  },
+  "limitations": "The encoder is monomial: each channel is placed at a single exponent position, and the decoder is GF(2)-linear; nonlinear encoders, general linear encoders with several taps per channel, and nonlinear decoders are outside the classification and can pack at smaller widths in other models. Exactness is proved for four channels (width nine, nothing at width at most eight); for the five-channel chi row width seventeen is shown to suffice and width at most eight to fail, without deciding widths nine to sixteen. The packing recovers the AND terms of one chi row at a time; no claim is made about packing several rows or rounds into one multiplication, about gate counts in other cost models, or about the security of any construction."
+}

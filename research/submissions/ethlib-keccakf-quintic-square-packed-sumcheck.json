@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "KoalaBear^5 square sumcheck for 512 Keccak-f calls: 50 prover scalars, one affine read and exact adaptive soundness",
+  "claim": "Take a finite field F with decidable equality, characteristic p = 2130706433 and size q = p^5. Fix alpha whose powers 0 through 4 are linearly independent over ZMod p. For k from 0 through 10 let m = 2^k, n = k+16 and N = 38400m. One layout of the n-bit cube works for every batch of m Boolean traces of 25 EthLib states each. States 0 and 24 are the endpoints. Each call has 38400 active positions and 27136 zeros.\n\nEach round has three column bits P,U,V per (x,z) and three state tables B,T,H. Let A be the current state, Y the next state with the public iota bit flips undone and a,b,c the bits at x,x+1,x+2 of pi(rho(B)) in the same row and slice. Wrap coordinates as in EthLib. Lift bits to 0 or 1. At each position put E = sum of the five bits in the input column minus (P+2U+4V), D = A[x,y,z]+P[x-1,z]+P[x+1,z-1]-B[x,y,z]-2T[x,y,z] and g = 1-b+c-2(a+Y[x,y,z])+4H[x,y,z]. Use R = (2g-1)+alpha D+alpha^2 E.\n\nFor each trace batch there is an advice assignment w0 such that the sum of R^2 is N iff the advice equals w0 and every transition is the corresponding EthLib round. Thus valid traces have unique advice and invalid traces have none. Validity implies state 24 equals the EthLib permutation of state 0 for each call.\n\nFix the traces and advice. Start at N. Before draw x_j the prover supplies (u,v) as a function of exactly the earlier draws. Add x_j u+(x_j^2-1)v. Accept iff the final claim equals the square of one affine read: sum over addresses b of R_b times the product of x_j for set bits j of b. Over all such strategies the minimum number of rejecting tapes is zero for a true sum and exactly (q-2)^n otherwise. Since 2^149 times (q^n-(q-2)^n) is less than q^n, false sums pass with probability below 2^-149 under independent uniform draws. At 512 calls n=25 gives 50 prover scalars. At 1024 calls n=26 gives 52. Both counts exclude the read.",
+  "novelty": "One affine entry carries three checks without a random mixing seed. The chi expression uses the low bit of 1-b+c as slack. Its test g(g-1)=0 forces both the chi output and H=a AND Y. The column and theta errors satisfy E^2 <= 49 and D^2 <= 9, while 0 <= g(g-1) <= 30.\n\nAfter squaring and summing, the coefficient of alpha^4 forces E=0 everywhere. Only then does the coefficient of alpha^2 lose its mixed term and force D=0. Cancel four in the field before bounding the constant sum. The unscaled totals are at most 49*38400*1024 = 1926758400 < p. The mixed coefficients need no size bound.\n\nThe square sumcheck folds coefficients as R0+x R1. The verifier needs no terminal factor reports or independent row weights. For a nonzero discrepancy d, a quadratic can repair the claim on at most two field values. Deviations (-d,d) attain this with d x(x-1). Choosing continuations separately after each draw gives the exact adaptive count. A uniform power difference bound reduces the numerical comparison to 2^150 * 26 < q.",
+  "limitations": "This interactive check assumes a commitment to Boolean entries with public endpoints and an exact authenticated affine read. It uses 23 internal states plus 24*(3*320+3*1600) auxiliary bits per call. It trades extra advice entries and a Boolean restriction for lower communication than the cited signed cubic check at 512 calls. It does not handle unrestricted field witnesses. The theorem assumes the field and independent powers. It does not price authentication, prove a Fiat-Shamir version, implement the Annex C transcript or check sponge padding.",
+  "research_direction": "Interactive sumcheck for all 24 Keccak-f[1600] rounds with fixed Boolean advice and one affine read",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L112",
+      "relationship": "Lines 32-76 define State, coordinate wrapping, column, theta, rho, pi and chi. Lines 93-112 define roundConstantBit, iota, round and permutation. The proof uses these bit operations directly and derives the endpoint equality by folding all 24 rounds."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L10-L90",
+      "relationship": "Lines 10-28 give the round relation, lines 42-80 show packed chi and terminal batching, and lines 84-90 state the batch goal. Here both endpoints are fixed states. The square sum checks the same 24 rounds without the binary product encoding or the layer protocol."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d3e9775fe79d3b7e2860dc67ff7568b53a6fb66a/research/artifacts/keccakf-post-theta-cubic-batch-zerocheck.json#L9",
+      "relationship": "The six-port cubic check uses 79 prover scalars and 27 draws for 512 calls with unrestricted field entries. The Boolean square check uses 50 and 25 with one read in both models. Its batch range is smaller."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5b6837c4113482c779afe8a5d384201e3911e5de/research/artifacts/keccak-signed-zero-bool-cyclotomic-zerocheck.json#L16",
+      "relationship": "The signed construction removes Booleanity rows using a circulant argument and checks 53120 active rows per call. Here Booleanity is a commitment assumption. Integer ranges permit 38400 active squares and an exact rejection count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ba75b519d51be5159e7152b0b94f6eaafaf7adbc/research/artifacts/keccakf-signed-parity-eight-port-zerocheck.json#L11",
+      "relationship": "The eight-port quartic uses signed parity with unrestricted field cells. Its report bound concerns that gate. The extra Boolean carries here change the gate and leave only one squared value to check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f774c3107333662b99e0e7b08afea42eb1a0d381/research/artifacts/keccakf-norm-fiber-time-sumcheck-single-opening.json#L3",
+      "relationship": "This earlier single opening uses a characteristic-two norm fiber and two sumchecks. Here independent powers in odd characteristic separate three integer tests in one square sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ab1e26c418c0e337cdede2def9c0b6d4115a04d9/research/artifacts/keccak256-unimodular-annex-c-kernel-packet.json#L7",
+      "relationship": "The integer lift recovers binary products using lifted Annex C masks and sends a 31-scalar packet for the chi residual. The square check combines column sums, theta carries and chi without a separate packet."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b185e84ef31911dd5fa2f9d449a31a8643fe3815/research/artifacts/ethlib-chi-asymmetric-two-shift-rmfe-arbitrary-decoder-width.json#L9",
+      "relationship": "This width bound concerns binary polynomial encoders for chi and arbitrary decoding. The square check packs constraints rather than recovering a vector of products from a polynomial multiplication."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The new step is the choice of Boolean carries and chi slack that makes the sum of one affine square sufficient. The fourth coefficient clears the mixed error in the second. The comparison concerns the cited protocols, not a general communication lower bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccakf-quintic-square-packed-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccakf-quintic-square-packed-sumcheck.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I developed and formalized the Boolean encoding, coefficient bounds, unique round advice and exact adaptive tape count with AI assistance."
+  }
+}

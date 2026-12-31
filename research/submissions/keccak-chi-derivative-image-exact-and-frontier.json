@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Derivative-image AND frontier of Keccak chi row: distinct output differences at most 2^m, image 16 iff at least four gates (EthLib-anchored)",
+  "claim": "Selected theorem S.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), proved by citing upstream State.getD.eq_1..eq_25 (pinned EthLib 212d502f). One Keccak chi row has outputs out i s = s_i xor ((not s_{i+1}) and s_{i+2}), indices mod 5. A gate-span approximator P with m AND gates has outputs affine in the input bits and in m gate functions g j, with readout columns c j: P i s = a0 i xor (xor_k alpha_i,k s_k) xor (xor_{j<m} c_j,i g j s), exactly the form of an XOR-AND circuit with m AND gates at any depth and sharing. For an input difference a, derivC m P a counts the distinct output differences P(s) xor P(s xor a) over all 32 row inputs s, i.e. the support size of the DDT row a of P. The theorem proves the exact AND frontier of this derivative image: (1) derivC <= 2^m for every m, every m-gate approximator and every difference a, so each AND gate at most doubles the derivative image; (2) sharp for every m<=4, staircase 1,2,4,8,16, attained by keeping m chi products and dropping 5-m; (3) derivative image 16 is attainable iff m>=4; (4) any approximator equal to chi on the row attains derivative image 16 in some direction, has derivative image at least 4 in every nonzero direction, pricing the chi derivative spectrum {4,8,16} against AND gates; (5) five gates compute chi exactly and attain image 16. So matching chi's largest derivative image already forces four AND gates, and the derivative image doubles at most once per gate from the affine floor 1 to the chi ceiling 16.",
+  "novelty": "Triple dedup 2026-12-23: credited ledger 683 slugs (tree not truncated); derivative-image/ddt 0, derivative only round-second-derivative census and absorb-derivative defect, differential slugs are trail/readout/spectrum, none prices an approximator's derivative image against AND count. Open PRs 341 titles: no derivative-image approximator title; nearest #3479 error-periodicity, #3459 differential-law identity. PR search 'chi derivative image AND' 0, 'chi differential image gates' 0, 'chi ddt support AND' 0. Novelty index 3,029 credited: nearest keccak-chi-derivative-rank-image-classification (pq-theory) classifies exact chi's image 4/8/16 with no approximator/AND price; the bound derivC<=2^m, staircase 1,2,4,8,16 and image 16 iff m>=4 are new.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-derivative-rank-image-classification (credited, pq-theory)",
+      "relationship": "Classifies exact chi's derivative image 4/8/16 by cyclic pattern of a, with uniform fibers. Distinguished: no approximator and no AND-gate count."
+    },
+    {
+      "reference": "keccakbits-chi-differential-spectrum-law (credited)",
+      "relationship": "Exact chi DDT entries in {0,2,4,8} and histograms by weight. Distinguished: spectrum of chi itself, no approximator frontier."
+    },
+    {
+      "reference": "keccak-chi-differential-readout-exact-and (credited)",
+      "relationship": "Computing the derivative function chi(x) xor chi(x xor d) costs two AND gates per position. Distinguished: cost of evaluating the derivative, not the size of its image versus a gate budget for approximating chi.."
+    },
+    {
+      "reference": "keccak-chi-error-periodicity-exact-and-frontier (open PR #3479)",
+      "relationship": "Counts input directions along which the approximator error is translation-invariant. Distinguished: error symmetry directions, not distinct output differences."
+    },
+    {
+      "reference": "keccak-chi-affine-component-exact-and-frontier (credited #3487), component-nonlinearity/exact-component (open #3555/#3556)",
+      "relationship": "Count output masks by component property (affine / high-nonlinearity / exactly reproduced). Distinguished: output-mask counts."
+    },
+    {
+      "reference": "keccak-chi-minimax-error-exact-and-frontier (credited #3327)",
+      "relationship": "Worst-case error magnitude of m-gate approximators. Distinguished: no error magnitude is measured here."
+    }
+  ],
+  "research_direction": "Keccak chi row derivative-image (DDT support) exact AND frontier: derivative image staircase 1,2,4,8,16 versus AND-gate count.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Gate induction: adding one AND gate changes each output difference by either 0 or the gate readout column, so the derivative image at most doubles; affine base image 1. Sharpness by product-dropping witnesses; chi spectrum {4,8,16} by finite check."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-derivative-image-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-derivative-image-exact-and-frontier.json with --lean. Locally verified assembled (import Init + EthLib.Cryptography.Hash.Keccak.State + namespace wrapper + artifact source) against real pinned EthLib oleans, Lean 4.36.0 --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, derivative-image gate induction, Lean implementation and verification."
+  },
+  "limitations": "Gate-span model: outputs are affine in the m gate output functions and the input bits, exactly the form of an XOR-AND circuit with m AND gates at any depth and sharing, so the upper bound 2^m and the image-16 iff m>=4 dichotomy apply to every XOR-AND circuit; XOR gates are unpriced, as in the track AND-frontier model. The sharp witnesses are explicit product-dropping circuits. The derivative image is counted over the 32 inputs of one chi row for a fixed input difference a<32."
+}

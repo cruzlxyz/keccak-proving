@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak three-round cube superpoly exact threshold: every affine 9-cube vanishes, an 8-cube does not",
+  "claim": "Proves Contribution.result directly over pinned EthLib@212d502f EthLib.Cryptography.Hash.Keccak.rounds and State.bit. For every starting round s, every base state, every nine direction states and every output bit, the cube sum (xor over all 512 assignments) of that output bit of rounds s 3 over the affine 9-cube is false, with no extra hypotheses; truncated windows past round 24 are included. The threshold is sharp: an explicit base state, eight direction states and output bit 1 have cube sum true over rounds 0 3. In algebraic-degree terms every output bit of any three consecutive Keccak-f[1600] rounds has degree at most 8 in the affine cube variables, and degree 8 is attained, so the exact cube-integral frontier is dimension 9 vanishing versus dimension 8 nonvanishing. This is the >=3-round algebraic rank/degree ladder rung: a ninth finite derivative always vanishes while an eighth need not.",
+  "novelty": "Rechecked 2026-12-23 three ways: this slug is absent from the research branch (404) and GitHub search for it returns zero; GitHub open/closed search for cube superpoly, cube integral three rounds, cube attack and algebraic degree three rounds returns no merged or credited general affine-cube threshold. Disclosed nearest neighbours: closed PR #1962 stated the same 9/8 frontier but stopped at verification/bundle check with no retry and was never merged or credited, so no credited entry covers it; credited #2787 (one slice, 7-cubes), #3032 (one slice, four/five rounds) and #3157 (two slices, 7/13/25-cubes) restrict cube directions to one or two slices, strictly weaker than arbitrary affine direction states at any starting round; open #3527 is four-slice restricted and open #2437 is one round. The proof here is a self-contained monomial-degree ladder (affine input degree 1, theta/rho/pi preserve, chi at most doubles, iota adds a constant) plus a chunked decide sharpness witness, importing no upstream proof module.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1962",
+      "relationship": "Closed PR stating the same three-round 9-cube/8-cube frontier; tracker says verification stopped at proof/bundle check, no retry scheduled, never merged or credited. This submission supplies a verified bundle for the frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2787",
+      "relationship": "Merged/credited one-slice three-round integral frontier (7-cubes in one slice vanish); slice-restricted directions, weaker than arbitrary affine cubes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3157",
+      "relationship": "Merged/credited two-slice integral frontier for three to five rounds (7/13/25-cubes in two slices); still slice-restricted, not general affine direction states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3527",
+      "relationship": "Open four-slice integral bounds for three to six rounds; slice-restricted vanishing only, no general affine exact threshold or sharpness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2437",
+      "relationship": "Open one-round cube superpoly exact frontier; one round only, does not give the three-round degree-8 threshold."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned source of rounds/round and the Keccak step functions; theorem and proof are original to this submission."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] >=3-round algebraic degree/rank ladder: exact cube-integral threshold for three rounds over pinned EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+        "title": "EthLib Cryptography Hash Keccak Rounds",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported pinned definitions of rounds, round, theta, rho, pi, chi, iota and State; theorem and proof original to this submission.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 pinned in keccak-proving Policy v7, confirmed 2026-12-23."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference",
+        "authors": [
+          "Keccak team"
+        ],
+        "relationship": "Normative Keccak-f[1600] round definition that pinned EthLib implements; cube/integral degree interpretation is standard higher-order differential analysis.",
+        "priority_evidence": "Keccak reference version 3.0, cited by pinned EthLib Rounds source."
+      }
+    ],
+    "discovery_basis": "Searched research-branch slug (404), GitHub open/closed PR titles for cube superpoly, cube integral three rounds, cube attack, algebraic degree three rounds and this slug on 2026-12-23; no merged/credited general affine-cube entry, nearest closed #1962 verification-failed and slice-restricted credited/open entries disclosed in novelty and prior_art. Search limits: title, slug, theorem and function-name level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-cube-superpoly-exact-threshold.json",
+    "reproduce": "Lean 4.36.0, assembled form (import Init + EthLib.Cryptography.Hash.Keccak.Rounds/State + artifact source), lean --trust=0 exits 0 against pinned EthLib@212d502f Keccak closure; #print axioms Contribution.result gives [propext, Classical.choice, Quot.sound]. Artifact source has no import lines and is under the 30000-byte limit; sharpness decide is chunked into sixteen 16-assignment cube sums."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x70d121A8BD9edd50D7446Ac7465d81897e9E9329",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted target selection, three-gate novelty check, proof, witness search and local verification."
+  },
+  "limitations": "Exact threshold is for three rounds (any starting round, truncated past 24) and arbitrary affine cubes; sharpness witness is for rounds 0-2 output bit 1, not every output bit or starting round. It does not give a four-round threshold, an AND-gate count lower bound, or a full 24-round degree bound."
+}

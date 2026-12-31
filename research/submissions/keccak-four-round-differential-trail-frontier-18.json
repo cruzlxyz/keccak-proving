@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four-round Keccak-f[1600] differential trail frontier improved: trail probability at most 2^-18",
+  "claim": "For any four consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices ir1 ir2 ir3 ir4, hence arbitrary iota constants), every differential trail a -> b -> c -> d -> e with nonzero input difference a has trail probability at most 2^-18: the product of the four one-round differential transition counts (numbers of base states realising each round transition, in the credited PR #2949 count model) is at most 2^(6400-18)=2^6382. This improves the credited four-round frontier 2^-16 (PR #2360) by a factor of four. The proof charges the first round by its active-row count act b and the last three rounds by the credited three-round 2^-14 frontier, or symmetrically the first three rounds by 2^-14 and the last round by act (lam d); either charge gives 2^-18 unless act b = act (lam d) = 1, and in that remaining case the single-active-row spread act (lam b) >= 5 (so act c >= 5) together with the branch inequality act d + act (lam d) >= 4 gives an active-row charge of 2^-20. No weight-16 or weight-17 four-round trail exists.",
+  "novelty": "The credited four-round differential trail bound is 2^-16 (PR #2360, active-row branch charges act b + act c + act d + act (lam d) >= 8), and its limitations state 2^-16 is not claimed sharp; open PR #2694 (differential hull) reports exhaustive pattern search finding no weight-16 or weight-17 trail. This bundle proves the missing formal step: the four-round trail frontier is at most 2^-18. The new ingredient is an equality-case exclusion that the branch-charge proof does not make: composing the credited three-round 2^-14 frontier (PR #2949) with either outer round shows a trail beating 2^-18 would need both outer charges minimal, act b = 1 and act (lam d) = 1, but a single active row spreads to at least five active rows under lambda, forcing act c >= 5 and contradicting minimality. Checked 2026-12-22 against all 3,404 PR titles (merged/open/closed), open PR bodies for differential/linear/boomerang trail claims, and merged research records: no 2^-18 or 2^6382 four-round trail claim; nearest are #2360 (2^-16), #2949 (three rounds 2^-14), #2694 (open hull bound, different quantity), #3330 (open impossible differential, probability-zero exclusion for specific differences).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2949",
+      "relationship": "Credited three-round differential trail frontier 2^-14. This bundle depends on it formally (brick pr-2949-588e4edd0424-2028308bf5f5): both three-round sub-trails and the active-row charge lemmas count_le_and_act_eq, act_add_act_lam_ge_four and act_lam_ge_five_of_act_eq_one are invoked from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2360",
+      "relationship": "Credited four-round differential trail frontier 2^-16 by active-row branch charges, explicitly not claimed sharp. This bundle improves its exponent from 16 to 18 for the same trail quantity and model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2694",
+      "relationship": "Open four-round differential hull bound (joint probability summed over intermediate differences, a different quantity). Its numerical pattern search reporting no weight-16 or weight-17 trail is consistent with, and motivated, this formal trail bound; no result is imported from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3330",
+      "relationship": "Open four-round impossible-differential exclusion for a specific weight-two input difference and eight single-bit outputs. Probability-zero statement for specific differences, distinct from this universal trail-probability bound."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] multi-round differential trail frontier: active-row charging and equality-case exclusion",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2949",
+        "relationship": "Credited proof dependency: three-round 2^-14 frontier and active-row charge lemmas, imported as brick pr-2949-588e4edd0424-2028308bf5f5.",
+        "title": "Three-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-14 for every nonzero input difference (formal)",
+        "authors": [
+          "gqzy1"
+        ],
+        "priority_evidence": "Public PR description and source linked in the reference predate this result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2360",
+        "relationship": "Credited four-round 2^-16 frontier being improved; same count model and active-row charging viewpoint.",
+        "title": "Four-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-16 for every nonzero input difference (formal)",
+        "authors": [
+          "gqzy1"
+        ],
+        "priority_evidence": "Public PR description and source linked in the reference predate this result."
+      }
+    ],
+    "discovery_basis": "Active-row charge analysis: a one-round count is at most 2^(1600-2*act(output difference)) and the credited three-round frontier saves 14, so a four-round trail saves max(14+2*act b, 14+2*act (lam d), 2*(act b+act c+act d+act (lam d))). Beating 18 needs act b = act (lam d) = 1, excluded by single-row lambda spread act c >= 5 plus branch act d + act (lam d) >= 4. Duplicate sweep 2026-12-22: all 3,404 PR titles via core API, open PR bodies keyword-swept for trail claims, merged research records grepped for 6382/2^-18; control queries recovered #2360/#2949. GitHub search API hit its 403 rate limit during the sweep and was stopped; title/body/record sweeps above are the sweep of record."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-four-round-differential-trail-frontier-18.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-four-round-differential-trail-frontier-18.json --lean. Inspect KeccakFourRoundDifferentialTrail18.result; it invokes the credited PR #2949 brick for both three-round sub-trails and the active-row charge lemmas."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2949-588e4edd0424-2028308bf5f5",
+      "use": "Invoke Contribution.result for both three-round sub-trails and the active-row charge lemmas count_le_and_act_eq, act_add_act_lam_ge_four and act_lam_ge_five_of_act_eq_one.",
+      "importance": "The credited three-round 2^-14 frontier and its active-row charging infrastructure are the entire analytic input; the new step is the four-round equality-case exclusion."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2d488ad69619dbd68061f8C7130F242387AA2c1b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the equality-case exclusion improving the credited four-round differential trail frontier from 2^-16 to 2^-18, formalized it in Lean over the credited PR #2949 brick (both three-round sub-trail invocations, outer active-row charges, single-row spread case), and ran the duplicate sweep against all PR titles, open bodies and merged records."
+  },
+  "limitations": "Trail probability only: the product of the four one-round transition probabilities for a fixed intermediate-difference trail, in the pinned EthLib bit model with arbitrary round indices. It is not a bound on the four-round differential hull (summed over intermediate differences; open PR #2694), not a five-or-more-round trail bound (the same outer-charge exclusion does not beat composition there), and sharpness of 2^-18 is not claimed: no attaining weight-18 trail is exhibited. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib, not reproved."
+}

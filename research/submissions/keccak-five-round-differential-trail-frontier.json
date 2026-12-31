@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Five-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-24 for every nonzero input difference (formal)",
+  "claim": "For any five consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices ir1..ir5, hence arbitrary iota constants), every differential trail a -> b -> c -> d -> e -> f with nonzero input difference a has trail probability at most 2^-24: the product of the five one-round differential transition counts (numbers of base states realising each round transition) is at most 2^7976 = 2^(5*1600-24) for all a b c d e f with a nonzero. The proof charges active chi rows: each round transition count is at most 2^(1600-2*act(output difference)), where act counts active chi rows and a possible transition has the same active rows at chi input and output, so the five charges act b + act c + act d + act e + act f must sum to at least twelve. Branch pairing alone (act u + act (lambda u) >= 4 for lambda = pi o rho o theta) gives only nine. The extra three come from overlapping three-round charges: every three consecutive charges sum to at least seven, because a single active row spreads through theta to five rows and the parity-zero two-row sector cannot persist; together with the new fact that a two-active-row difference never has exactly three active rows after lambda (a theta correction either gives four good rows or forces a full corrected column in the next slice, and without correction the equal-pattern parity-zero rows land in two or at least four lambda rows, the rho offsets never colliding across the two rows), the charge sequences of total at most eleven are all excluded.",
+  "novelty": "Differential trail frontiers on this track stop at the credited three-round 2^-14 and four-round 2^-16 bounds; no five-round trail bound is merged or open. Extending the four-round proof by branch pairing alone prices five rounds at only 2^-18, and overlapping the three-round charge naively at 2^-22; reaching 2^-24 needs the new two-row obstruction that exactly three active lambda rows are impossible from two active rows, proved by the corrected-column analysis and the rho-offset no-collision check against the pinned table. The charge jump from four to five rounds is four active rows (2^-16 to 2^-24), twice the three-to-four jump, because the low-activity sector cannot be sustained through the middle round.",
+  "limitations": "The bound is for the differential trail probability (product of the five one-round transition probabilities) of five consecutive rounds in the pinned EthLib bit model, for arbitrary round indices, arbitrary nonzero input difference and arbitrary intermediate and output differences. It is not a bound on the joint five-round differential probability summed over intermediate differences (the differential hull), 2^-24 is not claimed sharp or attained, and no claim is made for six or more rounds, for the full 24-round permutation, or for the sponge/digest. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib, not reproved.",
+  "research_direction": "Multi-round Keccak-f[1600] differential cryptanalysis / trail bounds",
+  "prior_art": [
+    {
+      "reference": "Merged PR #2949: Three-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-14 for every nonzero input difference (formal)",
+      "relationship": "Three consecutive charges sum to at least seven via single-row theta spread and parity-zero non-persistence. Here three overlapping copies of that charge, plus branch inequalities and the new two-row/three-row obstruction, price five rounds at twelve charges."
+    },
+    {
+      "reference": "Merged PR #2360: Four-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-16 for every nonzero input difference (formal)",
+      "relationship": "Four rounds priced by pairing two branch inequalities (eight charges). The same pairing over five rounds gives only nine charges (2^-18); here the bound is twelve charges (2^-24)."
+    },
+    {
+      "reference": "Merged PR #2703: Four-round Keccak-f[1600] boomerang trail frontier: quartet trail probability at most 2^-20 for distinct legs (formal)",
+      "relationship": "Boomerang quartet trails over four rounds, a different trail quantity with two legs; here a single differential trail over five rounds."
+    },
+    {
+      "reference": "Merged PR #2866: Three-round Keccak-f[1600] single-bit fault differential trail frontier: trail probability at most 2^-30 from any single-bit fault (formal)",
+      "relationship": "Stronger bound under the restriction to single-bit input differences over three rounds; here every nonzero input difference over five rounds."
+    },
+    {
+      "reference": "Merged PR #1115: Exact parity-zero differential trail frontier of one Keccak-f[1600] round: probability at most 2^-4, attained (formal)",
+      "relationship": "One-round frontier attained in the parity-zero sector; here that sector's inability to persist through the middle rounds is what raises the five-round charge."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-five-round-differential-trail-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-five-round-differential-trail-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Active-row charging as in the merged three- and four-round trail frontiers, extended by overlapping three-round charges. The charge-sequence arithmetic was enumerated first: branch pairs, single-row spread to five, and three-round charges leave only total-eleven sequences with a two-to-three active-row step; exhaustive enumeration of two-active-row differences (modulo slice translation) confirmed lambda active-row counts 2, 4, 6, 8, 9, ... never 3, and the obstruction was then proved structurally. Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

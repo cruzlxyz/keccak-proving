@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Systematic binary-polynomial RMFE packing of Keccak chi AND channels: two parity positions exact",
+  "claim": "Exact parity count for systematic packing of all five AND channels of a Keccak chi row into one binary-polynomial product: a systematic encoder places the five channel bits verbatim at coefficient positions 0..4 in order, followed by parity positions carrying GF(2)-linear forms in the channels, the same encoder on both operands, one ordinary carryless product, and a decoder recovering a_i AND b_i for i = 0..4. Two parity positions suffice at width seven: positions 5 and 6 carry a0+a1 and a0+a1+a4, and a linear decoder recovers the channels from product coefficients 0 for a0 b0, coefficients 0,1,10,11 for a1 b1, coefficients 0,2,3,4,7,9,10,11 for a2 b2, coefficients 1,6,7,8,9,10,12 for a3 b3, and coefficients 10,12 for a4 b4, all cross terms cancelling in pairs. One parity position never suffices at width six: for every linear parity form and every decoder, linear or not, two operand pairs have the same carryless product but different AND vectors; the proof splits on the five coefficients of the parity form (32 masks) and exhibits an explicit collision in each case. Applied to the pinned EthLib KeccakBits chi step, encoding the left operands !A(x+1,y,z) and the right operands A(x+2,y,z) of any chi row with this width-seven systematic encoder and multiplying once, the decoder returns exactly the five AND terms (!A(x+1,y,z)) AND A(x+2,y,z), x = 0..4, hence the chi output row xored with its input row. Consumer: GF(2)/RMFE channel packing of the chi layer where the priced resource is parity positions beyond the systematic data positions: the data bits stay visible verbatim in the encoding, exactly two parity positions are needed, and no single linear parity form can replace them.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for systematic encoder chi AND (0 hits) and the slug (0); SCOREBOARD/CHECKLIST grep systematic: no such family. The constraint object is the systematic form of the encoder: the five data channels occupy the first five coefficient positions verbatim and in order, and only the appended parity positions may mix channels. This is not five-tap width-seven packing, whose five tap positions carry a parity mixing form among the data positions; here support is all seven positions with data verbatim. It is not XOR-free width-seven packing, whose encoder repeats one channel, leaves a position empty, and has no mixing form; here two parity forms mix and no channel repeats. It is not decoder read-support packing, whose encoder is not systematic and whose priced resource is decoder reads at width eight. Exactness is typed as parity count within the systematic class: two parity positions attainable by an explicit linear decoder, one parity position impossible for arbitrary decoders.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5008",
+      "relationship": "Merged: five-tap binary-polynomial RMFE packing at exact width seven with encoder support five and a parity mixing tap vector among the tap positions. Here the encoder is systematic: data channels verbatim at positions 0..4, two appended parity positions, and exactness is the parity count two versus one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5034",
+      "relationship": "Open: XOR-free binary-polynomial RMFE packing at width seven, encoder pure wiring with one repeated channel and one empty position, width six impossible in that class. Here the encoder mixes in exactly two parity positions, repeats no channel, leaves no position empty, and width six is impossible because one parity form never suffices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5014",
+      "relationship": "Merged: decoder read-support five exact at width eight with a non-systematic mixing linear encoder. Here the priced resource is encoder parity positions under the systematic constraint, width is seven, and the decoder is linear reading eleven product coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1686",
+      "relationship": "Merged: monomial-encoder binary polynomial RMFE packing, each channel at exactly one exponent, width nine for five channels. Here data positions are fixed verbatim at exponents 0..4 and appended parity positions bring the width down to seven, with one parity position provably insufficient."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4307",
+      "relationship": "Closed: general linear-encoder polynomial RMFE width six for five chi AND channels with arbitrary decoder. Here width six is shown impossible under the systematic constraint for every linear parity form, so general width-six schemes are necessarily non-systematic; systematic schemes need width exactly seven."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3171",
+      "relationship": "Merged: joint support-versus-width criterion for a shared linear encoder and linear read masks under a total support budget. Here support is full and not priced; the systematic placement of data positions is fixed and exactness is the number of appended parity positions, with arbitrary decoders in the lower bound."
+    }
+  ],
+  "research_direction": "Systematic binary-polynomial RMFE packing of Keccak chi AND channels, two parity positions exact",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: chi step mapping and state coordinates",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: the five AND terms (!A(x+1,y,z)) AND A(x+2,y,z) of a chi row are exactly what the width-seven systematic encoder, one carryless product, and the linear decoder recover.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Systematic width seven with parity forms a0+a1 at position 5 and a0+a1+a4 at position 6 was found by enumerating all 1024 ordered pairs of linear parity forms and checking which admit a linear decoder for the five AND channels; only two pairs do, and this is the sparser one. Its decoder reads product coefficients 0; 0,1,10,11; 0,2,3,4,7,9,10,11; 1,6,7,8,9,10,12; 10,12 for channels 0..4 respectively, cross terms cancelling in pairs. For one parity position, splitting on the five coefficients of the parity form gives 32 masks; for each mask an explicit pair of operand pairs has the same carryless product but different AND vectors, found by search over operand pairs ordered by total Hamming weight and then verified coefficient by coefficient. No linearity of the decoder is used in the lower bound, and the parity form ranges over all GF(2)-linear forms."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-systematic-binary-polynomial-rmfe-width-seven.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of exact parity count two for systematic binary-polynomial RMFE packing of the five Keccak chi AND channels: width-seven systematic encoder with parity forms a0+a1 and a0+a1+a4 and explicit linear decoder, width-six impossibility for every linear parity form and arbitrary decoder by 32 explicit product collisions, and the EthLib KeccakBits chi anchor."
+  },
+  "limitations": "Exactness is within the systematic encoder class: one shared encoder whose first five coefficient positions are the channel bits verbatim in order, appended parity positions carrying GF(2)-linear forms, one ordinary carryless binary-polynomial product, and a decoder reading that product. The root theorem proves two parity positions attainable and one parity position impossible; the zero-parity monomial case is prior art. No claim is made about non-systematic encoders (general width-six schemes exist and are necessarily non-systematic, by this result), about nonlinear parity forms, about different left and right encoders, about packing several chi rows or rounds into one product, about decoder read-support or gate counts in other cost models, or about the security of any construction."
+}

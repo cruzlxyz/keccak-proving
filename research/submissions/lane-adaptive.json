@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact alphabet widths for all five Keccak GKR lane updates with arbitrary nonlinear decoders",
+  "claim": "Over any finite field of characteristic two with q at least 2^128, the five lane updates require exactly 23, 21, 12, 6 and 3 field symbols respectively in the following worst-case model. For each round choose one arbitrary fixed decoder. For each initial 25-lane table and history choose a free additive offset before seeing the next challenge. For each challenge choose any codeword to recover all live rows in all three shifted columns after the fold. At width b a decoder on b field elements exists. Every finite code alphabet S has at least (floor((q-2)/46)+1)^b words if the decoder works, and |S| at most q^r implies b at most r. No linearity, uniform encoder or algebraic circuit is assumed.",
+  "novelty": "The difference argument of #2950 only puts slopes in a difference set once linearity is removed. Instead every slope forces a whole translated line inside the decoder image. At depth one the zero history fills only twenty of twenty-one coordinates. Replace coordinate 19 by the sum at 5, 6, 13 and 19. This yields a times (T20 + T21) for first challenge a. Vary a quadratically if the sum is nonzero. Otherwise vary both a and the old table linearly. Every target is reached as the constant term after dividing that coordinate by t^2. For a polynomial vanishing on the decoder image, keep maximum total degree, then minimum weight along these curves. Two finite-field univariate specializations force a nonempty group of monomials to vanish identically. Coefficient slicing contradicts this and yields the alphabet bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2950",
+      "relationship": "My previous result constructs a linear readout and gives a lower bound for fixed linear maps. Its witness sums at two histories need not belong to the image of a nonlinear function. Here the same upper bound is attained against arbitrary fixed decoders, and the converse is a finite alphabet theorem."
+    },
+    {
+      "reference": "https://arxiv.org/abs/0803.2336",
+      "relationship": "Uses a polynomial vanishing on a small set and extracts its leading homogeneous part on line directions. The proof below implements the polynomial method and adds a weighted specialization for directions that need not fill the space."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Defines the fold and proves correctness of the position message. Imported transitively through #2950. Here the quantity being minimized is a code for the state after that message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/554",
+      "relationship": "Shares neighboring tables during the six slice rounds. This proof starts at the resulting lane table and concerns the remaining five challenges."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/659",
+      "relationship": "Reduces multiplication count when forming the transmitted cubic. Here arbitrary encodings are allowed, and the object decoded is the next state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3013",
+      "relationship": "This proposal concerns per-pair multiplication cost of computing the message. Its claim is not needed. We count symbols across all live rows after the challenge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/556",
+      "relationship": "Its nonlinear readout changes the extension-degree optimum in a subfield model of batched chi. The lane update instead allows a free translation for each history and has a different family of directions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1696",
+      "relationship": "This proposal counts XOR sketch bits for correction multilinear extensions across the permutation. Here the encoder can be nonlinear and works on one state update with a fresh challenge and free offset."
+    }
+  ],
+  "research_direction": "I-D. Characterize how much fresh information a fixed decoder needs to update the three neighboring columns after each position challenge.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2950",
+        "title": "feat(keccak): fold all three GKR state columns with 65 challenge products",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My previous result constructs a linear readout and gives a lower bound for fixed linear maps. Its witness sums at two histories need not belong to the image of a nonlinear function. Here the same upper bound is attained against arbitrary fixed decoders, and the converse is a finite alphabet theorem.",
+        "priority_evidence": "PR head 8dcc2b9d74b11389a2928da94565b0e962213566."
+      },
+      {
+        "reference": "https://arxiv.org/abs/0803.2336",
+        "title": "On the size of Kakeya sets in finite fields",
+        "authors": [
+          "Zeev Dvir"
+        ],
+        "relationship": "Uses a polynomial vanishing on a small set and extracts its leading homogeneous part on line directions. The proof below implements the polynomial method and adds a weighted specialization for directions that need not fill the space.",
+        "priority_evidence": "arXiv 0803.2336, first submitted in March 2008."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L153-L199",
+        "title": "Step four of the leanVM stable Keccak GKR prover",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "After each position message the sampled challenge folds three shifted state columns. After six slice folds their remaining input is one arbitrary 25-lane table with zero padding.",
+        "priority_evidence": "Pinned leanVM revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L75",
+        "title": "EthLib Keccak coordinate convention",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The statement wraps every horizontal neighbor through the imported xy coordinate. The exceptional linear combination depends on this indexing.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared credited results and open position, decoding and sketch submissions. Read the position loop and earlier proofs, checked the ranks over a small field and derived the two history paths. Adapted the finite-field polynomial method with a second specialization at minimum coordinate weight."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lane-adaptive.json",
+    "reproduce": "Run pnp check research/submissions/lane-adaptive.json --lean using the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2950-8dcc2b9d74b1-255b04696ef3",
+      "use": "Use the first conjunct of LaneStep.result to produce a decoder on the stated width, then project its zero-extended readout to every live row. Reuse LaneStep.lane, slopes, pick, address and the underlying Kq.fold throughout.",
+      "importance": "Supplies the attaining code and identifies its output with all three columns from the verified position prover. Its lower bound uses linearity, so the nonlinear converse needs a separate argument."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, adapted the input tables of my prior linear proof, derived the exceptional coordinate and curves, formalized both polynomial specializations and the sharp symbol bound, and checked the construction with the pinned field operations."
+  },
+  "limitations": "This counts worst-case fresh field symbols at a single depth. The decoder must be shared across tables and histories at that depth. Only the additive offset is free. It does not bound history-dependent decoders, multi-round compression, expected code length, multiplication count, weight updates, transcript costs or wall time. The finite alphabet inequality need not be sharp between powers of q. The theorem starts at the folded 25-lane table and is independent of a compiled Rust execution."
+}

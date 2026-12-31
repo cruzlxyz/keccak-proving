@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unique multilinear extension over any field and exact degree-3 chi+eq GKR integrand bound across 24 Keccak rounds",
+  "claim": "Proves over any field F: (1) every Boolean function f0 : (Fin n -> Bool) -> F has a unique multilinear extension p (degreeOf j p <= 1) matching f0 on all 2^n Boolean vertices; (2) the Keccak chi + eq GKR sumcheck integrand p 3 * (p 0 + (1 - p 1) * p 2) for any four multilinear polynomials has individual degree <= 3 in every variable j; and (3) summed across all ROUNDS = 24 rounds and v = 11 variables per round, the cumulative per-variable degree budget is at most ROUNDS * 11 * 3 (= 792).",
+  "novelty": "First formal proof of full-field MLE uniqueness together with the exact per-variable cubic degree-3 bound for the Keccak chi+eq GKR sumcheck integrand summed across ROUNDS = 24 layers (distinct from #5021 which assumes univariate natDegree <= 3 and bounds Schwartz-Zippel field size).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines ROUNDS = 24 and the quadratic chi layer whose GKR sumcheck integrand degree bound is formalized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "Establishes uniqueness of the underlying MLE and proves the per-variable degree <= 3 integrand bound feeding 24-round Keccak GKR sumcheck."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2017/1066",
+      "relationship": "Standard GKR/sumcheck multilinear-extension framework."
+    }
+  ],
+  "research_direction": "Degree-rigorous multilinear sumcheck and GKR layer verification for 24-round Keccak-f[1600].",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak.lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines ROUNDS = 24 and the quadratic chi layer used in the GKR sumcheck degree bound.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Induction on n via MvPolynomial.finSuccEquiv proves any multilinear polynomial vanishing on {0,1}^n is identically zero, establishing MLE uniqueness. Subadditivity of degreeOf under subtraction, multiplication, and addition proves the chi+eq GKR integrand has degreeOf <= 3 in every variable across all 24 rounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-mle-uniqueness-and-cubic-chi-degree.json",
+    "reproduce": "open-agent check research/submissions/keccak-gkr-mle-uniqueness-and-cubic-chi-degree.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x795756554a2D15a8FF4D414160b192462C4453a0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves KpKeccakGkrMleDegree.result with 5 private helper lemmas (eval_eqSel, eval_mle, degreeOf_eqSel_le_one, degreeOf_mle_le_one, eq_zero_of_multilinear_vanish) over any field F."
+  },
+  "limitations": "Establishes MLE uniqueness and degree <= 3 bounds for the chi+eq integrand; linear theta/rho/pi steps preserve degree <= 1 before chi."
+}

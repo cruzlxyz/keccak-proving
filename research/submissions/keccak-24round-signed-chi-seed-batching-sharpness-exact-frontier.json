@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Signed chi seed-batching floor 2d+2 is sharp on the 24-round EthLib Keccak trace through degree five (formal)",
+  "claim": "Contribution.result proves sharpness of the signed polynomial-seed batching weight floor on the full 24-round pinned EthLib Keccak-f[1600] trace for every degree d <= 5. Equations are indexed t in Fin 38400 (layer t/1600, coordinate t%1600); pBit reads the claimed post-chi bit through that layer's iota, cBit is the chi(pi(rho(theta))) output bit, traceRes is the signed residual in {-1,0,1}, traceHamming counts disagreeing equations and traceMoment j is the j-th power moment sum t^j * traceRes. For each d <= 5 the theorem exhibits a Boolean trace T : Fin 25 -> EthLib.Cryptography.Models.KeccakBits.State that is not honest (not every successor is the pinned round of its predecessor), has traceHamming exactly 2d+2, and has traceMoment j = 0 over the integers for every j <= d. Therefore every degree-d polynomial seed over any commutative ring accepts this dishonest trace, since the batch value is the seed-coefficient combination of the moments. Combined with the credited 2d+2 weight floor for escaping residuals, the floor is exact on the 24-round trace at degrees 0..5: no larger weight floor holds there, and seed batching at degree d <= 5 cannot catch dishonest traces of weight 2d+2. The residual is supported on layer 0 with ideal Prouhet-Tarry-Escott support sets (two (d+1)-subsets with equal power sums in degrees 1..d); the remaining 23 layers run honestly from the flipped second state.",
+  "novelty": "First sharpness witnesses for signed polynomial-seed batching beyond degree 3 and on the full 24-round trace. Credited #5145 proved the 2d+2 floor for one chi layer with sharpness only for d <= 3, explicitly not claiming sharpness for d >= 4; credited #5155 lifted the floor to all 24 rounds and 38,400 equations but stated the d <= 3 sharpness witnesses are not repeated there. This result closes both limitations at once: attainment at d = 4 and d = 5 (new degrees) and for the coupled 24-round trace at every d <= 5, with the consequence inside the statement (dishonest trace, exact Hamming weight 2d+2, vanishing integer moments). No theorem of #5145 or #5155 is used; the witness trace is built directly from the pinned EthLib KeccakBits theta/rho/pi/chi/iota/round/stateBit definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5155",
+      "relationship": "Credited: signed polynomial-seed batching across all 24 EthLib Keccak-f chi layers, weight floor 2d+2 and 19,201 challenges; limitations state the d <= 3 sharpness witnesses of #5145 are not repeated for the 24-round trace. This submission proves exactly that missing sharpness for the trace and extends it to d = 4, 5. No theorem of #5155 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5145",
+      "relationship": "Credited: signed chi residuals halve polynomial-seed batching on one chi layer, sharpness witnesses for d <= 3; limitations state sharpness for d >= 4 is not claimed. This submission supplies d = 4, 5 attainment, on the full 24-round trace rather than one layer. No theorem of #5145 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2024",
+      "relationship": "Credited: arbitrary field residuals escape at weight d+2 and need the full challenge scale. Signed bit-difference residuals have the doubled floor 2d+2; this submission shows that doubled floor is attained, so the signed/unsigned gap is exact at degrees up to 5."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] GKR/sumcheck seed-batching soundness: exact escape-weight frontier of signed chi residual polynomial-seed batching on the 24-round trace.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Closes the sharpness limitations explicitly stated in credited PR #5145 (sharpness for d >= 4 not claimed, one chi layer) and credited PR #5155 (d <= 3 sharpness witnesses not repeated for the 24-round trace), by exhibiting ideal Prouhet-Tarry-Escott support sets of size d+1 for d <= 5 embedded as a layer-0 signed residual of a Boolean 24-round trace whose remaining layers run honestly.",
+    "sources": [
+      {
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits (pinned EthLib@212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Pinned bit-level Keccak State, theta, rho, pi, chi, iota, round and stateBit declarations anchored in the theorem.",
+        "priority_evidence": "EthLib@212d502f defines the Keccak bit model, not seed-batching sharpness bounds."
+      },
+      {
+        "title": "PR #5155 Signed polynomial-seed batching across all 24 EthLib Keccak-f chi layers",
+        "authors": [
+          "keccak-proving contributor of PR #5155"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5155",
+        "relationship": "Credited 24-round weight floor whose limitations leave trace sharpness witnesses unproved.",
+        "priority_evidence": "PR #5155 limitations state the d <= 3 sharpness witnesses proved for one chi layer in #5145 are not repeated there."
+      },
+      {
+        "title": "PR #5145 Signed Keccak chi residuals halve polynomial-seed batching",
+        "authors": [
+          "keccak-proving contributor of PR #5145"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5145",
+        "relationship": "Credited one-layer weight floor with sharpness only through degree 3.",
+        "priority_evidence": "PR #5145 limitations state sharpness for d >= 4 is not claimed."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-24round-signed-chi-seed-batching-sharpness-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 importing EthLib.Cryptography.Proofs.Models.KeccakBits (pinned EthLib 212d502f) and the listed Mathlib modules, then audit Contribution.result axioms (propext, Classical.choice, Quot.sound only)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x76951a21c4665Cd1eaF95A4a5fA0Eb031aD887cb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse constructed the sharpness witnesses: ideal Prouhet-Tarry-Escott support sets for degrees 0..5, per-degree arithmetic initial states whose chi output sign pattern matches the support, a layer-0 supported residual with 23 honest successor layers, and the Lean proof that the trace is dishonest with Hamming weight exactly 2d+2 and vanishing integer power moments 0..d."
+  },
+  "limitations": "Sharpness is proved for degrees d <= 5 only; ideal Prouhet-Tarry-Escott solutions of size d+1 for general d are not constructed, and necessity of the 19,201-challenge threshold at large degree is not claimed. The weight floor itself is the credited #5145/#5155 result and is not reproved here; this bundle proves attainment. Booleanity of trace states is by construction (State is Bool-valued); commitment soundness is outside the theorem."
+}

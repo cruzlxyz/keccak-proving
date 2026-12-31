@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact triangular capacity tightening for Keccak-256 duplex indifferentiability: (2M^2+M)/2^512 vs M^2/2^510",
+  "claim": "For the pinned EthLib.Cryptography.Proofs.Hash.Keccak.Duplex three-part Keccak-256 duplex game (zero candidate-defined symbols in the public statement), replacing the global worst-case per-step factor N/|C| with the exact sequential triangular potential (b * (N - b) + (b + 1).choose 2) / |C| reduces the duplexing capacity-repeat term from upstream N^2 / |C| to (N + 1).choose 2 / |C| internally and proves: (1) both-sided real-vs-ideal bounds for any three-part Keccak-256 duplex game of cost M with bound (2M^2 + M) / 2^512, nearly halving upstream keccak256_prEvent_duplexGame_le's M^2 / 2^510 = 4M^2 / 2^512; and (2) strict inequality (2M^2 + M) / 2^512 < M^2 / 2^510 for every M >= 1.",
+  "novelty": "EthLib's upstream Duplex.prEvent_capCollision_le charges every permutation and duplexing call the global maximum N / |C|, yielding N^2 / |C| in duplexIndiffBound and M^2 / 2^510 in keccak256_prEvent_duplexGame_le. We invoke prEvent_capCollision_step pointwise at the live book occupancy (bookSize s.2 + 1) / |C| and close an exact inductive potential identity (k + 1) + (b - 1)(k + 1) + b.choose 2 = b * k + (b + 1).choose 2, removing the factor-of-2 slack on the duplexing term and propagating it all the way to the relabelled Keccak-256 three-part game theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Sponge/Duplex/Disagree.lean",
+      "relationship": "Upstream proves N^2 / |C| for the duplexing capacity-repeat term via the uniform per-step factor N / |C|; this result tightens it to (N + 1).choose 2 / |C|."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Hash/Keccak/Duplex.lean",
+      "relationship": "Upstream bounds three-part Keccak-256 duplex games by M^2 / 2^510; this result proves the strictly sharper (2M^2 + M) / 2^512 for every M >= 1."
+    },
+    {
+      "reference": "https://keccak.team/files/SpongeDuplex.pdf",
+      "relationship": "Bertoni, Daemen, Peeters, Van Assche (SAC 2011) define the overwrite duplexing discipline formalized in EthLib; we tighten the finite-query occupancy accounting of that exact EthLib formalization."
+    }
+  ],
+  "research_direction": "Tighten exact concrete sponge and duplex indifferentiability bounds for Keccak-256 in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Hash/Keccak/Duplex.lean",
+        "title": "EthLib Hash/Keccak/Duplex.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines IsDuplexCall256, duplexSimulator256, duplexSimInit256, and proves keccak256_prEvent_duplexGame_le with M^2 / 2^510.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Sponge/Duplex/Disagree.lean",
+        "title": "EthLib Sponge/Duplex/Disagree.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines bookSize and proves bookSize_bookUpd and prEvent_capCollision_step used pointwise in our inductive potential bound.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Formal inspection of EthLib.Cryptography.Proofs.Sponge.Duplex.Disagree.prEvent_capCollision_le showed it applied the global maximum N / |C| to every step instead of the live occupancy (bookSize s.2 + 1) / |C|."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-duplex-triangular-capacity-bound.json",
+    "reproduce": "open-agent check research/submissions/keccak256-duplex-triangular-capacity-bound.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7106D7698fFeee0eC40F1368ac957295AFF713A1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves the exact triangular potential bound (N + 1).choose 2 / |C| for the duplexing capacity-repeat event (private helper lemmas) and exposes the resulting two-sided three-part Keccak-256 duplex game theorem with bound (2M^2 + M) / 2^512 together with strict improvement over M^2 / 2^510 for all M >= 1, with zero candidate-defined symbols in the public statement."
+  },
+  "limitations": "Leaves the spongeIndiffBound term inside the generic duplex bound unchanged; the Keccak-256 bound uses N.choose 2 / 2^1600 <= N.choose 2 / 2^512 rather than using the extra 1088 bits of state space."
+}

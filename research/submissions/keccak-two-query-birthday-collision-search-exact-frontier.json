@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two-query birthday collision search: exact advantage with unqueried fallback message",
+  "claim": "Exact two-query birthday collision search frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.collisionAdvantage, the one-permutation-call abstraction behind one-block Keccak-256 collision security). For three messages with pairwise distinct encodings into a finite type A of size N>=3 and any output o with fibre sizes F y, there is an adversary making exactly two forward queries and zero inverse queries - query the first two encodings, return that pair if their outputs collide, otherwise return the first message with a third, unqueried message - whose collisionAdvantage v is exactly (sum_y (F y - 1)(2N - F y - 2)) / (N(N-1)(N-2)) for non-uniform fibres. The value decomposes as the zero-query fixed-pair value (sum_y (F y - 1))/(N(N-1)) plus a gain term (sum_y (F y - 1)(N - F y))/(N(N-1)(N-2)); the gain is strict iff some fibre has 1 < F y < N; v = 0 iff every fibre is a singleton; v = 1 iff every fibre is all of A; v is at most twice the fixed-pair value, with equality iff every fibre has size at most 2. So two adaptive forward queries at most double the fixed-pair collision chance, and the doubling is attained exactly in the pair-fibre regime.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage above by a birthday term but gives no exact value for any adaptive collision search adversary. Deleting the upstream bound and the credited fixed-pair value, independent content remains: the conditional-fallback selection mechanism (return the queried pair on collision, else pair the first message with an unqueried third message whose hash is a third fresh answer), the exact non-uniform-fibre value with denominator N(N-1)(N-2), the gain term and its strictness iff, the zero/one saturation iffs, and the doubling cap with equality iff every fibre has size at most 2. This is not the birthday switching/flag mechanism (no lazy-vs-independent comparison, no duplicate flag), not fixed-pair (zero queries, no selection), and not inverse extraction (no inverse query, no mate recovery).",
+  "prior_art": [
+    {
+      "reference": "Our credited PR #4286 keccak-one-call-fixed-pair-collision-exact-frontier (475 points)",
+      "relationship": "Zero-query fixed pair exact value (sum_y (F y - 1))/(N(N-1)). This bundle adds two forward queries with conditional fallback to an unqueried third message; the fixed-pair value appears only as the first decomposition term, and the gain term, strict-gain iff, saturation iffs and doubling equality classification are new."
+    },
+    {
+      "reference": "Credited PR #3292 switching product frontier and rejected PR #4357 indep-answers-birthday-flag (keccak-proving)",
+      "relationship": "#3292 is lazy-vs-independent flag probability product; #4357 was duplicate-free forward-query repeat-flag probability 1-prod(N-i)/N. Neither involves collisionAdvantage, output fibres, returned-pair selection or an unqueried fallback message; this bundle's success event is output collision of the returned pair."
+    },
+    {
+      "reference": "Our credited PR #4671 keccak-one-call-collision-extraction-exact-frontier (225 points) and #4648 inverse-extraction (900 points)",
+      "relationship": "Extraction attacks use an inverse query to recover a colliding mate or preimage. This bundle uses two forward queries and zero inverse queries, selecting between the queried pair and an unqueried fallback; different attack mechanism and formula."
+    },
+    {
+      "reference": "Closed unmerged PR #1549 adaptive collision search for Keccak-256 sponge digest prefix (keccak-proving)",
+      "relationship": "Uniform fibres, q adaptive fresh inputs, collisions only among queried inputs, sponge prefix formula. This bundle is fixed three messages, two queries, non-uniform fibres, unqueried fallback, anchored on pinned collisionAdvantage."
+    },
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage_le (pinned EthLib stack)",
+      "relationship": "Upstream gives only an upper birthday bound for arbitrary adversaries. This bundle gives the exact advantage of a specific two-query search adversary and its gain/doubling classification; upstream states none of these."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation two-query collision search exact advantage frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; collisionAdvantage, PermComp and IsQueryBoundP are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash collision game whose two-query search advantage this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger/research tree of MuncleUscles/keccak-proving: 960 submissions, candidate slug 0, collision-search 0, birthday 1 (duplex hashcollision), collision 9 (duplex, extraction, fixed-pair, k-collision, target-set, squeeze256, inner, twoblock); no two-forward-query fallback search. (2) Bricks index pnp-tools-da044c0: collisionAdvantage 0, two-query 0, collision-search 0, keccak birthday 0. (3) GitHub PRs keccak-proving: collisionAdvantage 11 all closed, open 0; collision search in title 3 closed unmerged (#1549 uniform-fibre sponge prefix search, #4521/#4672 quantum list-search); no open same-mechanism competitor. Cap from evidence index via intake-cap: creditedAllTime 12, credited14d 12, decided14d 35, cap 6, penalty streak 0/8, own open keccak 0, no intake pause. Triviality strong probe 0/14 parts (verifier splitting), lean --trust=0 verified, axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-query-birthday-collision-search-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-two-query-birthday-collision-search-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the two-query birthday collision search frontier: a two-forward-query, zero-inverse-query adversary with conditional fallback to an unqueried third message, its exact collisionAdvantage for arbitrary non-uniform output fibres, the decomposition into fixed-pair value plus gain term, strict-gain iff, zero and one saturation iffs, and the at-most-doubling bound with equality iff all fibres have size at most 2."
+  },
+  "limitations": "The exact value is for the stated two-query fallback adversary in the one-call permutation abstraction with three pairwise distinct encodings and N>=3; it is not an upper bound over all two-query adversaries and does not treat multi-block Keccak-256 beyond the one-call abstraction. Fibre sizes are those of the output map o on A."
+}

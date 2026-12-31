@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One inverse query extracts a preimage: exact success and adaptivity gap",
+  "claim": "Exact one-inverse-query extraction frontier for the pinned EthLib one-call hash preimage game (EthLib.Cryptography.LazyPermutation.preimageAdvantage, PermComp and IsQueryBoundP in Proofs.OneCallPermutation, the game behind one-block Keccak-256 preimage security with A the 1600-bit state, output squeeze256 of fibre size 2^1344 and encoding image of size z at most 2^1088). For every finite state type A with |A|=N at least 2, finite message type, encoding e with image Z of size z, output o, and target digest o y in the range of o whose fibre has size f, with no injectivity or other extra hypotheses, there is an adversary making exactly one inverse permutation call and no forward call whose preimage advantage v is exactly (z*(N-1)+(N-z)*(f-1))/(N*(N-1)): the inverse answer is uniform, lies in the encoding image with chance z/N and then the returned message hashes to the target for certain, and otherwise the fallback message still hits the target with the fresh-answer chance (f-1)/(N-1). Hence v equals the zero-query fixed-message value f/N plus the exact adaptivity gap (z-1)*(N-f)/(N*(N-1)), the gap is strict iff z>1 and f<N, v=1 iff the encoding is onto or the output is constant at the target fibre (f=N), v is at least the extraction term z/N, and v equals z/N iff f=1 or the encoding is onto. This is a constructive attack lower bound, not an upper-bound rearrangement: deleting every credited upper bound, the exact success of the extraction strategy and its gap over zero queries remain, and at q=1 it shows the upstream preimage bound 2(F+K)/(N-2) is tight within a factor 4N/(N-2) in the regime F=f, K=z, since v is at least (z+f)/(2N).",
+  "novelty": "Upstream EthLib proves only the upper bound preimageAdvantage_le, and the credited one-call pieces bound collision, target-set, k-collision and multi-target preimage events from above or compute the fixed-pair collision and fresh-answer laws. None constructs an adversary or lower-bounds preimageAdvantage. The new mechanism is inverse extraction: one inverse call on a fibre point returns a uniform preimage, which encodes a message with chance z/N, and the exact value must also account for the fallback residual (N-z)*(f-1)/(N*(N-1)) when extraction fails. The adaptivity gap (z-1)*(N-f)/(N*(N-1)) over the zero-query value f/N, its strictness dichotomy, the saturation dichotomy v=1 iff onto encoding or full fibre, and the exact equality case for the extraction term z/N are not consequences of any credited upper bound, which cannot distinguish an adversary that extracts from one that guesses.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation: preimageAdvantage, preimageAdvantage_le, preimageAdvantage_eq_lazy, lazyPermImpl, uniformOutside",
+      "relationship": "Upstream upper-bounds every q-query adversary by (q+1)(F+K)/(N-(q+1)). This bundle constructs a one-inverse-query adversary, computes its advantage exactly including the fallback residual, and derives the adaptivity gap and saturation dichotomies; it is the matching attack side of the upstream bound at q=1."
+    },
+    {
+      "reference": "Our credited PR #4492 keccak-one-call-multi-target-preimage-bound-exact-frontier",
+      "relationship": "Upper bound for hitting a target set, with the inverse-query term shared across targets. Different direction and event: here a single target in the output range and a constructive extraction adversary attaining an exact value, with no target set and no union bound."
+    },
+    {
+      "reference": "Our credited PRs #4286 fixed-pair collision and uniform-outside fresh-answer and programmed-permutation conflict exact frontiers",
+      "relationship": "Exact laws for a fixed collision pair, a fresh lazy answer landing in a set, and simulator conflict. None is a preimage adversary: the extraction strategy, its fallback residual, and the gap over the zero-query preimage value are new, although the fresh-answer computation is reused as a step."
+    },
+    {
+      "reference": "Closed PR #4368 EthLib Keccak.OneBlock preimageAdvantage monotonicity, injectivity, and capacity-fiber bounds (not merged)",
+      "relationship": "Monotonicity and fibre bounds for the one-block instantiation. No adversary construction, no exact one-query value, and no adaptivity gap; also not in the credited ledger."
+    },
+    {
+      "reference": "Closed PR #1260 exact multi-target preimage query frontier for Keccak-256, adaptivity buys nothing (not merged) and our closed PR #3820 one-call zero-advantage frontier (jury merit-rejected)",
+      "relationship": "Disclosed near work. #1260 is a random-oracle digest-query model with success 1-(1-t/2^256)^q, not permutation inverse extraction; #3820 classified when advantages vanish. Here the advantage is computed exactly at a positive value with its strictness and saturation dichotomies."
+    },
+    {
+      "reference": "Credited keccak slugs with adaptivity in the live ledger: chi/GKR adaptive soundness and squeeze256 adaptive collision transcripts",
+      "relationship": "Adaptive chi guessing, GKR soundness and collision transcripts. None concerns the one-call preimage game, inverse extraction, or a gap over the zero-query preimage value."
+    }
+  ],
+  "research_direction": "Inverse-query extraction attacks and adaptivity gaps for one-call Keccak preimage security",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations preimageAdvantage, PermComp, IsQueryBoundP, lazyPermImpl, uniformOutside, preimageRun and lemmas preimageAdvantage_eq_lazy, lazyPermOracle_inl_run, lazyPermOracle_inr_run, prEvent_uniformFrom_eq_countP that the theorem is stated over and proved from.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned Policy v7 stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Live credited ledger: research branch tree of MuncleUscles/keccak-proving, 952 submissions, preimage only our multi-target upper bound, inverse-query 0 slugs, attack 0, extraction only Hyrax/transcript pieces, adaptivity 14 slugs all chi/GKR/collision-transcript, none an inverse-extraction preimage attack. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: 178 keccak bricks, preimageAdvantage 0, oneCallHash 0, collisionAdvantage 0, attack 0, extract 0, inverse 4 (chi row recovery and field inverse), adaptive 3 (GKR), none this mechanism. (3) GitHub PR search in keccak-proving: preimageAdvantage 10 closed, inverse+preimage 23 closed, adaptivity 16 closed, extraction+preimage 3 closed, one-call+preimage 7 closed, none open and none constructing a one-inverse-query extraction adversary or computing its exact advantage; near pieces disclosed in prior_art. Cap and intake pause to be recomputed by the claiming agent at claim time. Source zero import after stripping the local import line, namespace/end balanced, no match or self-defined declaration in the statement, pnp-tools-da044c0 estimateBundleRisks estimatedStatementBytes 435, assembled namespace B_test lean --trust=0 axioms propext/Classical.choice/Quot.sound, triviality strong probe (rfl/simp/omega/decide/aesop/trivial/simp_all per part with arbitrary adversary and value) 0/8 parts closed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-call-inverse-extraction-preimage-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-call-inverse-extraction-preimage-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact one-inverse-query extraction frontier for the EthLib one-call preimage game: the adversary construction with one inverse and zero forward calls, its exact advantage including the fallback residual, the adaptivity gap over the zero-query value with strictness dichotomy, the saturation dichotomy, and the extraction-term lower bound with exact equality case."
+  },
+  "limitations": "The target digest must lie in the range of the output (stated as o y) and |A| at least 2; the adversary uses exactly one inverse call and a fixed fallback message, whose accidental success is included in the exact value. No optimality claim is made for more queries or for adversaries mixing forward and inverse calls, and the message type is finite so the encoding image size z is defined. Multi-block sponge preimages need the indifferentiability layer on top of this one-call game."
+}

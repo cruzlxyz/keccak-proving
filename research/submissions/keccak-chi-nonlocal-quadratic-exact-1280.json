@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Nonlocal quadratic equations cannot beat four per row for Keccak chi: exactly 1280 for the full layer",
+  "claim": "For one Keccak chi layer of n rows, with no auxiliary variables, a system of m quadratic equations over F2 in the 10n input/output coordinates (multilinear ANF form, monomials of size at most two; every quadratic polynomial reduces to this form on the Boolean cube with the same zero set) whose common zero set is exactly the chi graph exists if and only if 4n <= m. In particular the full 320-row Keccak-f[1600] chi layer needs exactly 1280 quadratic equations: no nonlocal system, with equations shared arbitrarily across rows, checks the layer with fewer, and 1280 suffice by four explicit equations per row, padded with zero equations above 4n. The lower bound has two steps. First, cross-row monomials are excluded elementarily: fixing every other row at the zero graph point isolates a pair of rows, the cross part is bilinear and vanishes on the product of the two row graphs, and span fullness of one row graph (every nonzero linear form is nonzero somewhere on it) applied twice kills every cross coefficient, so each equation is a sum of row-local quadratic parts. Second, assignment counting: the graph indicator is the product over equations of (1 + q_j), and expanding each equation as a sum of row parts assigns every equation's degree budget to a single row; a row receiving at most three budgets contributes monomials of support at most six in that row and cannot produce the degree-seven monomial x0 x1 x3 x4 y0 y1 y3, which occurs with coefficient one in the row indicator (seven graph rows are supported inside it). With m < 4n some row receives at most three budgets, contradiction. The statement also records the exact prices 4 and 12 at one and three rows, sharpness below 1280 at 320 rows, cross-monomial exclusion for any equation vanishing on the graph, the span lemma, the pigeonhole step, injectivity of the graph embedding, and the identification of the row formula with the pinned EthLib chi bit formula.",
+  "novelty": "The credited single-row result proves exact price four for one row and gives the 1280 construction, but explicitly leaves the nonlocal layer optimum between 1120 and 1280: equations shared across rows might in principle have beaten four per row. The credited total-degree result gives only m >= 1120, because it pools the degree budget of all equations together and cannot see that a single equation's budget cannot be split across rows. The independent addition is exactly that indivisibility. Cross-row monomials are first excluded by a self-contained zero-plus-span argument (fix other rows at the zero graph point, bilinear vanishing on the product of row graphs, span fullness twice), not by importing the earlier kernel dimension count, which by itself does not determine the minimum checking count. Then assignment counting charges each whole equation to one row: reaching the degree-seven row monomial needs four quadratic budgets in that row, so m < 4n leaves a row short. This closes the stated interval at its right endpoint and rules out every sharing scheme, including sharing across three or more rows. Downstream, a designer pricing quadratic checking of chi without auxiliary variables (for example in MQ-style or arithmetisation cost models) learns the nonlocal optimum is exactly the row-local price: 1280 equations for the full layer, and cross-row sharing buys nothing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1091",
+      "relationship": "Credited: single chi row exact quadratic price four, the four explicit row equations, and the resulting 1280 construction for the full layer; its limitations explicitly state the nonlocal layer optimum remains between 1120 and 1280. The present result closes exactly that stated interval at 1280: the lower bound m >= 4n for arbitrary cross-row sharing is new, and neither the single-row price nor the construction implies it, since a shared equation could a priori have served several rows at once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/979",
+      "relationship": "Credited: exact total degree 7n for the layer indicator, giving m >= 1120 by pooling all equations' degree budgets, using the same degree-seven row monomial. The present bound is stronger by 160 at 320 rows because assignment counting keeps each equation's budget indivisible: an equation assigned to one row cannot also supply degree to another, which the total-degree argument cannot express. The cross-monomial exclusion and row decomposition needed for the assignment are also proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/978",
+      "relationship": "Closed unmerged: kernel of the quadratic evaluation map has no cross-row equations, by a dimension count; as the single-row result itself notes, that dimension count does not determine the minimum checking count. The present proof does not import it: cross coefficients are killed elementarily by fixing other rows at the zero graph point and applying span fullness twice, and the counting conclusion m >= 4n, the exact price, and the 1280 instantiation are not stated or implied by the kernel description."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2791",
+      "relationship": "Closed unmerged: quadratic-rank amortisation with rank four per row, an AND-rank model counting rank contributions rather than equations whose common zero set is the graph. The present result counts quadratic equations in the checking model of the credited single-row and total-degree results and proves the exact minimum 4n (1280 at 320 rows); the shared numeral four per row is where the models agree in value, not a shared statement."
+    }
+  ],
+  "research_direction": "keccak: exact nonlocal quadratic checking price of one chi layer, 4n equations and 1280 at 320 rows, no auxiliary variables.",
+  "provenance": {
+    "discovery_basis": "The credited single-row limitations leave the nonlocal optimum in [1120, 1280], and the total-degree bound 1120 pools degree budgets across equations. The missing point is indivisibility: once cross-row monomials are excluded (fix other rows at the zero graph point; the cross part is bilinear, vanishes on the product of row graphs, and span fullness of one row graph applied twice kills it), expanding the graph indicator as a product of (1 + q_j) assigns each equation wholly to one row. A row needs four quadratic budgets to reach the degree-seven monomial x0 x1 x3 x4 y0 y1 y3 in its indicator, so m < 4n starves some row at three budgets (support at most six) and the coefficient that should be one is zero.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines the Keccak-f[1600] chi step, y[x] = x[x] xor ((not x[x+1]) and x[x+2]) per row, the row equation checked here on each of the 320 rows.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the chi row equation and the 320-row layer priced here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Credited single-row exact price four with the 1280 construction, whose limitations state the nonlocal layer optimum remains between 1120 and 1280.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1091",
+        "relationship": "Source of the open interval closed here; same quadratic checking model and row equations.",
+        "title": "Four quadratic GF(2) equations check a Keccak chi row and three cannot: 1,280 check the full layer"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact nonlocal quadratic price 4n for an n-row chi layer and 1280 for the 320-row layer, closing the credited open interval [1120, 1280] at the right endpoint; elementary cross-row monomial exclusion by zero-plus-span (bilinear part vanishes on the product of row graphs, span fullness applied twice), with the row decomposition of any equation vanishing on the graph; assignment counting: each equation's degree budget is indivisibly assigned to one row in the expansion of the graph indicator, a row with at most three budgets cannot reach the degree-seven monomial x0 x1 x3 x4 y0 y1 y3 (support seven, seven supporting graph rows), improving the total-degree bound 1120 by 160; coefficient extraction by subcube parity and its factorisation over rows in the proof; explicit four equations per row, exact prices 4 and 12 at one and three rows, sharpness below 1280, and the row formula identified with the pinned EthLib chi bit formula.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is one chi layer (n rows, in particular the 320-row Keccak-f[1600] layer) checked by quadratic equations over F2 in the input/output coordinates with no auxiliary witness variables; equations are taken in multilinear ANF form (monomials of size at most two), which represents every quadratic polynomial's zero set on the Boolean cube since x^2 = x there, but the count is a count of equations, not of monomials, AND gates, or circuit size, and says nothing about systems with auxiliary variables, higher-degree equations, or other Keccak steps. The chi row formula is the FIPS 202 formula on each row. Finite checks are used only for one-row facts (span fullness, the four explicit equations cutting one row, seven supporting graph rows), each over at most 1024 masks; the nonlocal argument itself is the assignment counting above.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-nonlocal-quadratic-exact-1280.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}

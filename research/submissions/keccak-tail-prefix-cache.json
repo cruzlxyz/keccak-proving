@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact three-round message cache for padded Keccak GKR tail packets",
+  "claim": "For eight field rows with a live prefix and a public repeated padding row, the normalized three-round score cache needs 0, 2, 5, 9, 13, 18, 22, 26, or 27 field elements for live prefix lengths 0 through 8. Subtract one exactly when some live vertex has a nonzero incoming equality weight. The result gives a matching arbitrary-alphabet lower bound on the field-row interface, with the public incoming claim supplied. The normalized message polynomials follow from the reconstructed score. Recovering only the final coefficient list for all earlier challenges already forces the same lower bound.",
+  "novelty": "The quadratic terms occupy the Bernstein face formed by pairs of live vertices. Each linear term surviving outside those faces has a residual pivot containing only its own live vertex. Disjoint native Keccak slices realize every array in this basis. Fixing one live diagonal coefficient gives the public-claim fiber, including the branch where the public weight misses the entire live prefix.",
+  "research_direction": "Exact information required by a fused three-round stable Keccak GKR tail message pass",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "leanEthereum contributors. Defines the five-lane weighted score, native row shape, padding readout and stable variable order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3484",
+      "relationship": "kimpers. Determines a two-round, four-row cache profile and also measures a boundary after the first list is public."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "JspIIV. Gives the normalized round semantics used by the honest three-round score."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "Stable Keccak GKR post-skip field rows",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the five-lane weighted score, native row shape, padding readout and stable variable order.",
+        "priority_evidence": "Public before this contribution on 27 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3484",
+        "title": "Tight cache sizes for both GKR quad messages",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Determines a two-round, four-row cache profile and also measures a boundary after the first list is public.",
+        "priority_evidence": "Public before this contribution on 27 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "title": "Stable Keccak GKR normalized tail polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Gives the normalized round semantics used by the honest three-round score.",
+        "priority_evidence": "Public before this contribution on 27 December 2026."
+      }
+    ],
+    "discovery_basis": "Compared native field-row score and tail-fold definitions, the two-round cache profile and credited padding proofs. The three-variable residual pivot and its native realization were developed independently. No formal dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-tail-prefix-cache.json",
+    "reproduce": "Run pnp check research/submissions/keccak-tail-prefix-cache.json --lean under protected Policy v7 with Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin directed research. Codex developed the theorem, Lean proof and finite-field review.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Native prover review, formal proof, independent field-grid review"
+    },
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD"
+  },
+  "limitations": "One native-sized eight-row packet at the post-skip field-row interface. The lower construction permits arbitrary live field rows. The result sizes message state and assumes the public padding row, weights and incoming claim. The surviving folded witness row and whole-prover memory require separate accounting."
+}

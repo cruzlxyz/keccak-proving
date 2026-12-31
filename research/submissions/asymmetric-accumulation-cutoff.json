@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp necessity for the asymmetric binary polynomial accumulation cutoff",
+  "claim": "For k=s+1 positive, use left exponents s*i. At positions j and s+j for j<s the right encoder places y_(j+1) and y_j. Both maps are additive. Left degree is at most s squared and right degree at most 2s minus one with natural subtraction. One function recovers the entire ordered product matrix summed over any n pairs with 2n<k from their summed unreduced polynomial products. Even a diagonal-only function correct for all lengths through t requires 2t<k. No additive decoder works on single products. The matrix diagonal at EthLib W gives the bit equation for chi lane zero. This is the necessity direction of the universal cutoff. PR #3140 gives the separate universal sufficiency theorem.",
+  "novelty": "PR 3140 asks whether its asymmetric certification cap can be lowered. The new witness answers this for all k. Each polynomial residue modulo the stride carries a difference of two neighboring matrix columns, one displaced by a row. Both ends are zero outside the matrix. Hence the only nonzero matrix lost is the identity. A sum of fewer than k outer products cannot realize it. Splitting the identity gives failure at the first excluded length. For k at least two the two widths sum to k squared. At 32 channels, even exact ordered decoding through length 15 fails to certify additive diagonal decoding. Length 16 detects the obstruction.",
+  "limitations": "Necessity and explicit sharp examples only. Universal sufficiency is prior work in PR 3140. Finite indexed families represent lists, including length zero. The decoder is chosen nonconstructively. No balanced width optimum, efficient decoding algorithm, milestone or implementation performance claim.",
+  "research_direction": "GF(2) binary polynomial channel packing and certification of additive readout",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3140",
+      "relationship": "Explicit open question and sufficient cap for asymmetric encoders. Here every smaller cap fails on explicit polynomial maps. The sufficiency theorem is not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/852",
+      "relationship": "Credited bounded accumulation model and sufficiency with a single shared map. Two independent maps change the required length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1097",
+      "relationship": "Same author, credited single-map sharpness via a quadratic relation and signed count. This proof uses ordered products and a sparse rectangular array of coefficients instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3135",
+      "relationship": "Same author, one ordered product with raw left coefficients and nonlinear division. This submission handles sums, changes both maps and reuses the EthLib bit proof pattern and local tooling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1286",
+      "relationship": "Additive ordered-product decoding costs width sum at least k squared plus one. Here the decoder only needs to recover bounded sums and is allowed to be nonlinear."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3140",
+        "authors": [
+          "A4bailout"
+        ],
+        "priority_evidence": "PR 3140 opened 2026-12-21T10:05:54Z",
+        "title": "Asymmetric RMFE bounded accumulation: decoder iff ceil(k/2)-product lists decode",
+        "relationship": "Explicit open question and sufficient cap for asymmetric encoders. Here every smaller cap fails on explicit polynomial maps. The sufficiency theorem is not imported."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/852",
+        "authors": [
+          "PowerVANO"
+        ],
+        "priority_evidence": "PR 852 opened 2026-12-13T12:08:27Z",
+        "title": "RMFE packing: an additive decoder exists for a fixed additive encoder iff some arbitrary function decodes every XOR of at most floor(k/4)+1 products",
+        "relationship": "Credited bounded accumulation model and sufficiency with a single shared map. Two independent maps change the required length."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1097",
+        "authors": [
+          "alaminvyn"
+        ],
+        "priority_evidence": "PR 1097 opened 2026-12-14T07:38:14Z",
+        "title": "Sharp Universal Accumulation Cutoff for Binary Polynomial RMFE",
+        "relationship": "Same author, credited single-map sharpness via a quadratic relation and signed count. This proof uses ordered products and a sparse rectangular array of coefficients instead."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3135",
+        "authors": [
+          "alaminvyn"
+        ],
+        "priority_evidence": "PR 3135 opened 2026-12-21T09:37:26Z",
+        "title": "Two terms per right column suffice for linear-width systematic packing with nonlinear readout",
+        "relationship": "Same author, one ordered product with raw left coefficients and nonlinear division. This submission handles sums, changes both maps and reuses the EthLib bit proof pattern and local tooling."
+      }
+    ],
+    "discovery_basis": "Started from the explicit sharpness limitation in PR 3140. Replaced a first construction with long columns by adjacent two-term shifts that implement the diagonal recurrence in one binary polynomial product."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/asymmetric-accumulation-cutoff.json",
+    "reproduce": "Check SharpCap.result using the pinned v7 verifier for keccak-proving. No contribution dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The submitting contributor directed the research. OpenAI Codex assisted with the asymmetric construction, cutoff proofs and Lean formalization. Earlier results, the reused lane proof pattern and EthLib declarations are credited in the provenance and prior art."
+  }
+}

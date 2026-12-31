@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Balanced-ternary quadratic packing of Keccak chi (m<=20 / m=21 / m=31) and 11-round degree-3 zerocheck for 24-round EthLib.keccakF over KoalaBear^5",
+  "research_direction": "Sub-degree-3 signed quadratic packing of Keccak chi and compact multilinear zerocheck over KoalaBear^5",
+  "claim": "BalancedTernaryChiZerocheck.result proves three coupled results over pinned EthLib.Cryptography.Hash.Keccak.{State, keccakF, round, chi, lambda, iotaWith, bitIndex, RC} and KoalaBear^5 (p = 2130706433, q = p^5):\n\n1. Universal degree-2 signed chi residual and exact KoalaBear packing thresholds:\n(a) The multilinear degree-2 residual chiQuad(a, b, c, y) = (a + y - 2*a*y) - (1 - b)*c takes values in {-1, 0, 1} on {0, 1}^4 and vanishes iff y = a XOR (!b && c) over every nontrivial commutative ring, strictly beating degree-3 explicit prime-field chi with zero auxiliary columns.\n(b) Exact m <= 20 balanced-ternary soundness: over any field of characteristic 2130706433, packing m <= 20 chi bits with powers of 3 (sum_{j < m} 3^j * chiQuad(a_j, b_j, c_j, y_j) = 0) holds iff every packed bit satisfies y_j = a_j XOR (!b_j && c_j), because (3^20 - 1)/2 = 1,743,392,200 < 2,130,706,433. At m = 20, four full 5-bit Keccak chi rows pack into a single degree-2 equation with zero random challenges.\n(c) Sharp m = 21 wrap-around forgery: using the exact 21-trit balanced-ternary expansion of 2130706433, [-1, 1, 0, -1, 1, -1, 0, 1, 0, -1, 0, 1, 1, 1, 1, 1, 1, 1, -1, -1, 1], an explicit invalid 21-bit Boolean witness passes sum_{j < 21} 3^j * chiQuad = 0 over ZMod 2130706433.\n(d) Universal m = 31 arbitrary-weight impossibility: by pigeonhole on 2^31 = 2,147,483,648 > 2,130,706,433, for every weight vector w : Fin 31 -> ZMod 2130706433 there exists an invalid 31-bit Boolean chi witness passing sum_{j < 31} w_j * chiQuad = 0.\n\n2. 1,920-row degree-2 arithmetization of full 24-round EthLib.keccakF:\nPacking 20 chi bits (4 rows) per row over 24 rounds x 80 packs/round = 1,920 active rows (zero-padded to 2^11 = 2,048 rows without selector columns) and applying iotaWith RC[r] linearly to T(r+1) so round constants add zero degree gives a multilinear degree-2 residual polynomial packedResidual(T, X) over 11 variables that vanishes on {0, 1}^11 iff every step satisfies T(r+1) = round r (T r), forcing T 24 = keccakF (T 0).\n\n3. 11-round degree-3 multilinear zerocheck over KoalaBear^5 (22 field draws, exact sharpness):\n(a) Completeness: every valid 25-state EthLib.keccakF trace passes the 11-round degree-3 zerocheck on all q^22 verifier tapes (r, s) in F^11 x F^11.\n(b) Exact adaptive soundness: every dishonest trace T (with T(r+1) != round r (T r) for some r, in particular T 24 != keccakF (T 0)) and every adaptive causal prover is rejected on at least (q - 1)^11 * (q - 3)^11 of q^22 tapes, giving concrete > 149-bit soundness: (q^22 - (q - 1)^11 * (q - 3)^11) * 2^149 < q^22.\n(c) Exact causal sharpness: flipping bit (0, 0, 0) of T 24 on the honest State.zero trace (corrupting only packed row 1840) admits an explicit causal adaptive prover using cubic perturbation delta * (x - 2)(x - 3)(x - 4) whose exact rejection count equals (q - 1)^11 * (q - 3)^11.",
+  "novelty": "Prior KoalaBear^5 Keccak chi sumchecks either pay degree 6 with 32 cleared-denominator LogUp poles and an extra challenge beta (PR #4936, 13 sumcheck rounds) or require non-negative degree-3 chi polynomials over 13 variables with 7,680 active rows (keccak-eqfree-nonneg-sumcheck, 5 bits/row). By observing that the signed quadratic residual chiQuad = (a + y - 2ay) - (1 - b)c takes values in {-1, 0, 1} on {0, 1}^4, we exploit balanced-ternary radix-3 packing to compress 20 chi bits (4 full 5-bit rows) into a single degree-2 equation over KoalaBear with zero auxiliary columns and zero random challenges. This shrinks the full 24-round EthLib.keccakF hypercube from 7,680 rows (13 variables) to 1,920 rows (11 variables, 4x fewer rows) while keeping eq-batched zerocheck individual degree at 3 (22 draws, > 149-bit soundness, exact sharp adaptive rejection count (q - 1)^11 * (q - 3)^11). Simultaneously, we prove both exact packing thresholds for KoalaBear: m <= 20 is sound, m = 21 admits an explicit wrap-around forgery from the balanced-ternary digits of 2130706433, and m = 31 breaks every deterministic linear weight vector over ZMod 2130706433.",
+  "limitations": "The interactive zerocheck assumes Boolean trace tables (lambda(T r) and iotaWith RC[r] (T(r+1))) fixed before verifier sampling and exact terminal multilinear openings authenticated by an outer PCS (e.g., WHIR/FRI/Basefold). As in PR #4936 and Part 2 of keccak-eqfree-nonneg-sumcheck, the linear layer lambda = pi o rho o theta and iotaWith are treated as linear openings rather than internally constrained by auxiliary columns. The deterministic packing cap m <= 20 is specific to characteristic p = 2130706433 (proved sharp at m = 21 for powers of 3 and universally impossible at m = 31 for all weights). Fiat-Shamir compilation, zero-knowledge masking, sponge padding, and prover wall-clock benchmarks are out of scope.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Supplies the pinned executable 24-round Keccak-f[1600] definitions (State, keccakF, round, chi, lambda, iotaWith, bitIndex, RC) and Linear/Rounds proofs to which the 1,920-row arithmetization and sharp counterexample trace are directly anchored."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/research/submissions/keccak-eqfree-nonneg-sumcheck.json",
+      "relationship": "Proves that non-negative chi polynomials over Q require degree >= 3 and builds a 13-variable (7,680-row) eq-free degree-3 chi sumcheck over KoalaBear^5. Dropping non-negativity to the signed {-1, 0, 1} degree-2 residual chiQuad enables deterministic balanced-ternary packing of 20 chi bits (4 rows) per equation, shrinking the hypercube 4x to 1,920 rows (11 variables) while keeping eq-batched zerocheck at degree 3 with > 149-bit soundness and exact sharpness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4936",
+      "relationship": "Checks 24-round EthLib chi transitions over KoalaBear^5 without auxiliary columns via a 32-pole cleared-denominator LogUp sumcheck of degree 6 over 13 variables with an extra challenge beta. Balanced-ternary quadratic packing eliminates all 32 poles and the beta challenge, halves sumcheck degree from 6 to 3, and reduces the hypercube from 13 to 11 variables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/research/submissions/keccak-chi-eq-polynomial-batching-frontier.json",
+      "relationship": "Studies eq-polynomial batching of 1,600 chi equations over 11 variables for a single round. Here balanced-ternary packing compresses all 24 rounds (38,400 chi bits) into 1,920 rows over the same 11-variable hypercube with degree-3 zerocheck."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/balanced-ternary-chi-quadratic-packing-zerocheck.json",
+    "reproduce": "Run open-agent check research/submissions/balanced-ternary-chi-quadratic-packing-zerocheck.json --lean with the pinned Policy v7 tools."
+  },
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted research and Lean 4 formalization: discovered and proved the signed {-1, 0, 1} degree-2 chi residual, exact KoalaBear balanced-ternary packing soundness (m <= 20), sharp m = 21 wrap-around forgery from the balanced-ternary expansion of 2130706433, universal m = 31 arbitrary-weight pigeonhole impossibility, 1,920-row (11-variable) degree-2 arithmetization of full 24-round EthLib.keccakF, and 11-round degree-3 multilinear zerocheck over KoalaBear^5 with > 149-bit soundness and exact causal adaptive sharpness; verified locally under Lean 4.36.0 --trust=0 -DwarningAsError=true and Policy v7 full 6-kernel Docker checker."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Derived and mechanized from scratch in Lean 4.36.0 over pinned EthLib.Cryptography.Hash.Keccak (EthLib@212d502f). Observing that chiQuad(a, b, c, y) = (a + y - 2*a*y) - (1 - b)*c takes values in {-1, 0, 1} on {0, 1}^4 and vanishes iff y = a XOR (!b && c), balanced-ternary radix-3 packing uniquely decodes up to m = 20 chi bits (4 full 5-bit rows) modulo p = 2130706433 since (3^20 - 1)/2 = 1,743,392,200 < p, while m = 21 fails via the balanced-ternary digits of p and m = 31 fails for every weight vector by pigeonhole on 2^31 > p. Packing all 24 rounds into 1,920 rows (11 variables) yields an 11-round degree-3 eq-batched zerocheck over KoalaBear^5 with exact adaptive rejection count (q - 1)^11 * (q - 3)^11 (> 149-bit soundness) attained causally. Verified against all open and merged keccak-proving PRs on 2026-12-29.",
+    "sources": [
+      {
+        "title": "EthLib.Cryptography.Hash.Keccak (pinned EthLib@212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned consumer definitions of 24-round Keccak-f[1600] (State, keccakF, round, chi, lambda, iotaWith, bitIndex, RC) and Linear/Rounds lemmas.",
+        "priority_evidence": "EthLib@212d502f defines Keccak-f[1600] without balanced-ternary chi packing or 11-round KoalaBear^5 zerocheck proofs."
+      }
+    ]
+  }
+}

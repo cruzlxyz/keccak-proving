@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp adaptive cell cost for the sixteen Keccak GKR input opening sums",
+  "claim": "In the one-segment Keccak GKR open_inputs contraction, given the consistent scalar claim and public weights, 24000 active folded field cells suffice to reproduce every per_instance operand for prove_rounds. With all 1600 active position weights nonzero and a nonzero instance pivot, every deterministic adaptive decoder correct on arbitrary folded tables needs at least 24000 reads on the zero table. It must read every cell of each zero-multiplier row. The attaining plan reads 15 entire rows once each and restores the omitted sum. Lean also checks the dense 32-slot reference with seven zero-weight spare slots against the active 25-lane calculation using the EthLib bit index.",
+  "novelty": "The previous sparse scan still evaluates all sixteen active rows. The honest claim already supplies one linear constraint before the first low-variable message. A trace replay proof makes the lower bound apply to data-dependent queries. Two unseen cells in different rows allow cancelling changes in the claim with different required row answers. A matching query tree executes field operations on the replies and records the exact distinct reads. This saves 1600 of 25600 active folded reads even over the spare-skipping scan.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/open.rs#L297-L329",
+      "relationship": "Source for folded addressing and the first sixteen dot sums consumed by prove_rounds. The model flattens the nested sums in characteristic two."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/protocol.rs#L1-L12",
+      "relationship": "Claim invariant supplies the weighted total. The proof takes the folded-buffer version as its input contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/323",
+      "relationship": "Skips zero-weight spare slots. The adaptive bound concerns the remaining active cells."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4491",
+      "relationship": "Uses position banks before this buffer interface and a different product metric."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "End-to-end reference opening. No claim of new protocol soundness."
+    }
+  ],
+  "research_direction": "I-D Keccak GKR prover cost, first input-opening sumcheck at depth 24.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Treat the already known claim as side information and prove a sharp adaptive trace bound for the sixteen operands."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nazma-keccak-cells.json",
+    "reproduce": "Run pnp check research/submissions/nazma-keccak-cells.json --lean with the pinned Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4031a9a45aB4759e6A4Ce80A754c77A658bDd532",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Nazma Akter authorized the research scope. Codex developed and checked the Lean proof."
+  },
+  "limitations": "Logical field reads for the first contraction only. Fixed parameters, the honest scalar and cell replies are the only information. No preprocessing, packed-bit lower bound, physical traffic or wall-time claim. The interface quantifies over arbitrary folded arrays, without asserting all are reachable. The upper construction uses field inversion and the supplied nonzero pivot. An all-zero multiplier vector requires a fallback outside the theorem. The active weights must all be nonzero for sharpness. The theorem uses abstract characteristic-two field identities and a dense flattened reference. No Rust verification, new security bound or change to later reads is claimed."
+}

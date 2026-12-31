@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact separable-sector classification census of EthLib Keccak: rectangle iff, theta preserves, chi/pi/rho/lambda/round expel, iota expels all (formal)",
+  "claim": "Theorem Contribution.keccak_separable_sector_census_frontier over the pinned EthLib declarations theta, chi, pi, rho, lambda, round, iota, rotl, RHO, RC, laneIndex, State.get, State.ofFn and the State XOR instance, imports listed in the artifact, no import line in source. A state is separable when lane (x,y) is r x xor c y for column words r and row words c. Separability is exactly the vanishing of every rectangle XOR lane(x,y) xor lane(x',y) xor lane(x,y') xor lane(x',y'), and the parametrisation is unique up to one shared XOR constant t. Theta preserves separability with the row words c unchanged; pi and rho have exact lane formulas r(x+3y) xor c x and rotl(r x xor c y, RHO[laneIndex x y]) on a separable state. One explicit separable witness with r = c = [0,1,0,0,0] is expelled from the sector by chi, pi, rho, lambda and every round ir, and iota expels every separable state since it XORs the nonzero round constant RC[ir] into lane (0,0) alone. A state both separable and in a linear-form sector of direction (a,b) with a,b != 0 (in particular diagonal or anti-diagonal) is constant. Column and row states are separable, chi fixes row states and preserves column states, and separable states are closed under lane-wise XOR.",
+  "novelty": "Three-gate dedup 2026-12-23: local credited ledger/bricks grep (credited354/pr-subjects1112) separable 0; GitHub org:MuncleUscles open+closed+merged PR search: theorem name 0, slug 0, 'separable theta pi rho iota sector' 0, but 'separable sector' hits closed #2349/#2352 separable-lane sector frontier (theta always, pi iff u constant, chi iff per-bit u/v constant, iota iff RC = 0), disclosed as prior art. This statement differs by the rectangle iff criterion, parametrisation fiber uniqueness, explicit witness expelled by chi/pi/rho/lambda/every round, iota expelling every separable state, separable-plus-linear-form intersection forcing constancy, and XOR closure; it does not restate the pi/chi iff characterisations of #2349.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2349",
+      "relationship": "Closed separable-lane sector frontier: theta always, pi iff u constant, chi iff per-bit u/v constant, iota iff RC = 0. Same sector family; this candidate adds rectangle iff, fiber uniqueness, round/lambda expulsion witness, linear-form intersection and XOR closure instead of pi/chi iff laws."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2301",
+      "relationship": "Closed column-constant sector frontier; column states are one separable subclass, no rectangle criterion or fiber classification."
+    }
+  ],
+  "research_direction": "EthLib Keccak separable-sector census with rectangle criterion and expulsion classification",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-23 all-repo GitHub PR search (open+closed+merged) as in novelty; local credited/PR-subject grep 0 same statement; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Keccak.lean theta/chi/rho/pi/iota/round, State.lean laneIndex/State.get/XorOp and Rounds.lean lambda definitions; observed separable states r x xor c y are exactly the rectangle-XOR kernel, theta preserves them with row words unchanged, and a concrete [0,1,0,0,0] witness is expelled by chi/pi/rho/lambda/every round while iota expels all separable states, then formalized the census in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-separable-sector-census-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State', 'EthLib.Cryptography.Hash.Keccak.Rounds'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice, Quot.sound (verified 2026-12-23 against exact pinned replica of Bytes/Keccak/State/Steps/Rounds fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type with proofs hidden 13861B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Sector predicate Sep and linForm are defined in the source (gate WARN for root self-defs). Closed separable-lane sector #2349/#2352 is same-family prior art and a merit risk despite the different conjuncts. Claim-day three-gate re-sweep and hosted true EthLib recompile required; local compile is against an exact pinned replica."
+}

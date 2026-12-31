@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact depth-one AND frontier of EthLib Keccak theta correction-pair products: 10 gates per bit plane, no sharing (formal)",
+  "claim": "For the pinned EthLib Keccak theta, write C_c(z) for bit z of the column-parity lane of column c and D_x(z)=C_{(x+4)%5}(z) XOR C_{(x+1)%5}((z+63)%64) for the theta correction bit of column x, so bit z of lane x of theta A equals bit z of lane x of A XOR D_x(z) for every EthLib State A, x<5 and z<64. Fix one bit plane z. The 10 correction-pair outputs are D_x(z) AND D_{x'}(z) over the 10 unordered column pairs {x,x'} (encoded x<5, x'=(x+e+1)%5, e<2): the pairwise quadratic interaction between the theta correction bits of two distinct columns, as functions of the ten parity wires C_c(z), C_c((z+63)%64) (c<5). In the depth-one model where every gate is the AND of two affine forms in the ten wires and every output is an affine form in the wires plus an XOR of gate outputs, m gates suffice if and only if 10<=m: exactly 10 AND gates, no sharing, uniformly for every bit plane. The root theorem states the frontier as an iff over all m and identifies the 10 model outputs with D_x(z) AND D_{(x+e+1)%5}(z) together with the theta correction equation.",
+  "novelty": "Theta is GF(2)-linear; own merged/credited PR #2772 prices the 320 correction summand-summand products jointly over all planes, own open PR #2917 prices the 25 correction-by-parity products D_x(z) AND C_y(z) and own open PR #2921 prices the 25 correction-by-lane products D_x(z) AND B_{x,y}(z) inside one plane. This card prices a different interaction: the complete family of 10 correction-pair products D_x(z) AND D_{x'}(z) inside one plane, i.e. the quadratic interaction between the correction bits of two distinct columns - the correction-correction monomials that arise when theta output bits of two columns are multiplied, as in the chi layer following theta. Neither prior frontier contains this family: correction-by-parity and correction-by-lane outputs each involve a single correction bit, and the summand products price the individual summands, not products of the assembled correction bits. Second-difference probes in the two shifted-parity directions C_{(x+1)%5}((z+63)%64) and C_{(x'+1)%5}((z+63)%64) (each shifted summand occurs in exactly one correction wire) isolate exactly the {x,x'} output, forcing 10 distinct genuinely quadratic gates by Boolean matrix counting; 10 correction-pair monomial gates attain it. The proof is kernel-light: generic symbolic counting/matrix-identity lemmas over symbolic n,m instantiated at n=10 (10 outputs, 10 wires), no large concrete output family, no chi term anywhere.",
+  "prior_art": [
+    {
+      "reference": "Own merged/credited PR #2772 (closed #2622) theta correction summand products, 320 gates; own open PR #2917 theta correction-by-parity products, 25 gates per plane; own open PR #2921 theta correction-by-lane products, 25 gates per plane",
+      "relationship": "#2772 prices summand-by-summand products jointly over all 64 planes; #2917 prices correction-by-parity products D_x(z) AND C_y(z); #2921 prices correction-by-lane products D_x(z) AND B_{x,y}(z). This card prices correction-by-correction products D_x(z) AND D_{x'}(z) for unordered column pairs; no prior family contains products of two assembled correction bits."
+    },
+    {
+      "reference": "Merged PR #2436 chi correction parity AND frontier; merged #2268 theta column-parity GKR constraint degree; open #2883 chi output times theta column parity, two gates per column",
+      "relationship": "Chi correction parity / GKR constraint degree / chi-output-by-parity products. None prices depth-one AND gates for theta correction-pair products; no chi term appears here."
+    },
+    {
+      "reference": "Open PR #2749 chi plus arbitrary graph edge products; open #2662 theta-chi slice parity 10 gates; open #1712 parity-plane chi 1920; closed #2074 chi pair-product readouts",
+      "relationship": "Chi/graph-edge joint costs, theta-chi slice parity, parity-plane chi, and chi output pair products. None is the per-plane theta correction-pair AND frontier."
+    }
+  ],
+  "research_direction": "EthLib Keccak theta correction quadratic readout: exact per-bit-plane depth-one AND frontier of correction-pair products",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh dedup 2026-12-21 via authenticated GitHub helper: slug artifact and submission 404 on research; all 2928 PR titles scanned (open+closed, #1-#2937), zero hits for correction-pair / correction pair / correction-correction / correction by correction / pairwise correction (only closed #2074 chi pair-product readouts); theta-correction hits are own #2921/#2917/#2772/#2622 plus correction-map algebra cards #2547/#2238/#1864/#1592/#1107/#1105/#1057, none pricing correction-pair products. EthLib pin per keccak policy in config repo; theta/State/State.get in EthLib.Cryptography.Hash.Keccak.State. Pins per task: config main b6282e8, tools da044c0f; re-verify fresh at submit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethlib-theta-correction-pair-product-frontier.json",
+    "reproduce": "Lean 4.36.0: assembled file = import EthLib.Cryptography.Hash.Keccak.State + artifact source + #print axioms Contribution.result; lean --trust=0 exits 0 in ~5s, axioms only propext, Classical.choice, Quot.sound. Source has no import lines, no notation/macro declarations, no sorry/native_decide/bv_decide, no simp/unfold/split of upstream match-based definitions (theta lane equation by 5 definitional cases over x<5, own cl/W/d/g wire definitions). pnp check syntax run locally with config keccak-work9/config-repo and tools keccak-work9/pnp-tools; re-run at submit with fresh pins."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc63021383cBCe556b5241804A5D1875b0e05627B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the 10 per-bit-plane EthLib theta correction-pair outputs from the pinned theta correction equation, proved the 10 depth-one AND-gate lower bound by shifted-parity second-difference probe isolation plus Boolean matrix counting, and gave the matching 10-gate construction and gate-padding monotonicity for the iff frontier; all Lean proof written by an AI agent operated by the account holder."
+  },
+  "limitations": "Depth-one only, per bit plane: gate factors are affine in the ten parity wires of planes z and z-1, and readouts are affine plus gate outputs; joint sharing across bit planes, general-depth AND complexity, XOR cost, and full-round Keccak-f[1600] bounds are not claimed. The priced outputs are correction-pair products of one theta layer, not theta itself (which is linear), not the summand-summand products of PR #2772, not the correction-by-parity products of PR #2917 and not the correction-by-lane products of PR #2921."
+}

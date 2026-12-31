@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One inverse query digest guessing: exact (F+1)/N optimum, modal-point exception (formal)",
+  "claim": "One theorem, Contribution.result, over pinned EthLib oneCallHash, permImpl and PermSpec. Fix encoding h, output map o into D, message q, N=|A|>=2, and F the largest o-fibre size. A strategy makes one inverse query pi^-1(b) for a chosen b and guesses oneCallHash h o pi q by a function g of the answer. Every such strategy succeeds with probability at most (F+1)/N and at most 1. If F<N some b,g attain exactly (F+1)/N; if F=N some b,g attain 1. If the modal fibre d0 is unique and o b=d0, every g succeeds with probability at most F/N and some g attains F/N, so a modal-point inverse query buys exactly nothing. If o b differs from a modal value d0, some g attains exactly (F+1)/N. The zero-query guess of d succeeds with probability exactly fibre(d)/N, attained at F/N, and when F<N the inverse optimum is strictly above F/N by exactly 1/N.",
+  "novelty": "Three-proof (1)+(3): credited #4822 limitation states inverse queries are outside its statement. Changed mechanism and observable, not a forward successor: one inverse query pi^-1(b), whose preimage-hit answer x=h q reveals pi(h q)=b exactly while a miss leaves pi(h q) uniform outside {b}. Complete classification of all b and guess functions: success at most (F+1)/N and at most 1, sharp (F+1)/N when F<N by querying outside a modal fibre, sharp 1 when F=N, and under a unique mode a modal-point inverse query caps at exactly F/N sharp while any non-modal point attains (F+1)/N. Priced consequence in root: inverse access beats zero-query F/N by exactly 1/N whenever F<N, even under a unique mode, opposite the forward unique-mode threshold. Corpus 2026-12-28 in MuncleUscles/keccak-proving, incomplete false: inverse digest guessing 0, inverse query digest guessing 0, preimage-hit digest guessing 0; nearest one-query inverse digest hits are preimage thresholds and related-digest malleability, neither guesses a digest after an inverse answer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4822",
+      "relationship": "Credited one forward query digest-guessing frontier: unique modal fibre makes the forward query buy nothing, and its limitations state inverse queries are outside the statement. Here the query direction and mechanism change to the preimage-hit event, giving the opposite exact threshold."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib",
+      "relationship": "Pinned upstream library providing oneCallHash, permImpl, PermSpec with forward and inverse oracles, and the lazy permutation machinery used in the proof. Upstream has no digest-guessing game."
+    }
+  ],
+  "research_direction": "One-call Keccak permutation-oracle security: exact direction asymmetry of digest guessing under forward versus inverse oracle access.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Anchor priced before build from credited #4822 quoted limitation excluding inverse queries. Corpus searches 2026-12-28 in MuncleUscles/keccak-proving, incomplete false: inverse digest guessing 0, inverse query digest guessing 0, preimage-hit digest guessing 0, one-query inverse digest 6 nearest preimage-threshold and related-digest records, none this game. Proof: lazy permutation, inverse answer uniform, hit case cache lookup reveals b, miss case forward answer uniform outside {b}, exact numerator over N(N-1), split at hit point. Local Lean 4.36.0 compile exit 0 unwrapped and Bundle-wrapped, axioms propext, Classical.choice, Quot.sound only, canonical pp.all root plus backward measure log 23582 bytes under 32768, packaged source 19712 bytes, imports 1, dependencies [], no match or filter recursive definition.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, permImpl, PermSpec and lazyPermImpl are pinned upstream declarations in Proofs.OneCallPermutation and Proofs.LazyPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream one-call permutation hash and forward/inverse permutation oracle whose inverse-query digest-guessing optimum is computed exactly here.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      },
+      {
+        "authors": [
+          "MuncleUscles keccak-proving contributors"
+        ],
+        "priority_evidence": "Credited PR #4822 merged before this contribution and states inverse queries are outside its statement.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4822",
+        "relationship": "Forward-query digest-guessing frontier and quoted limitation closed in the inverse direction here.",
+        "title": "One-query digest guessing: exact unique-mode threshold frontier"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-inverse-query-digest-guessing-exact-frontier.json",
+    "reproduce": "Lean 4.36.0; compile bundle source with import EthLib.Cryptography.Proofs.OneCallPermutation, lean exits 0 unwrapped and Bundle-wrapped and #print axioms Contribution.result reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153e86300c93a138dff5c2c45a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "I anchored on the credited #4822 limitation excluding inverse queries, searched the keccak-proving corpus (zero exact inverse digest-guessing hits), and proved the complete inverse-query classification: (F+1)/N cap and sharpness, modal-point F/N exception under a unique mode, non-modal sharpness, zero-query fibre law, and exact 1/N gain when F<N."
+  },
+  "limitations": "Deterministic one-inverse-query strategies in the one-call permutation abstraction with N>=2; randomized strategies are mixtures of these but are not formalised. Repeated queries, combined forward-plus-inverse queries, and guessing digests of several messages are outside the statement. The modal-point exception is stated under a unique modal fibre; the general per-point value when several modes exist is covered by the global cap and non-modal sharpness."
+}

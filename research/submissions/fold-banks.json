@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One shared lookup table for Keccak GKR input openings, with a sharp address bound",
+  "claim": "Write E = 2^p for the number of packs and group them into t groups of g = 2^l consecutive packs, E = gt. Give the decoder the pack point, t bits and t addresses. All the bits and addresses may depend jointly on the entire batch, independently of the pack point. Even for a single slice of the depth-24 EthLib input-state layout, the address alphabet sizes m_b must sum to at least t 2^(g-1). Equality implies that each size is 2^(g-1) and every joint combination of flags and addresses occurs.\n\nOne common table of 2^(g-1) symbols attains that bound for every slot, instance and bit. The zero symbol is constant. All symbols are distinct as functions of the low coordinates, even when tested only on Boolean points. They may agree at a single point. This includes arbitrary spare-slot contents, a padded final chunk, both weighted sums and the evaluations at the concatenated opening point. At E = 64 and g = 8 the pinned 2048 field entries become 127 stored mask sums and eight scales, 2160 bytes in all. There are eight scale products per evaluated row.",
+  "novelty": "The most significant bit in each g-bit group selects a mask or its complement. The low equality weights sum to one, so the flag recovers the missing term by adding one. Their tensor factorization leaves the same low table for every group, including groups in different transpose chunks. A high weight scales each read. Evaluating the low table at the corner for a mask position recovers that bit, so even two nonzero symbols cannot be identified across all challenges.\n\nTo prove optimality, I vary only one lane bit of one input per pack and separate the resulting rows at Boolean pack points. Counting joint tuples includes the entire flag vector. A discrete exchange argument works for unequal, non-power-of-two address sizes. It forces equality of all sizes and surjectivity at optimum. This goes beyond #3001 even for a fixed group width because that model has separate tables and no free flag vector.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3001",
+      "relationship": "Closest result, also my submission. It optimizes separate binary tables, counting every cell including zeros. Here all reads address one common table with one complement bit each. The lower bound allows arbitrary address alphabet sizes and needs only legal Keccak input states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3447",
+      "relationship": "My earlier padding theorem uses a common fill bit to correct an omitted suffix. Here every group chooses its own flag from real data. Complementing removes one address bit per group and tensor splitting makes the remaining values identical across groups."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+      "relationship": "The third projection of Ko.slices_spec identifies the original transposed BitFold output on all committed words. It also supplies the reference output in the single-lane lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Ke.eq_tables proves selection by Boolean points, factorization into low and high coordinates and the recurrence yielding total weight one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Kn.open_inputs_complete transfers the new lookup sum to both product sumchecks, including the openings of spare slots."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L59-L91",
+      "relationship": "The pinned slices loop allocates one BitFold per group of 64 weights. All slots, including unused ones, pass through the same tables."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/bit_fold.rs#L16-L59",
+      "relationship": "BitFold builds an array of 256 u128 entries for each byte and XORs the selected entries. This fixes the payload and read baseline."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L121-L153",
+      "relationship": "The lane-major commitment at depth 24 contains the 25 input lanes. For the lower bound I realize a full Boolean row in bit zero of lane zero at instances 16y."
+    }
+  ],
+  "research_direction": "Keccak GKR prover memory. Share subset sums across every chunk of the input opening in the stable 24-round prover.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+        "title": "leanVM's Keccak GKR prover, opening: open.rs slices with transpose64 and BitFold evaluates every slot bit at a pack point",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "The third projection of Ko.slices_spec identifies the original transposed BitFold output on all committed words. It also supplies the reference output in the single-lane lower bound.",
+        "priority_evidence": "Credited head a1149aa6fc9037fd2a0904eb4f00cbbf1e918d78."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+        "title": "leanVM's Keccak GKR prover, the eq tables: eq_table_serial, eq_table's tensor split and shrink_eq_high build and marginalize eq(r, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Ke.eq_tables proves selection by Boolean points, factorization into low and high coordinates and the recurrence yielding total weight one.",
+        "priority_evidence": "Credited head 7098d9fc14a9b6b4251ffbf0b26da45b7d60fdec."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+        "title": "leanVM's Keccak GKR prover, open_inputs end to end: the opening at [low, pack] is the input claim with instance weights eq(low, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Kn.open_inputs_complete transfers the new lookup sum to both product sumchecks, including the openings of spare slots.",
+        "priority_evidence": "Credited head af237da4b0222aa6950d20463049e4ca4723a72a."
+      }
+    ],
+    "discovery_basis": "I checked the Keccak evidence titles, brick index, open research PRs and pinned stable prover. I compared the exact statements of #3001 on separate banks and #3447 on a common padding correction, plus the retained-state and streaming results. The combination of a shared low table, per-group complement and arbitrary-alphabet converse is the proposed contribution. These checks cannot establish global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fold-banks.json",
+    "reproduce": "Run pnp check research/submissions/fold-banks.json --lean. In FoldBanks see placed, lower and balanced for necessity, readBit and separate for mask recovery, normalize and group for the shared table, and consume for both opening stages. The PR provides a standalone Rust replay."
+  },
+  "dependencies": [
+    {
+      "id": "pr-174-a1149aa6fc90-37d0243a12d3",
+      "use": "I apply Ko.slices_spec to replace the transposed byte table loop by the sum of the selected pack weights, including a short final chunk.",
+      "importance": "It anchors the new lookup layout to the verified BitFold loop. Padding changes the number of useful bits and hence changes the storage bound."
+    },
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "I use Ke.eq_tables at Boolean pack points to separate arbitrary distinct rows via the actual serial equality table.",
+      "importance": "The counting argument needs separation for this particular family of weights. A dimension count over unrestricted weights would leave a gap."
+    },
+    {
+      "id": "pr-184-af237da4b022-17f0a7bde3d0",
+      "use": "I use Kn.open_inputs_complete to transport both the weighted first sum and the post-challenge per-slot evaluations to the new bank layout.",
+      "importance": "Matching a row in isolation would leave the indexing at both consumers of slices unchecked. This result connects those reads to inputClaim and the concatenated point."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the shared layout and necessity proof, proved exact capacity and both opening identities in Lean, and implemented a Rust differential replay in a private export of the pinned tree."
+  },
+  "limitations": "The bound concerns available address symbols for t queries with t side bits. With one shared dictionary and one implicit zero this gives a minimum of 2^(g-1)-1 stored mask entries in that representation. The t high weights used by the implementation are an additional cost. Their storage, the decoder arithmetic, allocation overhead and peak memory are not minimized. Access to the input after the point is known, extra side bits and a different read count change the model. The theorem concerns the input opening over fields of characteristic two. The Rust checks cover finite examples. No speedup or change to soundness is claimed."
+}

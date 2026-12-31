@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact frontier between Bertoni Lemma-5 spongeExact and tight capacity potential at Keccak-256 sizes: equality iff cost at most one or saturated (formal)",
+  "claim": "Stated over pinned EthLib spongeExact 1088 512. For every cost N, spongeExact 1088 512 N is at most the tight sponge bound's capacity potential 1 - prod_{j=1}^N max 0 (1 - j/2^512) (the capPot term), and equality holds iff N <= 1 or 2^512 <= N; between, the potential is strictly larger. At saturation both sides equal one.",
+  "novelty": "First exact comparison of the Lemma-5 exact term with the tight-bound capacity potential at Keccak-256 sizes, with the full equality classification (degenerate cost and saturation only). The pinned TightIndifferentiability documentation notes no theorem states that the tight bound dominates the exact term; this closes that gap for the capacity term, the dominant term of spongeTightBound.",
+  "prior_art": [
+    {
+      "reference": "Exact Lemma-5 product sandwich for the Keccak-256 sponge capacity term (closed PR #839)",
+      "relationship": "Quantified deficit below a capacity term; this submission instead compares spongeExact with the tight potential itself and classifies equality exactly, including saturation."
+    },
+    {
+      "reference": "keccak256-indifferentiable-tight / spongeTightBound_le_spongeBound (pinned EthLib)",
+      "relationship": "Tight bound below Bertoni closed form for rate-rest exponent at least 514. This is the complementary comparison: Lemma-5 exact term below the tight capacity potential, strict at every non-degenerate cost."
+    }
+  ],
+  "research_direction": "Tight EthLib keccak256 sponge indifferentiability: exact term versus tight capacity potential, equality frontier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Search 2026-12-27: quoted spongeExact+spongeTightBound 0 PR hits, spongeExact+capPot 0, tight potential 0; research tree 932 artifacts no potential/tight-potential slug; adjacent #839/#4165 distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-exact-tight-potential-exact-frontier.json",
+    "reproduce": "pnp check the submission; lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved exact spongeExact versus tight capacity potential frontier with equality classification at Keccak-256 sizes; lean --trust=0 verified."
+  },
+  "limitations": "Compares spongeExact with the capacity potential term alone, not the full spongeTightBound (which adds nonnegative switch and rate-rest terms, so the exact term is also below the full tight bound). One explicit exponentiation-threshold warning in local lean at the saturation cast; proof term unaffected."
+}

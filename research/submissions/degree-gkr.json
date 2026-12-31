@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Degree 33 for every signed Keccak output and a degree-optimal 4,3,3 reduction at 110 scalars per round",
+  "claim": "DegreeGKR.result is over any field of size q = 2130706433^5 with two nonzero. For each round index and every individual output position, the minimum total degree of a field polynomial in all 1600 input signs agreeing on every Boolean state is exactly 33. Every list of natural stage degrees whose product bounds such a polynomial has sum at least 10. This covers ordinary polynomial composition from linear inputs with arbitrary intermediate widths. I attain sum 10 with degrees 4,3,3 and give the interactive check from the padded byte input through every Keccak-f[1600] round to the 32-byte EthLib digest. The new intermediate contains 1600 cubic products and 320 quartics. Nine-coordinate checks send 7, 3 and 10 terminal values and respectively 4, 3 and 3 coefficients per coordinate. That gives 43+30+37=110 field elements per round and 2640 per padded block. Correct digests admit acceptance with probability one. For N padded blocks, any incorrect 32-byte digest and prefix-adaptive responses have acceptance probability at most (2568 N + 255)/q, strictly below 2^-128 for N at most 50255. The verifier needs no state messages or authenticated intermediate tables.",
+  "novelty": "Each of three cyclic chi arguments reads eleven signs. I prove all 33 inputs are distinct at every position, including when the two parity columns differ by a slice after rotation. A weighted sign sum kills every lower-degree monomial because at least one of the 33 inputs can flip without affecting it. Subtracting the lower terms of the real signed output and undoing its public factor leaves exactly the full product. The cube argument covers arbitrary representatives, including polynomials with repeated powers. The matching construction moves the two row-4 neighbors into the center product before the correction. Their factors are shared over y, so the first gate checks both a cubic and an entire four-sign prefix in one quartic. Each remaining gate stays cubic. This removes nine polynomial coefficients while adding just one terminal reply per round over #3302. The upper bound checks the actual claim order and charges the extra mixing degree.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3302",
+      "relationship": "My closest prior proof uses full column parities, a five-factor first gate and stage degrees 5,3,3. I reuse its cube, transposes, terminal mixing, absorption and byte proof. I replace the first intermediate values and derive a matching degree lower bound for all signed round outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3138",
+      "relationship": "My earlier degree-eight result describes checking relations on a restricted window with five supplied output signs. It cannot lower-bound computing an output from input signs alone. I adapt its lane-spacing argument with a new two-step case and prove injectivity for three whole eleven-pin groups."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+      "relationship": "This prior three-stage signed construction also keeps a 1,920-entry intermediate. I split each column across two different outputs of that intermediate and check the combined cubic and quartic by seven public linear reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1704",
+      "relationship": "Studies the number of auxiliary cells across signed cuts. The present objective is the sum of polynomial stage degrees for direct output evaluation, with a scalar protocol attaining ten."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+      "relationship": "My original scalar proof uses 33 incoming signals in one gate. It gives no lower bound for alternative field polynomials agreeing only on the signed cube."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+      "relationship": "My earlier two-stage proof handles padded sponges. Its per-round cost was 190 prover field elements. I keep the digest projection and change the round and degree analysis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Credited dependency. Its round equality connects both the quartic construction and the every-output degree obstruction to the actual pinned Keccak wiring."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Credited dependency for the adaptive polynomial sample bound. It charges the new quartic stage and its seven-port terminal aggregation, as well as the remaining verifier draws."
+    }
+  ],
+  "research_direction": "I-D. Minimize the polynomial stage-degree budget for a signed Keccak round and realize it in a scalar check of the EthLib sponge.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3302",
+        "title": "feat(keccak): verify the full sponge with 118 scalars per round",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My closest prior proof uses full column parities, a five-factor first gate and stage degrees 5,3,3. I reuse its cube, transposes, terminal mixing, absorption and byte proof. I replace the first intermediate values and derive a matching degree lower bound for all signed round outputs.",
+        "priority_evidence": "PR head 27411b04c88c3b34d700be141345d95191a6e2a5."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3138",
+        "title": "feat(keccak): prove the degree-eight minimum for signed round windows",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier degree-eight result describes checking relations on a restricted window with five supplied output signs. It cannot lower-bound computing an output from input signs alone. I adapt its lane-spacing argument with a new two-step case and prove injectivity for three whole eleven-pin groups.",
+        "priority_evidence": "PR head b6f09bddca451d6d354e28c1795147f115c3bddf."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+        "title": "Formalize a soundness-backed 24-round Keccak-f[1600] to KoalaBear^5 GKR and sumcheck reduction",
+        "authors": [
+          "leekt"
+        ],
+        "relationship": "This prior three-stage signed construction also keeps a 1,920-entry intermediate. I split each column across two different outputs of that intermediate and check the combined cubic and quartic by seven public linear reads.",
+        "priority_evidence": "PR head 9cae12d10335e6400ed4585b54f350d943dea0ad."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L269-L422",
+        "title": "EthLib byte and bit sponge correspondence",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof specializes the lane-state absorption and byte squeeze equalities at 136 bytes and proves equality of the digest bit and the signed projection.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "I reviewed the live signed-round, constraint-degree and GKR results. I adapted the public-coin framework and byte projection from my #3302. I compared the support of the three routed theta terms to the earlier one-window layout, derived the 33-coordinate sign test and searched for a two-stage split with first degree four. I then constructed the seven linear ports and matched their composition to the pinned permutation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/degree-gkr.json",
+    "reproduce": "Run pnp check research/submissions/degree-gkr.json --lean in the approved keccak-proving verifier. DegreeGKR.result includes the degree statement for each output and the adaptive scalar verifier on padded byte messages."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Use the signed round identity in both directions. It realizes the short-degree circuit on EthLib and identifies the 33-input product in one actual output.",
+      "importance": "Links the split product and the alternating sign functional to the same pinned Keccak round."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Control every scalar sumcheck substitution and each terminal mixing draw by the univariate collision bound.",
+      "importance": "The degree saving in the new first layer must survive prefix-dependent responses and the cost of its extra terminal value."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I developed the three-neighbor separation proof, sign-averaging obstruction, sharp polynomial representative, two-stage factorization and cost argument. I reused my prior scalar verifier framework and tested the new ports with separate prover and verifier implementations."
+  },
+  "limitations": "The minimum concerns direct evaluation in signed inputs and the product-of-degrees envelope for composition. It does not lower-bound total proof size, checking relations with supplied outputs or auxiliary witnesses, arbitrary encodings, or protocols outside that model. In particular 110 is an achieved count. Public-coin interactive game with independent uniform draws. No Fiat-Shamir, commitments, binary RMFE implementation, or equivalence to the shipped leanVM transcript. The counts refer to field elements. A separate local prover and verifier replay of 118 transcripts over 364 padded blocks checked 960960 prover elements against 112 pinned Rust and viem digest vectors. It is regression evidence only."
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One Keccak-256 circuit for overlapping reads at different times in a private write history",
+  "claim": "ChronoReads.result constructs one chronological XOR/AND circuit on an n-byte input. Choose a strip of L bytes starting at B. A list of W byte stores names absolute destinations. Each of q jobs chooses a public offset within the strip and a public count of preceding writes. It outputs all 32 bytes of EthLib Keccak-256 on the resulting slice with effective length min(length,N). The reference is an ordered fold of Array.setIfInBounds over the specified prefix of stores. Overwrites, skipped destinations, arbitrary request order and exact rate boundaries are included. B and destinations use s bits and lengths use d bits. All those bits and all replacement bits are affine in the initial input. Assume B + L is at most both n and 2^s and each offset plus N is at most L. With XOR, constants and wiring free, sum 8(L + 2^i - 1) over nonconstant bits i of B. Add W times (8L + sum of 1 + ceil(L/2^j) for j from 1 through s-1). Add per digest 36,992 + 38,656 floor(N/136) + 9N + d when its effective length varies, or 38,400 (floor(u/136) + 1) - 1,408 for a constant effective length u. In particular, eight consecutive starts 8x + t for x < 1024 and t from 0 to 7 with t+1 stores observed, N = 136, s = 14, d = 8, L = 143 and n ≥ 8327 give at most 702,336 ANDs for eight stores and all eight complete digests.",
+  "novelty": "The static register of #3544 cannot directly be replaced by intermediate buffers. After one private write, even one bit of a later read can be nonlinear in the input. I maintain one circuit for the entire strip, with a proof that every prior version remains available. A ripple subtraction shares its borrow across candidate destinations. A pruned decoder spends one product to split a high-part match and reconstructs the complementary child by XOR. The modular invariant and fit hypotheses prevent an out-of-strip destination from wrapping onto a live byte. After each update the new wires agree with ordered array replacement. A virtual register appends the required snapshot to the original input. The constant suffix address costs zero routing gates under #3544, while circuit substitution supplies the nonlinear bytes and preserves the original length wires. This bounds the history once even when many hashes observe the same updates. I claim this combined construction and proof. Masked writes, complementary selectors and timestamped hashing all have precedents.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3544",
+      "relationship": "Closest result and direct dependency. WindowHash.result is applied to a fixed-address virtual suffix per snapshot. Its routing and substitution helpers connect the initial strip and all subsequent nonlinear bytes to a single circuit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4181",
+      "relationship": "Selects sparse demanded positions on a fixed register. Here the selected byte may have different values at different read times."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4608",
+      "relationship": "Changes four public template positions using private values. Here the destinations are also private and stores can repeatedly replace the same byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+      "relationship": "The transitive private-length construction handles clipping, pad10*1 and digest selection. Its input-affinity premise motivates the virtual register substitution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "Transitive source of joint sponge and circuit composition results. This construction shares memory updates even when the padded messages have no common prefix."
+    },
+    {
+      "reference": "https://github.com/lschoe/mpyc/blob/master/mpyc/runtime.py#L4672-L4691",
+      "relationship": "MPyC unit_vector shares complementary children for a secret in-range index. Complementary selectors alone are standard. The present proof allows misses and connects the update sequence to the full hashes."
+    },
+    {
+      "reference": "https://0xpolygonzero.github.io/zk_evm/tables/keccak_sponge.html",
+      "relationship": "The trace binds a digest to a memory address, length and timestamp via cross-table lookups. This theorem counts binary products in one circuit for a finite batch."
+    },
+    {
+      "reference": "https://mp-spdz.readthedocs.io/en/latest/_modules/Compiler/oram.html#LinearORAM",
+      "relationship": "Prior example of decoding a private index to update entries conditionally. Here the decoder must account for a moving strip and for addresses outside it."
+    }
+  ],
+  "research_direction": "Sharing the input-update circuit across complete Ethereum Keccak-256 digests of overlapping memory snapshots.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3544",
+        "title": "One Keccak-256 circuit for variable offsets and lengths with shared address selection",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #3544 opened on 2026-12-22.",
+        "relationship": "Closest result and direct dependency. WindowHash.result is applied to a fixed-address virtual suffix per snapshot. Its routing and substitution helpers connect the initial strip and all subsequent nonlinear bytes to a single circuit."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+        "title": "One EthLib Keccak-256 circuit for a private binary byte length across any number of rate blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #3284 opened on 2026-12-21.",
+        "relationship": "The transitive private-length construction handles clipping, pad10*1 and digest selection. Its input-affinity premise motivates the virtual register substitution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+        "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #2571 opened on 2026-12-19.",
+        "relationship": "Transitive source of joint sponge and circuit composition results. This construction shares memory updates even when the padded messages have no common prefix."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public PR #784 opened on 2026-12-13.",
+        "relationship": "Transitive source of the affine gate bank and multi-block digest bound including the final readout saving."
+      }
+    ],
+    "discovery_basis": "Screened the Keccak research tree, evidence, public bricks, open PRs and earlier PR descriptions for private windows, byte stores, shared selectors and snapshots. Compared the closest results and external constructions. Different terminology can hide related work. I found no equivalent combined bound in that review."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-snapshot-writes.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-snapshot-writes.json --lean using the pinned Policy v7 environment. Inspect ChronoReads.result, history, selectCost_eq and hashSnapshot. With B = 8x and x < 1024, only bits 3 through 12 can vary. For L = 143, s = 14, eight writes, eight variable eight-bit lengths and N = 136, the three charges are bounded by 76,832, 8 × (164 + 1,144), and 8 × 76,880."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3544-31c654d4aa5c-ae69639bd32c",
+      "use": "Invoke WindowHash.result on the initial input followed by a virtual snapshot at a constant address. Use route for the initial strip and transfer to wire the snapshot into the existing gate bank.",
+      "importance": "This supplies the complete variable-length EthLib digests and shows why each snapshot incurs zero additional address routing. Earlier versions and their computed products remain available for other requests."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the modular selector, update invariant, snapshot composition, AND bound and executable checks. The proof adapts the cited private-window wiring and gate-substitution arguments. Prior work supplies the hash implementation and its gate savings."
+  },
+  "limitations": "Relative offsets and read times are public. All private fields come from the initial input. Later stores cannot be arbitrary computations on prior digests. A single strip covering all capped reads must fit. Sparse or disjoint requests can make the strip expensive. This is a constructive AND upper bound. The illustrative comparison with independent replay is arithmetic for two schedules, with no optimality, security, EVM gas or execution-time claim. The private-window and sponge costs are inherited. The statement proves the general bound, with the eight-job numbers obtained by specialization."
+}

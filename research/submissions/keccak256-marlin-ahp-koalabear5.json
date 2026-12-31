@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Marlin univariate algebraic holographic proof for multi-block EthLib Keccak-256: exact 2^24 KoalaBear^5 2-adic frontier and >128-bit adaptive soundness",
+  "claim": "Over EthLib.Cryptography.Models.KeccakBits.{keccak256, padded}, we formally and unconditionally prove a two-part self-def-free theorem (MarlinKeccak256Soundness.result): (Part A) Universal end-to-end Marlin AHP completeness and 4-challenge adaptive soundness for multi-block Keccak-256 over EVERY finite field F and EVERY multiplicative subgroup H = <omega> of order m >= 3 * (154688 * B + 256) (where B = (padded 1088 msg).length / 1088 is the padded block count). For every message msg : ByteArray and claimed 32-byte digest d : Vector UInt8 32, there exist degree-<m holographic sparse-matrix index polynomials rowP, colP, valP : Fin 3 -> Polynomial F such that: (1) Completeness: if d = keccak256 msg, there exist degree-bounded witness and sumcheck/quotient oracles (z, zM, h0, g1, h1, sigma_prime, g2, h2) satisfying z.eval 1 = 1, the rowcheck identity at gamma, the outer univariate sumcheck / lincheck identity at (alpha, eta, beta), and all three inner holographic rational sumcheck identities at (alpha, eta, beta, gamma) for every challenge (alpha, eta, beta, gamma) in (F \\ H) x F x (F \\ H) x F; and (2) Adaptive 4-challenge soundness: if d != keccak256 msg, then for EVERY adaptive cheating prover strategy (z, zM, h0, g1, h1, sigma_prime, g2, h2) respecting the Marlin degree bounds (deg z, zM, h0, h1 < m; deg g1, g2 < m - 1; deg h2 < 2m), the number of accepted 4-challenges (alpha, eta, beta, gamma) in (F \\ H) x F x (F \\ H) x F is at most 6 * m * (|F| - m) * |F|^2 out of (|F| - m)^2 * |F|^2 (adaptive soundness error <= 6m / (|F| - m)). (Part B) Concrete KoalaBear^5 = GF(2130706433^5) instantiation and exact 2-adic subgroup frontier: 2130706433 is prime; there exists a finite field K of cardinality 2130706433^5 (constructed via AdjoinRoot (X^5 + X + 4)) possessing primitive 2^s-th roots of unity for every s <= 24 and NO primitive 2^25-th root of unity; at m = 2^24 the circuit fits all B <= 36 padded blocks (3 * (154688 * 36 + 256) = 16,707,072 <= 2^24, up to 4,895 message bytes) with strict >128-bit adaptive soundness (6 * 2^24 * 2^128 < 2130706433^5 - 2^24, giving error <= 0.78 * 2^-128). Internally, the proof also establishes the universal univariate sumcheck equivalence over arbitrary multiplicative subgroups, the exact holographic rational sparse-matrix sumcheck equivalence, general sparse-R1CS Marlin AHP completeness and adaptive soundness, and an exact characteristic-free 3-slot-per-row multi-block Keccak-256 R1CS equivalence with unique Boolean witness determination.",
+  "novelty": "Establishes the first mechanized univariate Algebraic Holographic Proof (Marlin: univariate sumcheck + rowcheck + holographic rational sparse-matrix lincheck) for multi-block EthLib.Cryptography.Models.KeccakBits.keccak256 on this track, complementing prior multilinear-sumcheck proving systems (merged PRs #4019 Spartan+Spark, #4024 Shout, #4066 Twist, #4072 BaseFold, #3963 ProtoGalaxy). Key proof ingredients: (a) exact univariate sumcheck characterization over any multiplicative subgroup H = <omega> of order m via cyclic root-sum vanishing and degree-controlled quotient decomposition; (b) Lagrange derivative identity u_H(alpha, beta) = (alpha^m - 1)(beta^m - 1) m^-2 sum_{i} omega^{2i} / ((alpha - omega^i)(beta - omega^i)) and exact holographic rational sparse-matrix sumcheck equivalence over K = <nu> reducing rational evaluation to a degree-<3nK polynomial divisibility check against X^nK - 1; (c) full 4-challenge adaptive soundness over (F \\ H) x F x (F \\ H) x F decomposing cheating events across rowcheck (gamma), lincheck projection (alpha), quadratic matrix batching (eta), outer univariate sumcheck (beta), and three inner rational sumchecks (gamma); (d) uniform 3-slot-per-row multi-block Keccak-256 R1CS (154,688 * B + 256 rows, 154,688 * B + 1 wires, 464,064 * B + 768 sparse entries) valid over EVERY field with zero characteristic restriction via algebraic booleanity-enforcing XOR/chi-AND/chi-iota/absorb/digest rows (including (2P - 1)q = P + y - 1 for rc = true); and (e) mechanized Lucas primality of 2130706433, Rabin-Bezout irreducibility of X^5 + X + 4 over ZMod 2130706433 via 8-step squaring checkpoints, exact 2^24 vs 2^25 2-adic subgroup frontier in KoalaBear^5, and strict >128-bit adaptive soundness for all B <= 36.",
+  "prior_art": [
+    {
+      "reference": "Merged PR #4019: Spartan and Spark for multi-block EthLib Keccak-256: adaptive sumcheck and equality-table soundness",
+      "relationship": "Prior merged multi-block Keccak-256 R1CS proving system on this track using multilinear sumcheck (Spartan) and sparse equality-table lookups (Spark). Our submission proves the univariate holographic counterpart (Marlin AHP: univariate sumcheck over multiplicative subgroups + holographic rational sparse-matrix lincheck) with zero characteristic restriction and concrete KoalaBear^5 2^24/2^25 2-adic frontier and >128-bit adaptive soundness."
+    },
+    {
+      "reference": "Merged PRs #3963 (ProtoGalaxy), #4024 (Shout), #4066 (Twist), and #4072 (BaseFold) for EthLib Keccak-256",
+      "relationship": "Prior merged proving-system soundness results on keccak-proving targeting folding (ProtoGalaxy), lookup arguments (Shout/Twist), and multilinear PCS checks (BaseFold). None formalize Marlin univariate sumcheck or holographic rational sparse-matrix lincheck over multiplicative subgroups."
+    },
+    {
+      "reference": "Chiesa, Hu, Maller, Mishra, Vesely, Ward, Marlin: Preprocessing zkSNARKs with Universal and Updatable SRS (EUROCRYPT 2020, ePrint 2019/1047)",
+      "relationship": "Foundational specification of the Marlin univariate Algebraic Holographic Proof (univariate sumcheck, rowcheck, outer lincheck, and inner rational sumcheck over multiplicative subgroups H and K); here fully mechanized in Lean 4 and composed end-to-end with pinned EthLib.Cryptography.Models.KeccakBits.keccak256 and KoalaBear^5."
+    },
+    {
+      "reference": "Open PRs #4099, #4114, #4123 (luclu)",
+      "relationship": "Disjoint cryptanalytic results by the same author (forward/inverse ANF algebraic degree and 4-round zero-correlation linear hulls on Keccak-f[1600]); this submission is an interactive proving-system soundness proof for full multi-block Keccak-256."
+    }
+  ],
+  "research_direction": "Univariate Marlin AHP, holographic sparse-matrix linchecks, and KoalaBear^5 2-adic frontiers for multi-block EthLib Keccak-256",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2019/1047",
+        "title": "Marlin: Preprocessing zkSNARKs with Universal and Updatable SRS",
+        "authors": [
+          "Alessandro Chiesa",
+          "Yuncong Hu",
+          "Mary Maller",
+          "Pratyush Mishra",
+          "Noah Vesely",
+          "Nicholas Ward"
+        ],
+        "relationship": "Original specification of the Marlin univariate AHP (univariate sumcheck, rowcheck, outer lincheck, and inner rational sumcheck); here mechanized unconditionally in Lean 4 over arbitrary finite fields and composed with multi-block EthLib.Cryptography.Models.KeccakBits.keccak256 and KoalaBear^5.",
+        "priority_evidence": "Published at EUROCRYPT 2020 (IACR ePrint 2019/1047)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4019",
+        "title": "Spartan and Spark for multi-block EthLib Keccak-256: adaptive sumcheck and equality-table soundness",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Prior merged multilinear-sumcheck sparse R1CS proving system for multi-block EthLib Keccak-256 on this track; our submission develops the independent univariate holographic AHP (Marlin) over multiplicative subgroups with no copied code.",
+        "priority_evidence": "Merged on MuncleUscles/keccak-proving research branch."
+      }
+    ],
+    "discovery_basis": "Audited all merged and open proving-system PRs on MuncleUscles/keccak-proving on 2026-12-24 (ProtoGalaxy #3963, Spartan+Spark #4019, Shout #4024, Twist #4066, BaseFold #4072, char-2 CCS #3779, GKR #95/#230/#632/#3922), finding zero univariate Marlin AHP or holographic rational sparse-matrix lincheck formalizations. Built from scratch in Lean 4.36: (1) universal univariate sumcheck over multiplicative subgroups, (2) Lagrange derivative identity and exact inner rational sumcheck, (3) 4-challenge adaptive Marlin AHP completeness and soundness, (4) uniform 3-slot-per-row multi-block EthLib Keccak-256 R1CS equivalence over every field, and (5) Lucas primality of 2130706433, Rabin-Bezout irreducibility of X^5 + X + 4, exact 2^24 vs 2^25 2-adic frontier in KoalaBear^5, and >128-bit adaptive soundness for B <= 36. Verified locally under Lean 4.36 --trust=0 -DwarningAsError=true, Policy v7 (self_defs=0, stmt_bytes=19,314 B < 20,000 B), and all six checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-marlin-ahp-koalabear5.json",
+    "reproduce": "Run open-agent check research/submissions/keccak256-marlin-ahp-koalabear5.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated and mechanized the universal univariate sumcheck equivalence, Lagrange derivative identity, exact inner holographic rational sparse-matrix sumcheck, 4-challenge adaptive Marlin AHP completeness and soundness, uniform 3-slot-per-row characteristic-free multi-block EthLib Keccak-256 R1CS equivalence, Lucas primality of 2130706433, Rabin-Bezout irreducibility of X^5 + X + 4, exact 2^24 vs 2^25 2-adic subgroup frontier in KoalaBear^5, and >128-bit adaptive soundness for B <= 36; verified locally under Policy v7 (self_defs=0, stmt_bytes=19,314 B) and all six proof checkers."
+  },
+  "limitations": "Part A proves information-theoretic Algebraic Holographic Proof (AHP) completeness and 4-challenge adaptive soundness in the polynomial-oracle model over any finite field F with a multiplicative subgroup H of order m >= 3 * (154688 * B + 256); compiling the polynomial oracles into a succinct non-interactive argument via a specific polynomial commitment scheme (e.g., FRI/WHIR/KZG) and Fiat-Shamir random-oracle transform is outside the scope of this theorem. Part B establishes the exact 2-adic subgroup frontier 2^24 (sharp vs 2^25) in KoalaBear^5 = GF(2130706433^5), covering all padded messages with B <= 36 blocks (up to 4,895 bytes) inside a single 2^24 domain with >128-bit adaptive soundness; messages exceeding 36 padded blocks require either a field with a larger 2-adic subgroup or a multi-instance / split-domain folding layer. Equivalence between EthLib bit-level KeccakBits and lane-level implementations is upstream EthLib, not reproved here."
+}

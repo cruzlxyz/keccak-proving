@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A 38,400-cell odd-field Keccak-256 trace with a degree-nine interactive check",
+  "claim": "For b padded EthLib Keccak-256 blocks over any finite field of odd characteristic, only 38400 b witness cells are needed. The public statement specifies the sign of each bit after every round. Sixteen sparse projections per row suffice. Both equations vanish everywhere exactly when those arbitrary cells encode the indicated states and all 256 claimed bits agree. This implies equality to keccak256 on each byte array. For n = ceil(log2(38400 b + 256)) and q field elements, the interactive test has perfect completeness. Every invalid table, fixed before the first coin, has at least (q-1)((q-1)(q-9))^n rejecting tapes for every adaptive prover. Acceptance is at most (10n+1)/q. The proof constructs a field of order 2130706433^5 and proves the estimate below 2^(-128) for b at most 2^64.",
+  "novelty": "Compared with #2636 this saves 15360 persistent field values per block, or two sevenths, while raising individual degree from five to nine. Undo iota by a fixed sign. The signed five-bit inverse-chi equation has a tail of degree four. Split the eleven pre-theta signs into groups of seven and four. Move the second group to the tail side using its unit square. Both sides now have degree eight. This step is justified by an induction from the absorbed input. At each round a second equation forces the current output squares to equal an already known input square, so all five cyclic cells are signs before invoking the bit identity. Digest and zero rows share these equations. One fresh scalar mixes the two residuals after fixing the witness. Count its bad values and then count continuations separately for each mixer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "My starting point. Reuse the signed sparse wiring, sponge traversal, field construction and sumcheck counting arguments. Its degree-five check retains a state and 640 extra field cells per round. Here the only witness is the post-round state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/188",
+      "relationship": "The inverse of chi on a cyclic five-bit row is known. Prove both compositions again on EthLib bits and use its signed expression inside a split odd-field product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2582",
+      "relationship": "Uses an inverse-chi readout in a Boolean two-round rank problem. The new constraints work on initially unrestricted field witnesses for a whole sponge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/803",
+      "relationship": "Combines the Boolean trace in characteristic two. Here arbitrary odd-field cells are forced to signs from the previous state, without a precomputed residual oracle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply the credited polynomial agreement bound to adaptive sumcheck messages. The residual mixer and its joint count are additional steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/159",
+      "relationship": "Recheck the KoalaBear prime witness. The protocol analyzed here has a different trace and degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2799",
+      "relationship": "Reduces the nine terminal columns of the earlier layout to one trace opening. Here sixteen column evaluations are assumed and the witness definition changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/201",
+      "relationship": "Uses signed Keccak over an odd field. The new result is a direct, higher-degree state constraint and a fixed-table zerocheck."
+    }
+  ],
+  "research_direction": "I-D. Reduce the persisted witness for odd-field Keccak verification and quantify the cost in degree and interactive error.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+        "title": "feat(keccak): prove a 53,760-value block trace and degree-five zerocheck",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My starting point. Reuse the signed sparse wiring, sponge traversal, field construction and sumcheck counting arguments. Its degree-five check retains a state and 640 extra field cells per round. Here the only witness is the post-round state.",
+        "priority_evidence": "Merged 2026-12-20T15:59:38Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/188",
+        "title": "Full 1,600-bit Keccak chi exact 1,600-AND cost, explicit algebraic inverse, and 24-round 38,400-AND bound",
+        "authors": [
+          "ABMCodex"
+        ],
+        "relationship": "The inverse of chi on a cyclic five-bit row is known. Prove both compositions again on EthLib bits and use its signed expression inside a split odd-field product.",
+        "priority_evidence": "Merged 2026-12-07T05:12:47Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2582",
+        "title": "Exact joint nonlinear rank 4,800 for the two-round Keccak trace with inverse-chi readout",
+        "authors": [
+          "yjie4735-boop"
+        ],
+        "relationship": "Uses an inverse-chi readout in a Boolean two-round rank problem. The new constraints work on initially unrestricted field witnesses for a whole sponge.",
+        "priority_evidence": "Merged 2026-12-20T13:53:50Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Apply the credited polynomial agreement bound to adaptive sumcheck messages. The residual mixer and its joint count are additional steps.",
+        "priority_evidence": "Merged 2026-12-06T23:58:44Z."
+      }
+    ],
+    "discovery_basis": "Reviewed the credited signed and bit-level trace constructions, inverse-chi work, earlier opening reduction, repository index and competing research PRs. The novelty claim concerns the combined odd-field constraints and proof, with no priority claim for inverse chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/state-trace.json",
+    "reproduce": "Run pnp check research/submissions/state-trace.json --lean using the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply the polynomial agreement estimate to each sumcheck message, including the degree-nine row check for the 24-round state trace.",
+      "importance": "This gives a finite count of rejections on fresh challenges even with a different polynomial at every challenge prefix."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, adapted my earlier sparse trace proof and proved the split signed equations, unrestricted witness uniqueness, direct EthLib round encoding and mixed adaptive count. The source reuses the traversal, field construction and finite sumcheck arguments from my #2636."
+  },
+  "limitations": "The comparison counts stored trace cells. It excludes the public input, the fixed wiring, transient columns, prover runtime and memory in bytes. The equality-weighted degree rises to nine. Terminal evaluations use the true multilinear extensions of sixteen columns. There is no commitment, Fiat-Shamir, or minimality claim. This is a sumcheck protocol for a new layout, separate from the deployed prover."
+}

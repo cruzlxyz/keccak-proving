@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A weight-seven chi test checks 24 Keccak-f[1600] rounds with 2,000 unrestricted witness cells",
+  "claim": "Fix a field K with GF(2) basis b of size n >= 138, so q = |K| = 2^n. Arrange the 1,600 bits of S in any 400 ordered groups of four. Each cell of E(S) sums the vectors among b_0,...,b_3 selected by its bits.\n\nThere are 720 fixed polynomials P_j over K of total degree at most 56. For t = 0,...,5, D_t(U,V) contains the two 400-cell vectors and the four 1,600-bit masks obtained by applying EthLib iota to zero at indices 4t through 4t+3. For every state S and arbitrary V over K, all P_j vanish at D_t(E(S),V) iff V encodes the result of four EthLib rounds starting at 4t on S.\n\nPlace five arbitrary 400-cell vectors between E(A) and E(B). Let D(t) use consecutive vectors at positions t and t+1. All 4,320 evaluations vanish iff B = keccakF(A) and the five vectors encode exactly the states after 4, 8, 12, 16 and 20 rounds.\n\nFor any six distinct nodes tau_t in K, let L(z) interpolate D(t) coordinatewise. After seeing r in K the prover sends a polynomial g(r) before z is drawn. Require degree at most 280, zero at all six nodes and g(r)(z) = sum_{j=0}^{719} r^j P_j(L(z)). Correct data admit a strategy passing every pair. Otherwise every response function of r passes at most 999q pairs, with 999 times 2^128 < q. Independent uniform challenges thus give error below 2^-128.\n\nFor binary five-bit rows x,y, let R_i = x_i + y_i + x_(i+2)(1+y_(i+1)) for i < 5 cyclically and R_5 = x_0 + y_2 + (x_0+x_2)y_0 + x_2 y_4 + x_4 y_2. The sum of b_i R_i over all six terms is zero iff y = chi(x). Every K-linear combination of 1, x_i, y_i and y_i y_j that vanishes for y = chi(x) vanishes on every binary pair. These are exactly the monomial types of weight below seven for input weight four and output weight three.",
+  "novelty": "The third chi need not be computed from either side. The five cyclic equations alone accept x = 11111 with y = 00000. A sixth equation removes the ambiguity without multiplying two entries from the same side. To prove the weight obstruction, sum over the eight output rows with y_i = y_(i+2) = 0. Constants and output terms cancel, while the inverse rows sum to the ith unit vector.\n\nEach digit is a normalized product over the eight codes where that digit is zero. Translation permutes the factors on the other half. Two forward rounds and a linear step give a degree bound of 32. Removing the fourth round and third mask gives a bound of 24. The mixed products cost at most 32 + 24. Basis independence packs six tests per row, giving 320 row gates alongside 400 successor membership gates.\n\nAt a failed time node at most 719 seeds hide the discrepancy. At every other seed a passing reply differs from the honest polynomial, so they agree on no more than 5 times 56 points. The final evaluation uses two 400-cell affine reads and public masks, not an opening of an interpolated residual table.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/583f2fc4b895bb2b06ee6c11175d1ecbfb021b88/research/submissions/keccakf-char2-zero-booleanity-cubic-air.json",
+      "relationship": "Our paired cubic check uses four cyclic equations and a cubic output correction. Here the sixth test is affine in each row separately, with membership checked outside chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/fb12d93711fad2979fefdede05de97151a25f9a3/research/submissions/keccakf-subfield-row-checkpoints.json",
+      "relationship": "Our three-round check uses 2,240 cells and 2,560 equations of degree at most 64 over prime-degree extensions of GF(32) of degree above 31. We adapt its trace induction and interpolation bounds. Four-round spacing saves cells without that subfield requirement but uses more equations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/720e18b946b06d4a198dd208f4c65638045eb7cd/research/submissions/keccak-moore-telescoping.json",
+      "relationship": "The eight-bit case uses 2,200 cells and 4,800 checks of degree at most 257. Our four-bit groups allow arbitrary layouts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/e14892274fc1b7a52f8dad0049c032cdcbc5cd50/research/submissions/keccak-fused-mitm-gkr.json",
+      "relationship": "The split model minimizes max(2^a,3^b) for a+b rounds. Our relation across a nonlinear step is not a split into two full evaluations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Executable permutation. Round composition uses https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean"
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "Bit formulas for the three steps. Injectivity comes from https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Permutation.lean"
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/StateSpace.lean",
+      "relationship": "Counting states shows every array of valid codes encodes a state."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Lagrange.lean",
+      "relationship": "Interpolation at six nodes. Both root counts use https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean"
+    }
+  ],
+  "research_direction": "Keccak-f[1600] interactive zerocheck using four-round checkpoints and affine witness reads",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "We derived the sixth equation and its local weight obstruction for a four-round check. The comparison covers the cited split, row and packing methods, not all encodings."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-bilinear-seam.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-bilinear-seam.json --lean with the pinned Policy v7 verifier and Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the row test, local bound, packed trace and interactive check with AI assistance."
+  },
+  "limitations": "The weight bound concerns only binary rows at the stated interface, not all four-round encodings. The endpoints are bit states. The witness must be fixed before the challenges and its affine reads must be exact. The bound counts all challenge pairs, including zero seeds that may ignore most gates. It does not assert tightness. The result covers the permutation, not padding, commitments, Fiat-Shamir, runtime or proof size."
+}

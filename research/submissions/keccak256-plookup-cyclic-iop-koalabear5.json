@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Plookup grand-product soundness, LogUp overflow separation, and cyclic-subgroup polynomial IOP for multi-block EthLib Keccak-256 over KoalaBear^5",
+  "claim": "Over EthLib.Cryptography.Models.KeccakBits.{keccak256, padded, xy, zcoord, rhoOffset, roundConstantBit}, we formally and unconditionally prove a self-def-free theorem (PlookupKeccak256Soundness.result) covering five linked results: (1 — Universal Plookup Completeness & Exact Soundness, Zero Characteristic Overflow) Over EVERY finite field F, for all n >= 0, d >= 1, f : Fin n -> F, and t : Fin (d + 1) -> F: if every f i occurs in t, there exists s : Fin (n + d + 1) -> F satisfying the Plookup sorted-difference grand-product identity for all (beta, gamma) in F^2; conversely, if some f i is absent from t, then for EVERY s, at most (2*(n + d) - 1) * |F| pairs (beta, gamma) satisfy it, with zero characteristic-overflow side-condition on n vs char(F). (2a — LogUp Overflow Collapse vs Plookup Immunity) For every prime p >= 3 and every finite field F with CharP F p, on t = [0, 1] and forged witness f = const 2 of length p (all f i not in t), LogUp with zero table multiplicities (sum (gamma + f i)^{-1} = 0) accepts ALL |F| - 1 challenges gamma != -2, while Plookup on the same (f, t) accepts at most (2*p + 1) * |F| pairs (beta, gamma) for every s. (2b & 3a — Odd-Characteristic Sharp Breakdowns) Over EVERY finite field F with 1 + 1 != 0, five explicit witnesses prove necessity of every hypothesis: beta = -1 degeneracy, beta = 0 concatenation forgery, gamma = 0 zero-shift forgery, d = 0 single-entry table forgery, and cyclic-subgroup glue-omission forgery at N = 2, omega = -1 (Z(1) = Z(omega) = 1 and transition identity for ALL (beta, gamma, zeta) while h1(omega^{N-1}) != h2(1) and f(1) not in t(H)). (3b — Cyclic-Subgroup Plookup Polynomial IOP) Over EVERY finite field F, N >= 2, primitive N-th root omega, and degree-< N (Pf, Pt): completeness via split (Ph1, Ph2) with glue Ph1(omega^{N-1}) = Ph2(1) and grand-product/quotient (PZ, Qtr), and adaptive soundness <= (7*N - 6) * |F|^2 accepting (beta, gamma, zeta) triples for EVERY cheating prover. (4 — Pure-Plookup Multi-Block EthLib Keccak-256 IOP & KoalaBear^5 Frontier) Using one unified 64-entry, 11-column table (32 Chi5 + 32 Xor5) and 54,848 * B + 256 lookup rows (2.82x denser than 3-row-sparse R1CS's 154,688 rows/block, zero arithmetic gates outside Plookup), we prove completeness and adaptive soundness <= (7*N + 634) * |F|^3 out of |F|^4 challenges (alpha, beta, gamma, zeta) for every msg and d != keccak256 msg whenever N >= 64 and 54848 * B + 256 <= N - 1; over KoalaBear^5 = GF(2130706433^5) with an explicit primitive 2^24-th root omega, one N = 2^24 FFT handles B <= 305 blocks (54848 * 305 + 256 <= 2^24 - 1 < 54848 * 306 + 256, 8.47x Marlin R1CS's B <= 36) at >128-bit adaptive soundness ((7 * 2^24 + 634) * 2^128 < 2130706433^5).",
+  "novelty": "Establishes the first mechanized Plookup sorted-difference grand-product argument, cyclic-subgroup Plookup polynomial IOP, LogUp-vs-Plookup characteristic-overflow separation, odd-characteristic sharpness suite, and pure-Plookup multi-block EthLib.Cryptography.Models.KeccakBits.keccak256 soundness proof on this track. Key proof contributions: (a) a completely FractionRing-free algebraic soundness proof of Plookup via homogenized polynomial evaluation in Polynomial F, multiset factor uniqueness, discrete intermediate-value path connectivity, and leading-coefficient cancellation, yielding the exact bound (2*(n+d)-1)*|F| with zero characteristic-overflow restriction; (b) a formal separation showing LogUp collapses on length-p forgeries in every prime characteristic p >= 3 while Plookup remains unconditionally sound, paired with five explicit sharpness witnesses over EVERY odd-characteristic field (beta = -1, beta = 0, gamma = 0, d = 0, and cyclic-subgroup glue omission); (c) denominator-free telescoping induction and adaptive quotient-polynomial soundness ((7*N - 6)*|F|^2) for the two-half cyclic-subgroup Plookup IOP; (d) pure-Plookup arithmetization of full multi-block EthLib Keccak-256 into 54,848 rows/block over a single 64-entry 11-column Chi5+Xor5 table with random-combiner soundness ((7*N + 634)*|F|^3); and (e) explicit KoalaBear^5 = GF(2130706433^5) primitive 2^24-th root construction achieving the sharp B <= 305 block frontier (vs B = 306 overflow, 8.47x Marlin's B <= 36) at >128-bit adaptive soundness.",
+  "prior_art": [
+    {
+      "reference": "Gabizon and Williamson, plookup: A simplified polynomial protocol for lookup tables (IACR ePrint 2020/315)",
+      "relationship": "Original specification of the Plookup sorted-difference grand-product argument and cyclic-subgroup polynomial IOP; here mechanized unconditionally in Lean 4 without FractionRing, paired with exact (2*(n+d)-1)*|F| and (7*N - 6)*|F|^2 adaptive bounds, five odd-characteristic sharpness witnesses, LogUp characteristic-overflow separation, and end-to-end pure-Plookup multi-block EthLib Keccak-256 soundness."
+    },
+    {
+      "reference": "Habock, Multivariate lookups based on logarithmic derivatives (IACR ePrint 2022/1530) and merged PR #2151 (LogUp) on MuncleUscles/keccak-proving",
+      "relationship": "LogUp replaces Plookup's sorted-difference grand product with a logarithmic-derivative sumcheck that requires witness multiplicity < char(F); Part 2a formally separates the two regimes over every prime characteristic p >= 3, proving LogUp's length-p overflow collapse alongside Plookup's unconditional characteristic-free immunity."
+    },
+    {
+      "reference": "Merged PRs #2366 (offline memory checking), #2392 (HyperPlonk), #4024 (Shout), #4066 (Twist), #4099 (FRI), and open PRs #4136 (Marlin R1CS) and #4151 (Brakedown R1CS) on MuncleUscles/keccak-proving",
+      "relationship": "Prior proving-system and lookup results on this track cover LogUp, Lasso/Shout/Twist, HyperPlonk, FRI, and R1CS-based Marlin/Brakedown. None formalize Plookup's sorted-difference grand-product algebra, its cyclic-subgroup two-half split polynomial IOP with glue-omission breakdown, or pure-Plookup multi-block EthLib Keccak-256 arithmetization (54,848 rows/block, B <= 305 at N = 2^24 over KoalaBear^5 vs B <= 36 for Marlin R1CS)."
+    }
+  ],
+  "research_direction": "Plookup sorted-difference lookup IOP, LogUp overflow separation, and pure-Plookup multi-block EthLib Keccak-256 soundness over KoalaBear^5",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2020/315",
+        "title": "plookup: A simplified polynomial protocol for lookup tables",
+        "authors": [
+          "Ariel Gabizon",
+          "Zachary J. Williamson"
+        ],
+        "relationship": "Original protocol design of the Plookup sorted-difference lookup argument and cyclic-subgroup polynomial IOP; here mechanized unconditionally in Lean 4 and composed end-to-end with pinned EthLib.Cryptography.Models.KeccakBits.keccak256 and KoalaBear^5.",
+        "priority_evidence": "IACR ePrint Archive Report 2020/315 (2020)."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/1530",
+        "title": "Multivariate lookups based on logarithmic derivatives",
+        "authors": [
+          "Ulrich Habock"
+        ],
+        "relationship": "Introduces LogUp fractional-sum lookups whose soundness relies on multiplicity < char(F); Part 2a proves a formal separation showing length-p LogUp forgery versus Plookup immunity in every prime characteristic p >= 3.",
+        "priority_evidence": "IACR ePrint Archive Report 2022/1530 (2022)."
+      }
+    ],
+    "discovery_basis": "Audited all merged and open PRs on MuncleUscles/keccak-proving on 2026-12-24 (zero open or merged Plookup PRs). Built from scratch in Lean 4.36: (1) FractionRing-free Plookup sorted-difference grand-product completeness and exact (2*(n+d)-1)*|F| soundness via homogenized Polynomial F evaluation and discrete IVT connectivity, (2) LogUp characteristic-p overflow collapse vs Plookup immunity for all primes p >= 3, (3) five sharpness breakdown witnesses over every odd-characteristic field (beta=-1, beta=0, gamma=0, d=0, cyclic glue omission), (4) cyclic-subgroup two-half split Plookup polynomial IOP completeness and adaptive (7*N - 6)*|F|^2 soundness, (5) pure-Plookup 64-entry 11-column Chi5+Xor5 arithmetization of multi-block EthLib.Cryptography.Models.KeccakBits.keccak256 (54,848 rows/block, (7*N + 634)*|F|^3 adaptive soundness), and (6) KoalaBear^5 = GF(2130706433^5) primitive 2^24-th root construction with sharp B <= 305 block capacity and >128-bit adaptive soundness. Verified locally under Lean 4.36 --trust=0 -DwarningAsError=true, Policy v7 (self_defs=0, artifact=179,543 B, source=175,519 B, stmt_bytes=32,697 B, proof.ndjson=92.7 MB, 1,726,931 nodes), and all six independent checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-plookup-cyclic-iop-koalabear5.json",
+    "reproduce": "Run open-agent check research/submissions/keccak256-plookup-cyclic-iop-koalabear5.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated and mechanized the FractionRing-free universal Plookup grand-product soundness proof, LogUp characteristic-overflow separation, five odd-characteristic sharpness witnesses (including cyclic glue-omission forgery), cyclic-subgroup two-half split Plookup polynomial IOP with adaptive soundness, pure-Plookup 64-entry Chi5+Xor5 multi-block EthLib Keccak-256 embedding (54,848 rows/block), and concrete KoalaBear^5 N = 2^24 primitive root and B <= 305 >128-bit adaptive soundness instantiation; verified locally under Policy v7 (self_defs=0) and all six proof checkers."
+  },
+  "limitations": "Parts 3b and 4a prove information-theoretic polynomial IOP completeness and adaptive soundness against degree-bounded polynomial oracles (represented canonically as coefficient vectors in Fin D -> F); instantiating a polynomial commitment scheme (such as KZG, FRI, or WHIR) and the Fiat-Shamir random-oracle transform to obtain a non-interactive argument is outside this theorem's scope. In Part 4a, the random combiner alpha binds the 11-column row and table encodings into univariate polynomials (Pf, Pt) before the Plookup rounds; equivalence between EthLib bit-level KeccakBits and lane-level implementations is upstream EthLib, not reproved here."
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi adjacent-difference orbit sums: transition-pair and complemented distance-two orbits cost three gates",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of two adjacent-difference orbit sums of one Keccak chi row over GF(2), anchored to the pinned EthLib Keccak chi step by its a0 equation (chi A).a0 = A.a0 xor ((not A.a1) and A.a2). Writing y for the chi output row and d_i = y_i + y_{i+1} for its adjacent differences (the transition row of the output), two cyclic orbit sums of products of differences each cost exactly three AND gates: the transition-pair orbit sum over i of d_i*d_{i+1}, of weight 20; and the complemented distance-two orbit sum over i of (1+d_i)*(1+d_{i+2}), of weight 12. Each has an explicit three-gate circuit, and neither is computable with two gates, since each has ANF coefficient 1 on x0*x1*x2*x3 while two-gate circuits have vanishing quartic coefficients. These are scalar parities of the output transition pattern, not conjunctions of output bits: the priced functions are products of differences of output bits summed over rotations, a function class disjoint from the pair, triple and quadruple conjunction orbits priced before.",
+  "novelty": "Prior chi AND work prices conjunctions of output bits: single output bits, output-output pair products (credited PR #2074), adjacent and gap triple conjunction orbit sums (credited PR #2737), quadruple conjunction orbits (open PR #3162), complemented triple orbits and gap disjunctions (rejected PR #3027) and input-weighted pair orbits (rejected PR #2856). Adjacent differences of the output row were priced only jointly as a whole readout row (merged PR #2028: four gates per row for all five differences; PR #2549: differences plus parity jointly), never as scalar orbit sums of products of differences. A search of this repository finds no difference-orbit pricing: 'difference-orbit' and 'diffOrbit' have no hits, and 'transition-pair' hits are division-property censuses and weight-transition classifications, not AND pricing. The two priced functions have weights 20 and 12 and quartic ANF terms, so they are not affine copies of the conjunction orbits priced before.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving merged PR #2028: Keccak chi adjacent-output difference readout costs exactly four AND gates per row",
+      "relationship": "Prices the whole five-bit adjacent-difference row jointly at four gates per row. Here scalar orbit sums of products of two differences are priced exactly at three gates each; no joint row readout is claimed."
+    },
+    {
+      "reference": "keccak-proving closed PR #2549: Keccak chi adjacent differences plus row parity, exact joint AND frontier",
+      "relationship": "Prices the difference row together with row parity jointly. Here two scalar difference-product orbit parities are priced individually from the raw input."
+    },
+    {
+      "reference": "keccak-proving closed PR #2306: exact run-profile transition frontier of pinned EthLib Keccak chi row",
+      "relationship": "Classifies run/transition profiles of the output row. Here the AND-gate cost of two transition-product orbit parities is priced exactly; no profile classification is claimed."
+    },
+    {
+      "reference": "keccak-proving credited PR #2737: exact AND frontier for Keccak chi triple-orbit sums",
+      "relationship": "Prices triple conjunction orbits of output bits. Here products of adjacent differences of output bits are summed over rotations, a different function class (weights 20 and 12)."
+    },
+    {
+      "reference": "keccak-proving credited PR #2074: exact AND frontier for Keccak chi pair-product readouts",
+      "relationship": "Prices single conjunctions of two output bits. Here each factor is a difference of two output bits and the products are summed over all five rotations."
+    },
+    {
+      "reference": "keccak-proving open PR #3162: exact AND frontier for Keccak chi quadruple-orbit sums (same author)",
+      "relationship": "Prices complemented quadruple conjunction orbits of output bits. Here difference-product orbits are priced; no conjunction orbit is repriced."
+    },
+    {
+      "reference": "keccak-proving closed PR #3027: exact AND frontier for Keccak chi gap-disjunction and complemented adjacent triple-orbit sums (merit rejected)",
+      "relationship": "Priced disjunctions and complemented conjunctions of output bits. Here the factors are adjacent differences, not complemented output bits."
+    },
+    {
+      "reference": "keccak-proving closed PR #2856: exact AND frontier for Keccak chi input-weighted pair-orbit sums (merit rejected)",
+      "relationship": "Weighted pair conjunctions of output bits by raw input bits. Here products of output differences only, with no input weighting, are summed over rotations."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of adjacent-difference orbit-sum readouts of the Keccak chi row, by distance and complement pattern.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose row output adjacent-difference orbit sums are priced here; the Lean statement anchors to the pinned EthLib chi declaration.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs classified the adjacent-difference product orbits by distance (1 and 2) and complement pattern by degree, weight and quartic coefficient: the distance-one plain orbit (weight 20) and the distance-two complemented orbit (weight 12) are quartic with unit x0*x1*x2*x3 coefficient, while several sibling patterns collapse to affine copies of these or to degree at most three and were discarded. Each priced orbit admits an explicit three-gate circuit found by SAT solving over the 51 circuit parameters and verified on all 32 inputs. Lower bounds are ANF-coefficient obstructions proved by Mobius inversion over subcubes: two-gate circuits have no quartic coefficients. Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks are only over the 32 row inputs and 5 positions. Duplication checked against research-branch submissions (slug 404 for both files), PR search ('difference-orbit' and 'diffOrbit' no hits; 'transition-pair' only division-property and weight-transition work) and own open PRs (only the quadruple-orbit PR #3162); distinct from the credited pair and triple conjunction orbits, the open quadruple orbits, the rejected gap-disjunction and input-weighted orbits, and the joint difference-row readouts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-difference-orbit-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak), lean --trust=0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of research submissions and PR titles; ANF computation and SAT circuit search; exact adjacent-difference orbit classification; Lean formalization with ANF-coefficient lower bounds; submission record drafting."
+  },
+  "limitations": "Two adjacent-difference orbits of one chi row (plain transition-pair orbit at distance one, complemented orbit at distance two) priced exactly at three gates in total gates from the raw input with affine/XOR free. Other difference patterns (several collapse to affine copies of these or to degree at most three), chord differences, and joint difference orbits across rows are not priced here."
+}

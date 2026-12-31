@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Average-target preimage second-moment frontier: one query before target",
+  "claim": "Exact average-target (target-after-query) preimage second-moment frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.preimageAdvantage and PermComp, the one-permutation-call abstraction behind one-block Keccak-256 preimage security). For an encoding e into a finite type A of size N>=2, output o into a finite type D of size K, fibre sizes f_d and second moment S = sum_d f_d^2, and two messages with distinct encodings, there is an adversary making exactly one forward query and zero inverse queries - forward-query the first message, return it when its output equals the target and otherwise fall back to the second, unqueried message - whose preimageAdvantage averaged over a uniform target d is exactly v = (2N^2-N-S)/(K*N*(N-1)). Every zero-query target-dependent guess h : D -> M has average advantage exactly 1/K, independent of h and of the fibre distribution, so one query committed before the target is revealed is exactly what breaks the 1/K ceiling: v > 1/K iff S < N^2, v <= 2/K always, and v = 2/K iff o is injective. Averaging over the target converts the per-target fibre size into the fibre second moment S.",
+  "novelty": "Upstream EthLib bounds preimageAdvantage above per target but gives no average-target value and no zero-query ceiling. Deleting the credited per-target adversary formulas, independent content remains: the target-after-query obstacle itself, where the query is committed before the target is revealed and averaging over the uniform target converts the per-target fibre size f_d into the fibre second moment S = sum_d f_d^2; the exact average (2N^2-N-S)/(K*N*(N-1)); the proof that every zero-query target-dependent guess averages to exactly 1/K regardless of the guess and the fibre distribution; the strict-gain threshold S < N^2; and saturation at exactly twice the ceiling, 2/K, iff the output map is injective. This is not inverse extraction (no inverse query, no extraction branch), not two-query search (one query, and the value is an average over targets governed by S, not a per-target fibre formula), not multi-target preimage (one uniform target revealed after the query, not a chosen target set), and not a directional or mixed-query recombination (a single forward direction with a target-order obstacle).",
+  "prior_art": [
+    {
+      "reference": "Our credited PR #4702 keccak-two-query-preimage-search-exact-frontier",
+      "relationship": "Two forward queries against a fixed known target, value depending on that target's fibre size f. This bundle makes one forward query committed before a uniform target is revealed; averaging converts f into the fibre second moment S, and the zero-query 1/K ceiling, strict-gain threshold and injective saturation are new."
+    },
+    {
+      "reference": "Our credited PR #4648 keccak-one-call-inverse-extraction-preimage-exact-frontier",
+      "relationship": "One inverse query extracting a preimage of a known target. This bundle makes no inverse query and no extraction; the mechanism is the target-order obstacle and second-moment averaging."
+    },
+    {
+      "reference": "Our credited PR #4492 keccak-one-call-multi-target-preimage-bound-exact-frontier",
+      "relationship": "Chosen target set with a bound. This bundle has a single uniform target revealed after the query and an exact average value with a matching zero-query ceiling, not a target-set bound."
+    },
+    {
+      "reference": "Merged PR #4706 two-query collision optimum (competitor)",
+      "relationship": "Optimality over adaptive strategies in the collision game. This bundle is the preimage game with a uniform target revealed after one query, an exact second-moment average and a zero-query ceiling; different game and mechanism."
+    },
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation preimageAdvantage_le (pinned EthLib stack)",
+      "relationship": "Upstream gives only a per-target upper bound for arbitrary adversaries. This bundle gives the exact uniform-target average of a specific one-query adversary, the exact zero-query average ceiling, and its gain and saturation classification."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation average-target preimage second-moment frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; preimageAdvantage, PermComp and IsQueryBoundP are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash preimage game whose average-target advantage this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger/research tree of MuncleUscles/keccak-proving: 974 submissions, average-target 0, second-moment 0, uniform-target 0, target-after 0, adaptive-target 0, distinguish 0, average 3 (chi/RMFE average-error only), moment 1 (packed-moments circuit only), preimage 3 (inverse extraction, multi-target bound, two-query preimage search); no average-target or second-moment preimage adversary. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: preimageAdvantage 0, average-target 0, target-after-query 0, second moment 2 (both post-quantum-signatures, unrelated). (3) GitHub PRs keccak-proving search: preimageAdvantage average 0, second moment fibre 0, average-target 8 (RMFE/chi average-error, unrelated), uniform target preimage 21 (bound/threshold pieces, no average-target exact value), target revealed 5 (unrelated); nearest merged #4706 two-query collision optimum disclosed in prior art. Claim lane: rescan cap/streak/open PRs before signing; not claimed, no PR opened by this reserve lane. pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 590, rawSpecBytes 118, sourceBytes 19551 zero import lines in artifact source, bundleBytes 20088, estimatedEvidenceBytes 23178. Statement 8 conjuncts (10 parts with iff splitting); plain aesop/simp_all/omega/decide/trivial/rfl/simp/tauto probe fails on the whole statement. lean --trust=0 verified in ethlib lake env in assembled form (pinned import + source), axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-average-target-preimage-second-moment-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-average-target-preimage-second-moment-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the average-target preimage second-moment frontier: the exact uniform-target average advantage (2N^2-N-S)/(K*N*(N-1)) of a one-forward-query adversary with an unqueried fallback, the exact 1/K average ceiling for every zero-query target-dependent guess, the strict-gain threshold S < N^2 over that ceiling, and the saturation v = 2/K iff the output map is injective."
+  },
+  "limitations": "The exact value is the uniform-target average for the stated one-forward-query adversary in the one-call permutation abstraction with N>=2 and two messages with distinct encodings; it is not an upper bound over all one-query adversaries, does not treat worst-case targets, and does not treat multi-block Keccak-256 beyond the one-call abstraction."
+}

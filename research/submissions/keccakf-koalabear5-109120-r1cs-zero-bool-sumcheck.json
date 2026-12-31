@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] with 109,120 nonlinear R1CS constraints, 7,680 linear equations and a degree-3 KoalaBear^5 zerocheck",
+  "research_direction": "Single-product chi without output bit checks, its field limits and a batched sumcheck for the full Keccak-f trace",
+  "claim": "KeccakR1cs109120.result proves five statements for chi(a,b,c) = a XOR ((NOT b) AND c), with bit inputs and unrestricted field output y:\n1. The equation (y+3a+b+c)*(1-4a+b+c)=-12a+2b+4c holds iff y=chi(a,b,c) outside characteristics 2 and 3. In characteristic 2 use (1+b)*c=y+a.\n2. Over GF(3) no product of two affine forms equal to a third defines chi, even allowing y in both factors.\n3. There is a field of order 9 and characteristic 3 with i*i+1=0 where (y+(2+i)*(a+b+c))*(1+(1+i)*a+i*b+i*c)=(2+2*i)*a+b+(2+i)*c defines chi.\n4. In characteristic 0 or >=7, a trace with the given input admits a witness iff it matches all 24 EthLib rounds through keccakF. The eight families have 116,800 unpadded rows: 109,120 nonlinear R1CS constraints plus 7,680 linear theta column-sum equations (0*0=L in family k=4) before substituting p=sum_y s-2*(u+v).\n5. For 2^m pairs with m<=20, n=m+16 and q=2130706433^5, the degree-3 eq-weighted KoalaBear^5 zerocheck has perfect completeness. If any pair is wrong, each boundary-matching witness and adaptive prover passes on at most (4*n+7)*q^(2*n) of q^(1+2*n) random tapes. The audit verifies the nonlinear count (cost 1 = 109,120), the saving (cost 2 - cost 1 = 38,400) and (4*n+7)*2^147 < q, giving error < 2^-147.",
+  "novelty": "Outside characteristics 2 and 3, the factor 1-4a+b+c is nonzero on bits, so one product fixes y. Charging one instead of two products per chi bit saves 38,400 nonlinear chi constraints (109,120 vs 147,520 nonlinear R1CS constraints). The GF(3) impossibility does not extend to GF(9).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/keccak-signed-zero-bool-cyclotomic-zerocheck.json",
+      "relationship": "Uses signed circulants rather than a bitwise rank-one chi equation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/keccak-linear-booleanity-sumcheck.json",
+      "relationship": "Studies linear equations and bit checks rather than unrestricted products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/balanced-ternary-chi-quadratic-packing-zerocheck.json",
+      "relationship": "Packs chi bits using opened tables that we constrain internally."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/keccakf-crossed-cubic-transitions-quartic-columns.json",
+      "relationship": "Uses cubic transitions and quartic columns instead of quadratic rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/keccakf-char2-zero-booleanity-cubic-air.json",
+      "relationship": "Uses cubic equations in characteristic two rather than odd-field R1CS."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/keccakf-paired-cell-quintic-zerocheck.json",
+      "relationship": "Pairs bits in a quintic check instead of using one bit per cell."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/keccakf-adjoint-octet-product-sumcheck.json",
+      "relationship": "Uses characteristic-two pre-chi octet products instead of odd-field rank-one rows."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines the permutation and round states checked here."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] specification",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned Keccak-f[1600] definition arithmetized in KeccakR1cs109120.result.",
+        "priority_evidence": "Pinned upstream definition, no priority claim."
+      }
+    ],
+    "discovery_basis": "Derived the chi identity, proved the GF(3) obstruction and GF(9) construction, and combined all 24 rounds with an adaptive sumcheck."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-koalabear5-109120-r1cs-zero-bool-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-koalabear5-109120-r1cs-zero-bool-sumcheck.json --lean with the pinned Policy v7 image. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original discovery and Lean 4.36.0 formalization with AI assistance, verified under --trust=0 -DwarningAsError=true in the Policy v7 container."
+  },
+  "limitations": "The full trace needs characteristic 0 or >=7 to distinguish column sums 0 through 5. The eight families retain 116,800 unpadded rows, including 7,680 linear column-sum rows (0*0=L in k=4). The audit checks 109,120 nonlinear R1CS constraints, the 38,400 reduction and the < 2^-147 error margin. Tables are fixed before challenges. Final evaluations are assumed exact. Commitment binding and Fiat-Shamir security are not proved."
+}

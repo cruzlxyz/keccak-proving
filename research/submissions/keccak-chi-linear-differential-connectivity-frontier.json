@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact linear-differential connectivity frontier of EthLib Keccak chi layer: row spectrum 0/8/12/16/20/24/32, signed product formula",
+  "claim": "For the pinned EthLib KeccakBits model (EthLib@212d502f), consider the linear-differential connectivity table of the full 1600-bit chi layer: for an input linear mask U and an output difference B, ldL U B counts the states s whose input parity under U is preserved by the output-difference transition, U.s = U.chi^{-1}(chi s xor B). The signed entry cL U B = 2*ldL U B - 2^1600 factors exactly as the product of the 320 chi-row signed entries. A row entry ldR u b takes only the values 0, 8, 12, 16, 20, 24, 32; it is deterministic (32) iff the mask or the output difference is zero, and for nonzero mask and output difference it is at most 24. Apart from the anti-deterministic rows (entry 0), every active row has signed entry of absolute value at most 16, so |cL U B| is at most 16^t * 32^(320-t) for t active non-anti rows: linear-differential correlation at most (1/2)^t, sharp at a single-bit mask with a single-bit output difference three positions away (cL = 16 * 32^319). A single-bit mask equal to the output difference is anti-deterministic on the whole layer (ldL = 0), and full deterministic-or-anti behaviour |cL U B| = 32^320 holds iff every row is trivial or anti-deterministic. This is the exact linear-differential security bound for the nonlinear Keccak layer, the quantity linear-differential cryptanalysis of Keccak rounds is priced in.",
+  "novelty": "New exact linear-differential classification for the full EthLib Keccak chi layer: row LDCT spectrum {0,8,12,16,20,24,32}, deterministic iff mask or output difference zero, active row bound 24, signed 320-row product formula cL = prod cR with 2*ldL = 2^1600 + cL, correlation decay 16^t * 32^(320-t) over active non-anti rows sharp at a single-bit mask, single-bit anti-determinism ldL = 0, and the exact deterministic-or-anti row-wise criterion. Fresh dedup 2026-12-25: the slug, linear-differential, LDCT and connectivity table have 0 submission/artifact slugs and 0 open or merged PR titles among 4196 PRs (256 open, 924 merged) on research head bff6d8c1; differential-linear and Walsh neighbours are distinguished below. No open or merged result states the LDCT spectrum, the signed product formula, or this correlation bound.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving merged #4050 Exact double differential-linear connectivity frontier of EthLib Keccak chi; merged #4152 differential-linear frontier of row-constant masks of one round; closed #861 differential-linear connectivity dichotomy of the chi layer",
+      "relationship": "Those are the differential-linear (DLCT) switch: an input difference followed by an output mask, with values 0 or +-2^1600 at layer level. This is the linear-differential (LDCT) switch in the opposite order: an input mask whose parity is tested across an output-difference transition through the inverse chi. It has a different row spectrum {0,8,12,16,20,24,32}, a signed product formula, and anti-deterministic rows, none of which the DLCT results state."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #3097 Exact KeccakBits chi XOR-differential spectrum; merged #3791 multiple-differential frontier",
+      "relationship": "Those price plain and multiple differentials of chi (input difference to output difference). This prices a linear mask against an output difference: the exact LDCT spectrum and the (1/2)^t linear-differential correlation decay, a different security quantity."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #4070 three-round Walsh coset spectrum; open #1044 Walsh census of the third chi iterate",
+      "relationship": "Those are linear approximation (Walsh) correlations of chi iterates and rounds, mask to mask. This is mask to output difference through the inverse layer, with its own spectrum and deterministic-or-anti classification."
+    }
+  ],
+  "research_direction": "Keccak proving: exact linear-differential connectivity of the chi layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits State, theta, rho, pi, chi, iota, round",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned definitions characterized here; no @[simp] on these declarations upstream.",
+        "priority_evidence": "Upstream definitions pinned and claimed only as the object characterized; no priority for EthLib itself is claimed."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] round step mappings.",
+        "priority_evidence": "Normative reference only."
+      }
+    ],
+    "discovery_basis": "Linear-differential connectivity table of the chi layer, computed row-wise: the signed layer entry is the product of the 320 row signed entries because the mask parity splits over independent chi rows; the row classification is a finite check over the 32x32 mask/difference pairs reflected to bit tuples, with the inverse chi row in factored algebraic normal form. Fresh dedup 2026-12-25 via github_api read-only: research head bff6d8c14cf13a44b7fc3d8034c69a5e646fb40b, tree 1694 paths not truncated, 842 submissions, 806 artifacts, no bricks path; slug / linear-differential / LDCT / connectivity table slug 0 and open-or-merged PR title 0 among 4196 PRs (256 open, 924 merged), differential-linear/Walsh neighbours distinguished in prior_art. Canonical measured 25299 bytes, leaf triviality 0/9, exact artifact isolated compile exit 0 with axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-linear-differential-connectivity-frontier.json",
+    "reproduce": "Run pnp check on the submission with pinned Policy v7 tools; locally the same source checks under Lean --trust=0 against a faithful pinned-signature stub with axioms only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCe7b1e13069F6Fab7a16719e7905b72b15f8115E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Keccak cap-2 slot fill 2026-12-25: dedup, formalization, canonical measurement, packaging."
+  },
+  "limitations": "One chi layer only; no linear layer, full-round, sponge, or multi-round trail claim."
+}

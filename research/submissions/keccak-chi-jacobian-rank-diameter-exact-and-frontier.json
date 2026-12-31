@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Jacobian rank-diameter AND frontier of Keccak chi row: Jacobian differences factor through m, diameter 4 iff four gates (EthLib-anchored)",
+  "claim": "Selected theorem S.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), proved by explicit State.getD.eq_1..eq_25 case analysis. Quantity priced: the Jacobian rank diameter of a chi-row approximator. For f i s (output bit i at 5-bit input s), J f s t i k = f i s xor f i (s xor 2^k) xor f i t xor f i (t xor 2^k) is the (i,k) entry of the difference of the Jacobians (derivative matrices) of f at base points s and t. R f r says every such Jacobian difference, for all s t < 32, factors through inner dimension r: J f s t i k = xor over j < r of C i j and D j k for some Boolean matrices C, D (equivalently rank at most r). P m c g a e is the gate-span form of an XOR-AND circuit with m AND gates: affine part e i xor (a i . s) xor xor over j < m of (bit i of c j) and g j s. Theorem: (1) R (P m c g a e) m for all m: each AND gate raises the Jacobian rank diameter by at most one, since the affine part has constant Jacobian and cancels in the difference, leaving a sum of m rank-one terms. (2) Staircase: for 1 <= m <= 4 some m-gate approximator has R at m but not at m-1 (keeping m chi products). (3) Dichotomy: some m-gate approximator has Jacobian rank diameter exactly 4 (R at 4, not R at 3) iff m >= 4. (4) Every approximator equal to the chi row O on all inputs has rank diameter exactly 4 and m >= 4. (5) Affine approximators have R at 0. (6) The 4-gate witness attains diameter 4. (7) R O 4 and not R O 3 for chi itself: its Jacobian difference at s, t has kernel vector s xor t, so rank at most 4, and four independent rows at s=0, t=31 give rank exactly 4. (8) m <= 3 gates force R at 3.",
+  "novelty": "Triple dedup 2026-12-23: research-branch credited ledger (749 submission slugs, tree not truncated, research 18a87107); jacobian only keccak-chi-jacobian-commutant-frontier (maps commuting with all chi Jacobians, no approximator and no AND price), tangent 0, rank-diameter 0, derivative-matrix 0, hessian 0. Open PRs: 333 titles scanned (max #3839); jacobian/tangent/rank diameter/derivative matrix/hessian 0 titles. PR search (open+closed): 'chi jacobian rank AND' 0, 'keccak chi jacobian diameter' 0, 'chi derivative matrix rank AND' 0, slug search 0; 'chi jacobian rank frontier' 1 closed (#1398 symmetric bilinear rank of the chi tangent form, a bilinear-algorithm product count, not an approximator Jacobian rank diameter). Nearest neighbours distinguished item by item in prior_art: Jacobian commutant (commuting maps), tangent bilinear rank (shared-form products), derivative-image (two-point difference word image), affine-component (output masks with affine component), gate quadratic rigidity (depth-one gate monomials), quadratic graph span (function-space dimension on the chi graph), curvature (parallelogram defect word image), majority-window (window xor image). The new content is the exact AND-gate price of the Jacobian rank diameter: at most m for m gates, staircase sharp at every m <= 4, diameter exactly 4 iff m >= 4, and chi itself has diameter 4 via the kernel vector s xor t of its Jacobian difference. No configuration image is counted, no output mask is taken, and no commuting map is classified.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-jacobian-commutant-frontier (credited)",
+      "relationship": "Classifies additive maps commuting with the chi Jacobian at every base point (row scalars, collapsing under pi/rho). Distinguished: commutant of the Jacobian family; here the rank diameter of Jacobian differences of an m-gate approximator and its exact AND price, no commuting map classified."
+    },
+    {
+      "reference": "symmetric bilinear rank of the chi tangent form (closed #1398)",
+      "relationship": "Exact 10n shared-form products for the bilinear part of the Jacobian-vector product. Distinguished: bilinear algorithm product count for evaluating the tangent form; here rank of Jacobian differences between base points of a circuit approximator versus its AND-gate count."
+    },
+    {
+      "reference": "keccak-chi-derivative-image-exact-and-frontier (credited)",
+      "relationship": "Prices distinct two-point derivative words f(s) xor f(s xor a), max 16. Distinguished: image of first differences as words; here the matrix rank of the difference of derivative matrices at two base points, a second-order tangent quantity with diameter 4."
+    },
+    {
+      "reference": "keccak-chi-affine-component-exact-and-frontier (credited)",
+      "relationship": "Prices output masks whose component of chi is affine. Distinguished: component mask space; here no output mask is taken, the quantity is the factorization rank of Jacobian differences."
+    },
+    {
+      "reference": "keccak-chi-gate-quadratic-rigidity-ethlib (credited)",
+      "relationship": "Classification of depth-one AND gate quadratic parts (11 parts). Distinguished: single depth-one gate monomial patterns; here arbitrary-depth m-gate approximators and a rank staircase in m."
+    },
+    {
+      "reference": "keccak-chi-quadratic-graph-span (credited)",
+      "relationship": "Span of quadratic polynomial functions restricted to the chi graph, dimension 31. Distinguished: function-space dimension on the graph of exact chi; here Jacobian-difference rank of an approximator versus gate count."
+    },
+    {
+      "reference": "keccak-chi-curvature-exact-and-frontier (open #3769)",
+      "relationship": "Prices distinct parallelogram-defect words over base points and direction pairs, max 32. Distinguished: defect word image counted; here no words are counted, the rank of the Jacobian difference matrix is priced, with diameter 4 not 32."
+    },
+    {
+      "reference": "keccak-chi-majority-window-exact-and-frontier (open #3837)",
+      "relationship": "Prices distinct majority-window xor words, max 16. Distinguished: sixteen-point window xor image; here a tangent-matrix rank, no window sum is formed."
+    }
+  ],
+  "research_direction": "Keccak chi row Jacobian rank-diameter AND frontier: tangent-matrix rank staircase 0,1,2,3,4 versus AND-gate count.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Gate-span Jacobian factorization: the affine part of a gate-span approximator has constant Jacobian, so in the difference of Jacobians at two base points it cancels and each of the m AND gates contributes one rank-one term (readout column times gate-derivative row), giving factorization through inner dimension m. Sharpness by keeping m chi products, whose Jacobian difference at s=0, t=31 has m independent rows (subset-xor counting against any inner dimension below m). Chi itself has diameter exactly 4 because its Jacobian difference at s, t annihilates the kernel vector s xor t. Pinned EthLib 212d502f https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-jacobian-rank-diameter-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-jacobian-rank-diameter-exact-and-frontier.json with --lean. Locally verified assembled (import Init + EthLib.Cryptography.Hash.Keccak.State + namespace wrapper + artifact source) against real pinned EthLib oleans, Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, Jacobian rank-diameter factorization and counting, Lean implementation and verification."
+  },
+  "limitations": "Gate-span model: P is the affine-readout form of an XOR-AND circuit with m AND gates of arbitrary depth/sharing; gate functions g are arbitrary, so the upper bound applies to every such circuit, while sharpness witnesses are explicit chi-product-dropping circuits. R f r is factorization of every Jacobian difference through inner dimension r, i.e. rank at most r, stated without a rank definition; diameter exactly 4 means R at 4 and not R at 3. One 5-bit chi row (inputs < 32); the full-layer statement would be the 320-row product and is not claimed. The diameter of chi is 4, not 5, because the Jacobian difference always has the kernel vector s xor t, so this quantity prices four of the five gates and does not by itself prove the full five-gate lower bound for exact chi."
+}

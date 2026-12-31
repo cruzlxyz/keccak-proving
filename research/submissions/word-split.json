@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Optimal products and split point for every committed Keccak GKR output word at a shared challenge",
+  "claim": "Let N = 2^(l+h) instances, B = 2^h high rows and S = 2^t slots. Preparing the full low table needs exactly 2^l-l-1 products. Online linear evaluation of all slots needs S(N-1) products including at least S(B-1) with high-coordinate dependence. A streaming contraction attains both jointly. The unique split minimizing setup plus high products is l = min(log2 N, ceil((log2 N + t)/2)). Prove the slot layout and equality to the serial evaluation, including spare words.",
+  "novelty": "Prove two simultaneous dimension bounds by testing recovery at Boolean corners, first allowing every input cell, then fixing the low address. A gate with a frozen scale adds no information in the second test even with arbitrary reuse across slots. The matching algorithm shares one pivoted low table, takes word differences and merges adjacent rows in a binary tree. The public setup has its own tight rank proof. A pinned Rust replay compares complete proofs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Closest calculation. Use both the serial equality-table theorem and tensor factorization to certify a pivot construction and solve the shared output-word problem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "The committed shape identifies the exact number of slots and words. Transfer both the lower bounds and the construction to those counts and prove the minimizing split for every legal depth."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3384",
+      "relationship": "My read-once lower bound concerns the scalar output opening after the words have been built. Here all slot words are the required outputs before that check, with arbitrary order and cross-slot sharing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+      "relationship": "The input path uses a transpose to form bit slices. This proof treats the other side of the opening, the evaluation of every whole committed word."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L93-L115",
+      "relationship": "Return every slot at the shared instance point, including spare columns, and reuse the original weighted dot product."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/multilinear.rs#L52-L108",
+      "relationship": "Use the serial table steps and the exact low-row and high-row convention in mle_eval."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L29-L77",
+      "relationship": "Use padded instance count, segments, slots and machine-size condition at the pin."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L128-L132",
+      "relationship": "Locate each EthLib bit in its committed slot, word and offset."
+    }
+  ],
+  "research_direction": "Stable leanVM Keccak GKR. Reduce repeated setup and online field products in output_words at the pinned instance and slot layout.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+        "title": "leanVM's Keccak GKR prover, the eq tables: eq_table_serial, eq_table's tensor split and shrink_eq_high build and marginalize eq(r, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest calculation. Use both the serial equality-table theorem and tensor factorization to certify a pivot construction and solve the shared output-word problem.",
+        "priority_evidence": "Credited head 7098d9fc14a9b6b4251ffbf0b26da45b7d60fdec."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+        "title": "leanVM's stable Keccak GKR prover, the committed stack: Shape's slots, slot_log and stack_log are exact with tight per-permutation bounds",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "The committed shape identifies the exact number of slots and words. Transfer both the lower bounds and the construction to those counts and prove the minimizing split for every legal depth.",
+        "priority_evidence": "Credited head 916fe293f179699025bcc5dfebf0edefe03e2482."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3384",
+        "title": "feat(keccak): prove the 25-product optimum for the output opening",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My read-once lower bound concerns the scalar output opening after the words have been built. Here all slot words are the required outputs before that check, with arbitrary order and cross-slot sharing.",
+        "priority_evidence": "Credited head faa34fd5bee2d850397669b0f46969c12a07a496."
+      }
+    ],
+    "discovery_basis": "Compared the credited equality-table, committed-shape and opening proofs with the stable implementation, the verified brick index and current research submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/word-split.json",
+    "reproduce": "Run pnp check research/submissions/word-split.json --lean. The PR contains an independent Rust replay for the pinned stable prover and the benchmark."
+  },
+  "dependencies": [
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Imports B_86a5382f16f56817560758797e73bf09c6bc7301fd73fced62bda2e1183eb326.Ke.eq_tables (pr-176-7098d9fc14a9-fecb7499cdf2) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_86a5382f16f56817560758797e73bf09c6bc7301fd73fced62bda2e1183eb326.Ke.eq_tables from pr-176-7098d9fc14a9-fecb7499cdf2 eliminates reproving Ke.eq_tables from scratch."
+    },
+    {
+      "id": "pr-238-916fe293f179-8065624a1e08",
+      "use": "Imports B_ff222a8d66f01b9b0a22a1f55c53a9f90984456000b97dadf423763a19bc2af9.ShapeLedger.result (pr-238-916fe293f179-8065624a1e08) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_ff222a8d66f01b9b0a22a1f55c53a9f90984456000b97dadf423763a19bc2af9.ShapeLedger.result from pr-238-916fe293f179-8065624a1e08 eliminates reproving ShapeLedger.result from scratch."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved both online product lower bounds, constructed the simultaneous schedule, proved the low-table rank and the unique split optimum and compared an actual Rust replacement against pinned proofs."
+  },
+  "limitations": "The table count uses a scalar arithmetic circuit with free affine operations. Online wires are linear in arbitrary committed data, with fixed linear recombination and point-only scales. The lower bounds apply to evaluation of the whole vector, not a particular witness distribution or one final dot product. The split objective counts setup and high-dependent products. Timings are local measurements of output_words and can regress for large blocks."
+}

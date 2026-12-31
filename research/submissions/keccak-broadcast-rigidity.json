@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "When optimal stacked width permits narrow broadcast packing for Keccak χ",
+  "claim": "For k ≥ 2 groups of m ≥ 1 states, each group shares its second operand. At (0,0,0) take the χ change with lane 1 set to the complement of the independent bit and lane 2 to the shared bit. Use additive encoders into km stacked and (k−1)m+1 shared binary polynomial coefficients, with at least two shared basis images using the top slot. One unreduced product permits recovery of all km changes by an arbitrary decoder for some such encoders if and only if there exist k pairwise coprime monic binary polynomials of degree m.",
+  "novelty": "The stacked width forces bijectivity. Commuting products localize short multiples of each shared basis image to one stacked block. Shifts by m of differences that cancel at the top admit the same support test, even without decoder additivity. Patching their coordinates yields a common multiple. Cross remainders and a representation of one force coprimality. Complementary products realize the converse.",
+  "limitations": "The top-slot hypothesis excludes the case of only one shared basis image using the top slot. The criterion concerns the stated asymmetric caps. No general balanced optimum, decoder cost or execution time claim.",
+  "research_direction": "Binary polynomial RMFE for the shared-operand Keccak χ width problem",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4652",
+      "relationship": "Proves stacked injectivity and two-channel sharpness. Here arbitrary channel counts at a tighter shared cap require an exact feasibility criterion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4872",
+      "relationship": "Derives CRT with identical carriers on both sides, odd product length and linear readers. Here the stacked encoder is arbitrary additive and the decoder unrestricted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4934",
+      "relationship": "Proves a joint bound for independent pairs with additive decoding, without repetition of one operand."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4652",
+        "authors": [
+          "hzhgermlksu"
+        ],
+        "title": "Broadcast width floor",
+        "relationship": "Proves stacked injectivity and two-channel sharpness. Here arbitrary channel counts at a tighter shared cap require an exact feasibility criterion.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4872",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Critical carrier packing",
+        "relationship": "Derives CRT with identical carriers on both sides, odd product length and linear readers. Here the stacked encoder is arbitrary additive and the decoder unrestricted.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4934",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Separate encoders",
+        "relationship": "Proves a joint bound for independent pairs with additive decoding, without repetition of one operand.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "I tested whether saturated stacked capacity alone forces a block structure without assuming additive readout. Commutativity with a second admissible input tests the support of the inverse stacked map."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-broadcast-rigidity.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakBroadcastRigidity.optimal using the four listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the broadcast criterion and its proof, native reduction, Lean proof and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

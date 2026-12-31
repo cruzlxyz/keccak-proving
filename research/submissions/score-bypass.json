@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact total multiplication cost of both normalized stable Keccak GKR scores",
+  "claim": "In GF(2^128) at full support, let r_i sum the five normalized linear coefficients of group i. Put d+1 = binary rank of {1} union {r_i+r_0}. Both scores together need exactly 1282+d field products in the stated single affine-product layer model, d at most 127. Every implementation with n used data products and l shared fixed multiplications satisfies n >= 1282 and n+l >= 1282+d. Give an explicit attaining schedule and prove the stable pair, terminal and EthLib identities.",
+  "novelty": "A generic output mixture makes all used product blocks nondegenerate. Comparing the full measurement range to the image of uniform shifts bounds independent responses on balanced probes by n-1282. Select actual wires and eliminate shared scalar operations backwards. This charges bypass work even when extra data products replace some of it. Translate the pooled square and factor the remaining coefficients over the binary field.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3584",
+      "relationship": "Closest construction. My pending #3584 normalizes each group and spends 320 fixed products. Reuse its diagonal and position lemmas locally. Prove a new joint lower bound and replace all 320 products by a binary basis calculation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/715",
+      "relationship": "Use the joint 1282-gate theorem, period invariant, polar line and pooling. Here fixed multiplications count too, including those that feed several legs or the low bypass."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Use its verified post-skip score and terminal semantics on the 1600-position stable table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/702",
+      "relationship": "Earlier affine translation and 5120-product evaluator at fixed coordinates. We prove the total optimum on normalized inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/685",
+      "relationship": "The pinned hoisting and diagonal evaluation also apply before a row fold. We study arbitrary independent rows."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs#L31-L65",
+      "relationship": "The unmodified two Summand outputs are the semantic target. Compare the Rust implementation directly at this pin."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/protocol.rs#L25-L58",
+      "relationship": "Both claim weight generators drive the independent rank and probe checks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L74-L76",
+      "relationship": "The low score also equals the weighted EthLib chi output on every Boolean state at kappa one."
+    }
+  ],
+  "research_direction": "Stable leanVM keccak_gkr. Minimize both post-skip scores with extra affine products, shared fixed multipliers and joint output weights.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3584",
+        "title": "perf(keccak): keep one diagonal basis across all post-skip folds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Closest construction. My pending #3584 normalizes each group and spends 320 fixed products. Reuse its diagonal and position lemmas locally. Prove a new joint lower bound and replace all 320 products by a binary basis calculation.",
+        "priority_evidence": "Earlier PR at 6941fce43f4add3d15dfc458c2fb26f7a4cb2f82. No dependency credit assumed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/715",
+        "title": "Sharp nonlinear cost of both stable Keccak GKR tail sums across all 320 groups is 1,282 gates",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Use the joint 1282-gate theorem, period invariant, polar line and pooling. Here fixed multiplications count too, including those that feed several legs or the low bypass.",
+        "priority_evidence": "Credited head 1445bbc5c88470ccd2b5d884f3f0679975a70abc."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "title": "leanVM's Keccak GKR prover, step 3 after the skip: table.rs pair and fold_rows with Sumcheck::round send the honest normalized round polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Use its verified post-skip score and terminal semantics on the 1600-position stable table.",
+        "priority_evidence": "Credited head 6d46411fcb618f3e72e99a9ee0d37dbe141e2307."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/702",
+        "title": "Stable Keccak GKR tail scores in 16 field products per five columns, with a sharp three-product row bound",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Earlier affine translation and 5120-product evaluator at fixed coordinates. We prove the total optimum on normalized inputs.",
+        "priority_evidence": "Credited head b5c4a1bf83390022b17d513d4a96ab74d6fd629d."
+      }
+    ],
+    "discovery_basis": "Compared credited and pending stable tail submissions, both weight generators, the pinned scorer and the verified index. The new result concerns the optimal total under a precise field-operation model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/score-bypass.json",
+    "reproduce": "Run pnp check research/submissions/score-bypass.json --lean. Inspect trade, rank_cost, protect, dimension, count, accurate and ScoreBypass.result. The PR includes a standalone replay against leanVM at d3228718."
+  },
+  "dependencies": [
+    {
+      "id": "pr-166-6d46411fcb61-b88c467a78ba",
+      "use": "Imports B_e3933f4c52bb99897314b41c8f98eb9fee3eb1ab3b0050ed48dedefd00960a55.Kt.tail_rounds (pr-166-6d46411fcb61-b88c467a78ba) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_e3933f4c52bb99897314b41c8f98eb9fee3eb1ab3b0050ed48dedefd00960a55.Kt.tail_rounds from pr-166-6d46411fcb61-b88c467a78ba eliminates reproving Kt.tail_rounds from scratch."
+    },
+    {
+      "id": "pr-715-1445bbc5c884-6b638adeee33",
+      "use": "Imports B_c7a1526b021bd132f6b19abed0e5daaf57c98355f2427b9d792e16fa75ef698d.BatchTail.result (pr-715-1445bbc5c884-6b638adeee33) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_c7a1526b021bd132f6b19abed0e5daaf57c98355f2427b9d792e16fa75ef698d.BatchTail.result from pr-715-1445bbc5c884-6b638adeee33 eliminates reproving BatchTail.result from scratch."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the joint dimension tradeoff, scalar circuit bound, exact binary rank and attaining schedule. Reused my diagonal bridge from #3584 and implemented the rank compiler and independent differential replay."
+  },
+  "limitations": "The cost starts with scaled rows. XOR, public constants and recombination of product outputs are free. One layer of affine products, arbitrary shared fixed-scalar preprocessing and linear bypasses. No bound on deeper circuits, setup, conversion, or elapsed time. A zero weight takes the pinned fallback in Rust. The dense XORs can cost more time than the 320 separate products."
+}

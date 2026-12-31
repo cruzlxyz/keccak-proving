@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-bit advice collision optimum: third-moment exact frontier",
+  "claim": "Exact one-bit non-uniform advice collision frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.collisionAdvantage and oneCallHash, the one-permutation-call abstraction behind one-block Keccak-256 collision security). For an encoding e into a finite type A of size N>=3, output o, fibre sizes f_x, second moment S = sum_x f_x and third factorial moment T = sum_x (f_x-1)(f_x-2), and three messages with pairwise distinct encodings, there is a value v = (2(N-2)(S-N)-T)/(N(N-1)(N-2)) such that every one-bit advice alpha depending arbitrarily on the uniform permutation, together with any choice function selecting one of the three message pairs per advice bit, succeeds with probability at most v, and some one-bit advice attains v exactly. The zero-advice fixed pair has collisionAdvantage exactly (S-N)/(N(N-1)) and never beats v; v is at most twice the fixed-pair value, with equality iff every fibre has size at most 2; and v = 1 iff o is constant. One bit of advice therefore buys exactly the apex union of two collision events, and the overlap of those events is governed by the third factorial moment T.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage above but gives no advice model and no exact optimum. Deleting the credited fixed-pair collision formula, independent content remains: the information-theoretic advice bottleneck itself, where one bit depending arbitrarily on the permutation can only select between two of the three pair-collision events, so the optimum is the apex union probability of two collision events sharing a message; its exact value needs the third factorial moment T = sum_x (f_x-1)(f_x-2) for the triple-collision overlap, a quantity no credited collision piece uses; the at-most-doubling of the fixed-pair value with equality iff all fibres have size at most 2; and saturation v=1 iff o is constant. This is not a query-wiring or direction recombination: there are no oracle queries by the adversary at all, only a one-bit non-uniform advice string, and not feedback (the bit is chosen with full knowledge of the permutation, not from a query answer), not target-set or multi-target search, and not a bound recombination, since the bound is attained and classified.",
+  "prior_art": [
+    {
+      "reference": "Credited fixed-pair one-call collision exact value (collisionAdvantage of a fixed distinct pair)",
+      "relationship": "Zero-advice fixed pair value (S-N)/(N(N-1)), disclosed and reproved here only as the comparison baseline. This bundle adds the one-bit advice model, its exact optimum via the third factorial moment, attainment, doubling classification and saturation; deleting the fixed-pair formula leaves the advice bottleneck content intact."
+    },
+    {
+      "reference": "Our credited PR #4744 keccak-average-target-preimage-second-moment-exact-frontier",
+      "relationship": "Uniform-target averaging converts a fibre size into the second moment S in the preimage game. This bundle is the collision game with one-bit advice; the governing quantity is the third factorial moment T from triple-collision overlap, not target averaging."
+    },
+    {
+      "reference": "Credited feedback-return and rejected self-feedback (#4714) collision pieces",
+      "relationship": "Query-answer feedback wiring inside the oracle game. This bundle has no adversary queries and no feedback; the advice bit is non-uniform information about the whole permutation, and the obstruction is the one-bit selection bottleneck between pair-collision events."
+    },
+    {
+      "reference": "Closed unmerged PR #4530 exact advice-complexity frontier for Keccak-256 preimage search",
+      "relationship": "Deterministic covering threshold q*2^S >= 2^256 for S advice bits and q queries in preimage search. This bundle is probabilistic: exact success probability of one-bit advice in the collision game over a uniform permutation, with third-moment formula and equality classifications; different game, model and quantity."
+    },
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage_le (pinned EthLib stack)",
+      "relationship": "Upstream gives only an upper bound for arbitrary adversaries. This bundle gives the exact optimum over one-bit advice, attainment, and its gain and saturation classification."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation one-bit advice collision third-moment frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; collisionAdvantage, oneCallHash and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash collision game whose one-bit advice optimum this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks): advice hits only pq-theory entangled-advice items; non-uniform 0, third moment 0, one-bit 0, collisionAdvantage 0. (2) GitHub PRs MuncleUscles/keccak-proving search: advice collision 1 (#3579 closed, chi integer-convolution, unrelated), collisionAdvantage advice 0, third moment 1 (#1440 closed, chi joint weight law, unrelated), advice 13 including nearest #4530 closed unmerged deterministic advice-complexity preimage covering threshold, disclosed in prior art and mechanistically distinct; no one-bit advice collision optimum. (3) Credited ledger/research tree: 975 submissions, advice slugs only keccak-line-advice and keccakf-row-advice-product-slot-threshold, non-uniform/nonuniform/third-moment/one-bit 0, moment only average-target second-moment and packed-moments. Claim lane: rescan cap/streak/open PRs before signing; not claimed, no PR opened by this reserve lane. pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 785, rawSpecBytes 157, sourceBytes 34051 zero import lines and no local notation in artifact source, bundleBytes 34741, estimatedEvidenceBytes 4785. Statement 7 conjuncts (10 parts with iff splitting); plain aesop/simp_all/omega/decide/trivial/rfl/simp/tauto probe fails on the whole statement. lean --trust=0 verified in ethlib lake env in assembled form (pinned import + source), axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-bit-advice-collision-third-moment-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-bit-advice-collision-third-moment-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact one-bit advice collision optimum: the third-factorial-moment formula (2(N-2)(S-N)-T)/(N(N-1)(N-2)), the upper bound over all one-bit advice and pair-choice functions, attainment by the collision-indicator advice, comparison with the zero-advice fixed pair, the at-most-doubling bound with fibre-size-at-most-2 equality classification, and saturation v=1 iff the output map is constant."
+  },
+  "limitations": "The optimum is over one-bit advice with the chosen pair restricted to the three pairs among three fixed messages with pairwise distinct encodings, in the one-call permutation abstraction with N>=3; it does not treat advice of more bits, advice-dependent choice among other messages, adaptive queries, or multi-block Keccak-256 beyond the one-call abstraction."
+}

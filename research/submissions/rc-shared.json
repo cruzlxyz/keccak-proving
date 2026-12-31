@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharing Keccak GKR round-constant products and the exact slice cost at every depth",
+  "claim": "For each divisor d of 24 and 0 ≤ t < d, take the correction in verify_layer before its mu factor. Its n = 24/d rows read EthLib RC[d(i+1)−t−1] from lane zero of the transposed outer product. Over finite fields of characteristic two, one fixed bank of 56 products reconstructs all seven selected bit positions for arbitrary lane and slice weights. The full sum costs 56+r or 12r products including arbitrary segment weights, with r = min(7,n) except r = 3 at (6,4). This gives 63 instead of 84 products at depths 2 and 3, and 62 instead of 72 at depth 4. At the configured depth 12 the two equality weights give a 23-product schedule instead of 24.\n\nFor actual equality points a,p,s of widths 5,6,k with n ≤ 2^k and the verifier beta shift, allow arbitrary functions U(p), V(a,beta,s) and a sum of m products P(p) Q(a,beta,s). The least m is 47 for d ≤ 3. In step order it is [45,46,47,46] at d = 4 and [44,43,43,42,33,43] at d = 6. It is 32 at (8,6) and 11n in all remaining cases.",
+  "novelty": "Certify a common factorization of 77 feeder and bit coefficients by checking that the XOR of the active slice masks for each pair is exactly its rotated singleton. Use the seven resulting outputs across all segments. For the sharp cost, isolate rotated rows by selecting a feeder and segment at Boolean points. A missing slice and a missing lane remove both free summands. At small depths isolate 47 independent evaluations. At larger depths prove both spanning and independence for the rotated masks using 54 certificates. This includes the two different step exceptions for depths 6 and 8.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2963",
+      "relationship": "My closest earlier result supplies the direct dependency. It proves the segment rank given a lane table and pays 12r with independent fused masks. Here the eleven feeders share one circuit across all seven readouts. I retain its cheaper schedules and use its certificate theorem again for a different split of the verifier inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Transitive dependency through #2963. WeightFuse gives the pinned linear transpose and eleven-product evaluation of one masked lane. Its result on singleton masks yields the 11 by 7 coefficient table used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2388",
+      "relationship": "Optimizes sparse equality lookup. I count products with lane factors and the exact minimum for a split between the slice point and all other points. Sparse lookup can be used before these products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+      "relationship": "Counts mixed products for the whole next-layer vector. I evaluate the scalar correction on verifier challenge points and allow the segment point on the lane side."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3050",
+      "relationship": "My two-stage result counts the beta update and the full 1,600-entry vector. This theorem accepts the lane update as an input to the shared circuit, then specializes it in the lower bound."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L90-L200",
+      "relationship": "Target scalar before multiplication by the sum of mu. The previous layer produces lane weights from beta and two shifted inputs. Segment i at step t selects d(i+1)−t−1."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/multilinear.rs#L6-L19",
+      "relationship": "The least significant bit is first. The lower bound uses these products on genuine field points, including Boolean vertices."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/layout.rs#L80-L83",
+      "relationship": "The configured VM depth is twelve, so a single equality coordinate combines exactly two segment values."
+    }
+  ],
+  "research_direction": "Reduce field multiplications in the stable Keccak GKR verifier when carrying factored weights between layers.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2963",
+        "title": "feat(keccak): prove the exact segment cost of round-constant corrections",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My closest earlier result supplies the direct dependency. It proves the segment rank given a lane table and pays 12r with independent fused masks. Here the eleven feeders share one circuit across all seven readouts. I retain its cheaper schedules and use its certificate theorem again for a different split of the verifier inputs.",
+        "priority_evidence": "Credited head d5922db288ac149a310dad53339290714735a49d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+        "title": "Stable Keccak GKR verifier: skip the 1,600-entry weight table between layers (3,225 -> 2,635 multiplications per transition)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Transitive dependency through #2963. WeightFuse gives the pinned linear transpose and eleven-product evaluation of one masked lane. Its result on singleton masks yields the 11 by 7 coefficient table used here.",
+        "priority_evidence": "Credited head 9e3ae241c93e9209a908dc10d4a294f625fbb603."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L90-L200",
+        "title": "Keccak linear_transpose and verify_layer",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Target scalar before multiplication by the sum of mu. The previous layer produces lane weights from beta and two shifted inputs. Segment i at step t selects d(i+1)−t−1.",
+        "priority_evidence": "Source at d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Reviewed pnp list, verified bricks, the Keccak evidence index and open PRs, then compared the stable verifier with the cited fused schedules and sparse lookup. No general literature priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rc-shared.json",
+    "reproduce": "Run pnp check research/submissions/rc-shared.json --lean. In SharedRC inspect entries, wires, scheduled and deployed for evaluation, then selectors, exactLarge, center and rankAt for optimality."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2963-d5922db288ac-572a95f08be0",
+      "use": "Instantiate SegmentCost.result to retain its cheaper schedules for small segment batches and compare the shared circuit at each supported depth and step.",
+      "importance": "It supplies the actual Keccak round-constant indexing and the previous verifier circuit at every supported divisor, including the exceptional three-mask step."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the shared binary factorization, constructed and checked the rotated-mask certificates, proved both schedules and the minimum separated cost, and ran separate local Rust comparisons. Reused the credited proofs above."
+  },
+  "limitations": "Product counts assume reusable wires and free additions. The exact minimum charges only products crossing the specified split and permits arbitrary computation within each side. It does not prove optimality of the 56-product circuit or of unrestricted circuits. Savings compare to #2963 with factored inter-layer weights. Step zero uses a different initialization, and a verifier already storing the full table need not reconstruct it. Point generation, the mu factor, other checks, timing and whole-protocol soundness are outside scope. The pinned Rust source identifies the target, without a compiler equivalence claim."
+}

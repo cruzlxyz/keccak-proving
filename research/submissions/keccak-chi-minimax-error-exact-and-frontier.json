@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact minimax-error AND frontier of Keccak chi row: worst input has 2 wrong bits at two gates, at most 1 iff three gates, 0 iff five (EthLib-anchored)",
+  "claim": "Selected theorem S.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), proved by citing upstream State.getD.eq_1..eq_25 (pinned EthLib 212d502f). One Keccak chi row has outputs out i s = b s i xor ((not b s ((i+1)%5)) and b s ((i+2)%5)), i<5, s<32. P m c g alpha a0 i s is the gate-span form of an XOR-AND circuit with m AND gates (affine readout of m gate functions plus affine input terms; every XOR-AND circuit of any AND-depth/sharing has this form), ew m c g alpha a0 s counts the wrong output bits on the single row input s, Ap m w says some m-gate approximator has ew <= w on every input s<32, and Sh m w says bound w is attained. Exact minimax (worst-input) AND frontier of the chi row: (1) Ap m 0 iff 5<=m; (2) Ap m 1 iff 3<=m; (3) every m<=2 approximator has an input with at least 2 wrong output bits; (4) Sh 0 2 and Sh 3 1: even the affine identity (m=0) has worst-input error exactly 2, so 2 is the absolute minimax cap, and three gates attain worst-input error exactly 1 (keep the products for outputs 2,3,4; the two dropped adjacent products are mutually exclusive, so at most one output is ever wrong). Hence the worst-input error staircase is exactly 2,2,2,1,1,0 at m=0,1,2,3,4,5: dropping from five gates to three costs only one wrong bit on the worst input, but two gates cannot keep every input within one wrong bit.",
+  "novelty": "Triple dedup 2026-12-21: research-branch credited ledger (600 submission slugs, tree not truncated, same-day fetch shared with stockpile14), 345 open PR titles scanned fresh (max #3181), PR searches 'chi minimax error' (1, unrelated GKR cache layout) and 'chi worst input error' (9, nearest #2226 below), local novelty index (3,029 credited, no keccak minimax/worst slug); no minimax/worst-input chi slug or open title. Closest credited keccak-chi-approximate-and-frontier prices total Hamming error summed over all inputs and outputs (at least 8 for m<5); a total-error optimum can concentrate several wrong bits on one input, so it does not bound the worst single input, and conversely the identity approximator here has worst-input error 2 but total error 40. The closed correct-state frontier counts inputs with any wrong bit (at most 24/32 fully correct for m<5); it does not distinguish one wrong bit from two on the bad inputs, whereas here m<=2 forces an input with at least 2 wrong bits and m=3 keeps every input within 1. The balanced-output frontier (stockpile14, local reserve) prices the worst output bit's wrong-input count, a different axis: errors rotating across inputs. Closed PR #2226 is a worst-row frontier over R rows with depth-one gates (row-summed error), not worst-input wrong-bit count in one row for arbitrary gate-span approximators. The new content is the exact minimax staircase 2,2,2,1,1,0 and the two dichotomies Ap m 0 iff m>=5, Ap m 1 iff m>=3.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-approximate-and-frontier (credited, 1200 pts)",
+      "relationship": "Total Hamming bit-error frontier summed over inputs and outputs: m<5 gates force total at least 8. It does not bound wrong bits on a single worst input; here the exact worst-input staircase is 2,2,2,1,1,0 for m=0..5, with Ap m 1 iff m>=3."
+    },
+    {
+      "reference": "keccak-chi-correct-state-exact-and-frontier (closed, cap-closed)",
+      "relationship": "Counts fully correct inputs (at most 24/32 for m<5). It does not distinguish 1 versus 2 wrong bits on a bad input; here every m<=2 approximator has an input with at least 2 wrong bits, while 3 gates keep every input within 1."
+    },
+    {
+      "reference": "keccak-chi-balanced-output-exact-and-frontier (local reserve, stockpile14)",
+      "relationship": "Worst-output-bit error: max over outputs of wrong-input count, exactly 3 at four gates. Here the max is over inputs of wrong-bit count within one input, exactly 1 at three gates and 2 at two; different axis, different thresholds."
+    },
+    {
+      "reference": "PR #2226 (closed) balanced approximate chi frontier, worst-row error",
+      "relationship": "Worst-row frontier over R chi rows with depth-one AND gates: row-summed error. Here one chi row, arbitrary gate-span approximators (any AND-depth/sharing), and worst-input wrong-bit count with exact dichotomies at m=3 and m=5."
+    },
+    {
+      "reference": "keccak-chi-layer-exact-and-bijective / exact chi frontier (credited)",
+      "relationship": "Zero-error five gates per row endpoint; here the exact price in worst-input wrong bits of dropping below five gates, including that three gates already cap the worst input at one wrong bit."
+    }
+  ],
+  "research_direction": "Keccak chi row exact minimax (worst-input) AND frontier: staircase 2,2,2,1,1,0, Ap m 1 iff m>=3.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Kernel-mask dimension: m<=2 gate masks leave a 3-dimensional space of output masks orthogonal to all gates; it contains two disjoint nonzero masks p,q that are not a singleton-plus-neighbour-subset pair (rotation-reduced kernel decide over mask pairs and affine parts, internal checks chkA/chkRep, not root conjuncts), and for such a pair the masked error supports of chi always intersect, giving one input where a p-coordinate and a disjoint q-coordinate are both wrong. Three-gate witness drops the two adjacent mutually exclusive products. Pinned EthLib 212d502f, https://github.com/leanEthereum/EthLib (State module)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-minimax-error-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-minimax-error-exact-and-frontier.json with --lean. Locally verified assembled (import Init + EthLib.Cryptography.Hash.Keccak.State, pinned EthLib 212d502f oleans) with Lean 4.36.0, lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide, no import lines in source, no open commands, no private declarations, no custom inductive in root dependencies, bridge cites State.getD.eq_1..eq_25 explicitly."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, masked-component enumeration, Lean implementation and verification."
+  },
+  "limitations": "Gate-span model: outputs are affine in the m gate output functions and the input bits, exactly the form of an XOR-AND circuit with m AND gates at any depth and sharing, so the lower bounds and both dichotomies apply to every XOR-AND circuit; XOR gates are unpriced, as in the track AND frontier. Per chi row (five outputs, 32 inputs). The three-gate witness is the explicit XOR-AND circuit keeping the products for outputs 2,3,4; the zero-gate witness is the affine identity. Within the gate-span model the minimax frontier is exact."
+}

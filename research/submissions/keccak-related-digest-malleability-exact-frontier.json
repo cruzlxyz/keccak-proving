@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Related-digest malleability frontier: exact success governed by fibre-profile autocorrelation",
+  "claim": "Exact related-digest malleability frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.forward, lazyPermImpl and PermComp, the one-permutation-call abstraction behind one-block Keccak-256). For an encoding e into a finite type A of size N>=2, output o : A -> D, a digest transformation g : Perm D, and two messages m1,m2 with distinct encodings, write F d for the output fibre size of digest d, C = sum_d F d * F (g d) for the fibre-profile autocorrelation under g, S = sum_d F d * F d, and t = sum over g-fixed digests d of F d. A one-forward-query, zero-inverse-query adversary that queries e m1 and outputs the pair (m1,m2) achieves, in the lazy-permutation run that then hashes both messages, exact probability v = (C - t)/(N*(N-1)) that the second digest is the g-transform of the first, o y2 = g (o y1). Moreover v <= (S - t)/(N*(N-1)) with equality iff the fibre profile is g-invariant (F (g d) = F d for all d); v = 0 iff every non-fixed digest pair has F d * F (g d) = 0 and every g-fixed digest has F d <= 1; the autocorrelation is inverse-symmetric, sum_d F d * F (g.symm d) = C; g = 1 specialises to the fixed-pair collision value (S - N)/(N*(N-1)); and for bijective o with fixed-point-free g, v = 1/(N-1).",
+  "novelty": "Upstream EthLib bounds collisionAdvantage and preimageAdvantage for equality to a fixed digest but has no related-digest/malleability game: the success event o y2 = g (o y1) relates the two digests to each other and is not expressible as a message-digest relation R m2 (o y2) (the target digest g (o y1) depends on the queried answer), so it is outside the credited correlation-relation overlap game as well. Deleting the closest credited formulas (fixed-pair collision S/(N(N-1)) form and the correlation-relation overlap value), independent content remains: the governing quantity is the fibre-profile autocorrelation C = sum_d F d * F (g d), which is not determined by S or by any single fibre density; the sharp bound v <= (S-t)/(N(N-1)) is attained exactly under g-invariance of the fibre profile, an independent structural obstacle; the zero classification couples non-fixed digest pairs with fixed-digest fibre size; and inverse symmetry C(g)=C(g.symm) holds. The g=1 specialisation recovers the known fixed-pair collision value and is disclosed; general g, the autocorrelation term, invariance equality and zero classification are the new content. Different mechanism from correlation-relation overlap, one-bit leakage/advice, combiners, average-target, mixed-query, self-feedback, two-query search and one-call extraction/collision.",
+  "prior_art": [
+    {
+      "reference": "Our credited correlation-relation overlap frontier (PR #4766, 650 pts)",
+      "relationship": "Arbitrary Boolean relation R on message and digest with fallback; success governed by good-set overlap J. Here the event relates the two digests o y2 = g (o y1), which no R m2 (o y2) expresses since the target depends on the queried digest; governing term is fibre-profile autocorrelation C, with g-invariance equality classification."
+    },
+    {
+      "reference": "Our credited one-call fixed-pair collision (#4286) and upstream EthLib collisionAdvantage_le",
+      "relationship": "Equality of the two digests (g = 1), value governed by S = sum F^2. Disclosed as the g=1 specialisation; general digest transformation g, autocorrelation C, fixed-digest mass t and invariance/zero classifications are not in those results."
+    },
+    {
+      "reference": "Credited Keccak chi autocorrelation-spectrum results in keccak-proving (e.g. PR #2640, #900)",
+      "relationship": "Autocorrelation there is Walsh autocorrelation of chi components, a round-function notion; unrelated to fibre-profile autocorrelation of the one-call hash malleability game proved here."
+    },
+    {
+      "reference": "Upstream EthLib OneCallPermutation preimageAdvantage_le",
+      "relationship": "Upper bound for fixed-target preimage advantage; no related-digest game, no exact value, no autocorrelation or invariance classification."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation related-digest malleability fibre autocorrelation frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; forward, lazyPermImpl, PermComp and IsQueryBoundP are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation game whose related-digest malleability frontier this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger state/credited-keccak-slugs.txt (423 lines): malleab 0, related-digest 0, equivocat 0, uowhf 0. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks): related-digest 0, related digest 0, autocorrelation 0, equivocat 0, uowhf 0, target collision 0, transformed digest 0; malleab 1 hit is leanVM proof-wire non-malleability on another track. (3) GitHub MuncleUscles/keccak-proving search API: malleability 3 hits (state serialization, chi erasure, batch-absorbing), related digest 6 (circuit/readout), autocorrelation 22 (chi Walsh spectrum), equivocation 1 (chi commitment channels #2290), fiber profile 0, one-call malleable 0, digest transform 1 (two-block circuit); none is a one-call related-digest malleability game. Reserve lane only: no PR opened, no claim, no submit. Verification: pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 685, rawSpecBytes 137, sourceBytes 18321 zero import lines, bundleBytes 18880, estimatedEvidenceBytes 22065. Statement 10 conjuncts (12 parts with iff splitting); aesop/simp_all/omega/decide/trivial/rfl/tauto/simp probe fails on the whole statement (triviality 0). lean --trust=0 verified in ethlib lake env in assembled form (pinned import + source), axioms propext/Classical.choice/Quot.sound, namespace Contribution explicitly closed with end Contribution. Claim lane: rescan cap/streak/open PRs before signing; not claimed, no PR opened by this reserve lane."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-related-digest-malleability-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-related-digest-malleability-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact related-digest malleability frontier: exact success (C-t)/(N(N-1)) for a one-forward-query pair adversary against a digest transformation g, query bounds (1 forward, 0 inverse), sharp bound (S-t)/(N(N-1)) with equality iff fibre-profile g-invariance, zero iff classification, inverse symmetry of the autocorrelation, g=1 collision specialisation, and bijective fixed-point-free value 1/(N-1)."
+  },
+  "limitations": "The exact value is for the stated one-forward-query pair adversary in the one-call permutation abstraction with N>=2 and distinct encodings; it is not an upper bound over all adversaries, does not treat inverse queries, adaptive choice of the second message from a candidate family, multi-query malleability, or multi-block Keccak-256 beyond the one-call abstraction. When g = 1 it specialises to the known fixed-pair collision value."
+}

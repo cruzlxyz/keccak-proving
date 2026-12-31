@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint AND cost of private-length ZK padding circuits for EthLib Keccak-256: 1,207 at 135-byte capacity with binary length",
+  "claim": "Fix capacity N >= 0 bytes. For any family of length bits on 0..N, let C be their XOR closure with constant one and suppose C has size 2^r. One circuit with g chronological two-input ANDs and free XORs of inputs and earlier gates can output every bit of EthLib spongePad, read as bytes with zero extension, iff C distinguishes every pair of lengths and g + r >= 9N + 1. It must work for every length l and every N-byte register, using C and the register bits as inputs and padding the first l bytes. With the XOR closure of one and the binary length bits, N = 135 with 8 bits has rank 9 and minimum 1,207 ANDs. N = 271 with 9 bits has rank 10 and minimum 2,430. For every such register and length at any capacity, absorbing exactly floor(l/136) + 1 blocks from any byte array matching all these output bits, starting at zero with keccakF, then squeezing gives EthLib keccak256 of that prefix.",
+  "novelty": "Earlier constructions established binary-length upper bounds of 1,207 ANDs at 135 bytes and 2,430 at 271 bytes. The 1,081 lower bound at 135 bytes allowed arbitrary Boolean gate signals and left open whether sharing gates between decoding and masking could save ANDs. The new joint lower bound g + r >= 9N + 1 holds for every separating length code. The translated-slice invariant restricts each length to a shifted copy of the same payload subspace. Each wire has a shared slope across lengths but its intercept can vary. At each AND, setting a nonconstant factor to zero costs one direction without enlarging the intercept span. If both factors are constant on each slice, the gate adds at most one independent intercept. Lengths 0 and N force all 8N directions out, while the opening bits force N+1 independent intercepts. For the matching construction, independent products complete the length space. One AND per payload bit then suffices.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d42b8abd5f01a2d9bcd528c8503e816c20bb2a89/research/submissions/keccak-binary-joint-padding-lower.json",
+      "relationship": "Proves 1,081 for arbitrary gate signals and leaves 1,207 as an upper bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c3c1acf95e90db4df20553e209e7b63698b6ff8a/research/submissions/binary-length-unary-selector-127-and.json",
+      "relationship": "Prices binary decoding alone at 127 ANDs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/eb54151f05d90b22b7b88f6f2c90ed73bbc263c5/research/submissions/keccak-pad10star1-private-length-exact-1080-and.json",
+      "relationship": "Prices masking at 1,080 with unary selectors as inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/921eb10bc62ca21a2f6ae9d7d2351583cbff9573/research/submissions/keccak-multiblock-delimited-pad10star1-exact-and.json",
+      "relationship": "Prices multiple blocks with unary bit lengths and suffixes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/83a924f915772723b3789b0ade2232bac811224b/research/submissions/keccak-bit-private-length-pad10star1-exact-and.json",
+      "relationship": "Handles unary bit lengths in one block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/74fe3c285162026281697064ad360390f68c634b/research/submissions/keccak256-private-length.json",
+      "relationship": "Constructs a private binary length digest circuit without proving padding optimality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8d500699ace3857f3b15a9b6e795fd025094ab7c/reports/pr-843-98d718fb5ebe-a6410ecec3f6.json",
+      "relationship": "The report records verified upper-bound constructions for binary lengths: 1,207 ANDs at 135-byte capacity and 2,430 at 271-byte capacity. The submission was rejected on merit and did not prove a joint lower bound. This submission proves the matching joint lower bound g + r >= 9N + 1 for arbitrary separating length codes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/89b91592fce8023a2c539dee8cb79ec63d610e62/research/submissions/pad-blocks-free.json",
+      "relationship": "Injects fixed masks rather than selecting a private endpoint."
+    }
+  ],
+  "research_direction": "Multiplicative complexity of private-length Keccak-256 pad10*1 circuits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original Lean proof from the joint cost question and slice argument. Checked pinned EthLib and merged track records, not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-joint-pad-length-code-exact-and.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-joint-pad-length-code-exact-and.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the joint lower bound, matching construction, binary ranks and active-block equality with AI assistance."
+  },
+  "limitations": "The input code represents a valid byte length. The count excludes checking validity, computing the digest and sharing gates with the permutation. It does not bound circuits that return only a digest."
+}

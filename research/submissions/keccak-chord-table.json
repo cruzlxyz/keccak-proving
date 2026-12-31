@@ -1,0 +1,105 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "Preserve every Keccak GKR tail message through an affine dictionary change using scalar scores",
+  "claim": "ChordTable.result proves equality of two executions of leanVM's post-skip Keccak GKR recurrence. Take any commutative ring with x+x=0, fixed position weights and kappa, d dictionary rows of 1600 positions, m affine combinations B of these rows, and 2^k rows supplied as affine codes over B. Compute one score per original vertex and one infinity score per unordered pair. Recode the scores for B entirely in scalars. For arbitrary round weights, optional high-row schedule and deterministic stateful response, folding just the m coordinates yields the same zero, infinity and requested one values, challenge list, final state and all 1600 final entries as folding the decoded table. The terminal decoder composes the coordinates with B before reading the original dictionary. The theorem includes zero rounds and redundant dictionaries.",
+  "novelty": "An endpoint has coefficient sum one. The XOR of two endpoints has coefficient sum zero. A single division-free identity with the coefficient sum scaling kappa lets the same upper triangle handle both, including the shifted constant in Summand::pair. This also transports an entire score cache through an affine change of dictionary without materializing any new 1600-entry rows. That is the extra step beyond ordinary interpolation, first-round reuse, repeated padding and a fixed diagonal change of position basis. All rows can differ. For example, a PackFold group drawn from few distinct bit states admits coordinates by summing its bit weights per state and adding a zero vertex to complete the mass.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Source of the shifted coefficient, two compulsory values, optional high-row branch, low-first fold and terminal row. I formalize their field semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "The ordinary post-skip prover result motivates the dense reference recurrence. I compare a second execution using scalar scores throughout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+      "relationship": "Changes the order and memory layout of full rows. My representation changes the data consumed by every pair evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/551",
+      "relationship": "Caches one low row and groups repeated first-round pairs. My cache handles new affine combinations after later responses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/707",
+      "relationship": "Collapses the constant padding suffix. My assumption instead permits all rows to differ in a shared affine dictionary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3584",
+      "relationship": "A diagonal position transformation works across folds. My scalar representation uses relations between whole rows, with a second dictionary change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3632",
+      "relationship": "Optimizes arbitrary-row storage with prescribed late reads. My theorem assumes supplied affine codes and reconstructs one full row from the initial dictionary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3484",
+      "relationship": "Analyzes two rounds for four-row packets. The scalar cache here survives every fold at any depth and handles an affine dictionary change."
+    }
+  ],
+  "research_direction": "Stable Keccak GKR prover, post-skip table representation and exact fold execution",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "leanVM stable prover, keccak_gkr/src/table.rs",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source of the shifted coefficient, two compulsory values, optional high-row branch, low-first fold and terminal row. I formalize their field semantics.",
+        "priority_evidence": "The track README pins leanVM d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/707",
+        "title": "Keep repeated padding compressed through all stable Keccak GKR block rounds",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Collapses the constant padding suffix. My assumption instead permits all rows to differ in a shared affine dictionary.",
+        "priority_evidence": "Public Keccak Proving PR #707, opened 2026-12-12 and marked credited in the track activity index."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3584",
+        "title": "perf(keccak): keep one diagonal basis across all post-skip folds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "A diagonal position transformation works across folds. My scalar representation uses relations between whole rows, with a second dictionary change.",
+        "priority_evidence": "Public Keccak Proving PR #3584, opened 2026-12-22 and marked credited in the track activity index."
+      },
+      {
+        "reference": "https://cs.nyu.edu/~zd2131/papers/26-speeding-ccs.pdf",
+        "title": "Speeding Up Sum-Check Proving",
+        "authors": [
+          "Quang Dao",
+          "Zachary DeStefano",
+          "Suyash Bagad",
+          "Yuval Domb",
+          "Justin Thaler"
+        ],
+        "relationship": "Small-value and streaming approaches address different input structure. I specialize classical quadratic interpolation to supplied affine codes and the Keccak tail score.",
+        "priority_evidence": "Public manuscript available before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared official bricks and activity, open and closed PRs, archived and V2 records, and the pinned Rust implementation. My #3197 is about an unreduced polynomial accumulation cutoff, unrelated to this execution. Classical quadratic interpolation is prior mathematics. No matching end-to-end cache transport theorem surfaced. Unpublished and unindexed work may be missed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chord-table.json",
+    "reproduce": "Use pnp check research/submissions/keccak-chord-table.json --lean under Keccak Policy v7 at da044c0f, EthLib 212d502f and Lean 4.36.0. Select ChordTable.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin (alaminvyn) directed this work. Codex developed the representation, formal proof and differential tests with independent correctness and merit reviews. The dense recurrence follows leanVM. All lemmas here are proved locally.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Pinned source review, Lean proof, local kernel replay and independent reviews"
+    },
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD"
+  },
+  "limitations": "The theorem starts at the post-skip field table, with affine codes already supplied. It models the algebraic recurrence and message order with an adapter for the Rust callback, excluding field machine code, serialization and coordinate discovery. The triangle has quadratic setup size. With N rows, one possible layout after setup holds 1600d + md + m(m+1)/2 + mN scalars if the original scores are discarded. This accounting excludes scratch, weights and control. No Lean bound on allocation, measured speed, arbitrary-input savings, new soundness result or full-protocol claim."
+}

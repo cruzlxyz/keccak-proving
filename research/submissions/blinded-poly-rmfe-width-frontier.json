@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact width frontier of randomness-masked (blinded and 1-private) GF(2) polynomial RMFEs for Keccak chi AND packing",
+  "claim": "For every channel count k >= 1, width d, and mask dimension r, define a blinded GF(2) polynomial RMFE (BlindedPolyRMFE k d r) as GF(2)-linear maps E : (Fin k -> ZMod 2) -> Polynomial (ZMod 2), R : (Fin r -> ZMod 2) -> Polynomial (ZMod 2) (both degree < d, R nontrivial), and psi : Polynomial (ZMod 2) -> (Fin k -> ZMod 2) satisfying psi ((E x + R rho) * (E y + R sigma)) = x * y for all x, y, rho, sigma; call it 1-private (OnePrivateBlindedRMFE k d r) when every codeword coordinate j : Fin d is covered by some mask R rho. The verified theorem MaskedPolyRMFE.frontier proves six tight results: (1) universal width floor k + 1 <= d; (2) exact minimal-width dichotomy for all k >= 1: (exists r, BlindedPolyRMFE k (k + 1) r) <-> k <= 3 (attained at k = 1, 2, 3 including the projective {0, 1, infinity} encoder at k = 3, d = 4 with mask X(X+1), and impossible for every k >= 4 regardless of mask dimension, forcing k + 2 <= d for all k >= 4); (3) exact 1-private minimal-width dichotomy for all k >= 1: (exists r, OnePrivateBlindedRMFE k (k + 1) r) <-> k = 1, forcing k + 2 <= d for every k >= 2; (4) sharp 1-private attainability at d = k + 2 for k = 2 (d = 4) and k = 3 (d = 5); and (5) direct EthLib KeccakBits.chi consequences: any blinded polynomial RMFE packing a 5-bit EthLib Keccak chi row requires width d >= 7 (and a 25-lane slice requires d >= 27), while every blinded polynomial RMFE evaluates EthLib.Cryptography.Models.KeccakBits.chi identically across all blinding masks rho, sigma.",
+  "novelty": "Prior credited RMFE results on keccak-proving settle unmasked general RMFE minimal width (#2671: k channels pack at width k iff k <= 3), codeword repair locality (#2998), single-coefficient-flip detection (#2061), and asymmetric cross-share masked chi RMFEs (#1050). None characterizes the width frontier of randomness-masked (additive-blinded or 1-private zero-knowledge) Polynomial (ZMod 2) RMFEs where the product decoder must annihilate all encoder-mask and mask-mask products. We establish a complete, two-sided algebraic classification for all k >= 1 without case enumeration: at minimal width d = k + 1, injectivity of (x, c) |-> E x + c * m forces ker(psi) intersected with GF(2)[X]_{<= 2k} to equal the exact principal ideal slice m * GF(2)[X]_{< k+1}. Partitioning the k basis squares p_i^2 into Type A (m does not divide p_i^2) and Type B (m divides p_i^2 but 2 deg p_i > k + deg m) shows |Type B| <= 1 (and |Type B| = 0 whenever deg m = k), while unique factorization in GF(2)[X] maps Type A injectively into the distinct irreducible factors of m. Because GF(2)[X] has only two degree-1 irreducibles (X and X+1) and all other irreducibles have degree >= 2, deg m >= 2|Type A| - 2 forces k <= 3 unconditionally, k <= 2 when deg m = k, and excludes k = 2 under 1-privacy because the forced all-ones mask 1 + X + X^2 is irreducible over GF(2). Matching explicit witnesses show exactness at k = 1, 2, 3 (blinded d = k + 1) and k = 2, 3 (1-private d = k + 2), directly yielding d >= 7 for blinded 5-bit EthLib KeccakBits.chi rows and d >= 27 for 25-lane slices.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2671",
+      "relationship": "Credited unmasked general RMFE width frontier (k Keccak AND channels pack at width k iff k <= 3). Our theorem establishes the blinded/randomness-masked analogue over Polynomial (ZMod 2), where additive blinding shifts the exact minimal-width threshold to d = k + 1 iff k <= 3 and 1-privacy shifts it strictly further to d = k + 1 iff k = 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+      "relationship": "Credited repair-locality frontier for Keccak chi AND packing (width k+1 forces global repair; locality 1 forces width 2k). Addresses erasure repair of unmasked codewords rather than additive randomness blinding or 1-private masking."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2061",
+      "relationship": "Credited single-coefficient-flip detection for binary polynomial RMFE (width >= k+1, sharp at k=2,3). Addresses error detection rather than mask-annihilating blinded multiplication or 1-private zero-knowledge masking."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1050",
+      "relationship": "Credited cross-share asymmetric RMFE frontier for m-share masked Keccak chi. Studies multi-share cross-product channels rather than single-polynomial additive blinding (E x + R rho) * (E y + R sigma) over Polynomial (ZMod 2)."
+    }
+  ],
+  "research_direction": "GF(2) binary-polynomial RMFE width frontier (Polynomial (ZMod 2)) for randomness-masked / 1-private Keccak chi AND channel packing.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2671",
+        "title": "General RMFE width frontier: k Keccak AND channels pack at width k iff k <= 3",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Unmasked baseline for minimal-width GF(2) RMFEs.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+        "title": "Keccak chi AND packing repair locality",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Related structural property of GF(2) RMFEs for Keccak chi AND packing.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Derived directly from first principles by characterizing ker(psi) intersected with GF(2)[X]_{<= 2k} = m * GF(2)[X]_{< k+1} at minimal blinded width d = k + 1, combining unique factorization in GF(2)[X] with the Type A / Type B degree-overflow split, and constructing matching witnesses at k = 1, 2, 3 (blinded d = k + 1) and k = 2, 3 (1-private d = k + 2)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blinded-poly-rmfe-width-frontier.json",
+    "reproduce": "Compile MaskedPolyRMFE.lean with Lean 4.36.0 --trust=0 -DwarningAsError=true against Mathlib and EthLib.Cryptography.Proofs.Models.KeccakBits, export MaskedPolyRMFE.frontier via leanexport, and verify with all six independent kernels (lean4lean, leanchecker, leanchecker-paranoid, con-leche, con-ron, nanoda_bin). Axioms: [propext, Classical.choice, Quot.sound]. Zero sorry, zero custom axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized and machine-checked the complete blinded and 1-private Polynomial (ZMod 2) RMFE width frontier and EthLib KeccakBits.chi consequences."
+  },
+  "limitations": "This theorem settles the exact minimal-width dichotomy d = k + 1 for all k >= 1 (both arbitrary nontrivial blinding and 1-private blinding), establishes the universal k + 2 lower bound for k >= 4 (blinded) and k >= 2 (1-private), and proves sharpness at k = 2 (d = 4) and k = 3 (d = 5) for 1-private blinding. Determining the exact asymptotic rate of d_blinded*(k) or higher t-privacy thresholds (t >= 2) for large k (such as k = 32 or k = 64) remains open for future work."
+}

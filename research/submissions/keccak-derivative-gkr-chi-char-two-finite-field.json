@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Char-two derivative-claim GKR for a Keccak chi layer: one bad challenge iff q=0 and p nonzero over finite fields, sharp (formal)",
+  "claim": "Contribution.result, anchored on the pinned EthLib Keccak bit model (EthLib.Cryptography.Models.KeccakBits.chi, xy and State). Over a finite field F of characteristic two, the chi bit satisfies its field equation, and for affine operand claims u0+u1*r, v0+v1*r with claimed product C at a false chi layer (not all of p=u1*v1, q=u0*v1+u1*v0, s=u0*v0-C vanish), the derivative-claim verifier (product equation plus derivative equation u1*(v0+v1*r)+(u0+u1*r)*v1=0) accepts exactly one challenge r iff q=0 and p is nonzero: in characteristic two the derivative equation collapses to q=0, and Frobenius surjectivity on the finite field gives a unique square root. Sharpness: for every prescribed challenge a there are false-layer claims accepted exactly at r=a.",
+  "novelty": "Upstream-extension, foundation disclosed: merged #5186 (credited 475) gives exactly two bad challenges for the plain verifier; the characteristic-not-two derivative-claim discriminant classification is the companion submission on this track. Characteristic two is genuinely different: the discriminant condition degenerates, the derivative equation becomes the constant condition q=0, and existence of the unique bad challenge is decided by Frobenius surjectivity, which is exactly where finiteness enters. Merged #1367 treats characteristic-two complementary pairs for the plain equation, no derivative equation and no finite-field Frobenius frontier. Scout 2026-12-31 plain phrases merged+open+closed: characteristic two derivative 0, char two bad challenge 0, Frobenius bad challenge 0.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5186",
+      "relationship": "Merged, credited 475: multi-layer GKR claim consistency for the plain verifier equation over Keccak chi layers, exactly two bad challenges at a false layer, sharp at every position. This result adds the derivative equation to the verifier and proves the exact frontier drops to one, with a discriminant-vanishing iff for existence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1367",
+      "relationship": "Merged: characteristic-two complementary-pair challenge sets for the plain chi quadratic sumcheck equation, frontier 2 or 1 by challenge set. Different characteristic and verifier; no derivative equation, no discriminant classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3253",
+      "relationship": "Merged: exact four bad challenges for a fused double-chi GKR sumcheck round under the plain equation. Different layer fusion and verifier."
+    }
+  ],
+  "research_direction": "Keccak chi GKR/sumcheck soundness: derivative-claim (multiplicity-two) layer reduction",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Audit of overtaking accounts' merged GKR series (#5186 two bad challenges plain equation, credited 475; #1367 char-two complementary pairs) plus multiplicity/derivative verifier design; see novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-derivative-gkr-chi-char-two-finite-field.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier on Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Synthesised the characteristic-two finite-field derivative-claim GKR frontier for a Keccak chi layer (Frobenius unique bad challenge iff q=0 and p nonzero, sharp), formalised in Lean 4.36 against pinned EthLib KeccakBits.chi, with local Lean gate, triviality 0, canonical under 32768B and bundler simulation."
+  },
+  "limitations": "Affine operand claims and the stated two-equation acceptance at one chi layer, finite fields of characteristic two only; over infinite characteristic-two fields existence additionally needs s/p to be a square."
+}

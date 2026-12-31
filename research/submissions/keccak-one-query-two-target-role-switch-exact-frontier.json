@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-query two-target role-switch optimum: exact simultaneous-inversion frontier",
+  "claim": "Exact one-query simultaneous-inversion optimum for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.oneCallHash and forward, the one-permutation-call abstraction behind one-block Keccak-256). For an injective encoding h into a finite type A of size N>=3, output o : A -> D, two distinct target digests d != e with fibre sizes f and g, and three messages with pairwise distinct encodings, let v = f*g*(2*(N-2)+(N-f-g)) / (N*(N-1)*(N-2)). Every deterministic strategy that makes one forward query at an arbitrary point a and then outputs an ordered pair of distinct messages (depending on the answer) has simultaneous-inversion success probability (first message hashes to d and second to e) at most v. The bound is attained by querying h p and role-switching on the answer y: output (p,q) if o y = d, output (s,p) if o y = e, and output the fresh pair (q,s) otherwise, so the queried message serves whichever target its answer hits. The zero-query ordered-pair value f*g/(N*(N-1)) never exceeds v, and when the two target fibres exhaust the output (f+g = N) the one-query optimum is exactly twice the zero-query value. The per-answer cap is the maximum of three regimes: serve d with the queried slot (g/(N-1)), serve e with the queried slot (f/(N-1)), or discard the queried slot for a fresh pair (f*g/((N-1)*(N-2))).",
+  "novelty": "Upstream EthLib bounds collisionAdvantage and preimageAdvantage for q queries by union bounds but has no simultaneous two-target inversion game and no exact one-query optimum. Deleting the closest credited formulas (one-query two-message list-preimage optimum, which is the union event that at least one listed message hits one target; one-query adaptive pair-selection collision optimum; multi-target preimage, which is the union over targets; inverse-extraction preimage), independent content remains: an upper bound over every deterministic query point and answer-dependent ordered pair of distinct messages for the conjunction event that the first message hits d and the second hits e, whose proof caps each answer by the maximum of three regimes (queried slot serves d, queried slot serves e, fresh pair) and whose attainment needs role-switching, letting the queried message serve either target depending on which fibre its answer lands in; the gain over the zero-query ordered pair is governed by the factor (2*(N-2)+(N-f-g))/(N-2), and at fibre exhaustion f+g = N the optimum is exactly double the zero-query value. Different mechanism from list-preimage (union over two slots for one target, falling-factorial failure term, saturation at f = N-2), from pair-selection (the two messages must collide with each other, no prescribed targets), and from multi-target preimage (one message, union over targets).",
+  "prior_art": [
+    {
+      "reference": "Our one-query two-message list-preimage optimum (PR #4798, invalid on evidence limit, merit unjudged)",
+      "relationship": "One forward query then a two-message list for one prescribed target, success is the union event that at least one listed message hits the target, governed by the falling-factorial failure term. Here there are two distinct prescribed targets and success is the conjunction that the first slot hits d and the second hits e; the per-answer cap is a three-regime maximum and attainment role-switches the queried message between slots, which has no analogue in the union game."
+    },
+    {
+      "reference": "Our credited one-query adaptive pair-selection collision optimum (PR #4789) and multi-target preimage frontier",
+      "relationship": "Pair-selection outputs a pair that must collide with each other with no prescribed digest; multi-target preimage outputs one message hitting any of a target set (union). Here both slots have prescribed distinct targets and both must hit simultaneously (conjunction), giving the f*g numerator and the exhaustion-doubling law."
+    },
+    {
+      "reference": "Upstream EthLib collisionAdvantage_le and preimageAdvantage_le",
+      "relationship": "Union bounds for collision and single-target preimage games. No simultaneous two-target game or exact one-query optimum upstream."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation one-query two-target simultaneous inversion frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, forward, collisionRun, lazyPermImpl and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation hash whose one-query two-target simultaneous-inversion optimum this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "lean --trust=0 verified in ethlib lake env in assembled form (pinned import EthLib.Cryptography.Proofs.OneCallPermutation + source, no import lines in source, namespace Contribution explicitly closed), axioms propext/Classical.choice/Quot.sound. Source 16359 bytes (above the 15KB target; parent lane to slim or accept), statement 5 conjuncts (formula, upper bound over all query points and distinct-message pair choices, role-switch attainment, zero-query value never above optimum, exhaustion doubling). Three duplicate checks 2026-12-28 CST: (1) credited ledger state/credited-keccak-slugs.txt: two-target/role-switch/simultaneous-target 0 hits; (2) bricks index pnp-tools-da044c0 public/open/bricks.json: two-target/role-switch 0 hits; (3) open PR list state/open-prs-keccak-proving.txt: two-target/role-switch 0 hits, own_open reconciled by monitor (only #4798 invalid final). Nearest mechanisms (list-preimage union game, pair-selection collision, multi-target union) disclosed in prior art and distinguished by mechanism. Reserve lane only: no PR opened, no claim, no submit. pnp check (pnp-tools-da044c0, assembled bundle in /tmp/check-two-target) syntax-pass: estimatedStatementBytes 705, rawSpecBytes 141, sourceBytes 16359 zero import lines, bundleBytes 16775, estimatedEvidenceBytes 19980, reachableDefinitions [], no warnings. Triviality/automation probe not run by this lane; parent lane to probe before signing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-query-two-target-role-switch-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-query-two-target-role-switch-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact one-query two-target simultaneous-inversion optimum: three-regime per-answer cap, upper bound over all deterministic query points and distinct-message ordered pair choices, role-switch attainment, zero-query ordered-pair value never above the optimum, and exact doubling at fibre exhaustion."
+  },
+  "limitations": "The optimum is over deterministic one-forward-query strategies outputting an ordered pair of distinct messages in the one-call permutation abstraction with N>=3, injective encoding and distinct targets; randomized strategies are mixtures of these but are not formalised, and inverse queries, repeated messages, multi-query adaptivity and multi-block Keccak-256 beyond the one-call abstraction are not treated. Source is 16359 bytes, above the 15KB evidence target from checklist #93; slimming may be needed before signing."
+}

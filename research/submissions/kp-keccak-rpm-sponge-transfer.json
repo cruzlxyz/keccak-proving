@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 RPM transfer with a depth-capped byte simulator: triangular ROM traffic and live path storage across adaptive calls",
+  "claim": "KR.transfer proves a resource-sensitive indifferentiability theorem for EthLib keccak256Over, evaluated over one uniform permutation of State. At keccakF the conjugated bit sponge with the pinned keccakPadding and digestEquiv gives keccak256 on every byte string. This is Ethereum pad10*1, 136 bytes per block, 512 capacity bits, 32 output bytes.\n\nFor every L there is a single VCVio simulator on the native ByteArray ROM for all games whose public hash calls cost at most L padded blocks each. From every store it asks at most once per forward call, never on an inverse, and asks only for messages of cost at most L. Take a prefix a and adaptive continuation k, each with branchwise Paid bounds, requiring the continuation bounds only for values in support a. Sum their forward, inverse, hash-call and padded-hash-block budgets to obtain F,I,H,B. Coins are free. Write N=F+I+B and T(l,F)=sum from j=1 to F of min(j,l). The image of a >>= k, with one common store, asks at most F+H ROM queries totaling at most B+T(L,F) padded blocks. Every supported final store has at most F+I pairs, F+1 chain slots and T(L-1,F) stored path blocks (natural subtraction). Each live path has length at most F and strictly below L.\n\nIn both directions the event probabilities differ by at most e(N)=spongeBound 1088 512 N, hence by at most N^2/2^512. The charge applies once to the composed execution. A single unrestricted reference simulator works simultaneously for every L. Against any second byte game of cost m, the signed difference of the two real probabilities transfers to the two ideal probabilities within e(N)+e(m), expressed by cross-addition without truncated subtraction. The second game needs no message-length cap.",
+  "novelty": "The extension is a different simulator resource theorem, not a new numerical estimate. The credited tight theorem supplies an unrestricted simulator with AsksOnce but not a cap on its messages, cumulative padded traffic or path memory. KR.factor retypes any short-call VCVio tree, including its answer-dependent branches, over the subtype of eligible byte strings. KR.step_project quotients the pinned list simulator: a path at depth L or more becomes a marker. Simply deleting the slot could reveal an older chain at the same capacity. A marker propagates, so even those branches agree as programs without an extra probability term. KR.run_eq and KR.ideal_eq return to the full byte ROM by injective relabelling, with no truncation of any message.\n\nKR.account tracks how many forward calls have actually been spent and charges the j-th one at most min(j,L) blocks, instead of L at every step. Retaining only shorter live paths yields a separate min(j,L-1) memory increment. For example, at L=1 no path blocks are stored even for arbitrarily many direct primitive calls. A shared execution, not a reset between calls, is essential to both bills. The selected theorem packages this construction with the unrestricted comparison in the same native API.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Credited proof dependency pr-411-5033a9749615-e3aced3fa208. Supplies the tight two-sided event estimates for the standard simulator and the unrestricted Keccak theorem. No claim to improve that coefficient or repeat the milestone. The new task is to prove the capped simulator's behavior and resource bounds on whole programs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3104",
+      "relationship": "The credited four-variant arithmetic result compares query thresholds. The present proof constructs a stateful byte interface and accounts for actual adaptive ROM programs, not a threshold classification."
+    },
+    {
+      "reference": "Ristenpart, Shacham and Shrimpton, Careful with Composition: Limitations of the Indifferentiability Framework, EUROCRYPT 2011, https://hovav.net/ucsd/dist/revindiff.pdf",
+      "relationship": "Single-stage composition is the relevant setting. Both parts of the bind share the same simulation state; no claim about independent stages is used."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp",
+      "relationship": "Pinned state projection, support, simulation and lens interfaces with PolyFun 7f64d8b21a0e52d5f84b1a9477e9e65e44edf429 charge bounds. These enable transfer of a directed and state-dependent cost, not only counts of primitive queries."
+    }
+  ],
+  "research_direction": "Tight EthLib Keccak-256 sponge transfer with explicit simulator request depth, ROM traffic and stored path bounds under VCVio composition.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000005-pq-voprf",
+        "title": "Sylvanite, Sponge transfer and simulator costs, 000005-pq-voprf",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "MIT / CC0-1.0. Transfer.lean, SimCost.lean, Shake.lean and Secure.lean supply the one-query, bounded-depth, capacity-charge and event-comparison ideas. The note uses the first SHAKE256 block. Here the byte padding, 256-bit digest, exact marker projection, native VCVio interface and two triangular budgets are different. No external module is imported.",
+        "priority_evidence": "Public crypto-notes 000005-pq-voprf, Lean Sponge files and the classical simulator discussion in writeup/app/forms.tex."
+      },
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "On the Indifferentiability of the Sponge Construction",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Algorithm 3 and equation (6) are the underlying simulation and closed-form bound. The statistical proof is reused, not derived from the paper anew.",
+        "priority_evidence": "EUROCRYPT 2008, sections 3.5 and 4.3; also cited by EthLib and the reference note."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography",
+        "title": "EthLib Keccak, Indifferentiability, Sponge and RandomOracleRelabel",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned implementation and model. Adapts the CC0 transport arguments in Indifferentiability.lean and coin-charge induction in SufCma.lean; uses the original padding, state and digest equivalences, simulator and ROM transport lemmas. The compression and adaptive resource invariant are new here.",
+        "priority_evidence": "EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416 in the Keccak Policy v7 image."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+        "title": "Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Imported credited proof for the tight statistical comparison, including the generic event inequalities and numerical normalization. The normalization step adapts that bundle's final argument to the restricted interface.",
+        "priority_evidence": "Credited record pr-411-5033a9749615-e3aced3fa208, exact bundle 6a18a4ee7db8b5febc7b71ceae5889216b3bf0dbfb04985e7c6d6e9968596460."
+      }
+    ],
+    "discovery_basis": "Extension of the cited simulator and transfer method. The additional proof concerns a compressed simulator that retains capacity markers, its equivalence on the bounded byte interface, and simultaneous path-memory and query-volume accounting."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kp-keccak-rpm-sponge-transfer.json",
+    "reproduce": "pnp check research/submissions/kp-keccak-rpm-sponge-transfer.json --lean"
+  },
+  "dependencies": [
+    {
+      "id": "pr-411-5033a9749615-e3aced3fa208",
+      "use": "Use keccak256_indifferentiable_tight for the common unrestricted comparison. Apply KI.prEvent_real_le_idealR and KI.prEvent_ideal_le_realR to restricted byte padding, with KI.keccak_num_le and KI.natCard_bitVec832 for the tight bound.",
+      "importance": "The unrestricted game law and the standard simulator event inequalities provide the probability argument. The new projection, retyping, cost and storage proofs transfer those laws without any extra error."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and extended the cited simulator technique onto pinned EthLib and VCVio with AI assistance. This includes the marker projection, native byte retyping, directed cost analysis and mixed-game comparison. The statistical bound is credited to the declared dependency."
+  },
+  "limitations": "Classical single-stage VCVio games only. The probability result averages over a uniform permutation and says nothing statistical about the fixed keccakF. The capped interface requires the public message bound on every branch; the comparison game can be unrestricted. The unrestricted reference has no asserted storage limit. Path blocks count logical retained blocks, not the bytes occupied by edges, capacity markers, allocation or transient data. Cumulative ROM traffic counts each request even if cached. No optimality, runtime, quantum, variable-output, SHA3 suffix or duplex theorem is claimed."
+}

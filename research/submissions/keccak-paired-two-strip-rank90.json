@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak paired chi-lambda wiring: exact coordinate-separable rank 90 on every two output-y strips",
+  "claim": "Contribution.result proves that the exact pinned EthLib paired chi-lambda wiring tensor restricted to any two distinct output-y coordinates, retaining all five output-x coordinates and the full depth mode, has coordinate-separable rank exactly 90 over every nontrivial commutative ring. After orienting the pair by its offset difference, 50 or 80 unique X coordinates can be eliminated by one-mode substitution; mixed and single Y differences isolate a triangular family of 20 or 5 H coordinates. Eliminating these leaves a 20- or 5-dimensional X slice with unchanged support on the second strip. The two sharp lower bounds are 50+20+20 and 80+5+5; the paired three-tap construction attains 90. The exact local impossibility applies even to signed/canceling separable decompositions inside a two-strip block, not only to support-preserving terms.",
+  "novelty": "PR #4603 sharpens the unrestricted full tensor interval to [195,225] but does not determine exact rank of any full-width two-output-y restriction. This is a new tight bound for both relative-offset classes, valid for arbitrary coefficients in any nontrivial commutative ring. The residual triangular matrices are robust to all unknown coefficients introduced by substitution, rather than merely numerical flattening ranks. It rules out a saving by separately decomposing paired output-y blocks and explains why unrestricted cross-strip coupling is needed.",
+  "limitations": "The exact unrestricted full tensor rank in [195,225] remains open. The formal result concerns the coordinate-separable wiring tensor on two output-y strips, not unrestricted circuit gates, field-multiplication costs of an entire GKR prover, or cryptographic soundness. The block-partition design consequence is an immediate mathematical interpretation, not an independent theorem in the bundle. No speedup, attack, or jackpot claim.",
+  "research_direction": "I-D: exact coordinate-separable cost of two-output-y paired Keccak chi-lambda GKR terminal wiring restrictions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4603",
+      "relationship": "Closest prior: full tensor interval [195,225], exact EthLib singleton wiring bridge and generic mode substitution reused with attribution. New restricted sharp 90 theorem for both offset classes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4579",
+      "relationship": "Full paired tensor lower bound by diagonal-slice Koszul flattening; not a sharp two-strip bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+      "relationship": "Original full paired chi-lambda wiring tensor and GKR terminal formulation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned theta/rho/pi bit model and rho offset table."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4603",
+        "title": "Keccak paired chi-lambda rank interval [195,225]",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Reuse bit-level bridge, three-tap expansion and generic substitution lemmas; new two-strip elimination order and coefficient certificates.",
+        "priority_evidence": "Merged public PR #4603 establishes the earlier full rank interval."
+      }
+    ],
+    "discovery_basis": "Analyzed the two shifted 3x3 tap grids; verified all 20 distinct ordered y-pairs using 8,500 symbolic matrix entries with independent indeterminates for arbitrary substitution coefficients. Derived a triangular H test using mixed first and second differences, and a final X test supported on the other strip."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-paired-two-strip-rank90.json",
+    "reproduce": "Run pnp check research/submissions/keccak-paired-two-strip-rank90.json --lean. The formal theorem uses pinned EthLib bit functions directly; finite integer identities verify the substitution certificates."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Discovered the exact two-strip rank barrier, constructed robust symbolic substitution certificates, formalized the proof and sharp upper bound."
+  }
+}

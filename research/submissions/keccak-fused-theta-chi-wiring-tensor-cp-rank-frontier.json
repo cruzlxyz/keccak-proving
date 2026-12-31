@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact coordinate-mode CP rank nine of the fused EthLib Keccak theta-chi GKR wiring tensor: three theta taps squared, no fewer product terms",
+  "claim": "Stated directly on the pinned EthLib KeccakBits theta (Policy v7 EthLib@212d502f). Split every Keccak position by coordinates: an output position p=(x,y,z), a first ordered chi input position alpha and a second ordered chi input position beta give coordinate modes X=(x,alpha_x,beta_x), Y=(y,alpha_y,beta_y), Z=(z,alpha_z,beta_z). The fused theta-chi ordered GKR wiring tensor W(X,Y,Z) is the product of the theta coefficient of alpha in the first chi input bit at (x+1,y,z) and the theta coefficient of beta in the second chi input bit at (x+2,y,z), where each theta coefficient is read off the pinned theta applied to a singleton state. Exact frontier: W has a coordinate-mode CP decomposition over ZMod 2 with m product terms f_i(X) g_i(Y) h_i(Z) if and only if 9 <= m. The nine terms are the pairwise products of the three theta taps (identity tap, column-parity tap, rotated column-parity tap) on the two ordered chi inputs. No eight or fewer product terms suffice, for any choice of mode functions: nine explicit coordinate slices of W form an upper-triangular 9x9 minor with unit diagonal, so the X-flattening has rank nine and every CP decomposition has at least nine terms. The fused wiring therefore compresses across coordinate groups exactly by the square of the three-tap theta structure, and no further sum-of-products compression exists.",
+  "novelty": "First exact coordinate-mode CP rank of a fused Keccak theta-chi GKR wiring tensor, aimed at track territory (3), Keccak-specific GKR/sumcheck layer reductions: the wiring predicate of a fused theta-chi layer, split by the coordinate groups that GKR sumcheck variables actually separate, has CP rank exactly nine. The obstacle is sum-of-products compression of the wiring tensor across coordinate modes, genuinely different from the chi-only wiring CP rank 1600 over output/input indices, from depth-one AND gate counts, from bad-challenge counts, and from streaming prover state: here the two ordered chi inputs are fed by the three-tap theta layer, the nine product terms are tap pairs, and optimality is a rank-nine X-flattening minor, not a gate or challenge count. Triple dedup 2026-12-23: research slug 404, live bricks tensor-rank/CP-rank/wiring-tensor matches 0 of 706 indexed, and open+closed PR title searches for CP rank wiring return only the chi-only index-mode rank 1600 and unrelated results; nearest neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/926",
+      "relationship": "Open: Keccak chi GKR wiring tensor has exact CP rank 1600 over output and ordered-input index modes, one term per chi gate. That is the unfused chi layer with modes (output, input1, input2) as whole positions. Here the layer is fused theta-chi and the modes are coordinate groups X/Y/Z mixing output and both input coordinates; the theta three-tap structure compresses the wiring to exactly nine coordinate product terms, a different tensor, different modes and a different rank phenomenon (tap-pair compression versus no compression)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2650",
+      "relationship": "Open: exact joint AND frontier of chi and chi-after-theta, 3200 gates at arbitrary depth. That counts AND gates in a circuit computing both layers' outputs. Here no circuit is built and no gate count is bounded: the quantity is the CP rank of the fused theta-chi wiring tensor across coordinate modes, exactly nine product terms, which neither implies nor is implied by the 3200-gate joint circuit frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2161",
+      "relationship": "Closed: joint depth-one AND frontier of chi and chi after lambda, exactly 3200 gates. Depth-one gate sharing between two layers, not wiring-tensor compression; the present result has no gates, no depth restriction and no lambda layer, and its lower bound is a flattening-rank minor of the coordinate-split fused theta-chi wiring tensor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1199",
+      "relationship": "Closed: all 3200 quadratic parts of chi and theta-chi layers are independent, no depth-one AND sharing. Quadratic-part independence over output bits is a different linear-algebraic quantity from coordinate-mode CP rank of the ordered wiring tensor: here a single fused layer's wiring compresses to nine tap-pair product terms across X/Y/Z coordinate groups, and nine is optimal by an explicit triangular minor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3546",
+      "relationship": "Closed: Keccak theta wiring is 11-regular and chi 3-regular, tap counts per round. Regularity counts nonzero wiring entries; here the exact CP rank of the fused theta-chi wiring tensor across coordinate modes is nine, governed by the three theta taps on each ordered chi input, not by the eleven nonzero coefficients per theta output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3698",
+      "relationship": "Own merit-rejected GKR first-message streaming-state frontier. That bounded one-pass prover memory by subset-sum collisions; this result bounds sum-of-products compression of the fused theta-chi wiring predicate itself across coordinate modes, with no prover, no streaming and no subset sums."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck layer reductions: exact coordinate-mode CP rank of the fused theta-chi wiring tensor",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model (pinned Policy v7)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned theta/chi/State definitions; the coordinate-mode wiring tensor, CP rank frontier and proof are new.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f in track open-policy.json; dedup searches 2026-12-23 (research slug 404, live bricks tensor-rank/CP-rank/wiring-tensor 0 of 706, PR title search CP rank wiring only chi-only index-mode #926) return no coordinate-mode CP rank for fused theta-chi wiring."
+      }
+    ],
+    "discovery_basis": "Each theta coefficient is a sum of three coordinate-separable taps: identity, column parity at x-1, and rotated column parity at x+1, z-1. The fused wiring tensor is a product of two such coefficients, one per ordered chi input, so nine tap-pair terms give a CP decomposition across X/Y/Z coordinate modes. For optimality, nine explicit coordinate slices (selected X rows and (Y,Z) columns) evaluate to an upper-triangular 9x9 matrix with unit diagonal over ZMod 2, so the X-flattening has rank nine; a CP decomposition with m terms factors that flattening through an m-dimensional space, hence m >= 9 by finrank monotonicity under the injective slice map."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fused-theta-chi-wiring-tensor-cp-rank-frontier.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on a module wrapper public-importing EthLib.Cryptography.Proofs.Models.KeccakBits (EthLib@212d502f) and the listed Mathlib modules plus the bundle source: exits 0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x228cB5c79Ec05a39590f0B3Db097EB365a0373ae",
+    "contributions": "AI-assisted theorem design, Lean formalization and proof checking.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Settles the coordinate-mode (X/Y/Z groups mixing output and both ordered input coordinates) CP rank over ZMod 2 of the fused theta-chi ordered wiring tensor exactly at nine. It does not bound CP rank over extension fields, index-mode wiring rank, rho/pi/round wiring tensors where lane offsets couple coordinate groups, or AND gate counts for computing the layer."
+}

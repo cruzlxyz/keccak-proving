@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "At least 200 coordinate-separable terms for the paired Keccak GKR terminal and a sharp 50-term residual bound",
+  "claim": "For every nontrivial commutative ring, the minimum coordinate-separable length for the paired chi-lambda wiring tensor W and its two-weight terminal K is the same integer n between 200 and 225. For either tensor a representation of length r exists exactly when n ≤ r. Each term multiplies one arbitrary function of (x,ax,bx), one of (y,ay,by), and one of (z,az,bz) for W or of (z,u,v) for K. The two independent 64-entry vectors u,v weight the input depths. In characteristic two the selected theorem also gives the EthLib chi-after-lambda bit equation for every state. The lower endpoint rises from 197 to 200. For the free residual family T3 of #4900 over every field, all parameters require at least 50 terms and zero parameters attain 50.",
+  "novelty": "The prior 150 pivots leave a family with arbitrary coefficients. I project the 25 depth labels to five generic coordinates and take a first exterior flattening on all 250 inputs. A rank-one term contributes at most four. The kernel separates into five cycles coupled by ten common block values. When a cycle uses its extra dimension it forces at least four exceptional edges. A block attaining dimension four with four such edges forces a loss when its successor is fixed. Two independent losses keep the kernel at most 53. This proves the exact limit of a uniform residual estimate and excludes lengths 197, 198 and 199 for the original evaluator.",
+  "limitations": "The full minimum remains open between 200 and 225. The 50-term example minimizes over the free parameter family. It need not arise from an actual elimination. The bound counts coordinate-separable terms only. No change to protocol soundness, general gate counts, implementation time or the 225-term construction is claimed.",
+  "research_direction": "Challenge I-D, coordinate-separable complexity of the full-round paired GKR terminal",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4900",
+      "relationship": "Direct formal dependency. Its second exterior calculation bounds residual rank by 47 from below. I use its residual and pivots and replace that calculation by an exact minimum over the free family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4797",
+      "relationship": "Earlier uniform residual estimate. I project the depth coordinates before the first exterior flattening."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4603",
+      "relationship": "The elimination structure and the cyclic relations originate here. I track both types together and charge the loss between adjacent blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+      "relationship": "Source of the two-depth weighted terminal and the native wiring cost question. This contribution keeps the grouping and all admissible weights."
+    },
+    {
+      "reference": "https://mathworld.wolfram.com/KoszulFlattening.html",
+      "relationship": "Background on exterior flattenings and per-summand rank. The simultaneous kernel estimate is specific to this residual."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4900",
+        "authors": [
+          "inescz-cyber"
+        ],
+        "title": "Paired wiring interval 197 to 225",
+        "relationship": "Direct formal dependency. Its second exterior calculation bounds residual rank by 47 from below. I use its residual and pivots and replace that calculation by an exact minimum over the free family.",
+        "priority_evidence": "Public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4797",
+        "authors": [
+          "inescz-cyber"
+        ],
+        "title": "Paired wiring lower bound 196",
+        "relationship": "Earlier uniform residual estimate. I project the depth coordinates before the first exterior flattening.",
+        "priority_evidence": "Public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4603",
+        "authors": [
+          "JoshMelton"
+        ],
+        "title": "Paired wiring lower bound 195",
+        "relationship": "The elimination structure and the cyclic relations originate here. I track both types together and charge the loss between adjacent blocks.",
+        "priority_evidence": "Public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4441",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Coordinate GKR for all 24 Keccak rounds",
+        "relationship": "Source of the two-depth weighted terminal and the native wiring cost question. This contribution keeps the grouping and all admissible weights.",
+        "priority_evidence": "Public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "The unresolved interval suggested testing projections that keep the entire first exterior domain. The dimension count came from following one cycle backwards and analyzing when equality forces a neighboring block loss."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4900-c8e9407ed5d6-620bf601b53b",
+      "use": "Use the credited Wpair, T3, coordinate types and elimination lemmas through landing, and the selected theorem for the common minimum, upper bound and native identity.",
+      "importance": "The exact 150-term elimination connects the new uniform 50-term result to the same paired Keccak GKR terminal."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-paired-projection.json",
+    "reproduce": "Check KeccakPairedProjection.result with policy v7 Lean 4.36.0 and the pinned credited #4900 bundle."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the research scope. Codex derived and formalized the projection, kernel bound, attaining instance and transfer. The formal framework and native upper bound come from inescz-cyber #4900 with prior work credited above.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Mathematical discovery, formal proof, independent review and local validation"
+    }
+  }
+}

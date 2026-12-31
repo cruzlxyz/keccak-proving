@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Minimum 64-way Keccak GKR witness groups with shared inputs and exact commitment and layer readout",
+  "claim": "For B positive blocks of 512 instances, let D count distinct padded input states. Exactly q = ceil(D/64) groups suffice to supply all 25 witness layers when one fixed (group, bit) address selects all 1,600 initial bits of each occurrence. Even arbitrary rival words with that read discipline need at least q groups. A single assignment supplies all rounds, both products and all repetitions of zero. The construction packs 25 lane matrices with the six-stage transpose. It advances the words by theta, rho, pi, chi and iota, retaining the final linear output without computing the final chi. Every commitment address equals the scalar fused scan, including the unchanged caller columns. Every routed bit and every little-endian 64-bit layer word agrees with that scan, including the padding block. The two contracts of #2946 identify the original split results.\n\nWrite h for ceil(n/512) plus one if this is below B. For any supported depth d, the construction uses 36,800q 64-bit chi ANDs, strictly below 12,800h(48-d) in the pinned two-pass generator. Also q ≤ 8h. Charging one word per routing entry E = min(n+1,512B), retained layer and routing storage is 40,000q+E words. It improves on 320,000h exactly when E < 40,000(8h-q).",
+  "novelty": "The fused scalar scan of #2946 leaves the number and organization of parallel executions open. I factor the whole padded batch through its finite range before the first transpose. One chosen location serves both an inverse transpose at segment starts and a gather into potentially unrelated output words at every layer. The proof commutes word operations with each of the 64 projections, uses #322 for the corresponding EthLib round, and uses #6 in both directions. I recover the original state from its 1,600 bits to prove necessity directly from round-zero readout, without assuming rival tables contain deduplicated inputs. This distinguishes the exact group minimum from the storage crossover and does not require any statistical assumption on the inputs. On the pinned Rust snapshot, an independent implementation matches each witness word on 13 batches and produces byte-identical verified proofs on four.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+      "relationship": "Closest prior result. The scalar fused scan already omits the last nonlinear step. I use both output contracts to identify the packed commitment and layer reads, and prove a sharp group count across repeated inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/322",
+      "relationship": "I use the position-level linear and round refinement for a single EthLib state. I lift both equations to a word recurrence by proving that each of its 64 projections follows the same round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/6",
+      "relationship": "The six-stage transpose gives the bit law for one matrix. I apply it to pack an input group, read out a segment start, and check the gathered layer word against the ordinary sliced layout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+      "relationship": "The earlier witness accounting explains how many blocks are held and when the prover reuses padding. I charge the same single shared padding block and compress within and across held blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/528",
+      "relationship": "This cache restores absent layers by replay. Here all 25 layers are available without replay. Repeated inputs share one bit position for their entire history."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3090",
+      "relationship": "My earlier budget theorem optimizes replay within one task per held block and segment. The present bound instead exploits identical states across those tasks and includes the routing array in retained storage."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L94-L257",
+      "relationship": "Pinned reference for the transpose, per-block round counts, segment-start columns, held padding and the two calls to run_block. The differential replay uses the original generate and layer methods."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/keccak256/src/positions.rs#L17-L44",
+      "relationship": "The word recurrence uses the five parity terms, the rotated neighbor correction, pi/rho placement and the round constant at zero-based index r, corresponding to one-based round r+1 here."
+    }
+  ],
+  "research_direction": "Keccak GKR witness layout. Route repeated and padded inputs to one shared 64-way history while preserving every stable prover word.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+        "title": "One-pass Keccak GKR witness and commitment-table equality",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Closest prior result. The scalar fused scan already omits the last nonlinear step. I use both output contracts to identify the packed commitment and layer reads, and prove a sharp group count across repeated inputs.",
+        "priority_evidence": "Credited head 98ca7455110ced8f6132de199b7911a845499792."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/322",
+        "title": "formal: leanVM keccak_gkr bit-position permutation (positions.rs) refines EthLib full 24-round Keccak-f[1600]",
+        "authors": [
+          "wallechj"
+        ],
+        "relationship": "I use the position-level linear and round refinement for a single EthLib state. I lift both equations to a word recurrence by proving that each of its 64 projections follows the same round.",
+        "priority_evidence": "Credited head 8c8d518098d7eb9d3d221ae93497e167310dfa2f."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/6",
+        "title": "Close Goal1_Slicing and prove the witness transpose has optimal binary word depth",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The six-stage transpose gives the bit law for one matrix. I apply it to pack an input group, read out a segment start, and check the gathered layer word against the ordinary sliced layout.",
+        "priority_evidence": "Credited head 2415c5f403b43fc3a31a53eb34e99d884891528a."
+      }
+    ],
+    "discovery_basis": "I compared the credited Keccak witness and checkpoint proofs with both passes at d3228718 and looked for prior cross-block input sharing in the open research work. The finite-range packing is elementary. Its application to shared routing, the word recurrence, the lower bound from readout and the simultaneous physical output equations form the new result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/compact-trace.json",
+    "reproduce": "Run pnp check research/submissions/compact-trace.json --lean. Inspect necessary for the injection, round_bits and trace_bits for the projection induction, committed and gathered for the output interfaces, and synthesize for the shared construction. The PR body includes a standalone replay for the pinned Rust tests. Compare the full committed vectors including the caller tail, every retained and virtual layer word, and the canonical encodings of both proofs for each end-to-end case."
+  },
+  "dependencies": [
+    {
+      "id": "pr-6-2415c5f403b4-849f99fea01a",
+      "use": "Use the six-stage transpose at both dictionary entry and witness output. Its bit law proves the routing equation for every column.",
+      "importance": "The packed word reads would otherwise rest on an unverified matrix transpose."
+    },
+    {
+      "id": "pr-322-8c8d518098d7-97861c90058e",
+      "use": "Lift the position-indexed linear layer and round to 64 parallel bits and invoke both coordinate equalities to identify the scalar traces.",
+      "importance": "This connects the bitwise circuit to the actual EthLib theta, rho, pi, chi and iota round on every state."
+    },
+    {
+      "id": "pr-2946-98ca7455110c-d1795a4b8dfd",
+      "use": "Match the routed pre-chi rows and commitment words to the fused witness, then recover the split traversal through its two output equalities.",
+      "importance": "This justifies reuse across the stable prover read boundaries, including zero padding and untouched caller columns."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, developed the shared layout, proved the slot lower bound, word recurrence and exact readout in Lean, derived the batch accounting and ran differential tests in a fresh archive of the pinned Rust workspace."
+  },
+  "limitations": "The minimum is for one common bit location per occurrence across its input bits. Separate routing per coordinate, arbitrary decoding, and replay can change this bound. The chi count charges one AND per 64-bit chi word. It excludes dictionary construction, routing and transposition, cache effects, and memory bandwidth. Storage counts retained layers and one machine word per route, with no charge for temporary state, commitments, allocator overhead or the expanded witness the replay builds to call the original API. A full batch of distinct inputs pays for extra routing words. This is not a wall-time or peak-memory claim. The intended shapes have n ≤ 512B and positive d dividing 24. The theorem also handles truncating to the available addresses and compares to the specified scalar scan there. Finite range enumeration is classical. The Rust experiment uses a search tree and checks functional agreement, without a verified compiler or a claim about protocol security."
+}

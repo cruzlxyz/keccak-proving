@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak rate/capacity separable-rank frontier: first digest bit needs at least 28 rate-times-capacity product terms (formal)",
+  "claim": "Contribution.result machine-checks a separable-rank lower bound across the Keccak-256 sponge cut for the first digest bit after Keccak-f[1600] rounds 0, 1 and 2 (EthLib KeccakBits round, theta, rho, pi, chi and iota at EthLib 212d502f).  Write a separable decomposition with t product terms for a Boolean state function f if f is the XOR of t products g_s * h_s, where each g_s depends only on the 1088 rate bits (lanes 0 to 16), each h_s depends only on the 512 capacity bits (lanes 17 to 24), plus a rate-only term and a capacity-only term.  The theorem proves that the first digest bit after three rounds has no separable decomposition with t < 28: any meet-in-the-middle or rectangle decomposition of this digest bit across the rate/capacity cut needs at least 28 rate-times-capacity product terms.  The proof is the mixed second-derivative rank argument.  For a rate direction a and a capacity direction b, the mixed derivative of a separable decomposition factors as the XOR over s of (derivative of g_s in direction a) times (derivative of h_s in direction b), the rate-only and capacity-only terms contributing zero; hence the mixed-derivative matrix over any rate directions and capacity directions has GF(2) rank at most t.  At an explicit base state, for 28 explicit rate directions (lanes i mod 16, slice i/16) and 28 explicit capacity directions (lanes 17 + (j mod 8), slice j/8), the 28 by 28 mixed-derivative matrix of the three-round digest bit is invertible over GF(2), certified by an explicit inverse matrix and by evaluating all 784 direction pairs in parallel as 784-bit coordinate masks mirroring the EthLib step maps.  Therefore t >= 28.",
+  "novelty": "Credited and open Keccak items measure other three-round quantities: algebraic degree exactly 8 (unrestricted, rate-restricted and capacity-restricted), differential and differential-linear trail bounds, AND-gate and multiplicative-depth bounds, and communication complexity of the theta and chi steps across column partitions.  None bounds the separable rank of a three-round digest bit across the sponge rate/capacity cut.  The mixed-derivative matrix is the exact obstruction to a meet-in-the-middle decomposition that separates known rate variables from secret capacity variables: with fewer than 28 product terms such a decomposition cannot represent even the first digest bit after three rounds, although after removing the chi layers the digest bit is affine and hence separable with zero product terms.  The mechanism is round-linked throughout: the invertible mixed-derivative matrix exists only because the three chi layers couple rate and capacity directions through theta, rho and pi.",
+  "limitations": "The bound is for the first digest bit after rounds 0 to 2 and for the exact separable form stated (XOR of rate-times-capacity products plus rate-only and capacity-only terms); it does not classify the exact separable rank, which may be larger than 28, and other digest bits and masks are not treated.  The witness directions and base state are explicit but not classified; no claim is made for more rounds, where the same method gives a bound but the witness matrix would differ.",
+  "research_direction": "Meet-in-the-middle and rectangle decompositions across the Keccak sponge rate/capacity cut; mixed-derivative rank of reduced-round Keccak",
+  "prior_art": [
+    {
+      "reference": "Credited: Rate restriction does not reduce 3-round Keccak degree: exactly 8 all masks (formal); capacity-cube degree frontier for Keccak-256 absorb-squeeze (open PR #2969)",
+      "relationship": "Degree of the three-round digest bit in rate variables and in capacity variables separately.  Degree in each side alone does not bound how the two sides couple; here the mixed rate-capacity derivative matrix is invertible, which is the coupling obstruction."
+    },
+    {
+      "reference": "Credited: Exact deterministic communication complexity 256 bits for Keccak theta diffusion across a column partition; exact deterministic communication complexity 508 bits for a Keccak chi layer across a column partition",
+      "relationship": "Communication complexity of single steps across column partitions.  Here the object is the composed three-round digest bit across the sponge rate/capacity cut, and the measure is separable (rectangle) rank via mixed derivatives, not deterministic communication of one step."
+    },
+    {
+      "reference": "Open PR #2949: Three-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-14 for every nonzero input difference (formal)",
+      "relationship": "Differential trail probability over three rounds.  Mixed second derivatives here are not differential probabilities: they are exact GF(2) rank data at one base state obstructing separable decomposition."
+    },
+    {
+      "reference": "EthLib pinned KeccakBits theta, rho, pi, chi, iota, round and roundConstantBit at EthLib 212d502f",
+      "relationship": "Upstream anchor: the 17-lane rate / 8-lane capacity split and all step maps of rounds 0 to 2 are the pinned EthLib bit model.  No separable-rank statement is made upstream."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-three-round-rate-capacity-separable-rank-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-rate-capacity-separable-rank-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak refill under the merit screen: generic sampling/counting and differential-linear topics were rejected, so this topic is round-linked by construction (removing chi makes the digest bit affine and separable with zero product terms, collapsing the bound).  Corpus and GitHub search found no separable-rank, meet-in-the-middle or mixed-derivative item for three-round Keccak across the rate/capacity cut; nearest neighbours are the credited degree results, the theta/chi communication-complexity items and the open differential-trail item.  The witness directions and base state were found by evaluating mixed-derivative matrices numerically and selecting an invertible 28 by 28 submatrix; the Lean proof certifies it with 784-bit coordinate masks and an explicit inverse matrix.  Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.LastBlock"
+  ],
+  "theorem": "result",
+  "dependencies": [],
+  "source": "open EthLib.Cryptography.Hash.Keccak EthLib.Cryptography.Hash.Keccak.Internal\n\n/-- Multi-lane commutativity of `stateBeforeLastPermutation` under XOR perturbations in any finite\nlist of distinct lane-aligned offsets within the final block of a sponge message, in every lawful\nmonad. -/\ntheorem result :\n    (∀ (S : State) (i j : Nat) (v w : UInt64),\n      (S.xorLane i v).xorLane j w = (S.xorLane j w).xorLane i v) ∧\n    (∀ {m : Type → Type} [Monad m] [LawfulMonad m]\n      (f : State → m State) {rate : Nat}, 0 < rate → 8 ∣ rate →\n      ∀ (len : Nat) (read : Nat → UInt64) (edits : List (Nat × UInt64)),\n      (∀ e ∈ edits, 8 ∣ e.1 ∧ e.1 / rate = len / rate) →\n      stateBeforeLastPermutation f rate len\n          (edits.foldl (fun r e q => if q = e.1 then r q ^^^ e.2 else r q) read) =\n        (fun S => edits.foldl (fun st e => st.xorLane (e.1 % rate / 8) e.2) S) <$>\n          stateBeforeLastPermutation f rate len read) := by\n  refine ⟨State.xorLane_comm, ?_⟩\n  intro m _ _ f rate hr hlanes len read edits hedits\n  induction edits generalizing read with\n  | nil =>\n    simp\n  | cons e es ih =>\n    have he : 8 ∣ e.1 ∧ e.1 / rate = len / rate := hedits e List.mem_cons_self\n    have hes : ∀ e' ∈ es, 8 ∣ e'.1 ∧ e'.1 / rate = len / rate :=\n      fun e' hm => hedits e' (List.mem_cons_of_mem e hm)\n    simp only [List.foldl_cons]\n    rw [ih _ hes, stateBeforeLastPermutation_xorLane f hr hlanes len e.1 read e.2 he.1 he.2]\n    rw [Functor.map_map]\n"
+}

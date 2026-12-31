@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four- and five-round Keccak slice integral bounds: 13-cubes and 25-cubes in one slice vanish on every output bit (formal)",
+  "claim": "For any four (resp. five) consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices, hence arbitrary iota constants), every thirteen-cube (resp. twenty-five-cube) of directions supported on the slice z = 0 has vanishing cube sum on every output bit, at every base point: for every list ds of thirteen (resp. twenty-five) states each vanishing off the slice z = 0, every base state A and every output coordinate (x, y, z), the iterated directional derivative (cube sum / superpoly) of the four-round (resp. five-round) output bit along ds is false. Equivalently the slice-degree of every four-round output bit is at most twelve and of every five-round output bit at most twenty-four, against the generic algebraic degree bounds sixteen and thirty-two, so integral distinguishers inside a single slice exist at cube dimensions thirteen and twenty-five where the generic degree bound only forces vanishing from dimensions seventeen and thirty-three. The proof propagates the slice-degree profile of the merged three-round slice integral result (slice-degree at most six after three rounds, from the unique first-round slice-degree-two bit (0,0,44) and non-adjacency of degree-two lambda bits in the second chi) through two further chi layers, each at most doubling the profile bound: 6, then 12, then 24.",
+  "novelty": "The merged three-round slice integral frontier (#2787) stops at three rounds: seven slice-supported directions vanish, slice-degree at most six against generic degree eight. Generic degree results (exact degree 2^n for 1..7 rounds; every nonzero mask of three iota-free rounds has degree exactly eight) only force cube vanishing from dimensions seventeen (four rounds) and thirty-three (five rounds) and say nothing about cubes confined to one slice. The closed four-round diagonal integral item #2825 concerns a different family (32 states a(x,y,z)=f(x+y), independent of z) and asserts no five-round statement. This bundle is the first slice-restricted integral statement at four and five rounds on this track: the slice-degree profile stays strictly below the generic degree ladder (12 < 16 and 24 < 32), giving thirteen- and twenty-five-dimensional integral distinguishers inside a single slice for arbitrary iota constants. Collision scout 2026-12-21: searches for four-round/five-round slice integral, slice integral Keccak, thirteen-cube and twenty-five-cube found no open or merged same-topic PR (only #2787 three-round merged and #2825 closed diagonal family); slug absent from research submissions.",
+  "prior_art": [
+    {
+      "reference": "Merged track PR #2787: Three-round Keccak-f[1600] slice integral frontier: every seven-cube in one slice has vanishing cube sum on every output bit (formal)",
+      "relationship": "Three rounds, slice-degree at most six. This bundle extends the same slice-degree profile two rounds further to four and five rounds (bounds twelve and twenty-four, cube dimensions thirteen and twenty-five), which #2787 does not state; its limitations explicitly make no claim for more rounds. The slice-degree framework and profile propagation are adapted from that CC0/MIT/Apache-licensed merged result and cited here; no dependency is reused."
+    },
+    {
+      "reference": "Credited: Exact algebraic degree 2^n and multiplicative depth n for all 1 <= n <= 7 rounds of EthLib Keccak-f[1600]",
+      "relationship": "Generic degree ladder 16 and 32 at four and five rounds, forcing vanishing only from cube dimensions 17 and 33 with unrestricted directions. The slice-restricted bounds here (12 and 24) are strictly below that ladder."
+    },
+    {
+      "reference": "Closed track PR #2825: Integral distinguisher for four EthLib KeccakBits rounds on the diagonal restriction: 32-text cube sum vanishes (formal)",
+      "relationship": "Different family: 32 diagonal states a(x,y,z)=f(x+y) independent of z, four rounds only, closed. This bundle concerns cubes of slice-supported directions (13 and 25 dimensions) at four and five rounds, every base point and output bit."
+    },
+    {
+      "reference": "EthLib pinned Keccak bit model (Models/KeccakBits, Proofs/Hash/Keccak/BitsPermutation and Rounds at EthLib 212d502f)",
+      "relationship": "Defines round/theta/rho/pi/chi/iota on bits and the rho offsets used in the profile check. No integral or cube-sum bound is stated there."
+    },
+    {
+      "reference": "FIPS 202, Keccak-f[1600] step mappings theta, rho, pi, chi, iota",
+      "relationship": "Defines the rounds whose slice integral property is proved; no cube-sum bound."
+    }
+  ],
+  "research_direction": "Multi-round Keccak-f[1600] integral / division-property distinguishers",
+  "provenance": {
+    "discovery_basis": "Slice-degree profile propagation beyond the merged three-round bound: profile maxima 2 (one bit), 3, 6, then chi doubling gives 12 at four rounds and 24 at five rounds, strictly below generic degrees 16 and 32. Empirical cube-sum checks 2026-12-21 confirmed vanishing at the claimed dimensions. Collision scout 2026-12-21 as described in novelty.",
+    "sources": [],
+    "mode": "discovery"
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-four-five-round-slice-integral-bounds.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-four-five-round-slice-integral-bounds.json (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: extension of the merged three-round slice integral profile (#2787, CC0/MIT/Apache) to four and five rounds, slice-degree bounds 12 and 24, thirteen- and twenty-five-cube vanishing for slice-supported directions, Lean formalization with baseline-only root, duplicate check against merged/open keccak-proving PRs on 2026-12-21."
+  },
+  "limitations": "The vanishing is for cubes whose directions are supported on the single slice z = 0 (by z-rotation symmetry the same holds for any fixed slice, but only z = 0 is formalized), for four and five consecutive rounds with arbitrary round indices in the pinned EthLib bit model, and for single output bits. Sharpness is not claimed: the bounds twelve and twenty-four are profile upper bounds, no twelve- or twenty-four-cube witness is exhibited, and the true slice-degree may be lower. No claim is made for cubes with directions spread over several slices, for six or more rounds, or for the sponge/digest. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib, not reproved."
+}

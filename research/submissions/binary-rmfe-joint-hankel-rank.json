@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Minimum RMFE width over GF(2)[X] equals minimum joint Hankel rank: lossless compression of decoded multiplication tables",
+  "claim": "One binary rank test gives the least input width that preserves a whole decoded product table. It also characterizes the feasible widths for packing k parallel bit products, for every k.\n\nLet W_n be the binary polynomials of degree below n. Take any additive decoder D from binary polynomials to k bits. For each f in W_n form the row g -> D(fg) on W_n. Lean counts the distinct rows. This is the cardinality form of joint Hankel rank: evaluating a row on the monomial basis determines it. The matrix of these evaluations has entry D(X^(i+j))_t in row (t,j) and column i, with i,j below n. Thus rank r over GF(2) means exactly 2^r distinct rows.\n\nFor all n and d, there are at most 2^d rows if and only if there is one additive polynomial map T taking W_n into W_d and an additive decoder R such that R(T(f)T(g)) = D(fg) for every f,g in W_n.\n\nA width-d binary polynomial RMFE uses one additive encoder E into W_d on both inputs and an additive decoder to recover all k coordinatewise products from E(u)E(v). Such a packing exists if and only if some packing at some width n has at most 2^d rows on W_n.\n\nThe same criterion holds if the width-d maps are tested only on batches of k EthLib Keccak states. At every common site the two inputs are the complemented next bit and the following bit in each row. The outputs must equal the original bits XOR the corresponding chi outputs.",
+  "novelty": "Scalar Hankel shortening can discard channels. Here a common row collision removes one input coefficient without losing any output or any pair of inputs. An abstract quotient by the common kernel would not by itself supply another polynomial multiplication.\n\nWrite f = a + h b by division by a nonzero difference h of equal rows. The decoder kills h q for q in W_n, not necessarily for larger q. Keep a and drop only the constant coefficient of b, shifting the rest down to form T(f). On the product, keep the remainder modulo h and multiply the quotient by X^2. The key estimate is that f - X T(f) has degree at most deg h. It bounds the product discrepancy by deg h + n - 1 for n positive, so division by h stays within the range where the decoder kills it. Lifting an operand by shifting its quotient up one place gives a right inverse. Hence the shorter table has no more distinct rows, and the step iterates.\n\nThis lets a designer test a proposed set of projection masks by stacking their matrices, even before choosing an encoder. It also transfers any lower bound on packing width to a joint rank bound on decoders at arbitrarily large input widths.",
+  "limitations": "Width counts input coefficients in one ordinary unreduced product over GF(2). The encoder is shared, and the decoder may change after compression. The criterion minimizes over valid packings, not over arbitrary masks. It does not find the optimal masks, give a new numerical width at 64 channels, or measure prover speed. Lean proves the row-count equivalences, not a matrix algorithm or the numerical illustrations in prior_art.",
+  "research_direction": "Exact binary polynomial packing widths for parallel Keccak chi products",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/89b91592fce8023a2c539dee8cb79ec63d610e62/research/artifacts/cubic-reader-packing-obstruction.json",
+      "relationship": "The annihilator and shrink results use one scalar Hankel reader and retain a subfamily of products. The present proof uses the kernel shared by all readers and factors the full table on the original input window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/546b212649b28348772dda6548c940b0d992aa94/research/artifacts/keccak-symmetric-bilinear-single-coefficient-rmfe-width.json",
+      "relationship": "Classifies a nondegenerate scalar form read through one product coefficient, while separate-encoder rank-width equivalences handle degenerate scalar bilinear forms with two distinct encoders. Here a single shared additive input map and new additive decoder preserve an arbitrary possibly degenerate vector of Hankel forms across the full multiplication table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d006c21cd420be09eeeac8479cef6328f124a354/research/artifacts/ethlib-chi-block-rmfe-top-bit-crt-rigidity.json",
+      "relationship": "Uses independent neighboring bits to test top coefficients in a block construction at critical width. The same observation connects chi to the unrestricted binary width test here, without fixed carriers or a critical-width assumption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/cf17117c92d3649959c6648b8967b3b974b48f0e/research/artifacts/exact-binary-packing-64.json",
+      "relationship": "Establishes d*(64) = 114. Combining that theorem with the criterion gives joint rank at least 114 for every 64-channel packing, even at a wider window. This is a consequence, not a new bound or an imported proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1c26d24b6ee5dbdaa2837a9a827e4c40c7de44d9/research/artifacts/binary-rmfe-tight-reader-width-envelope.json",
+      "relationship": "Already connects chi batches to coordinate products and bounds channel count by a family of width inequalities. The new result is exact compression of an arbitrary decoded table, not the equivalence between chi and coordinate products by itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8f67172a15c0f6c189144b800fbce386499b0ba3/research/artifacts/keccak-adjacent-window-decoder-rmfe-width-frontier.json",
+      "relationship": "Bounds width when each output sees at most two adjacent coefficients. Here decoder support is unrestricted and the test preserves the full table, not only products of encoded vectors."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L76",
+      "relationship": "The third equivalence uses State, xy and chi directly. Choosing the two neighbors independently in each state realizes every pair of binary input vectors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L53-L64",
+      "relationship": "Illustration outside Lean: for each projectLit mask m, take the 24 rows (m >> j) mod 2^24 for j from 0 to 23. Binary elimination gives ranks 1, 3 or 5 separately but 24 stacked. No shared linear preprocessing into 23 coefficients preserves that binary table. This tests the masks before extension of scalars in projE_embP_mul and projE_bilin (also at https://github.com/leanEthereum/leanVM/blob/d3cf25b5b1ea920edbeb08ce4e4058d35e5f84b5/formal/Proofs/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L294-L325, feeding LayerSum.lean lines 117-120). No leanVM code is imported."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Checked merged submissions and open pull requests on MuncleUscles/keccak-proving through commit ad4c5ed95ccf41674396c4b365c955d4c7b79f2e covering Hankel shortening, scalar bilinear width, chi block rigidity, exact packing and decoder bounds, together with the cited EthLib and leanVM files. Search limits: no exhaustive survey of external literature on block-Hankel realization, polynomial-algebra compression or bilinear complexity was performed beyond the cited track artifacts and upstream sources. The distinction from prior track results is lossless preservation of every product on the full input window under one shared additive map. The quotient shift, bounded discrepancy and iteration are developed directly in Mathlib and applied to EthLib chi, with no research bundle imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/binary-rmfe-joint-hankel-rank.json",
+    "reproduce": "Run pnp check research/submissions/binary-rmfe-joint-hankel-rank.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the shared polynomial compression, joint row-count criterion and Keccak chi application with AI assistance."
+  }
+}

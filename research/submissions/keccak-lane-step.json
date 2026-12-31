@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact challenge cost of all five lane rounds in the Keccak GKR position sumcheck",
+  "claim": "Start with an arbitrary folded 25-lane state over a characteristic-two field, in the order of the leanVM local prover. For each remaining round, keep an arbitrary prior offset for free and linearly decode fresh scalars with one fixed field-linear map for that round. Across all states and challenge histories the exact minimum widths in order are 23, 21, 12, 6 and 3. One product by the new challenge per coordinate suffices. The decoder returns all three folded columns with their zero extension. The weighted sum with these outputs is the evaluation of the actual four-coefficient cubic at every challenge. The lower bound even allows arbitrary functions for the fresh scalars. This reduces the three state columns from 81 to 65 challenge products per layer.",
+  "novelty": "Keccak #554 hands the five lane rounds back to the dense prover. Keccak #175 verifies the honest cubic. I address the update after each of those messages. The first 39 slopes come from two ten-lane components with one common offset each and a final five lanes tied to zero padding. Subtracting the two anchors gives a 23-product circuit. I give explicit right inverses on selected coordinates, then force their images into the range of any fixed decoder by subtracting its answers at zero and one. At the second level I combine witnesses from histories zero and one. The last three levels already have full width at zero histories.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/554",
+      "relationship": "Shares the first six rounds. Here I start at the 25-lane boundary and factor the high-coordinate updates, including sharp lower bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Provides Kq.position_rounds and the original along and fold definitions. The new fixed decoder implements its three state columns for each lane round."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/prover.rs#L855-L878",
+      "relationship": "The F128 revision has the same neighbour construction and consumes three state products per pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2899",
+      "relationship": "This earlier pack-round result concerns normalized tail scores before the position pass. Here the local prover sends four coefficients and folds three related state columns."
+    }
+  ],
+  "research_direction": "Keccak GKR prover work. Share products across three state columns after folding the six low slice coordinates.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/554",
+        "title": "Share the neighbor tables in the Keccak GKR position sumcheck",
+        "relationship": "Shares the first six rounds. Here I start at the 25-lane boundary and factor the high-coordinate updates, including sharp lower bounds.",
+        "authors": [
+          "JspIIV"
+        ],
+        "priority_evidence": "Existing signed contribution dated 2026-12-11T18:42:19Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+        "title": "leanVM's Keccak GKR prover, step 4: prove_positions and position_round send the honest cubic of the bit-position sumcheck",
+        "relationship": "Provides Kq.position_rounds and the original along and fold definitions. The new fixed decoder implements its three state columns for each lane round.",
+        "authors": [
+          "JspIIV"
+        ],
+        "priority_evidence": "Existing signed contribution dated 2026-12-06T13:40:19Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/prover.rs#L855-L876",
+        "title": "Live-row position rounds after the pack pass",
+        "relationship": "The local prover builds shifted columns, pads odd lengths and folds all three. These are the 81 challenge products.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Source at leanVM revision ce9d18fe2679781bd3e575182234dc4372b176ea."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L76",
+        "title": "Keccak column wrapping",
+        "relationship": "Every lane index uses the cyclic coordinate of the imported chi bit model.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib KeccakBits at revision 212d502f."
+      }
+    ],
+    "discovery_basis": "Read the indexed position and table-sharing results and inspected both local prover loops. Computed the images with Boolean prior challenges, solved for separating inputs and proved sufficiency and necessity over any field of characteristic two."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lane-step.json",
+    "reproduce": "Run pnp check research/submissions/keccak-lane-step.json --lean with the pinned Keccak Proving verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-175-c3d92bc5e6b8-4fd793be23f1",
+      "use": "I use Kq.position_rounds to identify the evaluation of the actual four-coefficient local cubic with the sum on the decoded rows in each of the five lane rounds.",
+      "importance": "The verified position step fixes the row routing, the characteristic-two fold, and the coefficients sent by the prover. It connects the new bound on challenge products to this message."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, derived the two-offset circuit, proved the rank certificates and the exact fixed-decoder theorem, and tested the reference routines on both field widths."
+  },
+  "limitations": "The model requires all live state entries after each round and a fixed linear map of fresh scalars. A decoder varying with the preceding challenges, multi-round encodings and unrestricted arithmetic circuits are outside scope. The count excludes the independent weight column, the cubic, additions and memory traffic. The theorem starts at the 25-lane boundary. The separate Rust comparisons are offline tests of extracted routines. They do not certify compiled code, transcript hashing or wall time."
+}

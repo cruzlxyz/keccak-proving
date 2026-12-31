@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] paired sumcheck: 11 unrestricted checkpoints, one affine opening and the exact terminal alphabet",
+  "research_direction": "Interactive verification of all 24 Keccak-f rounds with one affine read of the even-round checkpoints",
+  "claim": "The verifier checks one executable EthLib Keccak-f[1600] permutation over a characteristic-two field of size q = 2^128. Fix the input, proposed output and 11 rows of 1,600 arbitrary field elements before the draws. Correct data mean that the output is keccakF of the input and the rows encode the states after rounds 2, 4, ..., 22. Exactly these data admit a strategy passing every tape. For any other fixed data, every adaptive strategy passes on at most 38447 q^16 of q^17 tapes. On two independent tapes the fraction passing both is at most (38447/q)^2 < 2^-224, even when the second strategy depends on the entire first tape.\n\nAny injection of the 19,200 pair and bit positions into 15-bit addresses works. The theorem specifies the seven columns, zero padding, separate multilinear evaluations and verifier update. After the seed, the prover sends three field elements before each of 15 draws, then at most three before one last draw. This gives 48 per pass excluding authentication. The entire final right side is one affine function of the 17,600 entries for each fixed transcript.\n\nFor the terminal gate H + A B + D (E + J G), the reports (a,d,h) with d = 0 implying h = 0 give q + (q-1) q^2 possible messages. For every seed, point, endpoints and incoming claim, the sets passing every final draw for a fixed report cover exactly the witnesses giving that claim and are closed under X + (Y - Z). At one common seed and the Boolean address of pair index 1, bit 0, for every endpoint pair and claim, no cover by such closed subsets has fewer cells. This number exceeds q^2, ruling out two field elements in this interface.",
+  "novelty": "The eleven checkpoints and cubic inverse row are known. Here one cubic sumcheck checks the unrestricted entries themselves, including whether each checkpoint encodes bits. It compares the first round pushed through the next linear layer with a backward row expression at the next checkpoint. Moving the weights through the transpose puts the first product at the same address as the backward one. The shifted bit test shares the factor D. Seed powers 0 through 19199 check the meeting equations and powers 19200 through 38399 check the bits. At most 38399 seeds can hide a nonzero residual. At each fold, at most three challenge values can turn a false claim into a true one. The final test accepts a false claim for at most three values of its fresh challenge.\n\nThe honest report is (A,D,D J). One fresh scalar checks all three discrepancies by its first three powers. The bound counts messages for a fixed cubic level set, not linear measurements or affine multipliers that reduce Boolean polynomial degree. Unlike a quadratic batch relay with unrestricted dot-product factors, the cubic loses slopes when D = 0. In the proof, checkpoint coordinates 404 and 789 and a row of the next checkpoint realize all seven ports. For fixed claim s, lift each allowed slope p and each triple v of right factors with H = s - p dot v. In one cell, same-slope differences of v span a space N. Closure transports these differences to every other slope there. Slope differences thus annihilate N, leaving room for at most q^3 lifted pairs per cell. This argument allows nonlinear reporting and overlapping cells.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/keccak-mitm-degree3-frontier.json",
+      "relationship": "Already introduces the cubic inverse row and batches unrestricted eleven-checkpoint field witnesses together with 17,600 Booleanity equations. Here one 15-round cubic sumcheck verifies the original witness via a single K-affine read and proves the exact nonlinear terminal alphabet lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/keccak-mitm-adjoint-zerocheck-frontier.json",
+      "relationship": "Uses a transpose and eleven states in a two-phase check. Its terminal bounds count linear reads to evaluate a polynomial. Here a prover report precedes one affine equality and the bound counts report symbols."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/85e24c5edf9678a6439b2111af783b0c3ca461f0/research/submissions/keccakf-char2-zero-booleanity-cubic-air.json",
+      "relationship": "Same-wallet eleven-checkpoint 15-round cubic AIR over unrestricted characteristic-two witnesses. That protocol opens an unauthenticated residual table and bounds equation count, whereas this theorem opens the original 17,600-entry witness through one K-affine read and proves the exact q + (q-1)q^2 terminal report alphabet."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/keccakf-post-theta-cubic-batch-zerocheck.json",
+      "relationship": "Earlier cubic affine-opening zerocheck on post-theta Keccak states. Here the 11 even-round checkpoints combine forward chi and backward chiInv meeting equations with rotated Booleanity tests at the same addresses plus the exact terminal cover lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/position-relay.json",
+      "relationship": "Reports a left factor and proves a q-symbol bound for free triples. The seven-port cubic has a restricted slope set and the bound here holds on actual checkpoint fibers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/keccakf-mixed-radix-sumcheck-linear-opening-frontier.json",
+      "relationship": "Counts isotropic fibers of a dot product. For this cubic, the slopes (A,D,D J) do not form a vector space. We span differences only within each slope and use ternary closure to constrain the other slopes. The count keeps the exceptional D = 0 slice instead of just giving a dimension bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/submissions/keccakf-signed-parity-eight-port-zerocheck.json",
+      "relationship": "Realizes a signed quartic terminal and bounds fixed linear reports. Here the proof counts arbitrary report cells and distinguishes a missing set of triples at d = 0."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L59-L174",
+      "relationship": "Supplies lambdaSupport, the bit equations and the transpose pattern. The proof swaps support sums for arbitrary field entries and uses the sibling Rounds module to reach keccakF."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Combined the paired meeting equations with a shared bit check, a single cubic fold sequence and an exact count of affine test cells directly over pinned EthLib. The cited research records are comparisons, not imported proofs. Prior-art comparison checked merged keccak-proving records through ad4c5ed95ccf41674396c4b365c955d4c7b79f2e, recent track submissions including 85e24c5edf9678a6439b2111af783b0c3ca461f0, open track pull requests and pinned EthLib at 212d502f4cdecf59985e427a7c31e5a623be5416, without an exhaustive survey of external or unpublished literature and with no claim of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-half-trace-affine-opening-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-half-trace-affine-opening-sumcheck.json --lean with the pinned Policy v7 image for Lean 4.36.0. The selected theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the checkpoint equations, cubic protocol, adaptive counting and exact terminal cover argument with AI assistance."
+  },
+  "limitations": "The public input, output and witness stay fixed across both passes. Challenges are independent and uniform. The read is an exact affine combination of the original witness, not necessarily one ordinary multilinear opening. Authentication, prover workspace and verifier runtime are not priced. This is not a commitment scheme, Fiat-Shamir proof, padded hash or deployed Annex C transcript. The lower bound concerns one report before affine equality tests, with perfect completeness and no false claim passing every final challenge. It is a worst-point statement for arbitrary incoming claims, not a bound for typical tapes, reachable claims alone or unrestricted protocols."
+}

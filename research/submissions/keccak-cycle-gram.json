@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four mixed columns suffice for quadratic verification of all 24 EthLib Keccak-f rounds over KoalaBear extensions",
+  "claim": "Over finite fields of characteristic 2130706433, four linear forms on the ten Boolean input and proposed output bits separate the chi graph by the sum of three squares plus the fourth form. This gives a (4,2) column-count and degree pair with mixed linear access, compared with the (7,2) and (4,3) constructions in #5033. For b fixed Boolean traces and any injection of their 7680b rows into n address bits, use lambda on each prior state and undo iota on the next. The row checks hold exactly for all 24 native transitions in each trace. These imply the keccakF endpoint. The quadratic on four exact multilinear reads has individual degree at most two. Draw a uniform mask and n independent uniform challenges. Each causal quadratic message has mask-weighted endpoint average zero. Compare the sum of the message evaluations with the quadratic on the four reads at the challenge point. Completeness is perfect. On any incorrect batch, acceptance is at most 3n/q for field size q, hence at most 2^-128 when 3n times 2^128 is at most q.",
+  "novelty": "A three-dimensional Gram representation of the five-cycle annihilates all nonadjacent cross terms. Shifting each output discrepancy into the next input coordinate leaves five coupled edge contributions. Choosing five scalar roots makes the squared norm linear on the graph. The kernel checks both directions for the resulting coefficients, including exclusion of every extraneous zero. The fourth linear form cancels the residual linear part. This obtains degree two and four columns simultaneously.",
+  "limitations": "Counts exact evaluations of fixed mixed columns, with zero padding. Mixing is allowed across input and output bits. No claim for separate layouts, total communication, preprocessing, authentication cost, or optimality. The domain is Boolean traces and the error bound need not be tight. Covers the permutation only, without sponge padding or Fiat-Shamir.",
+  "research_direction": "Interactive full-round Keccak-f sumcheck using a quadratic with four linear inputs",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5033",
+      "relationship": "Seven columns attain degree two, and four attain degree three. I allow all four forms to mix both sides of the row. My bound is on evaluation count and degree, without an optimality claim or the exact rejection count of that work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5089",
+      "relationship": "I adapt the native row transfer, multilinear reads, fold and counting proofs. Its binary-field cubic and alternating lower bound do not supply the odd-characteristic quadratic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5079",
+      "relationship": "The causal counting and fold infrastructure also draws on our earlier verifier. That result handles unrestricted witnesses under a different encoding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4836",
+      "relationship": "A square of one affine read suffices with auxiliary witnesses and particular batch sizes. Here the four reads encode the transformed Boolean state rows alone."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5033",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Packed frontier",
+        "relationship": "Seven columns attain degree two, and four attain degree three. I allow all four forms to mix both sides of the row. My bound is on evaluation count and degree, without an optimality claim or the exact rejection count of that work.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5089",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Three additive columns",
+        "relationship": "I adapt the native row transfer, multilinear reads, fold and counting proofs. Its binary-field cubic and alternating lower bound do not supply the odd-characteristic quadratic.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5079",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Parity elimination",
+        "relationship": "The causal counting and fold infrastructure also draws on our earlier verifier. That result handles unrestricted witnesses under a different encoding.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4836",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Square sumcheck",
+        "relationship": "A square of one affine read suffices with auxiliary witnesses and particular batch sizes. Here the four reads encode the transformed Boolean state rows alone.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "A numerical low-rank search suggested a cyclic discrepancy shift. Exact modular reconstruction and finite verification supplied the coefficients. The folding method follows the ZeroCheck literature, ePrint 2024/108."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cycle-gram.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakCycleGram.result using the ten listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived and formalized the cycle construction and adapted our #5089 sumcheck and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

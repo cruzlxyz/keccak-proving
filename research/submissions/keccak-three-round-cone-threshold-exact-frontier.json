@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact three-round cone threshold of EthLib Keccak: three rounds read all 1600 bits, two never suffice, 22 full column slices (formal)",
+  "claim": "Stated over pinned EthLib Keccak (EthLib 212d502f): supp x y z is the union of the three pinned lambdaSupport sets of the chi row (x,y,z), (x+1,y,z), (x+2,y,z), supp2 is its iterated two-round cone and supp3 the three-round cone. Contribution.keccakThreeRound_coneThreshold_exact proves, for arbitrary round indices ir1, ir2, ir3 and every output bit (x,y,z) of three consecutive actual EthLib rounds round ir = iota o chi o lambda (lambda = pi o rho o theta): (1) semantic dependence: states agreeing on supp3 x y z give the same three-round output bit; (2) full diffusion: supp3 x y z is the whole 1600-bit state, every input bit lies in the cone; (3) sharpness: two rounds never suffice, every supp2 x y z misses some input bit (its card is at most 1089); (4) saturation mechanism: supp2 x y z already contains at least 22 full column slices in every column c. Hence the exact diffusion threshold of EthLib Keccak rounds is three rounds. Reduction: this is the multi-round diffusion component of the >=3-round Keccak-f[1600] cost and security ladder and of sponge capacity isolation: after three rounds no capacity bit is cone-isolated from any rate output bit, while after two rounds some input bit is still outside every output cone, so cone-based circuit, differential/integral trail and GKR layer arguments cannot prune input bits past round three and can prune at round two. The proof propagates full theta columns through the cone (rho-shifted slices) and closes the covering of slice offsets by a finite 64-bit mask certificate checked in the kernel.",
+  "novelty": "New exact threshold result: the credited one-round exact-support card (PR #3605) identifies the 33-bit cone, its all-lane coverage, sharp influence and the two-round cone bound 1089, but does not determine when the cone becomes the full state. Here the three-round cone is proved to be all 1600 bits for every output bit and arbitrary round indices, two rounds are proved insufficient for every output bit, and the two-round cone is shown to contain at least 22 full column slices per column, via a full-column propagation argument plus a kernel-checked slice-offset covering certificate. Searched 2026-12-24: research-branch tree (724 artifact slugs, not truncated) has no diffusion-threshold or three-round cone slug; GitHub title search for diffusion/cone in this repository returns only the credited support card and closed unmerged attempts (below); 335 open PR titles contain no cone/diffusion threshold card.",
+  "prior_art": [
+    {
+      "reference": "Merged keccak-round-exact-support-all-lane-diffusion-frontier (PR #3605, credited 1200): one-round 33-bit exact support cone, all-lane coverage, sharp influence, two-round cone at most 1089.",
+      "relationship": "Same cone definition and dependence machinery, one and two rounds only. This card iterates to three rounds, proves the cone is the full 1600-bit state, proves two rounds insufficient for every output bit, and adds the 22 full-column-slice saturation of the two-round cone."
+    },
+    {
+      "reference": "Closed unmerged PR #2324 (three-round diffusion threshold, rounds 21-23, functional dependence claim) and PR #921 (diffusion threshold, imports []): both stopped before merit review (proof/bundle check failed; isolated命题 target rule).",
+      "relationship": "Same threshold phenomenon attempted for fixed round windows / without pinned imports and never credited or merged. This card is stated over pinned EthLib lambdaSupport/round for arbitrary round indices, proves semantic dependence plus cone equality with the full state and per-output two-round sharpness, and verifies in Lean with axioms exactly the allowed trio."
+    },
+    {
+      "reference": "Pinned EthLib lambdaSupport with card_lambdaSupport = 11 and toNat_bit_lambda (Proofs.Hash.Keccak.Linear); lambda dependence-window and theta-power support cards concern the linear layer alone.",
+      "relationship": "Upstream gives the 11-bit support of one lambda bit; here the chi-row union is iterated through three full rounds including chi and iota."
+    }
+  ],
+  "research_direction": "Multi-round Keccak-f[1600] diffusion cones for circuit lower-bound, differential/integral trail and GKR layer analyses, and sponge capacity isolation.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-24: research-branch file tree (724 artifact slugs, not truncated), bricks, 335 open PR titles, and GitHub title search for diffusion/cone/three-round support; no merged or open cone-threshold card (closed unmerged #2324/#921 disclosed in prior_art)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-cone-threshold-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Proofs.Hash.Keccak.Linear, EthLib.Cryptography.Proofs.Hash.Keccak.Rounds, Mathlib.Data.ZMod.Basic, Mathlib.Data.Nat.Bitwise, Mathlib.Data.Fintype.Card]; lean --trust=0 exit 0; axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after duplicate search, derived the full-column slice propagation and slice-offset covering certificate from pinned lambdaSupport/bit_chi/bit_iotaWith, iterated the cone to three rounds, and formalized the proof in Lean."
+  },
+  "limitations": "Cone equality is dependence (wiring) exactness with semantic dependence; per-bit functional influence at three rounds (existence of a flipping state for each input bit) is not claimed. The 22-slice bound is a lower bound from the propagated full columns, not the exact slice count. Rounds are three consecutive EthLib rounds with arbitrary indices, not the full 24-round permutation."
+}

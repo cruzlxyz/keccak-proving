@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: private degree-5 monomial cubes for the three-round Keccak plane outputs, bitsliced truth-table identity-matrix certificate, degree-at-most-4 vanishing via fifth finite differences, and rank factorization giving k <= b.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "For every k, b and injective selection sel of k of the 25 plane outputs (z=0, lane x+5y) after EthLib KeccakBits rounds 0-2, if each selected output bit, as a function of the input state, equals a degree-at-most-4 polynomial wire over ZMod 2 (totalDegree <= 4) plus a ZMod 2-linear combination of b arbitrary helper functions, then k <= b. In particular the 25 plane outputs are linearly independent modulo degree-at-most-4 wires (quotient dimension exactly 25, since 25 helpers suffice), and a third-layer AND budget for the plane is at least one gate per selected output, 25 for the full plane, even with arbitrary sharing and mixing of helpers.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/three-round-plane-quotient-dimension-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/three-round-plane-quotient-dimension-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "Only rounds 0-2 and the plane z=0 are treated; the conclusion is a quotient-dimension / helper-budget bound k <= b for representations modulo degree-at-most-4 wires, not a total AND-gate bound for three rounds or for the full 1600-bit state, and helpers are arbitrary functions (a fortiori third-layer AND gates), so the bound does not by itself price operand sharing inside the first two layers.",
+  "novelty": "Credited #1562 gives exactly one third-layer AND per selected row output after three rounds (five for the row y=0, z=0) in the depth-three circuit model; this extends the selection fivefold to the full 25-output plane z=0 (quotient dimension 25 versus 5) and generalizes the cut model (remainders any degree-at-most-4 wire, helpers arbitrary functions), via 25 new private degree-5 monomials whose fifth finite differences form the identity matrix on the plane; the row certificates of #1562 do not separate outputs across rows. Credited #1200 is the two-round row analogue and credited #646 gives exact degree/depth with no plane quotient dimension or sharing bound. Corpus searches 2026-12-22: 'quotient dimension' absent from credited text, no same-body open piece found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1562",
+      "relationship": "Credited three-round depth-three row bound: exactly one third-layer AND per selected row output, five for the row, in the depth-three circuit model. This submission extends the selection to the full 25-output plane and arbitrary helpers modulo degree-at-most-4 wires."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1200",
+      "relationship": "Credited two full rounds at depth two: exactly one second-layer AND per selected row output, five for the row. Different round count, selection size, and remainder degree; no plane quotient dimension."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/646",
+      "relationship": "Credited exact algebraic degree and multiplicative depth for Keccak round runs, a single-output depth statement. It gives no plane quotient dimension, no sharing bound, and no per-selected-output third-layer budget."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Private degree-5 monomial search over the three-round plane outputs: for each of the 25 plane outputs a 5-coordinate cube was found whose fifth finite difference is the identity matrix on the plane (independent Python bitsliced recomputation over FIPS rounds 0-2 with round constants), while degree-at-most-4 wires have vanishing fifth differences; a rank factorization then forces k <= b for any helper representation.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Defines the EthLib KeccakBits round function (theta/rho/pi/chi/iota) whose rounds 0-2 plane outputs are the subject of the root theorem; the bitsliced certificate is proved equal to these rounds pointwise.",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits at the keccak-proving track pin"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Merged on keccak-proving research; duplicate searches for quotient dimension and plane outputs returned no same-body records on 2026-12-22.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1562",
+        "relationship": "Credited three-round row depth-three bound that this work extends fivefold in selection to the full plane and a more general helper/remainder cut model; its row certificates do not separate plane outputs across rows.",
+        "title": "Three-round row depth-three AND bound (credited predecessor)"
+      }
+    ]
+  },
+  "research_direction": "Three-round Keccak plane quotient dimension modulo degree-four wires and third-layer AND budget",
+  "schema_version": 3,
+  "title": "Three Keccak rounds: plane outputs have quotient dimension 25 modulo degree-four wires, at least one third-layer AND per selected output"
+}

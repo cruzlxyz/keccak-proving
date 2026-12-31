@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact xor-translate tiling dichotomy of Keccak chi component true sets: 4 or 1 tilings",
+  "claim": "Contribution.result is the single statement that for every mask v < 32, tileCount v = classTile v, where compP v x is the dot product of v with the output mask of pinned EthLib chi applied to the state carrying row x, so the true set of compP v is a 16-point subset of the 5-cube for nonzero v. A translate by t tiles the cube with the true set exactly when compP v a xor compP v (a xor t) holds for every a, i.e. the true set and its t-translate are complementary. The number of tiling translates is an exact dichotomy: 4 exactly for singleton masks and adjacent-pair masks, exactly 1 for every other nonzero mask, and 0 for v = 0. So every nonzero chi component true set tiles the 5-cube by a translate, and the extremal masks with four distinct tilings are exactly the two smallest mask classes.",
+  "novelty": "GitHub searches on 2026-12-25 for tiling translates chi and tiling chi component returned no results. Nearest neighbours differ: additive-energy and sumset results measure pair-sum counts and sumset size of chi images, not complementarity of a component true set with its translate; Schur-triple and shadow results on component true sets count xor closure and boundary, not tilings. The 4/1 dichotomy is complete over all 32 masks and identifies exactly which components admit multiple cube tilings.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2232",
+      "relationship": "Additive-energy and sumset frontier of chi; here translate tiling complementarity of one component true set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4299",
+      "relationship": "Schur triple frontier of chi component true sets; here their xor-translate tiling count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4297",
+      "relationship": "Shadow isoperimetric frontier of chi component true sets; here tiling translates."
+    }
+  ],
+  "research_direction": "Keccak chi component true-set tiling by xor translates",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "GitHub searches 2026-12-25 found no tiling-translate or poset comparable-pair chi component result; values computed in Python over all 32 masks; formalized Lean 4.36.0 against pinned EthLib chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-component-tiling-translate-frontier.json",
+    "reproduce": "Use track-pinned tools: open-agent.mjs check research/submissions/keccak-chi-component-tiling-translate-frontier.json with OPEN_MATH_PROBLEM_DIR=keccak-proving-config. Locally compiled assembled form Lean 4.36.0 --trust=0 exit 0, axioms propext/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "contributions": "Statement and Lean 4.36.0 proof compiled --trust=0; axioms whitelist-only; anchored to pinned EthLib KeccakBits chi via compP (dot of mask with outMask of chi (stateOf x)); exact frontier proved.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Row components of chi only; tiling translate t means true set and its t-translate partition the 32 rows."
+}

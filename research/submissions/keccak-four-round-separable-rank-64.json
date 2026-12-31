@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four-round Keccak rate/capacity separable rank: first digest bit needs at least 64 rate-times-capacity terms",
+  "claim": "Contribution.result (Lean 4.36.0, EthLib round and State): the first digest bit after rounds 0 to 3 has no decomposition across the Keccak-256 rate/capacity cut (1088/512 bits) with fewer than 64 rate-times-capacity product terms, arbitrary functions of each side and arbitrary rate-only and capacity-only terms allowed, over ZMod 2. Mixed second-derivative rank at zero: an invertible 64 by 64 submatrix (rate lane 0; capacity lane 17 bits 0 to 60 and 62, lane 18 bits 0 and 1) with explicit inverse, evaluated through a Nat-lane model proved equal to the pinned EthLib round. Axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Live 2026-12-22, policy v7 cd01845e, protocol da044c0f: separable-rank search returns only merged #3030 (three rounds, 28 terms); four-round separable and rate-times-capacity searches return no four-round item. Slug 404 in artifacts and submissions on research and main. Distinguishing: four rounds, bound 64 against 28, arbitrary-function decomposition, not a polynomial restriction.",
+  "limitations": "Lower bound only, not exact separable rank (method caps at 512); 64 is the certified submatrix size. First digest bit, rounds 0 to 3 only. Local lean --trust=0 exit 0 on checker-assembled imports plus source, canonical real 14829 of 32,768; hosted preflight and same-hour novelty recheck required at filing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3030",
+      "relationship": "Merged three-round separable-rank bound, 28 terms, same mixed-derivative method; this is the four-round rung at 64."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2975",
+      "relationship": "Merged wire constraint-degree frontier; different quantity."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] multi-round separable rank across the sponge rate/capacity cut",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Keccak, round and State",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Baseline definitions characterized; no upstream theorem about this frontier.",
+        "priority_evidence": "Baseline as pinned in this track; upstream has no theorem about this exact frontier."
+      }
+    ],
+    "discovery_basis": "Model computation of the four-round mixed-derivative matrix gave an invertible 64 by 64 submatrix, formalized against the pinned EthLib round; only merged #3030 (three rounds, 28) is prior separable-rank ground."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-four-round-separable-rank-64.json",
+    "reproduce": "Extract artifact source, prepend artifact imports, run lean --trust=0 in the pinned tree; exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Produced by an AI coding agent run by the PR author, the contributor of record. The agent scouted live, specified the frontier, and wrote the Lean proof compiled against the pinned closure."
+  }
+}

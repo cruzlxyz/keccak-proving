@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Exactly when a shared two-tap binary encoder realizes prescribed product reads",
+  "claim": "Let s be distinct nonnegative slots and b exceed twice every slot. Use one shared GF(2) polynomial encoder, with one or two taps per column i, each at most s_i+2b. A designated subset may use two taps. Reading coefficient 2(s_i+b) of one product gives every bitwise AND, including the nonlinear term in EthLib chi lane zero at k=W, iff the following graph is bipartite and every nonisolated vertex is designated. Join distinct i,j when s_i+s_j equals twice any slot. The theorem quantifies over every designated subset.",
+  "novelty": "A square forces a tap at the midpoint of its prescribed read. A progression then forces a second tap at each endpoint, with opposite nonzero displacements. Their signs must give one consistent coloring. Conversely assign the second taps to the lower and upper blocks by color. The middle block sees exactly the required cancellations. This gives the unique least set of extra wires when feasible. For slots 0,1,2 only endpoints need extra wires. For 0 through 4 the triangle on 0,2,4 prevents every assignment.",
+  "limitations": "One shared linear encoder with at most two taps per column, one prescribed coefficient per output, and sufficient block separation. The construction preserves spacing with a common offset. No optimal offset, unrestricted width, decoder cost, security or milestone claim.",
+  "research_direction": "Binary polynomial packing with prescribed single-coefficient readout",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2032",
+      "relationship": "Joint sparsity minimum and equality classification. Motivates asking which extra input wires are necessary for prescribed reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2189",
+      "relationship": "Monomial case and open sparse extension. We permit arbitrary pairs of taps and prescribe the product read indices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2375",
+      "relationship": "Common polynomial factor with free decoder. No common factor is assumed here and each output reads just one fixed coefficient."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3135",
+      "relationship": "Lane application and verification tooling reused. That construction fixes the left operand and uses a division decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2395",
+      "relationship": "Two-sided monomial cross-progression criterion for arbitrary decoders."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2032",
+        "title": "Binary polynomial RMFE total encoder-decoder sparsity is exactly 2k: extremals are AP-free monomial packings",
+        "authors": [
+          "dzuz932717"
+        ],
+        "priority_evidence": "PR 2032 opened 2026-12-15T20:16:46Z",
+        "relationship": "Joint sparsity minimum and equality classification. Motivates asking which extra input wires are necessary for prescribed reads."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2189",
+        "title": "Monomial-encoder RMFE packing is exactly AP-free against arbitrary decoders: nonlinearity buys nothing, closing #1686 limitation (formal)",
+        "authors": [
+          "inescz-cyber"
+        ],
+        "priority_evidence": "PR 2189 opened 2026-12-17T11:18:44Z",
+        "relationship": "Monomial case and open sparse extension. We permit arbitrary pairs of taps and prescribe the product read indices."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2375",
+        "title": "Common-factor sparse RMFE packing is exactly AP-free against arbitrary decoders: two terms per channel buy nothing (formal)",
+        "authors": [
+          "inescz-cyber"
+        ],
+        "priority_evidence": "PR 2375 opened 2026-12-19T04:09:38Z",
+        "relationship": "Common polynomial factor with free decoder. No common factor is assumed here and each output reads just one fixed coefficient."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3135",
+        "title": "Two terms per right column suffice for linear-width systematic packing with nonlinear readout",
+        "authors": [
+          "alaminvyn"
+        ],
+        "priority_evidence": "Earlier public submission PR 3135 on 21 December 2026",
+        "relationship": "Lane application and verification tooling reused. That construction fixes the left operand and uses a division decoder."
+      }
+    ],
+    "discovery_basis": "Followed the open support question in PR 2032 and the sparse encoder limitation of PR 2189. Derived the graph criterion from forced cancellation and then constructed a three-block placement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/prescribed-read-coloring.json",
+    "reproduce": "Check Palette.result with the pinned v7 Keccak verifier. No credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "New forced-tap normalization, graph equivalence, block construction and Lean proof with OpenAI Codex assistance. Prior support results and reused lane application pattern credited above. Native definitions by EthLib contributors."
+  }
+}

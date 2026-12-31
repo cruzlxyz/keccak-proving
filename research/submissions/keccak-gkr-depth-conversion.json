@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Keccak GKR commitment-input correctness across segment depths",
+  "claim": "For every valid target segment, replaying from the last earlier stored source-depth state for the same input batch gives the corresponding direct EthLib Keccak round prefix.",
+  "novelty": "Proves cross-depth reconstruction from an already available correct commitment-input table, including the nearest-source schedule and zero-round reindexing conditions in the checked companion lemmas.",
+  "limitations": "The selected theorem concerns the mathematical state trace and assumes correct same-batch source rows. A fresh commitment is still needed for the target shape. Runtime, allocation, integration and full-proof savings remain unmeasured.",
+  "research_direction": "Ordinary Keccak v7 GKR witness-table correctness",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Derives commitment shape and size at each depth."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Relates each fixed-depth native writer to round states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/528",
+      "relationship": "Reduces retained witness rows within a fixed shape."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak commitment writer",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Specifies segment boundary states and slot-major ordering.",
+        "priority_evidence": "Pinned stable Keccak GKR native target."
+      }
+    ],
+    "discovery_basis": "Compared the native round indices across depth settings on the same deterministic benchmark input batch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-depth-conversion.json",
+    "reproduce": "Check C83.DepthConversion.result with the pinned Keccak Full Lean verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof and local replay prepared with OpenAI Codex assistance. Native definitions credited to leanVM and EthLib contributors."
+  }
+}

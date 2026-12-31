@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak fast algebraic frontier: no quadratic multiplier to quadratic multiple (formal)",
+  "claim": "Contribution.result machine-checks that the output bit f at coordinate (4,2,0) after Keccak-f[1600] rounds 0, 1 and 2 of the pinned EthLib KeccakBits model (EthLib 212d502f) admits no fast algebraic relation g*(f+target) = h in the 1600 input variables with both the multiplier g and the multiple h quadratic (algebraic degree at most two, characterised by vanishing third derivative over every cube), for either target value, i.e. for f itself and for its complement: every such pair g, h is identically zero.  In particular no quadratic multiplier reduces f or its complement to a quadratic multiple, so the (2,2) fast algebraic relation that a degree-two equation system would need does not exist for this three-round bit.",
+  "novelty": "The merged three-round algebraic-immunity result for this bit excludes quadratic annihilators (the h = 0 case) and expressly leaves fast algebraic relations with a low-degree multiple open.  Fast algebraic frontiers were previously priced only for a single chi row, its second iterate and inverse chi components in row variables, and an affine-multiplier obstruction is open for chi trace readouts; none covers a multiplier and multiple that are both quadratic in the original input variables after three full theta-rho-pi-chi-iota rounds.  The proof restricts to cosets of seven input directions whose theta images are single bits and which propagate through the first two chi layers along probability-one paths into the three factors of the final chi gate; on every coset the output bit is an explicit seven-variable cubic, and a dual certificate for each of the 128 coset-constant patterns and both targets shows the restricted (2,2) relation forces the multiplier value at the coset representative to vanish.",
+  "limitations": "The bound excludes (2,2) relations for one output coordinate after rounds 0 to 2; it does not exclude relations with a cubic multiple, a cubic multiplier, or the full 24-round permutation, and it is stated for the pinned bit model rather than the lane implementation.  On the seven-variable restriction the bit itself is cubic, so the quadratic-multiple threshold is sharp for the restriction; global sharpness at cubic multiple degree is not determined.",
+  "research_direction": "Fast algebraic relations and low-degree multiples for reduced-round Keccak-f output bits",
+  "prior_art": [
+    {
+      "reference": "Merged PR #3801: Three-round Keccak algebraic immunity at least three: no quadratic annihilator",
+      "relationship": "Same three-round output bit; excludes quadratic annihilators and lists fast algebraic relations with a low-degree multiple as not covered.  Here that gap is closed at (2,2): quadratic multiplier and quadratic multiple, both sides."
+    },
+    {
+      "reference": "Open PR #871: Exact affine-multiplier obstruction for quadratic reduction of Keccak chi trace readout equations",
+      "relationship": "Affine multipliers for XOR readouts of independent chi rows in trace variables.  Here a quadratic multiplier for a single output bit after three full rounds in input variables, with theta/rho/pi/iota between chi layers."
+    },
+    {
+      "reference": "Closed PR #1045: Keccak chi fast-algebraic frontier: affine multipliers dichotomy 7 vs 1 by output mask, AI exactly 2",
+      "relationship": "Single chi row in row variables, affine multipliers.  Here three full rounds and quadratic multipliers and multiples in full-state input variables."
+    },
+    {
+      "reference": "Closed PR #1639: Exact fast algebraic immunity frontier of the second Keccak chi iterate",
+      "relationship": "Two chi layers in the variables entering the first chi, no theta/rho/pi/iota.  Here three full rounds including the linear layers."
+    },
+    {
+      "reference": "EthLib pinned KeccakBits round definition (Proofs/Models/KeccakBits.lean, EthLib 212d502f)",
+      "relationship": "Defines theta, rho, pi, chi, iota and round used for the anchored statement; upstream states no fast algebraic bound."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-three-round-fast-algebraic-quadratic-multiplier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-fast-algebraic-quadratic-multiplier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak refill after the three-round algebraic-immunity merge: its limitations expressly leave fast algebraic relations open; corpus and GitHub search found fast algebraic records only for chi rows, the second chi iterate, inverse chi and chi trace readouts, none for a three-round output bit in input variables; slug absent from research.  The (2,2) exclusion was verified by exact GF(2) linear algebra on every coset restriction before formalisation.  Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

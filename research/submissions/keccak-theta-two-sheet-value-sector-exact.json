@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-sheet-value sector frontier of EthLib Keccak theta: preserved for every state iff sheet parities equal or sheets everywhere different (formal)",
+  "claim": "For sheet values U and V (a sheet is a whole column slab of pinned EthLib KeccakBits: five lanes as functions of the slice coordinate), theta preserves the two-sheet-value sector for every state whose five sheets each equal U or V if and only if U and V have the same column parity at every slice, or U and V differ at every bit. With equal parities the theta correction is sheet-independent; with everywhere-different sheets the correction flips exactly with the sheet choice and the output sheets are the base sheet and its complement. Otherwise the state with sheet 1 equal to V and all other sheets equal to U is expelled: its theta image contains four sheets obtained from the base sheet by xoring nothing, the sheet difference, the broadcast parity difference, and its one-slice shift.",
+  "novelty": "Frontier connection: theta is the linear diffusion step of every Keccak-f[1600] round, and a two-sheet-value state is a compressed state description with only two distinct 320-bit column slabs (2^5 states per pair of sheet values). This gives the exact boundary of that compression under theta: preservation for all such states holds exactly in the equal-parity regime, where the correction cannot see the sheet choice, and in the complementary regime, where it flips with the choice; every other pair of sheet values is expelled by an explicit witness. Prior work classifies two-lane-value and two-row-value sectors, sheet-constant states and separable sectors; none classifies the two-sheet-value sector, whose condition is governed by column parity because theta's correction is a column-parity broadcast.",
+  "prior_art": [
+    {
+      "reference": "credited PR #4565 exact two-lane-value sector frontier of EthLib Keccak theta (preserved iff lane difference constant); closed PR #4557 two-row-value sector (chi and theta preserve row diversity two iff, pi expels)",
+      "relationship": "Lane values (64-bit) and row values, with a constant-difference condition. This candidate is sheet values (320-bit column slabs): because theta's correction is built from column parities, the exact condition is equal sheet parities or everywhere-different sheets, a different dichotomy with a four-sheet pigeonhole witness."
+    },
+    {
+      "reference": "closed PR #3817 Keccak sheet-constant sector exact frontier (theta/chi preserve, pi iff constant, rho iff Boolean lanes, iota iff rc=0); open PR #4470 full-sheet fault frontier",
+      "relationship": "States whose sheets are constant bits, and fault propagation from one flipped sheet. This candidate allows arbitrary sheet values U and V and classifies exactly which pairs survive theta as a two-value sector; no constancy or fault statement."
+    },
+    {
+      "reference": "closed PR #3910 separable-sector classification census and #4498 OR-separable sector census (rectangle iff, theta preserves/expels); closed PR #4562 diagonal-sector frontier",
+      "relationship": "Separable/rectangle and diagonal state shapes. A two-sheet-value state need not be separable or diagonal, and the classification here is over pairs of sheet values with a parity/complement dichotomy, not over state shapes."
+    },
+    {
+      "reference": "in-judging keccak single-column lambda weight amplification (#4581) and messageBits fiber (#4568); merit-rejected fixed-sector/invariant-parity family (#4526/#4535)",
+      "relationship": "Weight amplification of single-column support, encoding fiber, and fixed/invariant sectors. This candidate is a value-sector preservation classification for theta with an expelling witness; no weight, encoding, fixed-point or invariant-parity statement."
+    }
+  ],
+  "research_direction": "Keccak theta diffusion: exact two-sheet-value sector preservation frontier on pinned EthLib KeccakBits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib KeccakBits theta/column: on a two-sheet-value state each column parity is par U or par V, so an output sheet is the chosen sheet value xored with the neighbouring parities. The sheet-1 witness produces base, base xor sheet-difference, base xor broadcast parity-difference and base xor shifted parity-difference sheets; two coinciding forces equal parities or everywhere-different sheets, and both conditions are sufficient. Dedup 2026-12-26: novelty_index (refreshed 2026-12-26, docs 8273) compound 0 for two-column and slab queries; scout credited/submission slug scan found no sheet/slab/two-column slug (only open full-sheet fault #4470, diffed below); GitHub PR title search two-sheet-value total 0, column slabs theta sector total 0, sheet-value sector theta only sheet-constant #3817 (diffed below)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-two-sheet-value-sector-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-theta-two-sheet-value-sector-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x180016a26a881e18dD2596750D6C788690e901CB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Single exact iff classification of when theta of pinned EthLib KeccakBits preserves a two-sheet-value (column-slab) sector, via the four-sheet pigeonhole on the sheet-1 witness and cancellation of the common base sheet; trivial ratio 0."
+  },
+  "limitations": "Classifies preservation of a two-sheet-value sector by theta only; does not classify rho/pi/iota/chi or full-round preservation, three-or-more sheet values, or lane/row/slice value sectors."
+}

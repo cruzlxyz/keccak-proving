@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact pathwise cost frontier for arbitrary-stage sponge-indifferentiability games: k stage budgets N compose to N, not kN (formal)",
+  "claim": "Stated over the pinned EthLib sponge-indifferentiability game (GameSpec, WithinCost at unit hash cost): a k-stage game flips a k-sided coin and stage i asks the hash oracle N times exactly when the coin shows i. Every stage reached on its own outcome has exact budget N (stage i is within cost B iff the coin is not i or N <= B), so adding worst-case stage budgets charges k*N; yet the sequential composition of all k stages is within cost B iff N <= B, for every k >= 1. On every path exactly one stage fires, so the overcount from adding stage budgets is an arbitrary factor k.",
+  "novelty": "Generalizes the credited two-stage pathwise frontier (#4770, factor-two overcount, whose limitations state it does not give a general composition formula) to arbitrary stage count: the overcount factor is unbounded (any k), with exact iff budgets for every stage and for the composition. No credited or open result gives the arbitrary-k frontier; upstream proves only WithinCost monotonicity and single-game bounds.",
+  "prior_art": [
+    {
+      "reference": "Credited keccak-proving #4770: exact pathwise cost frontier for two-stage EthLib sponge-indifferentiability games (stage budgets N and N compose to N, not 2N).",
+      "relationship": "Closest precedent. This submission removes its two-stage limitation: arbitrary k stages, overcount factor k instead of two, exact iff for every stage and the composition."
+    },
+    {
+      "reference": "Credited keccak-proving #4761: exact sharpness frontier for the EthLib romGame query bound (hash-query game cost and RO queries both iff N <= B).",
+      "relationship": "Single-game sharpness; no sequential composition or stage-budget accounting. Used only as the single-stage budget baseline."
+    },
+    {
+      "reference": "EthLib pinned source EthLib/Cryptography/Proofs/Indifferentiability.lean: GameSpec, queryCost, WithinCost definitions. https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+      "relationship": "Upstream definitions the theorem is stated over; upstream has no multi-stage composition budget result."
+    }
+  ],
+  "research_direction": "Sponge indifferentiability composition (RSS Theorem 3.1): exact pathwise budget accounting for sequential multi-stage games sharing state.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean#L44-L105",
+        "title": "EthLib indifferentiability game definitions",
+        "authors": [
+          "upstream"
+        ],
+        "relationship": "upstream definition anchor: GameSpec, queryCost, WithinCost",
+        "priority_evidence": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean#L88-L105"
+      }
+    ],
+    "discovery_basis": "Derived from credited #4770 limitations (two-stage only, no general composition formula) and pinned EthLib GameSpec/WithinCost definitions. Closed double-search and corpus closest check found only #4770/#4761; no arbitrary-stage frontier. No submission proof was reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/indiff-arbitrary-stage-pathwise-cost-frontier.json",
+    "reproduce": "Compile the artifact source with the listed import under Lean 4.36.0 in the keccak stack; check Contribution.keccak_indiff_arbitrary_stage_pathwise_cost_exact_frontier and its axioms. Stage and composition budgets are exact iff statements."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original generalization of the two-stage pathwise frontier to arbitrary stage count: shared k-sided coin, stage i fires exactly on outcome i, stages_eq characterization by induction, exact iff budget N for every stage and for the sequential composition."
+  },
+  "limitations": "Unit hash cost and a single shared coin; witnessing stages are hash-and-coin only. Exact for this family; it does not give a composition formula for arbitrary games with path-dependent costs beyond the shared-coin stage structure."
+}

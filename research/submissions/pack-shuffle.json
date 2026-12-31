@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "An AVX2 schedule for both Keccak GKR map_sums passes with a sharp shuffle count",
+  "claim": "For T byte rows and 64 positions, two replicated-table shuffles per half and output byte compute each XOR projection of the field sum. Prove the pinned 200-row block sums and the 32-row skip-folded packs, including EthLib pre-chi states. With independent one-source responses of at most 17 symbols routed to individual cells, 64T vector calls suffice and are necessary if every isolated byte map at each port has at least 18 images. Repeated-byte representatives also give a sharp worst case over arbitrary maps.",
+  "novelty": "Lift a known nibble lookup to a single verified reduction for both hot loops. Account for the adjacent-byte shift, masking, sublane indexing, packing and the two distinct weight layouts. Count the information still required when each other source is fixed, even allowing arbitrary recoding and per-cell decoders. Give a matching explicit routing and exercise the implementation in complete pinned prover runs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+      "relationship": "Closest product result. Use its blockSum and set-bit semantics to specify every projected output of the new packed implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+      "relationship": "Use its PackFold expansion to connect the second call site to four-challenge skip weights and the actual EthLib pre-chi lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/279",
+      "relationship": "Use its certified nibble tables. Add the two AVX2 sublanes, paired-byte controls, a common reduction and a sharp response count for both callers."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/kernels.rs#L46-L69",
+      "relationship": "Pinned shared map_sums interface, transposed outputs and grouped accumulators."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/portable.rs#L155-L191",
+      "relationship": "Reuse both 16-entry tables without changing their construction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L48-L73",
+      "relationship": "Specialize to every bit of pi after rho and theta."
+    },
+    {
+      "reference": "https://doc.rust-lang.org/core/arch/x86_64/fn._mm256_shuffle_epi8.html",
+      "relationship": "Byte selection within each 128-bit half of a 256-bit register, including the zero response."
+    },
+    {
+      "reference": "https://doc.rust-lang.org/core/arch/x86_64/fn._mm256_srli_epi16.html",
+      "relationship": "Right shift on adjacent byte pairs followed by masking."
+    }
+  ],
+  "research_direction": "I-D. Accelerate the stable keccak_gkr prover on AVX2 machines using the portable byte tables, preserving all product and skip-folded values.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+        "title": "leanVM's Keccak GKR prover, step 1: product.rs block_sums with transpose_bits, ByteMap and map_sums computes the product polynomial's coefficients",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest product result. Use its blockSum and set-bit semantics to specify every projected output of the new packed implementation.",
+        "priority_evidence": "Credited head 7bd063d850ee96c8f7b685c1603ee9601a53e90e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+        "title": "leanVM's Keccak GKR prover, the table after the skip: fill's PackFold rows are the skip-folded packs and its values open step 3",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Use its PackFold expansion to connect the second call site to four-challenge skip weights and the actual EthLib pre-chi lanes.",
+        "priority_evidence": "Credited head 5e21f1b09ff7d0617140fadcdb7e0d305e92c7bd."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/279",
+        "title": "leanVM's GF(2)-linear byte and field maps: the portable, NEON and GFNI tables of ByteMap and Linear16 compute the map for every input",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Use its certified nibble tables. Add the two AVX2 sublanes, paired-byte controls, a common reduction and a sharp response count for both callers.",
+        "priority_evidence": "Credited head aa26094264af058c7d1d2fcd527fbda012f1b961."
+      }
+    ],
+    "discovery_basis": "Checked credited byte maps, product and skip proofs, open Keccak PRs, the pinned stable prover and x86 intrinsic semantics. Two nibble lookups with VPSHUFB are standard. The extension treats the two pinned layouts and proves a matching bound for this schedule class."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pack-shuffle.json",
+    "reproduce": "Run pnp check research/submissions/pack-shuffle.json --lean. The PR body includes the pinned Rust build, differential and end-to-end proof tests, and the timing harness."
+  },
+  "dependencies": [
+    {
+      "id": "pr-193-5e21f1b09ff7-ff2a4f15ef42",
+      "use": "Identify the shuffled map output with the actual skip-folded pack sum for every row and position.",
+      "importance": "Carries the optimized byte computation into the honest stable prover table for arbitrary challenges and instance weights."
+    },
+    {
+      "id": "pr-279-aa26094264af-9e5cf8d54ea7",
+      "use": "Apply the certified byte-map identity after proving the exact word shift, mask and lane-local lookup equations.",
+      "importance": "The scalar nibble tables become byte images of the field coefficients, with both halves of the vector accounted for."
+    },
+    {
+      "id": "pr-170-7bd063d850ee-9033cd43d7b6",
+      "use": "Lift fixed-table vector lanes to field bit sums and identify all coefficients with the pinned product kernel.",
+      "importance": "The same vector loop handles both 200 input runs in the product pass and 32 packed bytes after the skip."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the AVX2 schedule, both layout specializations, and upper and lower bounds. Implemented and measured both call sites with differential tests and verifier replay at the pinned leanVM revision."
+  },
+  "limitations": "The lower bound excludes cross-cell sharing and multi-source controls. It counts shuffle calls only. Low-rank or structured weights may admit shortcuts. The Lean model assumes XOR-additive byte projections. Rust integration, instruction selection, rank samples and runtime gains on one AVX2 CPU without GFNI are empirical."
+}

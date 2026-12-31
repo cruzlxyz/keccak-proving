@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp block peak 1093 for balanced bit penalties in a private EthLib Keccak-256 padding sumcheck",
+  "claim": "At valid lengths 0 through 135, the least worst-case total for nonnegative integer bit penalties vanishing exactly on correct outputs and satisfying the stated balance is 1093. Each table has zero alternating sum of its mixed input-output difference over lengths 0 through 127. The attaining sum has degree at most 8d on degree-d columns. Take a finite set of calls with 1093 times its size below characteristic 2130706433. The sum vanishes exactly for EthLib pad at rate 136. Honest messages pass everywhere. On a false batch every polynomial of degree at most 8d summing to zero on the set matches the gate at no more than 8d field elements. For field size 2130706433^5 and d at most the batch size the uniform error is at most 2^-128.",
+  "novelty": "A unit mismatch penalty leaves an alternating defect at each bit of every even byte below 128. Routing repairs within tiles of 32 lengths shares just five units of headroom. In the converse, length zero can only repair half as much per excess unit. Summing in both directions rules out four. Cancelling a whole pure product in interpolation saves d degrees even on arbitrary polynomial curves.",
+  "limitations": "Private length means eight input bits. Requires fixed valid Boolean samples and exact evaluation of low-degree columns at the challenge. The bound concerns separate balanced integer penalties. No claim of zero knowledge, commitment authentication, complete sponge soundness, optimal field degree or measured speed.",
+  "research_direction": "Soundness-preserving sumcheck for variable-length Keccak-256 padding",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4536",
+      "relationship": "Private-length EthLib padding in XOR–AND circuits. I use the same 135-byte capacity and valid lengths. This result concerns integer penalties and a field check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3685",
+      "relationship": "Checks schedule and padding suffix metadata. I check every payload and padding bit together against eight length columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "Nonnegative layer checks establish the general batching idea. The length-dependent local tables and simultaneous bound are new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5164",
+      "relationship": "My inverse-chi result optimizes one table under three face constraints. Here the obstruction depends on the shared length across 1088 tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5167",
+      "relationship": "My saturated length construction prices selectors for all length codes. This theorem assumes valid codes and uses polynomial interpolation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5169",
+      "relationship": "My metadata sums check the suffix and round table at known length. They do not compare masked payload bits to input columns."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the signed defects by interpolating the copy and padding relations. Derived the aggregate bound by charging repairs at their common length. Constructed and checked a periodic allocation. Standard Boolean interpolation, univariate sumcheck and polynomial root counting. No research-bundle dependency."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-padding-balance.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakPaddingBalance.result with the listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived the correction schedule and converse and formalized the native reduction.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent derivation, comparison, local tests and Lean proof"
+    }
+  }
+}

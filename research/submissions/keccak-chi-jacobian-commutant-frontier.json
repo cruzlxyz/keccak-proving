@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact chi Jacobian commutant frontier: row scalars only, pi and rho collapse to global scalars (formal)",
+  "claim": "Work on the 1600-bit Keccak state as bit vectors indexed by chi rows (y,z) and positions x in Fin 5, with chiB the row-wise chi map and jacF x e its Jacobian (derivative) at x: e a + x(a,x+2)e(a,x+1) + (1+x(a,x+1))e(a,x+2). Contribution.result proves five exact statements. First, the quadratic Taylor expansion chiB(x+e) = chiB x + jacF x e + e(x+1)e(x+2) pointwise, so jacF is exactly the linear part of chi. Second, the pinned EthLib anchor (chi A).a0 = A.a0 xor ((not A.a1) and A.a2). Third, the exact commutant: an additive map M commutes with jacF x for every base point x iff M is row-scalar, M e (r,i) = c r * e (r,i) for some c : Row -> ZMod 2; no other linear map commutes with all chi Jacobians. Fourth, row scalars commuting with the pi pullback are exactly those constant across the five y in each bit column z. Fifth, jointly: an additive M commuting with every chi Jacobian and with both the pi and rho pullbacks (rho offsets from the pinned RHO table) iff M is a global scalar s * identity, s in ZMod 2. Hence the full Keccak-f[1600] linear layer admits no nontrivial linear map commuting with the chi derivative at all points plus pi and rho beyond 0 and identity.",
+  "novelty": "This classifies arbitrary additive (ZMod 2-linear) maps commuting with the chi Jacobian at every base point x simultaneously: exactly the 320 row scalars, and adding pi and rho pullbacks collapses this to the two global scalars. Closest prior art: #816 (closed) chi Jacobian defect one per constant row is invertibility of a single Jacobian, not its commutant; #2364/#2747 (closed) Jacobian determinant/singular locus likewise concern one derivative map, not maps commuting with all of them; #2568 (closed) joint rotation-translation centralizer of chi restricts to per-lane rotations plus mask commuting with chi itself, not arbitrary linear maps commuting with every Jacobian; #2515 (open) rotation centralizer of chi and pi is again rotation vectors only; #3255 (open) GL(2,5) lane-coordinate commutant restricts to coordinate pullbacks commuting with the step maps themselves; #1726 (closed) rotation commutant classifies additive maps commuting with lane rotation, a different single operator. Dedup 2026-12-23: GitHub search open+closed jacobian (10, all single-Jacobian defect/determinant/cost), commutant (3, coordinate/rotation only), centralizer neighbours above; no all-base-point Jacobian commutant classification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/816",
+      "relationship": "Closed: chi Jacobian defect one per constant row, bijective iff no row constant. Single-Jacobian invertibility; this submission classifies all linear maps commuting with every Jacobian, plus pi/rho collapse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2568",
+      "relationship": "Closed joint rotation-translation centralizer of chi: row-constant rotations, zero mask. Restricted affine rotation maps commuting with chi itself; here arbitrary additive maps commuting with all chi Jacobians."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2515",
+      "relationship": "Open joint rotation-centralizer of chi and pi: one common rotation. Rotation vectors only; here the full linear commutant of the Jacobian family with pi and rho."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3255",
+      "relationship": "Open GL(2,5) lane-coordinate commutant of theta/chi/rho/pi step maps. Coordinate pullbacks commuting with steps themselves, not arbitrary linear maps commuting with chi derivatives at all base points."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1726",
+      "relationship": "Closed rotation commutant: additive maps commuting with lane rotation are lane-circulant convolutions. One rotation operator; here the chi Jacobian family plus pi/rho, collapsing to scalars."
+    }
+  ],
+  "research_direction": "Linear commutant of the Keccak chi Jacobian family at all base points, with pi/rho collapse to global scalars: exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Entry-wise analysis of the commutant equations: comparing M(jac x e) and jac x (M e) on basis vectors and varying the base point x isolates matrix entries; cross-row entries vanish, off-diagonal in-row entries vanish, diagonal entries are constant along each row (shift relation from x=0), giving exactly row scalars. Pi pullback forces the row scalar to be y-independent per bit column; rho pullback with pinned RHO offsets (distinct offsets separate columns) forces constancy across z, leaving global scalars. Taylor expansion identifies jacF as the exact linear part of chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-jacobian-commutant-frontier.json",
+    "reproduce": "Assemble the artifact imports plus artifact source (zero import lines in source) and compile with Lean 4.36.0 --trust=0: exit 0. #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]. No sorry/native_decide/bv_decide. Canonical pp.all proxy 12682B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the chi Jacobian commutant axis after dedup showed single-Jacobian defect/determinant and rotation/coordinate centralizers occupied but the all-base-point linear commutant open; derived the entry-isolation proof (cross-row and off-diagonal vanishing, row-constant diagonal), pi column-constancy and rho collapse via pinned RHO offsets in Lean 4.36 anchored to pinned EthLib chi. AI agent work under the wallet owner's direction."
+  },
+  "limitations": "Additive maps are ZMod 2-linear maps on the 1600-bit vector model indexed by (row, position); transport to the EthLib State type is via the pinned chi anchor on lane a0 rather than a full state isomorphism. Commutation is required at every base point x; the commutant of a single Jacobian jacF x for fixed x is larger and not classified. Theta and iota are not included; pi/rho act as index pullbacks with rho offsets read from the pinned RHO table."
+}

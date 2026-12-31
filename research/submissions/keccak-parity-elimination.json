@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Cubic verification of all 24 Keccak-f rounds with 48,576 unrestricted witness cells",
+  "claim": "For every odd finite field, one affine layout checks any pair of public EthLib states from the first lambda signs, output signs and an arbitrary field witness fixed before challenges. All 50,176 cubic equations vanish exactly for the native keccakF output and the unique prescribed witness. Compared with the 23 seven-entry cuts and three auxiliary checks per column of #4723 this saves 2,944 cells and 10,304 active equations per call. When q >= (4n+4) times 2^128, for any m calls fitting 50,176m sites into n-bit addresses, a weighted sumcheck sends three field scalars per step and four final reports. With a final exact affine read, honest acceptance is perfect. Error for any wrong output or witness and causal strategy is at most (4n+4)/q, hence at most 2^-128. At m=512 and n=25 this gives 79 scalars and 51 draws over KoalaBear^5.",
+  "novelty": "At each internal boundary store all post-theta signs and their column parities q, but keep pre-theta parities p only at x=1,3,4. For incoming signs N, two rows satisfy tpq=N and three satisfy tp=Nq. Their asymmetric placement forces p to equal the true input parity even before q is known to be a sign. The omitted columns now use two known neighbours. Substitution at x=1 repeats a shifted parity whose square is now provably one. This closes the coupled system with cubic constraints and no separate sign equations.",
+  "limitations": "Interactive, fixed field witness and exact affine evaluation. Excludes commitment and authentication costs. Seven affine ports include a variable offset. Uses 2n+1 independent uniform draws, more than the seeded option in #4723. The padded cube need not shrink. No timing, unrestricted optimality, sponge or deployed verifier claim. Background https://people.cs.georgetown.edu/jthaler/small-sumcheck.pdf.",
+  "research_direction": "Full-round soundness-backed Keccak sumcheck for unrestricted field witnesses",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4723",
+      "relationship": "Baseline for unrestricted post-theta witnesses, cubic checks and the four-report terminal. We change the equations and allow a witness-dependent affine offset. We use fresh weights and do not claim its seed compression."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4553",
+      "relationship": "Uses only 44,480 cells at degree four. Our simultaneous cell and equation saving is relative to the cubic #4723."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+      "relationship": "Reuses our weighted fold, causal soundness count, coefficient recovery and multilinear read argument. Here the witnesses need no bit promise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3570",
+      "relationship": "Signed quadratic equations with extra wires and one authenticated value inspire the comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "Unrestricted odd-field witnesses with separate quadratic equations for padded hashing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4773",
+      "relationship": "Studies raw signed witnesses and torsion. We force signs by asymmetric division and sparse parity elimination."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4892",
+      "relationship": "A single unrestricted trace and a seeded square protocol with 36 replies. We improve cubic cell and equation counts against #4723, without claiming a general reply optimum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5064",
+      "relationship": "Its degree-two tradeoff requires Boolean inputs and lookup hints. We use no external lookup table."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4723",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Six-port cubic batch check",
+        "relationship": "Baseline for unrestricted post-theta witnesses, cubic checks and the four-report terminal. We change the equations and allow a witness-dependent affine offset. We use fresh weights and do not claim its seed compression.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4553",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Signed parity zerocheck",
+        "relationship": "Uses only 44,480 cells at degree four. Our simultaneous cell and equation saving is relative to the cubic #4723.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Weighted raw-bit trace",
+        "relationship": "Reuses our weighted fold, causal soundness count, coefficient recovery and multilinear read argument. Here the witnesses need no bit promise.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3570",
+        "authors": [
+          "kimpers"
+        ],
+        "title": "Quadratic packet",
+        "relationship": "Signed quadratic equations with extra wires and one authenticated value inspire the comparison.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "Derived the signed scale equations by balancing numerator and denominator occurrences across a five-lane column. The input parity is forced before solving for neighbouring corrections."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-parity-elimination.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakParityElimination.result using the ten listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived and formalized the parity elimination and adapted our earlier #5054 sumcheck with explicit attribution.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

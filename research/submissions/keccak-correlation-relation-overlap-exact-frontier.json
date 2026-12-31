@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Correlation-relation overlap frontier: one query, exact success governed by good-set overlap",
+  "claim": "Exact correlation-intractability relation frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.forward, lazyPermImpl and PermComp, the one-permutation-call abstraction behind one-block Keccak-256). For an encoding e into a finite type A of size N>=2, output o, an arbitrary Boolean relation R on messages and digests, and two messages m1,m2 with distinct encodings whose first good set G1={x | R m1 (o x)} is not all of A, write f1=|G1|, f2=|G2| for the second good set and J=|G1 cap G2| for their overlap. A one-forward-query, zero-inverse-query adversary that queries e m1, outputs m1 when R m1 (o y1) holds and otherwise falls back to the unqueried m2 succeeds, in the lazy-permutation run that then hashes its output, with exact probability v=(f1*(N-1)+(N-f1-1)*f2+J)/(N*(N-1)). The zero-query density f1/N is a lower bound, with equality iff (N-f1-1)*f2+J=0; the density-only upper bound (f1*(N-1)+(N-f1)*f2)/(N*(N-1)) holds with equality iff J=f2, i.e. G2 is nested in G1, so the two densities alone do not determine v and the overlap J is the exact missing term; and v=1 iff f2=N or (f2=N-1 and J=f2).",
+  "novelty": "Upstream EthLib bounds preimageAdvantage for a fixed target digest but has no relation/correlation-intractability game and no overlap term. Deleting the credited fixed-target preimage formulas, independent content remains: for an arbitrary relation the fallback success is governed not by the two good-set densities f1,f2 alone but by their overlap J, with a sharp density-only interval whose upper endpoint is attained exactly under nesting G2 subset G1, a zero-query lower bound with exact equality condition, and a saturation classification including the near-certain nested case f2=N-1 with J=f2. The specialisation R m1 = R m2 = equality to one target recovers the known per-target fallback value and is disclosed; the general relation, overlap term and endpoint classifications are the new content. This is a different mechanism from PRF distinguishing, one-bit leakage/advice, combiners, average-target, mixed-query, self-feedback, two-query search and one-call fixed-pair collision.",
+  "prior_art": [
+    {
+      "reference": "Our credited average-target preimage second-moment frontier (PR #4744)",
+      "relationship": "Uniform target revealed after one query; value governed by fibre second moment. Here the game is an arbitrary message-digest relation and the governing term is good-set overlap J, with nesting/disjoint endpoint classification; no target averaging."
+    },
+    {
+      "reference": "Our credited two-query preimage search (PR #4702) and one-call fixed-pair collision",
+      "relationship": "Fixed target/fixed pair equality games. The present relation game specialises to the per-target fallback value when both relations are equality to one digest, disclosed in the claim; general R, overlap J and saturation iff are not in those results."
+    },
+    {
+      "reference": "Upstream EthLib OneCallPermutation preimageAdvantage_le",
+      "relationship": "Upper bound for fixed-target preimage advantage; no relation game, no exact value, no overlap or nesting classification."
+    },
+    {
+      "reference": "Credited Walsh/correlation-spectrum chi results in keccak-proving (e.g. open PR #1044)",
+      "relationship": "Correlation there is Walsh correlation of chi components, a circuit/round-function notion; unrelated to correlation intractability of the one-call hash relation game proved here."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation correlation-intractability relation overlap frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; forward, lazyPermImpl, PermComp and IsQueryBoundP are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation game whose correlation-relation overlap frontier this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger state/credited-keccak-slugs.txt: correlation 0, intractability 0, grinding 0, fiat 0, equivocation 0, uowhf 0, hashcash 0, relation only chi-known-linear-relation-cost. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks): correlation 0, intractability 0, equivocation 0, uowhf 0, hashcash 0; grinding/fiat hits are leanVM/GKR/FORS items on other tracks. (3) GitHub MuncleUscles/keccak-proving search: intractability 0, correlation intractability 0, sparse relation 0; correlation hits are Walsh/chi spectrum items, disclosed in prior art. Non-oracle territories (sponge/duplex/circuit/RMFE/round/padding/Hasher) were re-scanned: Hasher chunk-invariance is already proved upstream, spongePad and round-step positive frontiers are merit-rejected families (checklist #39/#51), duplex/RMFE/circuit are saturated in the credited ledger. Reserve lane only: no PR opened, no Check, no claim, no submit. Verification details appended after pnp check. pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 1020, rawSpecBytes 204, sourceBytes 17544 zero import lines, bundleBytes 18076, estimatedEvidenceBytes 21596. Statement 9 conjuncts (12 parts with iff splitting); aesop/simp_all/omega/decide/trivial/rfl/tauto/simp probe fails on the whole statement. lean --trust=0 verified in ethlib lake env in assembled form (pinned import + namespace wrapper + source), axioms propext/Classical.choice/Quot.sound, namespace Contribution explicitly closed with end Contribution. Claim lane: rescan cap/streak/open PRs before signing; not claimed, no PR opened by this reserve lane."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-correlation-relation-overlap-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-correlation-relation-overlap-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact correlation-relation overlap frontier: exact success (f1*(N-1)+(N-f1-1)*f2+J)/(N*(N-1)) for a one-forward-query fallback adversary against an arbitrary Boolean message-digest relation, query bounds (1 forward, 0 inverse), zero-query density lower bound with equality iff, density-only upper bound with equality iff nesting J=f2, and saturation v=1 iff f2=N or (f2=N-1 and J=f2)."
+  },
+  "limitations": "The exact value is for the stated one-forward-query fallback adversary in the one-call permutation abstraction with N>=2, distinct encodings and G1 not all of A; it is not an upper bound over all adversaries, does not treat inverse queries, multi-query relation search, or multi-block Keccak-256 beyond the one-call abstraction. When both relations are equality to a single target it specialises to the known per-target fallback value."
+}

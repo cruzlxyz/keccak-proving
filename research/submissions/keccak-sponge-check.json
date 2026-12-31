@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Shared scalar checks for all 24 rounds of every block of EthLib Keccak-256",
+  "claim": "Fix any finite field K of size q = 2130706433^5 with 2 nonzero, a byte message and a 32-byte digest. The prover first fixes a zero-starting sequence of binary states ending in the claimed digest after squeeze. For every actual padded block j the public input is the XOR of that block into state j. The claimed output is state j+1. All blocks share one initial field draw and the same pair of fresh field draws at each of the 24 rounds.\n\nSpongeCheck.sponge exhibits an arithmetic extension of every signed round via #761 and proves the result for every gate family agreeing on signed states, regardless of how it acts elsewhere. It gives perfect completeness for EthLib.Cryptography.Hash.Keccak.keccak256. For an incorrect digest, every such state sequence and every strategy with the specified message order has acceptance probability at most 40024/q, strictly below 2^-139. This bound applies without a power-of-two condition or a factor for the number of blocks. The theorem takes exact rational averages over 49 uniform field elements.",
+  "novelty": "I replace the fresh full-table masks in #761 by a single scalar per table read. Power i+1 represents bit position i and the residual from the affine test occupies the constant coefficient. I prove that equality of the resulting polynomials forces equality of both the table and the scalar, including for arbitrary field-valued predecessor messages. One false block fixed before the common challenges suffices. I propagate its error through all adaptive continuations with vector messages, then derive the existence of such a block from a wrong EthLib digest. The initial read costs 1600/q. Each of the 24 rounds adds at most (1+1600)/q.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Reuse SignedWalk.sharp for the signed gate equality and its averaging and affine conventions. Replace the random table masks by scalar polynomial reads and check the entire sponge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply Contribution.result to the residual polynomial after proving the coefficient injection and the degree bound. This controls the per-layer conditional error."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Models/KeccakBits.lean#L108-L219",
+      "relationship": "The inputs use actual paddedBlock and absorb, followed by the indexed round fold and the 32-byte squeeze."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L400",
+      "relationship": "Use keccak256_eq to connect the joined block trace to the byte implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/739",
+      "relationship": "Adapt the fixed incorrect block argument to adaptive internal round messages. Here the verifier checks the 24 transitions instead of evaluating the exact permutation at each boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "The multilinear zerocheck verifies constraints on a supplied witness. This game receives fresh predecessor tables between the two challenges at each layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+      "relationship": "The parallel 72-layer construction handles power-of-two batches. Here one scalar pair per Keccak round checks all padded blocks with a fixed, explicit causal order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Annex C gives a different GKR relation. The signed full-table reduction here targets the EthLib byte digest over an odd-characteristic field."
+    }
+  ],
+  "research_direction": "I-D. Can a signed full-table reduction check an arbitrary length sponge with a fixed number of field challenges?",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "title": "Signed Keccak-f[1600] over KoalaBear^5: sharp 48-challenge error for a full-table sumcheck reduction",
+        "relationship": "Reuse SignedWalk.sharp for the signed gate equality and its averaging and affine conventions. Replace the random table masks by scalar polynomial reads and check the entire sponge.",
+        "priority_evidence": "Merged 2026-12-13T05:18:16Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "authors": [
+          "buxiwy"
+        ],
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "relationship": "Apply Contribution.result to the residual polynomial after proving the coefficient injection and the degree bound. This controls the per-layer conditional error.",
+        "priority_evidence": "Merged 2026-12-06T23:58:44Z."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Models/KeccakBits.lean#L108-L219",
+        "title": "EthLib bit-level sponge",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The inputs use actual paddedBlock and absorb, followed by the indexed round fold and the 32-byte squeeze.",
+        "priority_evidence": "Pinned source 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L400",
+        "title": "EthLib Keccak-256 refinement",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Use keccak256_eq to connect the joined block trace to the byte implementation.",
+        "priority_evidence": "Pinned source 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Read the single-round root bound, accepted signed walk, packed boundary and multilinear zerocheck results, EthLib sponge definitions and the open parallel reduction. Searched the track evidence index, bricks and open PRs for shared challenges, signed Keccak and full-table checks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-check.json",
+    "reproduce": "Run pnp check research/submissions/keccak-sponge-check.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Use the checked signed Keccak transition identity to connect all 24 rounds in each block to EthLib, reusing its affine split convention.",
+      "importance": "This is the bridge from the odd-characteristic field gate to the bit permutation in every Keccak-256 absorb step. The scalar weighting and parallel checks require a separate proof."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply Contribution.result at degree 1600 to the polynomial with the scalar residual in its constant slot against the zero polynomial.",
+      "importance": "This bounds the conditional error of every read, including when a whole vector of predecessor tables has been chosen adaptively."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, designed the scalar read with a separate constant term, proved its root count, adaptive vector invariant, block trace composition and numerical bound, and checked the assembled dependencies."
+  },
+  "limitations": "An interactive full-table protocol. The states are fixed before the first draw. Every split vector precedes t and every predecessor table may depend on t but precedes L. Communication and verifier work still scale with the block count and include full tables at each layer. This is an upper bound, with no optimality claim. It assumes the field operations and cardinality. It does not establish succinct verification, hiding, Fiat-Shamir security, an RMFE embedding or equality to the binary leanVM Annex C transcript."
+}

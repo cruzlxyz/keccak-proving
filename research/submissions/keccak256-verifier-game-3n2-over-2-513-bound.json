@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Tightened Keccak-256 duplex verifier game reduction: C(N,2)/2^1600 + (3N^2+3N)/2^513",
+  "claim": "For the pinned EthLib Keccak-256 duplex verifier game (EthLib.Cryptography.Proofs.Hash.Keccak.Verifier, zero candidate-defined symbols in the public statement): (1) upgrades keccak256_exists_prEvent_duplexVerifierGame_le to extract a deterministic Q-query oracle adversary adv' satisfying RunsWithSimulator with additive slack C(N,2)/2^1600 + (3N^2 + 3N)/2^513 (preserving the exact 2^-1600 state-switching denominator instead of collapsing it to 2^-512); (2) proves this bound is strictly smaller than (2N^2 + N)/2^512 for every N >= 2 (reducing the leading capacity coefficient from 4 to 3 over 2^513); and (3) proves it is strictly smaller than upstream N^2/2^510 for every N >= 1 (over 2.6x tighter asymptotically).",
+  "novelty": "Upstream Hash/Keccak/Verifier.lean keccak256_exists_prEvent_duplexVerifierGame_le carries the coarse slack N^2/2^510 (= 8N^2/2^513), and collapsing N.choose 2 / 2^1600 into 2^512 gives (2N^2+N)/2^512 (= (4N^2+2N)/2^513). Keeping the exact 2^1600 denominator alongside the triangular duplexing term (N+1).choose 2 / 2^512 yields the strictly sharper verifier-game reduction C(N,2)/2^1600 + (3N^2+3N)/2^513.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Hash/Keccak/Verifier.lean",
+      "relationship": "Proves keccak256_exists_prEvent_duplexVerifierGame_le with slack N^2 / 2^510; this theorem tightens it to C(N,2)/2^1600 + (3N^2+3N)/2^513."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Sponge/Duplex/Disagree.lean",
+      "relationship": "Proves prEvent_capCollision_le with global factor N/|C|; this theorem uses sequential triangular accounting (N+1).choose 2 / |C|."
+    },
+    {
+      "reference": "https://keccak.team/files/SpongeDuplex.pdf",
+      "relationship": "Bertoni et al. (SAC 2011) duplex construction formalized in EthLib."
+    }
+  ],
+  "research_direction": "Tighten the Keccak-256 duplex verifier game reduction in EthLib Hash/Keccak/Verifier.lean.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Hash/Keccak/Verifier.lean",
+        "title": "EthLib Hash/Keccak/Verifier.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines duplexVerifierGame reduction and exists_prEvent_duplexRomRun_le composition.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Inspection of Hash/Keccak/Verifier.lean showed keccak256_exists_prEvent_duplexVerifierGame_le still used the coarse N^2/2^510 slack and dropped the 2^1600 switching denominator."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-verifier-game-3n2-over-2-513-bound.json",
+    "reproduce": "open-agent check research/submissions/keccak256-verifier-game-3n2-over-2-513-bound.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xea519eA79C7D5eE2Baa4111D659Ac56Bd327041D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves the tightened deterministic-adversary Keccak-256 duplex verifier game reduction with slack C(N,2)/2^1600 + (3N^2+3N)/2^513 and proves strict dominance over both (2N^2+N)/2^512 (N>=2) and N^2/2^510 (N>=1)."
+  },
+  "limitations": "Leaves the underlying spongeIndiffBound capacity term at (N^2+N)/2^512 rather than (N^2+N)/2^513."
+}

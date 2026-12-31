@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact linear-structure frontier of a Keccak lambda-after-chi output bit: constant derivative iff 20 direction bits vanish and one pair agrees (formal)",
+  "claim": "For every output bit j of EthLib lambda after chi and every direction state D, the directional derivative is constant (there is c in ZMod 2 with bit j of lambda (chi (A xor D)) equal to bit j of lambda (chi A) plus c for all A) if and only if, for the centre (X,Y,Z) with lambdaSupport j equal to the eleven positions {(X,Y,Z)} union {(X-1,v,Z)} union {(X+1,v,Z-1)}, the direction bits satisfy: D at (X,v,Z) is 0 for v != Y and equals D at (X+2,Y,Z) for v = Y; D vanishes on the whole columns (X+1,v,Z), (X+2,v,Z-1) and (X+3,v,Z-1). So exactly 20 of the 21 involved direction bits are forced to vanish, one pair must agree, and all other 1579 bits are free: the linear-structure space of every lambda-after-chi output bit has dimension exactly 1580, with 2^1580 constant-derivative directions.",
+  "novelty": "Linear-structure classifications in this ledger cover the chi row, chi iterates and the chi-after-lambda round bit. The lambda-after-chi composition - the linear layer applied after the nonlinear layer, as it occurs between rounds - had no exact constant-derivative classification. Expanding the eleven chi terms read by one output bit, the base-point-dependent part of the derivative is the adjacency form of an 11-edge graph on 21 involved bits (five disjoint edges, one 3-path, five disjoint edges); its kernel is exactly the stated equations, so the derivative is constant precisely on a 1580-dimensional direction space, never on any larger one.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3145 (open) exact depth-one AND frontier of Keccak lambda-after-chi: exactly 1600 gates",
+      "relationship": "Prices all 1600 lambda-after-chi output bits jointly in the depth-one XOR-AND model. This result classifies the constant-derivative directions of a single lambda-after-chi output bit; neither statement implies the other."
+    },
+    {
+      "reference": "keccak-proving PR #1244 (closed) exact linear-structure frontier of one Keccak round output bit: derivative constant iff both chi factors vanish",
+      "relationship": "Classifies linear structures of the chi-after-lambda round bit, where two lambda-wire values of the direction must vanish (dimension 1598). This result is the opposite composition order, lambda after chi: eleven chi terms, 20 forced-zero direction bits and one equality pair, dimension 1580."
+    },
+    {
+      "reference": "keccak-proving PR #2380 (closed) exact linear-structure frontier of the Keccak chi row; PR #2412 (closed) second chi iterate components",
+      "relationship": "Count linear structures of masked chi-row and second-iterate components over 5-bit rows. This result is a full 1600-bit state classification for the lambda-after-chi output bit with centre coordinates from the pinned lambdaSupport."
+    },
+    {
+      "reference": "keccak-proving PR #2002 (closed) exact linear-structure spectrum of one Keccak-f[1600] round components",
+      "relationship": "Gives attainable linear-structure counts 2^k for nonzero round output masks. It does not state the lambda-after-chi single-bit classification or its exact direction equations."
+    },
+    {
+      "reference": "keccak-proving credited lambda wire constraint-degree frontier and eleven-bit lambda dependency",
+      "relationship": "Determine the constraint degree and the eleven-bit support of one lambda wire. This result uses that support after chi to classify constant derivatives exactly; support alone does not determine the 20 vanishing conditions or the equality pair."
+    }
+  ],
+  "research_direction": "Keccak intermediate derivative bounds: exact linear-structure classification of the lambda-after-chi round composition",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh dedup 2026-12-21: 600 credited submission slugs, research tree 1210 entries, 340 open and 2727 closed PR titles base=research; lambda-after-chi / lambda-chi / linear-structure / derivative / 1580 synonym greps over all files plus GitHub code search for lambdaSupport-linear, lambdaAfterChi and chi-lambda-linear-structure (all zero hits). No record states the constant-derivative classification of a lambda-after-chi output bit; nearest neighbours are open #3145 depth-one AND lambda-after-chi, closed #1244 round-bit linear structures, closed #2380/#2412 chi-row/iterate, and closed #2002 round spectrum, all distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-after-chi-linear-structure-frontier.json",
+    "reproduce": "Assemble import Init + artifact imports + namespace B_<hash> + artifact source (zero import lines in source) and run lean --trust=0 (Lean 4.36.0, pinned EthLib/Mathlib): exits 0 in about 14s, #print axioms Contribution.result within [propext, Classical.choice, Quot.sound]. Root statement is a single iff over j and D anchored to pinned lambda, chi, lambdaSupport and bitIndex, triviality 0/1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x36A13A134494ed64476BD5AbCe91298a098914E8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target after four-gate dedup (credited slugs, research tree, open/closed PR titles, symbol code search), computed the 11-edge derivative graph and its rank numerically for all 1600 output bits (uniform dimension 1580), derived the centre-coordinate expansion from pinned lambdaSupport, wrote the Lean proof (derivative identity, indicator extraction of the 20 equations, centre existence), and verified it locally in assembled form."
+  },
+  "limitations": "This classifies constant first derivatives (linear structures) of single lambda-after-chi output bits only. It does not classify masked components, multi-bit output sets, higher-order derivatives, or the chi-after-lambda round bit, and it does not improve round-level differential or integral bounds."
+}

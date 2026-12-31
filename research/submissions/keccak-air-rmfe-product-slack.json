@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "At 38,400 products every word-routed Keccak-f[1600] trace encoder must admit a local RMFE decoder",
+  "claim": "At one polynomial product per bit transition, mixing all the products before decoding cannot rescue even one encoder that fails on its own. The count is 38,400 for the full 24 rounds of Keccak-f[1600]. A local decoder is an additive map that recovers all k pairwise bit products from the product of two encoded words, for every pair of words. This is the reverse multiplication-friendly embedding (RMFE) test.\n\nFix positive k and d and a list of m additive encoders from k bits to binary polynomials of degree below d. A candidate table contains 25 boundary states for each of k instances. For each round and bit, the residual is the k-bit word formed by XORing the EthLib round output with the next boundary. Each gate takes two XORs of words from the inputs to chi anywhere in the table. Each mask is the same across the k channels. The gate uses its own encoder on both operands and takes one unreduced product. Feasibility means some such routing and one additive decoder of all m products recover the entire residual vector up to an affine function of the table. The identity holds on every candidate table.\n\nFeasibility implies m >= 38,400. For every set S of gates whose encoders lack local decoders, |S| <= 2d(m - 38,400). If m = 38,400 or all gates use the same encoder, feasibility is equivalent to m >= 38,400 and every gate admitting a local decoder. The claim concerns existence of local decoders, not the form of the given joint decoder.",
+  "novelty": "Earlier Keccak circuit work already lifts a fixed RMFE gate for gate, uses adjacent-edge polarization for the 5n scalar product floor, and extracts binary routing minors from encoded words. The new contribution here is the quotient obstruction and independent-block dimension argument that bounds failed local RMFE decoders under arbitrary joint decoding and forces local decoders at 38,400 products or with a shared encoder.\n\nNo gate is assigned to a site in the lower bound. Invertibility of the linear step lets us choose arbitrary pre-chi words at every round. Polarizing two neighboring words isolates one transition, and collecting the two-mask binary minors across all 24 rounds gives a linear map W from sites to gates that joint recovery forces to be injective.\n\nKeep a minimal set J of gate coordinates that still separates sites. For each retained gate there is a combination of edge probes that singles it out on J. Project the outputs modulo all decoded contributions of degree below 2d - 1 from outside J. If a retained word block still embeds, a linear left inverse gives a local decoder. Otherwise a nonzero word in that block comes from outside J. Applying W one channel at a time proves these obstructions independent, so each surplus product can pay for at most 2d - 1 such failures plus its own gate. With a common encoder, evaluating recovery on the all-ones site vector and reading one site already gives the decoder.\n\nThus the least common width at 38,400 products is the single-product RMFE optimum. Any width ruling out a local decoder costs at least ceil(38,400/(2d - 1)) extra products with varying encoders. For example, the earlier sixteen-channel width-23 impossibility gives at least 39,254 products, or no feasible count with a shared encoder. This application uses that separate result, not a new width calculation.",
+  "limitations": "The cost is one layer of unreduced polynomial products for the whole transition residual vector on arbitrary tables. Routing mixes whole words, not individual channels. The two operands of a gate use the same encoder. Extra affine work is free. The bound does not price a scalar zero test, a GKR polynomial, a final-state circuit, or an implementation. It does not assert that the extra-product bound is attained or determine a new single-product optimum.",
+  "research_direction": "Transfer of binary polynomial RMFE width bounds to joint decoding of all Keccak-f[1600] transition residuals",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/packed-keccak-polynomial-products.json",
+      "relationship": "Lifts an existing RMFE through an AND circuit, including a 38,400-product upper bound for batched permutations. Our converse concerns the residual vector in a single word-routed layer, not arbitrary sequential programs for permutation outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/keccak-chi-field-multiplicative-complexity-exact-five-per-row.json",
+      "relationship": "Uses adjacent-edge polarization to establish the scalar 5n product floor per chi row. We extend to k-channel unreduced binary polynomial products with joint decoding and add the quotient obstruction bounding individually undecodable encoders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/packed-chi.json",
+      "relationship": "Extracts binary routing minors from encoded chi inputs. Our theorem works across all 24 rounds without assuming a shared local decoder and uses independent-block quotients to price failed encoders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/keccak-chi-gate-quadratic-rigidity-ethlib.json",
+      "relationship": "Uses two-mask minors to classify quadratic parts inside a single chi row. We use the adjacent minors as columns across all rounds and allow each gate to mix rows without assuming individual quadratic parts lie in the chi span."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/keccak-octet-frobenius.json",
+      "relationship": "Also counts 38,400 products for 24 independent cuts, using field products with a Frobenius tap on one side. Our products are unreduced binary polynomials and the conclusion controls local decodability for arbitrary positive channel counts and widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/optimal-sixteen-channel-packing.json",
+      "relationship": "Excludes a width-23 linear RMFE at sixteen channels. Additive maps here are linear over GF(2). This supplies the premise of the numerical illustration only, not a proof dependency."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L390-L398",
+      "relationship": "The residual uses EthLib round at every index below ROUNDS, defined at line 40. The next state is a separate table entry, not an assumption of correct execution."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L48-L175",
+      "relationship": "Uses lambda_xor, bit_chi and bit_iotaWith to compute the polarized residual. The permutation and bit-packing proofs supply the arbitrary pre-chi inputs."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the word-routed trace residual model, minimal pivot-set extraction, quotient obstruction, and independent-block failure bound independently for EthLib 24-round Keccak-f[1600]. Checked merged keccak-proving submissions through ad4c5ed95ccf41674396c4b365c955d4c7b79f2e and pinned EthLib Keccak proofs at 212d502f4cdecf59985e427a7c31e5a623be5416, without an exhaustive survey of unpublished external literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-air-rmfe-product-slack.json",
+    "reproduce": "Run pnp check research/submissions/keccak-air-rmfe-product-slack.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the word-routed trace model, local decoder extraction, count of failed decoders and matching routing construction with AI assistance."
+  }
+}

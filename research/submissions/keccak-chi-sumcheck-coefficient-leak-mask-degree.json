@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unmasked Keccak chi sumcheck leaks the neighbour bit: quadratic coefficient recovers it, degree-one masks cannot hide it",
+  "claim": "Contribution.result proves an exact witness-leakage and masking-degree frontier for one variable slice of a Keccak chi sumcheck round over the pinned EthLib chi step (EthLib.Cryptography.Models.KeccakBits.chi on State). Fix a state a and vary the AND-operand bit at column 2, row 0, plane 0; the multilinear extension of the pinned chi output bit at column 0 in that variable, multiplied by the eq factor (1-r)+(2r-1)t for challenge coordinate r, is the quadratic round polynomial whose coefficients are roundCoeffs. Over every field of characteristic not two and every r with 2r-1 nonzero, its quadratic coefficient vanishes if and only if the neighbour bit a 1 0 0 is set, so an unmasked round polynomial lets the verifier recover that witness bit exactly, beyond the claimed sum. Adding any admissible zero-sum mask of degree at most one leaves the recovery intact, while for every target value w some admissible zero-sum quadratic mask moves the quadratic coefficient to w. Hence degree-two masking is necessary and sufficient to hide the neighbour bit in this slice: a chi sumcheck that masks only with linear zero-sum polynomials is not zero-knowledge for the neighbour bit, and the exact leak is the vanishing of one named coefficient.",
+  "novelty": "Chi sumcheck soundness frontiers count bad challenges for quadratic and cubic round polynomials, challenge-entropy budgets price adaptive challenge sampling, and masked-chi results price Boolean secret sharing of the chi layer itself. None states a zero-knowledge leakage law for the sumcheck round polynomial: here the object is the coefficient triple of the eq-times-chi multilinear-extension slice, the consequence is exact recovery of the neighbour witness bit from the quadratic coefficient, and the frontier is the masking degree, with degree-one zero-sum masks proved useless and degree-two zero-sum masks proved sufficient to move the coefficient arbitrarily. Searches over open, closed and merged PRs for zero-knowledge sumcheck, sumcheck leakage, witness leakage, round polynomial coefficient and masking polynomial found no chi sumcheck leakage or masking-degree result; the nearest results bound soundness error, challenge entropy, or share-based masking cost, none of which recovers a witness bit from a named round-polynomial coefficient.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2172: Cubic Keccak chi sumcheck: three bad challenges iff (1-a)(1-b)(1-c) differs from abc, always attained for |S| at least four",
+      "relationship": "Counts bad challenges for cubic chi sumcheck soundness. Here soundness is not bounded; the quadratic coefficient of the round polynomial is shown to leak the neighbour witness bit exactly, and the masking degree needed to hide it is classified."
+    },
+    {
+      "reference": "keccak-proving PR #2728: Quadratic Keccak chi sumcheck, base-field challenges: 2 bad iff base-proportional coefficients, 128-bit floor",
+      "relationship": "Prices quadratic chi sumcheck soundness over base-field challenges. Here the same quadratic round polynomial is read for zero-knowledge: its top coefficient vanishes exactly when the neighbour bit is set, a leakage statement with no bad-challenge count."
+    },
+    {
+      "reference": "keccak-proving PR #2540: Keccak GKR challenge entropy budget: exact adaptive frontier (2/q)^min(t,m), attained",
+      "relationship": "Budgets challenge entropy for adaptive GKR soundness. Here the challenge coordinate only needs 2r-1 nonzero; the frontier is over masking-polynomial degree, not over challenge randomness or soundness error."
+    },
+    {
+      "reference": "keccak-proving PR #876: Boolean non-complete masked Keccak chi: one AND per output share impossible, four gates per position suffice",
+      "relationship": "Masks the chi layer by Boolean secret sharing and prices AND gates per share. Here masking is a zero-sum polynomial added to a sumcheck round polynomial; the cost unit is polynomial degree, and the leaked quantity is one neighbour bit recovered from one coefficient."
+    },
+    {
+      "reference": "keccak-proving PR #835: Non-complete three-share masked Keccak chi layer costs exactly 15 field multiplications per row: 4,800 for 320 rows",
+      "relationship": "Prices three-share masked chi evaluation in field multiplications. Here no shares are evaluated; a single unmasked sumcheck coefficient is shown to determine a witness bit, and linear zero-sum masks are proved unable to prevent that recovery."
+    }
+  ],
+  "research_direction": "keccak: chi sumcheck zero-knowledge leakage, round-polynomial quadratic coefficient, masking degree frontier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the chi step whose output bit, neighbour bit and AND operand form the sumcheck slice analysed here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://doi.org/10.1145/1993636.1993745",
+        "title": "Delegating computation: interactive proofs for muggles",
+        "authors": [
+          "Shafi Goldwasser",
+          "Yael Tauman Kalai",
+          "Guy N. Rothblum"
+        ],
+        "relationship": "Introduces the GKR layered-circuit protocol and its sumcheck rounds, whose round polynomials are the leakage surface classified here for Keccak chi.",
+        "priority_evidence": "Published at STOC 2008 and in the Journal of the ACM in 2015."
+      }
+    ],
+    "discovery_basis": "Vary the AND-operand bit b at column 2 of the pinned chi step: the output bit at column 0 is a0 xor ((not a1) and b), so its multilinear extension in b has slope (chiBit true) - (chiBit false), which is zero exactly when the neighbour bit a1 is set and plus or minus one otherwise. The eq factor for challenge coordinate r is (1-r)+(2r-1)t, so the quadratic coefficient of the round polynomial is (2r-1) times that slope and vanishes exactly when a1 is set, provided 2r-1 is nonzero and the characteristic is not two. A zero-sum mask of degree at most one has zero quadratic coefficient and cannot change the recovery, while the quadratic zero-sum mask with coefficients (0, -(w-c2), w-c2) moves the coefficient to any prescribed w. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-sumcheck-coefficient-leak-mask-degree.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-sumcheck-coefficient-leak-mask-degree.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, leakage and masking-degree frontier, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is one variable slice of one chi sumcheck round (the AND-operand variable of one output bit, other coordinates fixed Boolean) over fields of characteristic not two with challenge coordinate r satisfying 2r-1 nonzero; full multi-variable zero-knowledge simulation, soundness error, other round steps, and masking of the remaining coefficients are not classified here."
+}

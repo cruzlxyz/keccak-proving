@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Diagonal plus one off-diagonal cross product RMFE frontier: one extra cross term forces width k+1 for k>=2 Keccak AND channels, sharp at k=3 width 4",
+  "claim": "For RMFE packing of k Keccak chi AND channels at width d (root let P: two GF(2)-linear encoders into degree-<d polynomials and arbitrary decoders reading the 2d-1 convolution coefficients), suppose the decoders recover every diagonal AND channel x_t*y_t and also one single off-diagonal cross product x_i*y_j with i!=j. Then for every k>=2 the width satisfies d>=k+1: adding just one cross term to the diagonal packing destroys square width already at k=2 and k=3, where diagonal-only packing fits at square width three. The floor is sharp: three diagonal channels plus the adjacent cross product x_0*y_1 pack at width four, and two diagonal channels plus x_0*y_1 pack at width three (explicit linear decoders), with the EthLib Keccak chi lane equation embedded in the same existential as these constructions. Downstream use: a Keccak GKR/sumcheck readout that must recover the diagonal chi AND channels together with one adjacent cross polarization term of the form x_i*y_{i+1} (the cross term appearing when a chi row is linearized around a neighbouring lane) needs RMFE width at least k+1 for every k>=2, so the width budget d*(k) for diagonal-plus-cross readout is k+1 already in the small-channel regime where diagonal-only readout is square.",
+  "novelty": "New priced quantity: one additional off-diagonal cross product x_i*y_j (i!=j) on top of all k diagonal AND channels, for general k, with arbitrary decoders. This is not the diagonal-only arbitrary-decoder frontier (#3313, square width impossible only for k>=4 and attainable at k=3; here one cross term makes square width impossible for every k>=2), not the fixed five-lane chi tangent/Hessian polarization packings (#2986 diagonal and adjacent polarizations of the chi tangent at exact width seven, #2683 chi Hessian polarizations at exact width six: those price the full polarization set of a specific chi row in a coefficient-vector model, whereas here a single cross term for general k already forces the k+1 floor and the floor is sharp at k=3), not outer-product packing (#1286, all k^2 products, width-sum k^2+1; here only k+1 bilinear forms are priced), and not adjacent-window decoder locality (#3151, decoder support diameter; here the decoder sees all coefficients and the extra output is a cross product). The proof is a monomial-collision row rigidity: at square width the diagonal decoders force each row of B^{-1} to equal the same-index row of A^{-1}, while the cross decoder forces row j of B^{-1} to equal row i of A^{-1}, contradicting distinctness of inverse rows. No diagonal-plus-single-cross-product width frontier was found in the three-gate search.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3313",
+      "relationship": "Credited arbitrary-decoder RMFE width frontier for diagonal AND channels only: width k+1 for k>=4, square width attainable at k=3. Here one extra off-diagonal cross product x_i*y_j is also decoded, which forces width k+1 for every k>=2 and is sharp at k=3, width 4."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2986",
+      "relationship": "Exact width seven for coefficient-vector packing of the Keccak chi tangent diagonal and adjacent polarizations: the full polarization set of a fixed chi row. Here a single cross term added to general-k diagonal channels already forces width at least k+1 with arbitrary decoders, sharp at small k."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2683",
+      "relationship": "Exact width six for polynomial packing of the Keccak chi Hessian polarizations. Here the priced set is k diagonal channels plus one cross product for general k, not the Hessian polarization set of one chi row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1286",
+      "relationship": "Outer-product RMFE exact sum-width frontier k^2+1 for all pairwise products. Here only one off-diagonal product beyond the diagonal is priced, and the exact floor drops to k+1, sharp at k=2 and k=3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3151",
+      "relationship": "Credited adjacent-window decoder RMFE frontier: decoder support locality forces width k+2 for k>=5. Here there is no locality restriction; the decoder sees all coefficients but must also output one cross product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3938",
+      "relationship": "Own randomized-decoder RMFE frontier, jury-rejected: decoder coins with success above 1/2. Here decoding is deterministic and exact, and the priced resource is the extra cross-product output rather than decoder randomness."
+    }
+  ],
+  "research_direction": "One off-diagonal cross product added to diagonal Keccak chi AND RMFE readout forces width k+1 for k>=2, sharp at k=3 width 4.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3313",
+        "title": "Arbitrary-decoder RMFE width frontier: nonlinear readout needs width k+1 for k>=4, square width forces A=B",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Credited diagonal-only width frontier; extended here by pricing one additional off-diagonal cross product, which lowers the square-width impossibility threshold from k>=4 to k>=2.",
+        "priority_evidence": "Merged contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-24: bricks index (754 keccak bricks) queries off-diagonal cross product RMFE width, diagonal adjacent cross product packing AND channels, extra cross term convolution RMFE frontier and symbol CrossProductRMFE.frontier all matched 0; live research tree (1598 paths, not truncated) slug scans cross-product/cross_product/off-diagonal/diagonal-adjacent/adjacent-cross/cross-term all empty; GitHub PR searches adjacent cross product RMFE channels (6, nearest #2986 chi tangent diagonal+adjacent polarizations width seven and #2683 Hessian polarizations width six, distinguished in prior_art), cross terms diagonal packing AND width (5), extra bilinear form RMFE width frontier (0), off diagonal product channels convolution packing (1, prefix-decoder), two sided product x_i y_j RMFE (0), off-diagonal cross product RMFE width (1, two-sided monomial cross-AP-free), diagonal plus cross product AND packing (7, nearest #2986/#2683/#1286 outer-product), single cross term RMFE frontier (4). Own open keccak PRs before opening: 1 (#2063 fallback, not claimed; #3938 randomized-decoder jury-rejection decided 2026-12-24T09:45:10Z closed). Cap: credited4, decided16 after #3938 jury-rejection, limit=min(50,2+round(16/16))=3, open1, headroom2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-diagonal-cross-product-rmfe-width-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.LinearAlgebra.FiniteDimensional.Lemmas, Mathlib.LinearAlgebra.Dimension.DivisionRing, Mathlib.LinearAlgebra.Dimension.Constructions, Mathlib.LinearAlgebra.Matrix.NonsingularInverse, Mathlib.LinearAlgebra.Matrix.Notation], lean --trust=0; axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the diagonal-plus-one-cross-product RMFE width frontier: arbitrary decoders recovering all diagonal Keccak AND channels and one off-diagonal cross product need width at least k+1 for k>=2, with sharp width-four three-channel and width-three two-channel constructions and the EthLib Keccak chi anchor."
+  },
+  "limitations": "Only one off-diagonal cross product is priced; the exact width for diagonal plus all adjacent cross products at general k is not determined here (the full chi polarization sets are priced in #2986/#2683 for a fixed row). Sharpness of the k+1 floor is shown at k=2 and k=3; for k>=4 the floor k+1 already follows from diagonal-only packing (#3313), so the new content is the threshold drop to k>=2 and the small-k sharp constructions. Encoders are GF(2)-linear and decoders are arbitrary functions of the full convolution."
+}

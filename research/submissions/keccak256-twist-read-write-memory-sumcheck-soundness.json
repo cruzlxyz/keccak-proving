@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Seven adaptive Twist sumchecks bind the EthLib Keccak-256 byte trace and digest across all padded blocks",
+  "claim": "Contribution.result proves perfect completeness and a soundness bound for the read/write memory of EthLib.keccak256 on every ByteArray. Let B be the padded block count, b = ceil(log2(4800B + 1)) and n = 8 + b. The field has size q and characteristic at least 256. The result holds for every Boolean indexing of the 256 by 2^b table. Each of the 24 rounds per block reads and replaces 200 bytes in order. Byte i is byte i mod 8 of UInt64 lane floor(i/8), cast via UInt8.toNat. The local witness supplies an independent State per round. At the scheduled addresses rv encodes that state and wv encodes its EthLib round output, with the padded block absorbed before round zero. The claimed digest is the first 32 entries of Val at time 4800B, compared to dig.map of the byte cast. Lean constructs honest tables from zero initialization and proves the one-hot address laws, the selected read and write equations and the strict prefix formula for Val. Val agrees with the EthLib state at every round boundary and its final slice encodes keccak256 msg. Honest strategies pass all seven checks on every pair (x, y). In round l each strategy can choose any univariate polynomial of degree at most three using x and the first l coordinates of y. For tables satisfying the local wiring and digest slice, suppose the final digest is wrong or Val has a wrong byte at a round or absorption boundary, including the initial and final states. Then a memory law fails and every set S of challenge pairs accepted by all seven strategies satisfies |S| q ≤ 4n q^(2n). For these incorrect traces or digests, uniform acceptance is at most 4n/q, strictly below 2^-128 for q = 2130706433^5 and b ≤ 50.",
+  "novelty": "The reduction derives continuity between independently supplied round snapshots. No hypothesis links the next read state to the previous output. During a 200-byte sweep each address is untouched until its own read and unchanged after its write. The strict prefix of addressed increments thus recovers the whole old and new state. Injectivity of the byte cast and EthLib's little-endian lane decomposition recover all 25 UInt64 lanes, so induction identifies the boundaries with the padded absorbBlocks and keccakF execution. This also detects a bad intermediate boundary even if the claimed digest is correct. The seven matrix sumchecks share one selector and one summation point. Identity wiring tests Booleanity, equal-time wiring tests both column sums and selected values, and equal-address strict-past wiring tests Val. One failing matrix equation suffices. Its multilinear selector discrepancy is nonzero at a Boolean vertex, so Schwartz-Zippel costs at most n/q. Elsewhere the claimed sum starts wrong. Acceptance requires a first return to the honest sum at a root of a nonzero message difference. Replacing the current challenge leaves the prefix unchanged, so each round costs at most 3/q even for adaptive messages. This gives (n + 3n)/q without a union bound over the seven checks. Summing out trailing Boolean coordinates constructs the honest messages.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.1007/978-3-032-35424-2_10",
+      "relationship": "Setty, Thaler and Zhu, Twist and Shout: Faster Memory Checking Arguments via One-Hot Addressing and Increments. I use their one-hot and increment representation. The seven interactive tests and the reduction to EthLib round states and digest are the subject of this proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines bytesOfLane, pad, absorbBlock, round, keccakF and keccak256. The read and write vectors encode the exact local states and the final Val slice is compared to the 32-byte digest."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Lanes.lean",
+      "relationship": "The byte and bit lemmas, in particular testBit_getD_bytesOfLane, let the proof recover lane equality from equality of the eight field entries per lane."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/submissions/keccak256-lasso-offline-memory-frontier.json",
+      "relationship": "The Lasso result uses timestamps and multiset products for read-only lookups. Here all 200 state bytes are rewritten every round and the verifier checks their history through addressed increments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/submissions/koalabear-keccak256-trace-zerocheck-exact-soundness.json",
+      "relationship": "The trace zerocheck verifies quadratic circuit constraints. This proof takes each local EthLib transition as a premise and proves the separate soundness of linking the transitions by mutable memory through the digest."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MvPolynomial/SchwartzZippel.lean",
+      "relationship": "The total-degree zero-count theorem bounds the exceptional selectors. I apply it to the multilinear extension of a single failing matrix equation."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean",
+      "relationship": "Polynomial.card_roots' bounds the number of roots at a given history. I count full challenge vectors by replacing one coordinate while preserving that history."
+    },
+    {
+      "reference": "https://doi.org/10.1145/146585.146605",
+      "relationship": "Lund, Fortnow, Karloff and Nisan introduced the sumcheck protocol. I use the standard interactive argument with three multilinear factors for the memory equations."
+    }
+  ],
+  "research_direction": "Keccak-256 read/write memory soundness from local EthLib rounds to the digest via seven adaptive sumchecks with shared challenges",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I derived the three wiring matrices and the shared challenge-set argument from the memory equations. I used EthLib's byte and round definitions to construct the honest tables and prove the sweep invariant for arbitrary local snapshots. No prior submission or external proof was ported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-twist-read-write-memory-sumcheck-soundness.json",
+    "reproduce": "Check the matching artifact with the pinned Policy v7 Lean 4.36.0 verifier and run IntakeProbe on Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I designed the matrix reduction, constructed the byte tables and proved completeness and soundness for the EthLib trace and digest with AI assistance."
+  },
+  "limitations": "This is a memory reduction. Local EthLib round and absorption correctness, the scheduled address entries and the public digest slice are explicit premises for soundness. The seven sumchecks do not arithmetize the round function. The prover commits to the memory tables (ra, wa, V, rv, wv, inc) before the verifier samples (x, y). The verifier reveals x first and each y coordinate only after the corresponding messages. The proof covers adaptive sumcheck strategies, not polynomial commitment binding or Fiat-Shamir security. The KoalaBear^5 specialization uses its characteristic and cardinality, not a field construction. No running time or allocation improvement is claimed."
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A scalar sumcheck for the full EthLib Keccak-256 sponge without boundary states",
+  "claim": "Let N be the number of padded 1088-bit blocks. For any finite field E of order q = 2130706433^5 with 2 nonzero and any injective layout of 1600 positions in the 11-bit cube, there is one fixed verifier network for every byte message and every 32-byte digest. The real EthLib keccak256 digest admits acceptance with probability 1. For a different digest, any adaptive strategy in the displayed public-coin game has acceptance at most (4512 N + 255)/q, strictly below 2^-128 through N = 28602. Each round has two reductions. The first gate in circuit order uses 11 inputs for theta, rho and pi. The second uses three for chi and a public iota sign. The verifier receives the nonconstant coefficient tails of 11 polynomials for each gate and its final port values. That gives 11*(12+4)+11+3 = 190 field elements per round by counting the displayed degrees and arities.",
+  "novelty": "A single-permutation result with a claimed output state cannot be iterated directly to obtain a verifier without boundary states. The new invariant authenticates arbitrary weighted sums. Multiplication by the public block signs then transports the same scalar claim through each absorption. The terminal check is the sum of the weights. The initial fingerprint reads exactly 256 signed bits from the 32 public bytes, with a proved little-endian correspondence to the true EthLib entry point. The two different gate degrees lower the per-round error contribution to (11*12+10)+(11*4+2)=188. For each polynomial the verifier reconstructs its constant term from the running scalar and the transmitted tail. I prove equality of the resulting strategy sets with the endpoint-checked game and compose them through all 24 rounds per block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Use the signed arithmetic round equality as the semantic specification of two successive gates with 11 and 3 inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply the polynomial equality bound at each conditional draw to distinct honest and claimed polynomials. The omitted coefficient must first be reconstructed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+      "relationship": "My single-permutation submission uses one degree-34 sumcheck and 33 ports. I reuse its cube, conditional probability, interpolation and wiring lemmas, generalized to varying arity. The new proof changes the circuit, the message representation and the relation checked, starting from digest bytes and carrying a scalar all the way to the zero state across arbitrary padded blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3028",
+      "relationship": "My shared-challenge sponge fixes a boundary state for every block and receives full predecessor tables. The new verifier carries the weights through XOR absorption without any boundary message. The error here grows with the block count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2871",
+      "relationship": "My mixed-length batch protocol has no trace oracle but asks for whole state evaluations at each step. The present verifier requires 190 field elements per permutation round for one message and reads the claimed bytes directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "This prior work checks multilinear constraints on signed traces. The two-stage sumcheck here reduces a public digest claim to a terminal sum with no intermediate trace commitment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3067",
+      "relationship": "My packed carry check requires a fixed table of gate inputs and linked trace constraints. This interactive prover transmits only polynomial tails and port values while the verifier starts at the public digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+      "relationship": "A soundness reduction over a batch. In this proof the eleven Boolean variables describe positions in one state, and the two port families have different polynomial degrees."
+    }
+  ],
+  "research_direction": "I-D. Check public digest bytes across arbitrary pad10*1 blocks using a single backward chain of scalar claims.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+        "title": "feat(keccak): verify all 24 signed rounds without sending state tables",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My single-permutation submission uses one degree-34 sumcheck and 33 ports. I reuse its cube, conditional probability, interpolation and wiring lemmas, generalized to varying arity. The new proof changes the circuit, the message representation and the relation checked, starting from digest bytes and carrying a scalar all the way to the zero state across arbitrary padded blocks.",
+        "priority_evidence": "PR head 9b492d5f7d3ff066c0e5fbbf4500eca6213034cf."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L269-L422",
+        "title": "EthLib byte and bit sponge correspondence",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof specializes the lane-state absorption and byte squeeze equalities at 136 bytes and proves equality of the digest bit and the signed projection.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L14-L28",
+        "title": "leanVM Annex C, permutation layout",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use the 24-round ordering, split point before chi and adjacent-position routing. The odd-field protocol changes the representation and polynomial checks.",
+        "priority_evidence": "leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/hash.rs#L49-L96",
+        "title": "leanVM Keccak-f and hash",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Reference for the separate local comparisons of rotation, absorption, padding and digest bytes.",
+        "priority_evidence": "leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Checked indexed results and open submissions on signed Keccak, batch verification, sponge folding and position sumcheck. Extended the earlier permutation construction with two arities, compressed messages, a digest projection and a public absorption rule. Verified the two imported results against their recorded bundle hashes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/scalar-sponge.json",
+    "reproduce": "Run pnp check research/submissions/scalar-sponge.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Apply SignedWalk.sharp to the current state at each round. Split its pointwise signed equality at the output of pi.",
+      "importance": "Proves that applying the 11-input and 3-input gates in sequence computes the signed EthLib round at each address."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Use Contribution.result on the entire finite field inside a conditional expectation bound.",
+      "importance": "Controls the initial digest fingerprint, each recovered polynomial and each port opening after conditioning on earlier messages."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, built and verified the two-stage game, proved recovery of the omitted coefficient, the digest and absorption identities and the adaptive bound, and ran a separate prover and public verifier on Rust-checked inputs."
+  },
+  "limitations": "An interactive upper bound assuming independent uniform draws. The bound grows linearly with the number of padded blocks. This proves neither optimality nor a succinct verifier runtime. The arithmetic is a signed odd-field variant. Binary RMFE packing, the exact Annex C transcript, polynomial commitments and Fiat-Shamir security are outside the theorem. The local replays are independent numerical checks."
+}

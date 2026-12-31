@@ -1,0 +1,118 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One scalar sumcheck for arbitrarily sized mixed-length batches of EthLib Keccak-256 digests",
+  "claim": "For any finite message index set B, inject 1600 times its cardinality many positions into the n-dimensional Boolean cube. Let E have order q = 2130706433^5 and 2 nonzero. A single network handles all families of byte messages and 32-byte outputs at every height h covering the actual EthLib padded block counts. If the outputs all equal EthLib keccak256 then an honest strategy accepts with probability one. If any digest differs, every adaptive strategy in the stated game accepts with probability at most (n + 24h(16n+12))/q. The proof gives a strict 2^-128 upper bound for n at most 75 and h at most 4096. The displayed game transmits nonconstant polynomial coefficients and final port values. Counting those fields gives 24h(16n+14) prover elements and n + 48h(n+1) verifier draws. No prover message contains a state vector, a block boundary or a committed execution trace.",
+  "novelty": "The key is aligning padded blocks at the digest end. In each unused leading slot the state is still zero. Replacing just the public iota sign and the public absorption signs by one lets the same 11-input and 3-input gates process both live and idle rows. I prove this invariant through 24 rounds and identify the whole reversed schedule with EthLib padding, absorption and little-endian squeeze. The prover never multiplies by an activity selector inside either gate. An arbitrary injective joint layout then lets one multilinear point bind every claimed byte. The proof shows that masking, extending by zero, and taking the projection preserve the required distinction between digest families. A port transpose carries a scalar across the two layers, including through every public absorption. This replaces the complete 1600-component evaluations of my earlier mixed-length verifier and avoids running a separate protocol per message.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+      "relationship": "My earlier single-input proof uses two gates and a 255-degree digest fingerprint. I adapt its private sumcheck, port and byte lemmas to many inputs. That statement gives no shared batch verifier. It is pending review so it cannot yet be imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2871",
+      "relationship": "My earlier mixed-length proof requires a state evaluation at each round. This construction uses one scalar claim on all message-bit pairs with no state vector anywhere in the transcript."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Use the verified signed round equation on active rows. Inactive rows need a separate proof that the same gates with neutral iota leave the zero state fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply the polynomial equality bound to the degree-bounded tails after restoring the constant term, and to the mixed port claims."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Apply the first-claim estimate to the extension by zero of all signed output bits along an arbitrary injection. This costs n/q, irrespective of unused addresses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3071",
+      "relationship": "My earlier packed batch proof uses fixed transition tables in characteristic two. Here the message schedule and the absence of any trace commitment are essential. I reuse the idea of projecting onto an incomplete cube."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+      "relationship": "My one-permutation argument uses a 33-input gate. This proof instead contracts two layers across all messages and proves exact byte semantics for the whole batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3028",
+      "relationship": "My shared-draw verifier has the prover supply boundary states. The aligned schedule below trades more verifier draws for a proof without boundaries."
+    }
+  ],
+  "research_direction": "I-D. Verify public digest batches by summing jointly over messages and bit positions, with no permutation state or boundary message.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+        "title": "feat(keccak): check the full sponge with scalar messages and no boundary states",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier single-input proof uses two gates and a 255-degree digest fingerprint. I adapt its private sumcheck, port and byte lemmas to many inputs. That statement gives no shared batch verifier. It is pending review so it cannot yet be imported.",
+        "priority_evidence": "PR head 506469ed15030c55b231129aa55fa2265907e058."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2871",
+        "title": "feat(keccak): verify mixed-length Keccak-256 batches without a trace oracle",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier mixed-length proof requires a state evaluation at each round. This construction uses one scalar claim on all message-bit pairs with no state vector anywhere in the transcript.",
+        "priority_evidence": "PR head affb1b99eb4d1504bf57a92ad034ac0d230954b8."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L269-L422",
+        "title": "EthLib byte and bit sponge correspondence",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof specializes the lane-state absorption and byte squeeze equalities at 136 bytes and proves equality of the digest bit and the signed projection.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L14-L28",
+        "title": "leanVM Annex C, permutation layout",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use the 24-round ordering, split point before chi and adjacent-position routing. The odd-field protocol changes the representation and polynomial checks.",
+        "priority_evidence": "leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Checked indexed and open Keccak results for signed rounds, multilinear projections, packed and mixed-length batches, and full sponge proofs. Adapted the previously submitted one-message construction. The new work is the joint sparse projection, the idle invariant and its composition with actual byte semantics. Checked the three imported bundles against their registered hashes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/late-batch.json",
+    "reproduce": "Run pnp check research/submissions/late-batch.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Split SignedWalk.sharp at the input of chi on each active message and lift both gates along the message and bit index equivalence.",
+      "importance": "Links every live row to an actual EthLib round. The separate idle identity uses those same gates with neutral iota."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Invoke Contribution.result on the whole field after conditioning on previous draws.",
+      "importance": "Bounds both the polynomial checks and the two reductions of the final port claims to one scalar."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Invoke Ky.first_claim_sound after extending the masked digest vector by zero at unused addresses. Prove that distinct digest families remain distinct after extension.",
+      "importance": "Yields one initial n/q error term for all public bytes in all messages without sending any output table."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, developed the joint layout, proved the alignment invariant and the batch guarantee, and cross-checked padding and output bytes against pinned leanVM Rust and viem."
+  },
+  "limitations": "Interactive public-coin bound assuming independent uniform draws. The size and draw counts follow by counting the displayed messages. The error and transcript length grow with the maximum padded length. The verifier can spend time proportional to the batch and cube size. No optimality, commitment, Fiat-Shamir result, binary packing or equivalence to the exact leanVM Annex C transcript is asserted."
+}

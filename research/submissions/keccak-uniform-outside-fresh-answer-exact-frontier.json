@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact fresh-answer frontier for EthLib uniformOutside: hit chance, saturation iff, strict birthday overcharge",
+  "claim": "Exact frontier for the fresh-answer draw of the pinned EthLib lazy permutation (EthLib.Cryptography.LazyPermutation.uniformOutside, the sampler that answers a new forward query with a uniform value outside the cached images and a new inverse query outside the cached preimages, in the Fersch-Kiltz-Poettering lazy-permutation development behind Keccak sponge indifferentiability). For every finite type A, every used list, every target list L and every default d, whenever some value lies outside used, with no extra hypotheses: (1) the chance the fresh answer lands in L is exactly |L \\ used| / (|A| - |used|) as finsets, duplicates in both lists counted once; (2) this chance is 1 iff every value outside used lies in L; (3) it is 0 iff every value of L already lies in used; (4) if some value of L already lies in used, the chance is strictly below the upstream birthday step bound |L| / (|A| - length used) of prEvent_uniformOutside_mem_le, so that bound overcharges exactly on overlap with the cache. This is the exact per-step frontier feeding the lazy-permutation bad-event and one-block Keccak collision/preimage bounds: a fresh answer can only hit the part of a target set not already cached, at the exact rate above.",
+  "novelty": "Upstream EthLib proves only the one-sided step bound prEvent_uniformOutside_mem_le (chance at most length L over |A| minus length used) and the empty-used identification with the uniform sample. No upstream theorem states the exact hit chance for arbitrary used and L, either saturation endpoint, or when the step bound is strict. Deleting the upstream bound, the frontier remains independent content: the exact value with duplicates collapsed on both sides, the two saturation iffs, and strict overcharge of the birthday step bound precisely when the target already meets the cache. This sharpens the per-query term that the bad-on-growth and one-block Keccak advantage bounds sum over queries, without restating any of those bounds.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.LazyPermutation uniformOutside/uniformFrom and Proofs.IndependentAnswers prEvent_uniformOutside_mem_le, prEvent_uniformOutside_and_notMem_le (pinned EthLib 212d502f)",
+      "relationship": "Upstream defines the fresh-answer draw and bounds its hit chance by length L / (|A| - length used). This bundle computes the chance exactly as |L \\ used| / (|A| - |used|), classifies both saturation endpoints by iff, and proves the upstream bound is strict whenever L meets used; upstream states none of these."
+    },
+    {
+      "reference": "Our credited PR #4122 keccak-lazy-cache-extension-consistency-frontier-exact (650 points), #4044 bad-on-growth product survival (225), #3955 programmed-permutation conflict (150), #2618 duplex indiff bound (900)",
+      "relationship": "Different families: cache-extension consistency, product survival of the bad-on-growth bound, programmed overlay conflict probability, and the duplex bound. This bundle is the exact single-draw fresh-answer frontier of uniformOutside; no extension set, product bound, overlay or duplex value is claimed."
+    },
+    {
+      "reference": "Closed PR #4170 keccak-indep-perm-bad-flag-exact-frontier and #4211 keccak-relabel-injectivity-necessity-frontier-exact in MuncleUscles/keccak-proving",
+      "relationship": "Those are the independent-answers bad-flag classification (invalid, match splitter) and relabeling injectivity necessity (merit rejected). This bundle concerns neither indepPermOracle nor relabelLens; it is the exact hit law of the lazy permutation's own fresh-answer sampler."
+    }
+  ],
+  "research_direction": "EthLib lazy-permutation fresh-answer uniformOutside exact hit frontier and birthday-bound overcharge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; uniformOutside, uniformFrom and prEvent_uniformFrom_eq_countP are present at the keccak pin (EthLib 212d502f) in Proofs.LazyPermutation, imported through Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the lazy-permutation fresh-answer sampler and its one-sided birthday step bound that this bundle sharpens to an exact frontier.",
+        "title": "EthLib Cryptography Proofs LazyPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-25 13:5x CST. (1) Live credited ledger: research branch tree of MuncleUscles/keccak-proving, 856 submissions, uniform/outside/overlap 0 slug hits (fresh only annex-c-fresh-capacity-fibers, birthday only ethlib-duplex-hashcollision-sharp-birthday-frontier, both different mechanisms). (2) Local state/proofs scan: uniformOutside only as a used lemma in prior pieces, no prior uniformOutside frontier piece. (3) GitHub PR search in keccak-proving: uniformOutside 0, prEvent_uniformOutside 0, UniformReads 0 hits. Cap: credited track, streak 1/8 after #4211 merit rejection (#4170 proof-invalid does not count), own open keccak PRs 0, no intake pause."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-uniform-outside-fresh-answer-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-uniform-outside-fresh-answer-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact fresh-answer frontier for EthLib uniformOutside: exact hit chance |L \\ used| / (|A| - |used|) for arbitrary used and target lists, saturation at 1 and at 0 as exact iffs, and strict overcharge of the upstream birthday step bound whenever the target meets the cache."
+  },
+  "limitations": "The exact law is stated when some value lies outside used; when used covers all of A the draw degenerates to the default d and no formula is claimed. Strictness of the upstream bound is proved under overlap of L with used; duplicate-only slack in either list is not classified. No multi-query, bad-event or indifferentiability bound is claimed."
+}

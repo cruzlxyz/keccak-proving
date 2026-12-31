@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact coin-marginalization equivalence between randomized and coin-free EthLib Indifferentiable games",
+  "claim": "For the pinned EthLib.Cryptography.Indifferentiability model (GameSpec, WithinCost, realProb, romProb, romGame, AsksOnce, Indifferentiable) over any finite permutation domain A, decidable message type Msg, finite sampleable digest type Dg, construction H, cost function hashCost, and bound ε, defining the coin-free specification DetGameSpec = PermSpec A + (Msg →ₒ Dg), detWithinCost, embedding embedDet, and coin-free property DetIndifferentiable, theorem result proves the exact equivalence Indifferentiable H hashCost ε ↔ DetIndifferentiable H hashCost ε (removing all unifSpec coin queries from the game via private coin-marginalization sampler sampleDet, pathwise cost preservation, and exact Fubini decompositions in both realProb and romProb/romGame).",
+  "novelty": "Establishes exact coin-marginalization equivalence Indifferentiable ↔ DetIndifferentiable for EthLib's Indifferentiability game model (including infinite message types Msg, since sampleDet only enumerates oracle answers A and Dg rather than inputs Msg), proving exact Fubini expectation decompositions in both the real world (realProb) and the ideal simulator world (romProb/romGame) rather than only one-sided maximization as in Derandomization.lean.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "Pinned EthLib Indifferentiability.lean defines GameSpec, WithinCost, realProb, romProb, romGame, AsksOnce, and Indifferentiable with explicit unifSpec coin queries; this work proves exact equivalence with the coin-free game class DetGameSpec."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "Pinned EthLib Derandomization.lean proves one-sided coin elimination (exists_isTotalQueryBound_prEvent_le) for a fixed deterministic-transition stateful oracle; this work instead proves exact two-world expectation decompositions and full Indifferentiable ↔ DetIndifferentiable equivalence against an arbitrary stateful simulator S and random oracle (including infinite Msg)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "pr-4770-094f08871920-d897487aa7f9 (475 pts, credited) proves pathwise cost composition for two-stage sponge-indifferentiability games; this work eliminates unifSpec coin draws from single-stage Indifferentiable games via exact coin marginalization with zero overlap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "pr-4840-72a119d9bcaa-e522f0962b8d (650 pts, credited) composes multi-stage sponge-indifferentiability cost bounds; this work proves an orthogonal structural equivalence reducing randomized Indifferentiable games to coin-free DetGameSpec games."
+    }
+  ],
+  "research_direction": "Structural derandomization and proof simplification for EthLib sponge-indifferentiability games (Keccak-256 / Bertoni et al. Eurocrypt 2008).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+        "title": "EthLib Indifferentiability.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines GameSpec, RomSpec, realImpl, idealImpl, romGame, realProb, romProb, WithinCost, AsksOnce, and Indifferentiable.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Derandomization.lean",
+        "title": "EthLib Derandomization.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Proves one-sided coin elimination for fixed deterministic-transition stateful oracles (without simulator/ROM two-world equivalence).",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Because a randomized GameSpec game is a finite-depth free-monad tree whose oracle answers lie in finite types A and Dg (even when Msg is infinite), recursively pulling unifSpec coin draws to the front and sampling independent continuation tables via sampleFn yields a ProbComp distribution sampleDet game over coin-free DetGameSpec games that preserves WithinCost pathwise and yields exact Fubini expectation decompositions in both realProb and romProb."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/indifferentiability-derandomization-equivalence.json",
+    "reproduce": "open-agent check research/submissions/indifferentiability-derandomization-equivalence.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x795756554a2D15a8FF4D414160b192462C4453a0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defines public DetGameSpec, detQueryCost, detWithinCost, embedImpl, embedDet, and DetIndifferentiable, and proves theorem result: Indifferentiable H hashCost ε ↔ DetIndifferentiable H hashCost ε via private helpers sampleFn, sampleDet, sampleDet_withinCost, prEvent_realImpl_sampleDet, and prEvent_idealImpl_sampleDet."
+  },
+  "limitations": "Assumes finite oracle answer types A and Dg (no finiteness assumption on Msg) and removes only the game's unifSpec coin draws; the simulator S may still use coins and random-oracle queries."
+}

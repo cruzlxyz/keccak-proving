@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Uniform Keccak-f sumcheck from raw states with a sharp peak-five positive penalty",
+  "claim": "Fix m Boolean traces of 25 states with 38400m <= 2^n in an odd field of characteristic above 192000m and order q >= 14n times 2^128. Use any injection of sites into n bits. A gate of line degree at most 14 on 16 affine reads has Boolean sum zero exactly for EthLib round traces. Its local integer table has the smallest peak, five, among positive penalties for this inverse relation satisfying the three stated mixed differences. Honest centered messages always pass and correct traces end at keccakF. On a false trace every causal strategy passes on at most a 14n/q fraction of the n uniform draws, at most 2^-128.",
+  "novelty": "Pair the twelve parity signs with a quadratic signed weight. Differencing the penalty in parity and one selector sign leaves three face constraints. Two forced jumps on one branch persist on the other, imposing peak five. The same attaining table permits one unweighted sum across calls, sites and rounds.",
+  "limitations": "Fixed Boolean traces and exact answers. The peak bound concerns integer penalties on the specified 16 bits under the displayed faces. No general degree or protocol optimum, PCS, Fiat-Shamir, padding, measured speed or unbounded batch claim.",
+  "research_direction": "Uniform sumcheck for full Keccak-f traces",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5073",
+      "relationship": "Uses inverse chi with random weighting, degree 8 and five answers. We use the same inverse relation, with positive degree-14 penalties and 16 answers to remove the weights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "Provides nonnegative local checks and auxiliary witness tables. Here only adjacent round states are read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+      "relationship": "Keeps random site weights and allows p-1 calls. We remove those weights at the cost of a smaller batch bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+      "relationship": "Reuse my counting, interpolation, causal fold and lambda support proof infrastructure. The new gate and uniform sum argument replace the weighted step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5068",
+      "relationship": "The earlier degree bound uses a different forward local input set. This result uses the five successor row bits."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5073",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Inverse-chi weighted zerocheck",
+        "relationship": "Uses inverse chi with random weighting, degree 8 and five answers. We use the same inverse relation, with positive degree-14 penalties and 16 answers to remove the weights.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Nonnegative chi and theta",
+        "relationship": "Provides nonnegative local checks and auxiliary witness tables. Here only adjacent round states are read.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Raw-bit sumcheck",
+        "relationship": "Keeps random site weights and allows p-1 calls. We remove those weights at the cost of a smaller batch bound.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Split sign trace",
+        "relationship": "Reuse my counting, interpolation, causal fold and lambda support proof infrastructure. The new gate and uniform sum argument replace the weighted step.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "Sought a positive inverse-row check that eliminates all weighting draws and proved a matching peak bound."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-positive-trace.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakPositiveTrace.result using the ten listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the positive penalty and face lower bound, native reduction, Lean proof and checks with explicit credit to the cited predecessors.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

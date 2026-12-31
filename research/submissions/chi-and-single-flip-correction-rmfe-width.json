@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unknown-position single-flip correction for five Keccak chi AND channels forces RMFE width at least nine, width ten suffices (formal)",
+  "claim": "Exact cost of locating one flipped product coefficient in polynomial RMFE packing of the five Keccak chi AND channels, with the EthLib chi a0 and pi a1 lane equations in the root statement. A GF(2)-linear encoder packs a five-bit chi row into d polynomial coefficients; the product of two encodings has 2d-1 convolution coefficients, the bilinear GKR/sumcheck layer output. The decoder is an arbitrary function of the received coefficients and must recover every AND channel u_j*v_j after any one coefficient at an unknown position is flipped (and with no flip). The theorem proves width at least nine is forced and width ten always suffices: unknown-position correction costs at least two extra encoder coefficients over the known-position single-erasure optimum seven, and at most three. The lower bound is diagonal: squaring reads the encoding at even product positions, so correcting one unknown flip forces the 32 encodings to have pairwise Hamming distance at least three; radius-one balls around them are disjoint, giving 32*(d+1) <= 2^d, which fails for d <= 8. The construction multiplies a width-six encoder by 1+x^3+x^4, so every product difference is a width-six product difference multiplied by 1+x^6+x^8 and has weight at least three below position 19; a received word within one flip of two products therefore determines the AND channels. The downstream consumer is the Keccak GKR/sumcheck packed-opening layer, whose transmitted or stored object is exactly these product coefficients: a prover or checkpoint that can suffer one flipped coefficient per chi row at an unknown position must budget at least nine encoder coefficients per row, not the seven that suffice when the lost position is known, and ten always suffices.",
+  "novelty": "This closes the unknown-position case that the credited single-erasure result explicitly left out of scope: known-position erasure has exact width seven, and this result shows locating the error costs at least two further coefficients (width at least nine even against arbitrary nonlinear decoders), with width ten attained by an explicit encoder. The independent marginal work is the diagonal Hamming-packing obstruction (distance at least three between all 32 encodings, versus the delete-one-coordinate injectivity and Hankel rank-one mechanism of the erasure bound) and the order-30 multiplier 1+x^3+x^4 whose square 1+x^6+x^8 raises every nonzero product difference to weight at least three (versus the parity lift 1+x of the erasure construction). It is not the credited single-coefficient-flip detection result, which prices distance at least two between AND fibers and explicitly does not address correction; correction is exactly the distance-three regime priced here at the five chi channels. It is not encoder-coordinate erasure or multi-erasure repair of encoder coordinates: the flip is in the convolution product coefficients themselves, after multiplication.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4054",
+      "relationship": "Merged and credited: exact width seven for one known-position erased product coefficient with a linear decoder; its limitations state it does not cover unknown-position errors, multiple erasures, or nonlinear decoders. This result prices exactly that excluded case: one flip at an unknown position, arbitrary decoder, width at least nine and ten sufficient."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2061",
+      "relationship": "Merged and credited: single-coefficient-flip detection for binary polynomial RMFE, width at least k+1 with parity lift sharp at k=2,3, and an erasure equivalence; its limitations state correction rather than detection is not addressed. Detection is distance at least two between AND fibers; this result is the correction regime, distance at least three, at the five chi channels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/14",
+      "relationship": "Merged: sharp deterministic five-channel polynomial RMFE limit (width six) with no erasure or flip, even for nonlinear decoders. This result keeps the same five AND channels and polynomial product and adds one unknown-position flip, raising the forced width from six to at least nine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3714",
+      "relationship": "Merged and credited: multi-erasure repair frontier for chi AND packing, where erasures are encoder coordinates repaired from surviving encoder coordinates. Different site: here the flip is in the convolution product coefficients after multiplication, and the decoder must locate it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4073",
+      "relationship": "Open: encoder-coordinate erasure binary RMFE at k=3 needs width exactly six, erasing a coordinate of both encodings before multiplication in a field model. Different erasure site, channel count, and model: one flipped convolution coefficient at the five chi AND channels here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3313",
+      "relationship": "Merged and credited: arbitrary-decoder RMFE width frontier, nonlinear readout needs width k+1 for k>=4 with no flip or erasure. This result shows the arbitrary decoder's advantage does not extend to unknown-position flips at k=5: width at least nine is forced."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary-polynomial channel packing: exact width cost of unknown-position single-flip correction for the five Keccak chi AND channels.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak chi and pi lane definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the EthLib Keccak state, chi and pi steps whose AND channels the RMFE packing multiplies in packed form; the root statement anchors at the chi a0 and pi a1 lane equations.",
+        "priority_evidence": "Pinned EthLib revision named in the track policy."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-single-flip-correction-rmfe-width.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The exact minimum width is not determined: it is nine or ten, and whether width nine can correct one unknown-position flip is left open. Both operands use the same GF(2)-linear encoder, as in the width-six and width-seven results this extends; asymmetric encoders, multiple flips, and channel counts other than the five chi AND channels are not covered. The decoder is an arbitrary function of the received coefficients (a linear decoder cannot correct an unknown-position flip at any width, since its weight at the flipped position would have to vanish everywhere). Width is the polynomial coefficient count d of each encoding. The downstream reading is the bilinear GKR/sumcheck product-coefficient layer; no claim is made about a specific deployed prover's checkpoint format."
+}

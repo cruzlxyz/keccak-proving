@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact constraint-degree frontier of the Keccak lambda output wire: degree 6 exists, none at most 5 (formal)",
+  "claim": "Contribution.result proves the exact single-constraint polynomial degree of every output wire of the pinned EthLib Keccak linear layer lambda = pi o rho o theta. For every field F with (2310 : F) != 0 and every output bit index j : Fin 1600, two things hold. (1) There is a multivariate polynomial P over F in the 1600 input-bit variables plus one wire variable, of total degree at most 6, whose evaluation at the Boolean input bits of any state A and a Boolean wire value c vanishes exactly when c = (lambda A).bit j. (2) No such polynomial of total degree at most 5 vanishes exactly on that graph. So the cheapest single arithmetization constraint for a lambda output wire has total degree exactly 6: in particular no quadratic (R1CS-style) constraint, and no constraint of degree 3, 4 or 5, captures this wire over any such field. The lambda output bit is the XOR of its eleven lambdaSupport input bits (pinned card_lambdaSupport and toNat_bit_lambda), and the lower bound is a Fourier/Walsh spectrum argument: a degree-d constraint forces d >= (11+1)/2. The characteristic frontier is exactly (2310 : F) != 0, i.e. characteristic outside {2,3,5,7,11}.",
+  "novelty": "No credited or open record prices the single-constraint polynomial degree of the lambda output wire. Credited constraint-degree frontiers cover the theta column-parity wire (parity of 5 column bits, cubic) and chi row-parity / row-weight aggregate wires; the open chi row majority-wire frontier is likewise a chi-row aggregate. Those are different wires with different support sizes. This is the linear-layer wire present in every Keccak round: an eleven-bit XOR whose theta correction structure makes the exact degree 6, proved for all 1600 output positions and all fields with 2310 != 0 in one statement, with matching sextic construction and Fourier lower bound. It is not a readout combination, census, parameter scan or helper classification.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited theta column-parity constraint-degree frontier (parity of 5 theta column bits, exact cubic constraint)",
+      "relationship": "Same constraint-degree question for a 5-bit parity wire inside theta. This result is the full lambda output wire (eleven support bits after pi/rho/theta), where the exact degree rises to 6; neither statement implies the other."
+    },
+    {
+      "reference": "keccak-proving credited chi row-parity and chi row-weight constraint-degree frontiers; open PR #2876 chi row majority wire frontier",
+      "relationship": "Price single constraints for chi-row aggregate wires. This result prices the linear-layer lambda wire itself, the wire a GKR/sumcheck arithmetization must constrain in every round before chi; different wire, support and degree."
+    },
+    {
+      "reference": "keccak-proving PR #2163 theta-bit XOR-formula leaf frontier; PR #1673 lambda eleven-bit dependency",
+      "relationship": "#2163 prices XOR formula size for a theta bit, not single-constraint degree over general fields. #1673 classifies the eleven-bit support of lambda, with no arithmetization degree. This result takes that support as input and determines the exact constraint degree (6, none <= 5) with its characteristic frontier."
+    },
+    {
+      "reference": "keccak-proving open PR #2839 lambda affine envelope, #2797 lambda lane-transport, #2470 lambda rational canonical form",
+      "relationship": "Structural descriptions of lambda as a linear map. None states or implies the polynomial constraint degree of its output wire over a general field."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck arithmetization: exact single-constraint degree of the lambda linear-layer wire",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh dedup 2026-12-21: 565 credited submission slugs, research tree 1140 entries (no bricks index), 318 open and 2509 closed (568 merged) PR titles base=research, GitHub code search in MuncleUscles/keccak-proving for lambdaSupport, constraint_degree, constraint-degree, lambda+constraint, parity11 and lambda_wire all zero; nearest neighbours are the credited theta column-parity and chi row-parity/row-weight constraint-degree frontiers, open #2876 chi row majority wire, #2163 theta-bit XOR-formula leaves and #1673 lambda eleven-bit dependency, all distinguished in prior_art. Pre-sign rescan 2026-12-21: slug absent from research submissions and artifacts (404 both), open-PR searches for lambda constraint degree / lambda wire constraint return zero."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-wire-constraint-degree-frontier.json",
+    "reproduce": "Assemble import Init + artifact imports + namespace B_<hash> + artifact source (zero import lines in source) and run lean --trust=0 (Lean 4.36.0, Mathlib fc4f59e5, EthLib 212d502f): exits 0 in ~13s, #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]. Root statement has two conjuncts (sextic exists, no quintic), triviality 0/2."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x36A13A134494ed64476BD5AbCe91298a098914E8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target after four-gate dedup (credited slugs, research tree, open/closed PR titles, code search), identified the lambda output wire as an eleven-bit XOR via the pinned lambdaSupport facts, derived the exact degree 6 from the Fourier spectrum bound d >= (11+1)/2 with a matching sextic symmetric constraint in the support sum, wrote the Lean proof (Fourier evaluation bound, wire-section argument, characteristic frontier 2310 != 0), and verified it locally in assembled form."
+  },
+  "limitations": "This prices one polynomial constraint vanishing exactly on the graph of a single lambda output wire, by total degree, over fields with (2310 : F) != 0. It does not price multi-constraint systems with auxiliary witness variables (where quadratics can simulate higher degree), circuit size/depth, lookup arguments, or GKR/sumcheck soundness; it concerns the lambda linear layer alone, not composition with chi or multiple rounds; and characteristics 2, 3, 5, 7, 11 are excluded, where the exact degree is not determined here."
+}

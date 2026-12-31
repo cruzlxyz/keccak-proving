@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND joint-coordinate budget frontier: packed width plus genuinely joint coordinates must cover 2k",
+  "claim": "For packed Keccak chi AND channels with a budget on genuinely joint packed coordinates -- an arbitrary encoder pair producing one packed word chiAnd (phi u) (gamma v) of width m from which a decoder recovers chiAnd u v, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND), and a packed coordinate is genuinely joint when its value can change as u varies with v fixed and can also change as v varies with u fixed -- such a packing with at most t genuinely joint coordinates exists if and only if k <= m and 2k <= m + t. Each joint coordinate can serve both operands at once, but every one-sided coordinate serves only one: the coordinates that move when u varies against v = 1 number at least k, since the packed word then determines u; the coordinates that move when v varies against u = 1 number at least k; and their overlap consists of genuinely joint coordinates, so 2k <= m + t. The bound is sharp: with s = min t k, s coordinates carry the product channels directly, the remaining k - s channels are carried by one-sided u-coordinates and one-sided v-coordinates whose values the decoder multiplies, for total width 2k - s, with no linearity, affinity or weight assumption on the encoders.",
+  "novelty": "First joint-coordinate budget frontier for diagonal Keccak chi AND channels on this track: global five-track PR and code searches for the theorem name, ChiPackJoint, 'joint coordinate', 'two-sided coordinate' and 'mixing coordinate' hit nothing relevant, and the global bricks ledger has no joint-coordinate entry. The nearest neighbours combine affine encoders by XOR at width 2k (#3282, closed, merit rejected, same author), force affine AND encoders at width k to a common coordinate permutation (#1771, closed), split the product into two subwords whose holders exchange messages (#3510, open, same author), add simultaneous operand-separated messages to a packed word (#3529, open, same author), share one encoder pair and decoder across the AND and OR combiners (#3379, closed, merit rejected, same author), survive arbitrary replacement of one of three packed replicas (#3417, closed, merit rejected, same author), certify through one coordinate with sound-or-fail decoding (#3360, merged, credited 475 points, same author), or recover exactly from a single packed word at width k with permutation rigidity (#3204, merged, credited 475 points, same author); here the encoders are arbitrary, the combiner is AND alone, and the measured resource is how many packed coordinates genuinely mix both operands, with exact frontier k <= m and 2k <= m + t and chiAnd anchored in EthLib chi inside the core definitions.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3282, chi AND XOR-combined packing frontier (closed, merit rejected, same author)",
+      "relationship": "Affine encoders combined by XOR pack k channels iff 2k <= m: the combiner is XOR and the encoders are affine, with no joint-coordinate budget. Here the combiner is AND, the encoders are arbitrary, and width trades against the number t of genuinely joint packed coordinates at 2k <= m + t, so t = k joint coordinates recover the usual width k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1771, optimal affine AND packing rigidity (closed)",
+      "relationship": "Affine encoders under the AND combiner at width k are forced to the same coordinate permutation. Here the encoders are arbitrary functions and the constraint is a budget t on genuinely joint packed coordinates at arbitrary width m, classified exactly by k <= m and 2k <= m + t."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3510, chi AND split-decoder exchange frontier (open, same author)",
+      "relationship": "Two packed subwords are held by two decoders who simultaneously exchange messages computed from their own subwords and must both recover. Here there is one packed word and one decoder, no messages, and the resource is the number of packed coordinates that genuinely mix both operands."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3529, chi AND simultaneous-message packing frontier (open, same author)",
+      "relationship": "A packed word plus simultaneous messages computed only from each operand recovers iff each message covers the packed deficit. Here there are no messages: a single packed word must recover, and its width trades against how many of its coordinates are genuinely joint in the two operands."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3379, chi AND dual-combiner packing frontier (closed, merit rejected, same author)",
+      "relationship": "One arbitrary encoder pair and one decoder recover chiAnd under both the AND and OR combiners at exact width 2k. Here the combiner is AND alone, the width m is arbitrary, and at most t packed coordinates may genuinely mix both operands."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3417, chi AND Byzantine triple-replica packing frontier (closed, merit rejected, same author)",
+      "relationship": "Three packed replicas survive arbitrary replacement of any one replica at exact replica width k. Here nothing is corrupted and there are no replicas: one packed word with a budget on genuinely joint coordinates must let a decoder recover."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3360, chi AND sound-or-fail single-coordinate frontier (merged, credited 475 points, same author)",
+      "relationship": "One AND-combined packed coordinate with a decoder that may declare failure but never errs certifies at most 2^(k+1)-1 operand pairs. Here recovery is exact for all pairs from a width-m packed word, and the measured resource is the number of genuinely joint packed coordinates."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3204, chi AND nonlinear encoder frontier (merged, credited 475 points, same author)",
+      "relationship": "Arbitrary-function encoders under the AND combiner alone pack at width k and are forced to a common coordinate permutation there, where every packed coordinate is genuinely joint. Here the joint-coordinate count is budgeted at t, and reducing it below k forces the width up along the exact frontier 2k <= m + t."
+    }
+  ],
+  "research_direction": "Keccak chi AND joint-coordinate budget frontier: width plus genuinely joint coordinates must cover 2k.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi, and genuinely joint packed coordinates and recovery of chiAnd u v are the core TwoSided and ChiPackJoint definitions.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check 2026-12-23 before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks; PR search theorem name chiAnd_joint_coordinate_budget_frontier and ChiPackJoint 0 on all five tracks, 'joint coordinate'/'two-sided coordinate'/'mixing coordinate' on keccak only unrelated lane-coordinate, chain-encoder and bilinear-rank hits; five-track code search 0 for the theorem name, ChiPackJoint and jointCoordinate; global bricks ledger 4,602 entries theorem/ChiPackJoint/'joint coordinate'/'two-sided coordinate'/'mixing coordinate'/'operand dependence packing'/'genuinely joint' 0. Neighbours verified: #3282/#1771/#3379/#3417 closed unmerged, #3360/#3204 merged credited, #3510/#3529 still open, author open keccak PRs exactly [3529, 3510].",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3282",
+        "relationship": "Nearest closed neighbour: affine encoders combined by XOR pack iff 2k <= m; this submission instead keeps the AND combiner with arbitrary encoders and budgets the genuinely joint packed coordinates, giving 2k <= m + t.",
+        "title": "Chi AND XOR-combined packing frontier (closed, merit rejected)",
+        "priority_evidence": "Nearest neighbours XOR-combined affine packing #3282 (closed, merit rejected, same author), affine AND rigidity #1771 (closed), split-decoder exchange #3510 (open, same author), simultaneous-message packing #3529 (open, same author), dual-combiner #3379 (closed, merit rejected, same author), Byzantine replica #3417 (closed, merit rejected, same author), sound-or-fail #3360 (merged, credited 475, same author) and nonlinear encoder #3204 (merged, credited 475, same author), all disclosed in prior_art; none budgets the genuinely joint packed coordinates of an AND-combined packed word.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: keeps the AND-combined diagonal product in one packed word but budgets how many packed coordinates genuinely mix both operands, and determines the exact width/joint-coordinate tradeoff 2k <= m + t for arbitrary encoders, complementing the XOR-combined, affine-rigidity, split-decoder, simultaneous-message, dual-combiner, Byzantine-replica, sound-or-fail and nonlinear-encoder results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-joint-coordinate-budget-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-joint-coordinate-budget-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings (bare and bundle-wrapped), axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (6,589 declarations checked, no _private/congr_simp/splitter in the bundle namespace), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures about 6,016 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact joint-coordinate budget frontier for Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the TwoSided and ChiPackJoint definitions: a width-m packed word recovering chiAnd u v with at most t genuinely joint packed coordinates exists iff k <= m and 2k <= m + t, via the two moving-coordinate sets against the all-ones operand, whose overlap is genuinely joint, and the sharp construction with s = min t k joint product coordinates plus one-sided u- and v-coordinates for the remaining channels; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Exactly one packed word from an arbitrary encoder pair under the AND combiner, exact recovery by one decoder for all operand pairs, and a budget only on the number of packed coordinates whose value can move with each operand separately. Encoders with restricted form (linear, affine, monotone), decoders with restricted form, approximate, probabilistic, list or sound-or-fail recovery, corrupted or erased packed coordinates, messages between the operand holders, and equality-case rigidity of the encoders are not classified."
+}

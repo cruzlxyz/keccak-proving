@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-round active chi-row wide-trail frontier of EthLib Keccak-f[1600]: four active S-boxes, masked pairs extremal (formal)",
+  "claim": "Stated over pinned EthLib Keccak declarations lambda, chi, State.bit and bitIndex. For every state s and nonzero difference d, Contribution.keccakTwoRound_activeRow_wideTrail_exact_frontier proves rows(d)+rows(lambda(chi(s+d)+chi(s)))>=4, where rows counts active chi rows (y,z). Equality holds iff the chi difference is a masked pair: exactly two true bits, in one column x0, one slice z, and two distinct rows y1,y2. A sharp example is attained. Reduction: chi preserves active rows, so this is the active S-box count across two consecutive chi layers; theta correction forces at least five active rows after lambda from one active row and at least three from two unless the correction vanishes, in which case column parity forces the masked-pair form; three active rows cannot collapse to one after lambda by a parity count.",
+  "novelty": "First exact active-S-box (chi-row) wide-trail frontier over two consecutive Keccak chi layers with full equality classification: at least four active rows in total, and equality exactly for masked-pair chi differences in one column and slice.",
+  "prior_art": [
+    {
+      "reference": "Merged PR #4041 (two-round active-lane wide-trail frontier)",
+      "relationship": "Lane metric: active lanes before/after lambda. This card is the S-box metric (active chi rows), with a different extremal analysis via theta correction and column parity; the row count is not determined by the lane count."
+    },
+    {
+      "reference": "Closed PR #2469 (single active row forces eleven active rows)",
+      "relationship": "One active row explosion only. This card classifies the two-layer total over all nonzero differences, including the two-row and three-row cases and equality."
+    },
+    {
+      "reference": "Closed PR #2212 (two-round differential trail frontier, probability at most 2^-8)",
+      "relationship": "Trail probability bound. This card is the exact active-row count frontier with equality classification, independent of trail probabilities."
+    },
+    {
+      "reference": "Closed PR #877/#623 (differential branch number four)",
+      "relationship": "Bit-weight branch number of a round/theta. This card counts active chi rows across two chi layers, the wide-trail S-box quantity."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] differential cryptanalysis: exact wide-trail active S-box frontier over consecutive chi layers.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-25: research-branch tree (774 artifact slugs) has no active-row/S-box wide-trail slug; GitHub PR search in MuncleUscles/keccak-proving for active chi rows, active S-boxes, row activity lambda chi, wide trail slices/rows (only lane wide trail #4041 merged, single-active-row #2469 closed, differential trail #2212 closed, distinguished in prior_art)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-round-active-row-wide-trail-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-two-round-active-row-wide-trail-exact-frontier.json; locally Lean 4.36.0 lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the active chi-row wide-trail target after duplicate search over merged slugs and open+closed PR keyword search, derived the theta-correction/column-parity extremal analysis, and formalized the proof over pinned EthLib lambda/chi declarations."
+  },
+  "limitations": "Two consecutive chi layers and the active-row count only; longer trails and trail probabilities are not classified here."
+}

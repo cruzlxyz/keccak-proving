@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Booleanity for Signed Polynomial-Seed Batching of EthLib Keccak Chi: Non-Boolean Escape at Degree 800 and 1-Challenge Geometric Restoration",
+  "research_direction": "Polynomial-seed batching soundness and Booleanity enforcement for pinned EthLib Keccak chi",
+  "claim": "BoolSeedBatch.result proves over pinned EthLib.Cryptography.Models.KeccakBits.{State, chi} that Booleanity of the claimed chi output B : Fin 1600 -> F is load-bearing for the halved 801-challenge signed polynomial-seed threshold of #5145, and that adding a single geometric Booleanity challenge restores soundness for unrestricted field outputs: (1) Non-Boolean escape: over every commutative ring of characteristic 0 or p > 1600 and every EthLib State A, for every degree d < 1599 — and in particular d = 800 (801 challenges) — there exists a non-Boolean vector B != chiBit F A supported on < d + 2 discrepancies that every degree-d polynomial seed accepts; (2) Boolean soundness: over every finite field of characteristic p > 1600, every wrong Boolean output B != chiBit F A is accepted by exactly |F|^800 of the |F|^801 degree-800 seeds (exact rate 1/|F|); (3) Geometric Booleanity check: B_i(B_i - 1) = 0 for all i iff B is Boolean, and whenever B is not Boolean, at most 1599 geometric challenges r in F satisfy sum_i B_i(B_i - 1) r^i = 0; (4) Combined soundness: for every unrestricted B != chiBit F A (Boolean or non-Boolean), at most 1599 * |F|^801 of the |F|^802 challenge pairs (c, r) pass both the 801-challenge polynomial-seed chi check and the single geometric Booleanity check (soundness error <= 1599/|F|, versus 1,600 seed challenges required without Booleanity).",
+  "novelty": "Credited PR #5145 proved that 801 polynomial-seed challenges catch all 1,600 signed Boolean chi residuals (halving #2024's 1,600-challenge arbitrary-residual threshold), and credited PR #5155 lifted that threshold to 24 rounds while explicitly naming Booleanity enforcement as outside scope. Neither #2024 nor #5145/#5155 states the protocol interaction: dropping Booleanity breaks the 801-challenge threshold at degree 800 for every input State A, and a single geometric Booleanity check (1 extra challenge, error <= 1599/|F|) restores full soundness for unrestricted field outputs with disjoint-case bound max(1, 1599)/|F| = 1599/|F|.",
+  "limitations": "Scope is one 1,600-bit EthLib Keccak chi layer over fields of characteristic 0 or p > 1600 (finite fields with p > 1600 for exact accepting-challenge counts; satisfied by BabyBear/KoalaBear/Goldilocks/BN254/BLS12-381, excluding binary fields and primes p <= 1600). Multi-round 24-round trace composition, polynomial-commitment openings, and Fiat-Shamir grinding are outside this theorem; the same Booleanity-plus-one-geometric-challenge mechanism lifts to the 38,400-equation trace of #5155.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #5145 (keccak-signed-chi-residual-poly-seed-batching)",
+      "relationship": "Proved the 2d + 2 univariate log-derivative weight floor and halved 801-challenge soundness threshold for signed Boolean residuals of one EthLib Keccak chi layer, assuming Boolean outputs. This submission shows Booleanity is strictly required for the 801-challenge threshold and proves that one geometric Booleanity challenge restores soundness for unrestricted field outputs."
+    },
+    {
+      "reference": "keccak-proving PR #5155 (keccak-24round-signed-chi-poly-seed-batching)",
+      "relationship": "Extended #5145 to 24 rounds (19,201 vs 38,400 challenges) and explicitly identified Booleanity enforcement as outside scope. This submission closes that named Booleanity gap on the pinned EthLib chi layer."
+    },
+    {
+      "reference": "keccak-proving PR #2024 (keccak-polynomial-seeded-chi-batching)",
+      "relationship": "Established the d + 2 finite-difference escape for arbitrary field residuals and the 1,600-challenge threshold without Booleanity. This submission connects the non-Boolean finite-difference escape directly to failure of #5145's 801-challenge threshold on every EthLib State A and proves the combined 1-geometric-challenge restoration."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-booleanity-poly-seed-batching.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-booleanity-poly-seed-batching.json --lean with the pinned Policy v7 tools."
+  },
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted research and self-contained Lean 4.36.0 formalization of BoolSeedBatch.result over pinned EthLib KeccakBits.{State, chi}: explicit non-Boolean escape for every d < 1599 and d = 800, Boolean 801-challenge exact 1/|F| soundness via univariate log-derivative support uniqueness, geometric Booleanity equivalence and 1599-root bound, and combined soundness <= 1599/|F|."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Closes the signed bit-difference residual gap explicitly left open in credited PR #2024's limitations (and attempted in closed size-exceeded PR #4258), using an independent elementary univariate logarithmic-derivative recurrence on shifted support polynomials prod (1 - (i+1)X) instead of multivariate symmetric polynomials.",
+    "sources": [
+      {
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits (pinned EthLib@212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Pinned bit-level Keccak state and chi declarations anchored in the theorem.",
+        "priority_evidence": "EthLib@212d502f defines State and chi, not polynomial-seed batching bounds."
+      },
+      {
+        "title": "PR #2024 Polynomial-seeded Keccak chi batching",
+        "authors": [
+          "keccak-proving contributor of PR #2024"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2024",
+        "relationship": "Credited arbitrary-residual baseline whose limitations leave signed bit-difference residuals unanalyzed.",
+        "priority_evidence": "PR #2024 limitations state that residuals constrained to signed bit differences have additional structure not analyzed there."
+      },
+      {
+        "title": "PR #4258 (closed, uncredited) Signed Keccak chi residuals halve polynomial-seed batching",
+        "authors": [
+          "gqzy1"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4258",
+        "relationship": "Prior uncredited attempt on the same signed-residual question that failed contract evidence size limits before merit review.",
+        "priority_evidence": "PR #4258 was closed at stage 1 with 'Research evidence exceeds the contract limit' and never merged or credited."
+      }
+    ]
+  }
+}

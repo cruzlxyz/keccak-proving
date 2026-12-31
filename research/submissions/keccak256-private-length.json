@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One EthLib Keccak-256 circuit for a private binary byte length across any number of rate blocks",
+  "claim": "Fix capacity N bytes and d binary length bits. For affine input wires supplying these bits and an N-byte buffer, one chronological XOR/AND circuit returns all 32 bytes of EthLib KeccakBits.keccak256 on the first min(length,N) bytes for every input. Unused buffer bits are unrestricted. With varying effective length it uses at most 36,992 + 38,656 floor(N/136) + 9N + d ANDs. When the effective length is a constant a, the bound becomes 38,400 (floor(a/136)+1) - 1,408. There are no externally supplied threshold or endpoint flags.",
+  "novelty": "Padding alone leaves a routing problem. A single full-state chain must process every possible block, but only one intermediate readout is correct for a given length. I prove a joint invariant retaining all earlier digest lanes while the complete chaining state advances. After the final truncated block, the readout after j boundaries equals the digest lanes at index min(j,floor(effective length/136)). This costs 256 products per additional block instead of selecting a full 1,600-bit state. Thresholds are derived by halving the length, masking only the payload and placing both markers by interval tests. The proof handles every binary code, including overflow. The public-length branch removes decoder, masking and selection overhead.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1036",
+      "relationship": "Closest multi-block stream result. It prices bit-oriented padding from unary selectors. This proof builds its selectors from binary inputs, absorbs the resulting stream, and selects the correct 32-byte digest across a variable number of active blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/843",
+      "relationship": "Earlier closed proposal for the binary selector and multi-block padding cost. I claim no improvement to selector pricing. Here the same chronological circuit includes all permutation rounds and output routing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "My earlier fixed-length batch construction. I use SharedSponge.result for a single public-length job, and reuse its wire-preserving round and final-block constructions to retain intermediate digest candidates in the variable-length case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "Transitive dependency via #2571. Supplies the chronological bank, batch extension, sponge simulation, and the last-block saving including the slice decoder from #284."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2609",
+      "relationship": "The block-boundary analysis motivates synthesizing the closing bit in the actual terminal block. Here the effective length also controls the final readout, so later permutations cannot change a completed digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/820",
+      "relationship": "One-block binary-to-unary conversion with a sharper selector price. The decoder here uses an arbitrary bit width and byte capacity and implements saturation for every input code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+      "relationship": "One-block byte masking with supplied unary selectors. This circuit masks all potentially live bytes with internally computed thresholds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2176",
+      "relationship": "Lower bound for joint one-block binary padding. I prove an upper bound for a complete variable-length EthLib digest and make no optimality claim."
+    }
+  ],
+  "research_direction": "I-B. End-to-end multiplicative upper bound for the 24-round Ethereum Keccak-256 sponge with binary byte length, pad10*1 and multiple rate blocks.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1036",
+        "title": "Multi-block bit-oriented private-length FIPS 202 pad10*1 with d-bit delimited suffix costs exactly B*r - d - 2 AND gates",
+        "authors": [
+          "kamaledeng"
+        ],
+        "relationship": "Closest multi-block stream result. It prices bit-oriented padding from unary selectors. This proof builds its selectors from binary inputs, absorbs the resulting stream, and selects the correct 32-byte digest across a variable number of active blocks.",
+        "priority_evidence": "Public PR #1036 opened on 2026-12-14."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/843",
+        "title": "Exact multi-block private-length pad10*1 and general B-bit selector AND frontiers: 1,088N-8 and K-B gates iff, composed in 1,224N-9-B (closing #813/#820 gaps)",
+        "authors": [
+          "ptc123456"
+        ],
+        "relationship": "Earlier closed proposal for the binary selector and multi-block padding cost. I claim no improvement to selector pricing. Here the same chronological circuit includes all permutation rounds and output routing.",
+        "priority_evidence": "Public PR #843 opened on 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+        "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "My earlier fixed-length batch construction. I use SharedSponge.result for a single public-length job, and reuse its wire-preserving round and final-block constructions to retain intermediate digest candidates in the variable-length case.",
+        "priority_evidence": "Public PR #2571 opened on 2026-12-19."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Transitive dependency via #2571. Supplies the chronological bank, batch extension, sponge simulation, and the last-block saving including the slice decoder from #284.",
+        "priority_evidence": "Public PR #784 opened on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Checked the Keccak Proving research tree, verified proof index and open PRs. Searched open and closed PRs for private, variable, binary and hidden lengths. The closest results found price padding or fixed-length computations. The search is limited by terminology and indexing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-private-length.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-private-length.json --lean using the Keccak Proving Policy v7. The selected theorem is PrivateLength.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2571-01d24d158803-19f0b7281aa6",
+      "use": "Apply SharedSponge.result when the effective length is public. Reuse its wire-preserving round and final digest constructions along the dynamic chain.",
+      "importance": "The selected theorem removes the entire variable-length overhead when the output length of the encoder is constant. The retained-wire lemmas also keep earlier candidate digests available for the final 256-bit selection."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the threshold recurrence, padding correspondence, prefix-state invariant and output selection proof, integrated the two credited bundles and checked the construction on finite inputs."
+  },
+  "limitations": "An existence bound in the binary XOR/AND model with free constants, fanout and affine operations. Secret length means an input wire value. No side-channel, zero-knowledge, gas or speed guarantee is made. The decoder is not claimed optimal. Input length codes above capacity select the whole buffer. The public special case assumes constancy over the complete input domain."
+}

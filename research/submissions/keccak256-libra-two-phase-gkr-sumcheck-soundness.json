@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Two-phase Libra GKR for EthLib Keccak-256: adaptive wrong-digest error below 2^-128 through 4,933 padded blocks",
+  "claim": "Fix B >= 1. One B-indexed fan-in-two circuit has D = 218B + 1 layers of width 2^s, s = ceil(log2(3458 + 3200B)). For any message m with B = floor(m.size / 136) + 1 and 32-byte digest over any field, its output encodes 256 bits packing to the digest iff it equals EthLib keccak256(m), covering pad10*1 absorption and 24 rounds per block via copies, XOR x+y-2xy and AND-NOT y-xy.\n\nOver any finite field of order Q, for any gate layer of log-width n, input table and output point, the first projected sum equals the output multilinear evaluation, its projection at any left point and opening equals the second sum, and that projection at any right point and opening equals the weighted wiring expression. Two n-round quadratic sumchecks plus a degree-<=n line check pass from a true claim with probability 1 and from a false claim to a true next claim with adaptive probability <= 5n/Q.\n\nOver any finite field, the full verifier accepts the correct digest with probability 1 and any wrong digest with adaptive probability <= (s + 5sD)/Q (fresh uniform coins, exact input check). KoalaBear degree five has Q = 2130706433^5 > 2^154, and the bound is < 2^-128 iff B <= 4933 (giving wrong-digest acceptance < 2^-128). At width 2^s over any field, scattering affine gate intercepts and slopes into two arrays preserves weighted sums for any address map, weights and values, using 2 * 2^s entries vs 2^(2s) for an address-pair table, with 2^(2s) >= 4096 * (2 * 2^s).",
+  "novelty": "Connects one fixed padded byte-hash circuit (9 layers/round, 2/block, final projection) end-to-end to both Libra projected sums, the line handoff, KoalaBear, the block cutoff and the adaptive wrong-digest bound against EthLib keccak256. The two-phase method is prior work. Each phase scatters intercepts and slopes by one fold of point updates per gate without odd-characteristic XOR addition, tracking adaptive acceptance in 1/Q units onto one shared line polynomial.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.1007/978-3-030-26954-8_24",
+      "relationship": "Xie et al., Libra (CRYPTO 2019), introduces two-phase GKR sumcheck. We specialize and formalize the interactive reduction for Keccak-256 without zero knowledge."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Defines the bit operations, padding, absorption and squeeze implemented by our circuit, without arithmetic layers or an interactive game."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Provides the block-count formula and bit-model equality to executable keccak256 used to bridge our circuit to EthLib."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b52f8bce88d673c7c6f4b12ae084e555fb30f855/research/submissions/segmented-keccak256-exact-gkr.json",
+      "relationship": "Uses segment cuts, a dense mask and an affine handoff, whereas we use one full-stream circuit with two-phase projections and a line opening for an upper bound."
+    }
+  ],
+  "research_direction": "Keccak-specific interactive GKR soundness and per-phase prover storage for multi-block Keccak-256.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Developed the Keccak circuit schedule, two-phase projections, continuation game, composition and cutoff proofs directly in Lean against pinned EthLib without importing external proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-libra-two-phase-gkr-sumcheck-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak256-libra-two-phase-gkr-sumcheck-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the Keccak circuit and formalized the two-phase reductions, adaptive soundness bounds and storage comparison with AI assistance."
+  },
+  "limitations": "Interactive public-coin model with exact arithmetic, without zero knowledge, noninteractive security or deployed transcript compatibility. The second opening is the line value at 1. Array counts cover only the two coefficient arrays (not all prover memory), and scatter counts point updates rather than time or weight computation. The address embedding is mathematical and need not be efficient. The cutoff concerns this upper bound, not an attack or lower bound."
+}

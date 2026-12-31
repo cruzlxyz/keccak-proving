@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 indifferentiability by direct permutation calls and distinct padded prefixes",
+  "claim": "For Keccak-256 over one uniform permutation of the 1600-bit state, one simulator and one initial state work for all budgets and games. From every state the simulator asks the byte-string random oracle at most once per forward or inverse call. For any natural P and H, write J(x) = x(x - 1)/2 and eps = J(P + 1)/2^512 + (J(P) + 2PH + 2J(H))/2^1344. If P <= 2^192 and H <= 2^607 then eps < 2^-128.\n\nConsider any adaptive single-stage Boolean game. On every branch it makes at most P direct forward and inverse calls combined. Starting with an empty log, after each query there are at most H distinct nonempty prefixes of the pad10*1 block lists of all public hash requests so far. Prefixes count whole 136-byte blocks and include each full list. Repeated prefixes count once. Coins are free. Write r for the probability of true with keccak256Over and access to the same permutation in both directions. Write i for that probability with a random oracle returning 32 bytes per message and the simulator answering direct calls. Then r <= i + eps and i <= r + eps for all P and H, without the numerical caps.",
+  "novelty": "The 512-bit term depends only on direct calls. Replaying hidden hash paths as direct queries would charge them at that scale. Even one long message can make the total-block product bound reach 1 while the new error stays below 2^-128.\n\nI adapt the weighted transcript proof of playfaculty and the capacity accounting of using-system. After the final query, I assign states simultaneously to all distinct prefixes that the simulator has not reached. Each gets 1344 free bits. Its other 256 bits are free unless a cached answer fixes them. Only a repeated input or repeated output prevents a partial bijection. For each possible conflict, either the visible chains rule it out or the conflict fixes a single 1344-bit coordinate given the others. Replacing this coordinate gives an injection on the full assignment space, also for paths related by ancestry. No conditioning on earlier conflict tests is needed.\n\nAn extending permutation recovers every label by following its path. Thus different assignments have disjoint extension sets. Summing their sizes pays for the cached digests without a capacity penalty for hidden prefixes. The comparison keeps both budgets through the change of state and digest representations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/07cf0d6ccf7302b518b9c6513d8de7d29baf314c/research/artifacts/keccak256-sponge-exact-product-indifferentiability.json",
+      "relationship": "The exact product proof charges all padded blocks and replays paths. I adapt its private transcript lemmas and swap injection, not its selected theorem. The new completion counts all missing prefixes together."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/3bd3229e6799b7f71c6bd7ce9ace0777569cf9d7/research/submissions/keccak256-indifferentiable-tight.json",
+      "relationship": "The tight Keccak-256 proof identifies the critical capacities and separates them from the remaining state bits. Its cost includes all hash blocks. Here only direct calls incur the capacity term."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d12d605fd2a3f7b091af6d67a458ae74fb42784b/research/submissions/kp-keccak-rpm-sponge-transfer.json",
+      "relationship": "The depth-capped simulator controls storage and oracle traffic under a per-message cap (while keccak-batch-prefix-cache counts distinct prefixes for deterministic evaluation). Both retain total-block or non-adaptive models rather than our adaptive two-budget statistical bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Bound.lean#L397-L411",
+      "relationship": "Defines hiddenSet and the upstream end-phase collision analysis for the sponge. We reuse the hiddenSet notion for unreached prefixes, while our new simultaneous joint completion avoids sequential replay and removes the 2^-512 penalty on hidden prefixes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Simulator.lean#L288-L323",
+      "relationship": "Supplies the pinned simulator and asksOnce_simulator construction used here. Our contribution pairs this inherited simulator with a new branchwise two-budget game accounting and simultaneous hidden-prefix extension count."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+      "relationship": "Defines the real and ideal experiments and one-query simulator condition (with LazyPermutation.lean supplying partial bijections and extensions). I adapt the transport argument to preserve both branchwise budgets."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Sponge.lean",
+      "relationship": "Identifies the native byte hash over a permutation with the split-state sponge. Its existing comparison charges each padded block, including repeats."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/b8a9efb5870aff4084faa49d727105648927f277/EthLib/Cryptography/Proofs/Sponge/TightIndifferentiability.lean",
+      "relationship": "This later EthLib theorem uses one total cost for direct calls and padded blocks. The two-budget theorem does not import it."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge security with separate direct-call and distinct-prefix budgets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/07cf0d6ccf7302b518b9c6513d8de7d29baf314c/research/artifacts/keccak256-sponge-exact-product-indifferentiability.json",
+        "title": "Keccak-256 indifferentiability at the exact Bertoni product without additive corrections",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "The private weighted comparison and permutation count support the visible part of this proof. Joint completion replaces the earlier replay step.",
+        "priority_evidence": "Merged artifact at 07cf0d6c, decoded source lines 67 to 111, 452 to 514 and 803 to 886."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/3bd3229e6799b7f71c6bd7ce9ace0777569cf9d7/research/submissions/keccak256-indifferentiable-tight.json",
+        "title": "EthLib Keccak256Indifferentiable proved",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The refined accounting distinguishes at most e + 1 critical capacities after e pairs from collisions in the rest of the state. I use this distinction only for direct calls.",
+        "priority_evidence": "Merged record at 3bd3229e, title after the colon and novelty items 1 to 3."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+        "title": "Proofs: indifferentiability from a random oracle",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof adapts the state and digest transport argument to a single relabelling that also preserves the log of public messages.",
+        "priority_evidence": "Policy pin 212d502f, lines 41 to 141 and 487 to 674."
+      }
+    ],
+    "discovery_basis": "Discovery refers only to the new Lean two-budget bound and simultaneous prefix completion, not to the underlying transcript weights, capacity accounting or transport arguments credited in provenance.sources. I compared the merged Keccak proofs and batch cache with the pinned EthLib sponge and the later tight bound at b8a9efb5. They do not give this separation of direct calls from distinct hash prefixes. This comparison is not an exhaustive literature search or a claim of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-visible-calls-hidden-prefix-indifferentiability.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-visible-calls-hidden-prefix-indifferentiability.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized the two-budget comparison, joint assignment count, disjoint completion and numerical threshold with AI assistance. The proof reuses and adapts private Lean material from the same author's merged exact product artifact under CC0-1.0 OR MIT OR Apache-2.0, including finite averages, the swap injection, simulator steps and game induction. It adapts the EthLib contributors' CC0-1.0 relabelling argument. It imports no contribution bundle."
+  },
+  "limitations": "This is a classical single-stage random permutation model, not a result about the fixed Keccak-f permutation or quantum queries. It gives no running time or optimality claim. The bound need not be below 1 for large budgets. As a budget example, hash the empty message, ask for the forward image of zero, invert that reply and hash the empty message again. Test that the hashes agree, the inverse returned zero and the first digest was all zero. The one-block padding occurs twice but contributes one distinct prefix. The two budget predicates hold at P = 2 and H = 1, with eps = 3/2^512 + 5/2^1344. This example is not an extra conclusion of the theorem."
+}

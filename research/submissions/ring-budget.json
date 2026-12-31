@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A sharp 64 + 64 product schedule for the Keccak ring switch in leanVM",
+  "claim": "In a finite binary field with the generator on a Frobenius orbit of length 64, an additive bijection of the slices turns the eight-polynomial target into a dot product against the coefficients already used by the weight. For EthLib states this also equals the weighted opening of serialized lane words. The least pair of widths is (64,64) for producing the coefficients and evaluating the target in the stated additive model. This gives 128 general products in place of 584. For distinct slices, at most 2q^15 - q^14 of the q^16 challenge pairs give equal targets.",
+  "novelty": "Invert the weighted slice moments by applying complementary Frobenius powers. For the lower bound, isolate the cross terms of a product layer whose two inputs may each mix slices with arbitrary challenge data. Their response recovers an entire coefficient table in addition to the slice vector, forcing 128 operand coordinates. Neither the coefficient expansion nor the earlier collision theorem gives this minimum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/249",
+      "relationship": "The exact collision count assumes an active moment. I prove activation for every pair of distinct slice vectors by Vandermonde inversion. I use the resulting bound to prove injectivity of the operands in the second stage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/371",
+      "relationship": "This open PR expands the Frobenius coefficients, target and Boolean weight for general widths. I reuse the coefficients across the weight and the target at width eight and prove matching costs even for mixed operands."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3326",
+      "relationship": "My earlier construction combines two GKR openings at distinct points. Here the opening, transcript and weight remain fixed. The optimization applies directly to the single 64-slice call in leanVM."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/ring_switch.rs#L13-L86",
+      "relationship": "The verifier generates all 64 coefficients before evaluating eight polynomials. The new method reuses those coefficients and leaves the weight closure unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/a-ring-switching.tex#L151-L170",
+      "relationship": "The baseline counts 520 general extension products in the target and 64 for the coefficients. Its cost model separates squaring and fixed multipliers."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/lib.rs#L245-L253",
+      "relationship": "The Keccak input opening supplies 64 slices before the sixteen challenges. The same call appears in aggregate verification at line 355."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/field.rs#L107-L139",
+      "relationship": "The generator belongs to the degree-64 base field. The Rust replay checks all 64 conjugates and closure under the next square."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L130-L195",
+      "relationship": "The packed-word proof connects lane coordinates with KeccakBits.stateBit applied to the FIPS index, for an arbitrary finite weighted family of lanes."
+    }
+  ],
+  "research_direction": "Keccak GKR. Reduce general extension-field multiplications when turning the 64 input slices of the Annex C verifier into the Annex A opening.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/249",
+        "title": "Exact collision count for leanVM’s sixteen-challenge Keccak ring switch",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The exact collision count assumes an active moment. I prove activation for every pair of distinct slice vectors by Vandermonde inversion. I use the resulting bound to prove injectivity of the operands in the second stage.",
+        "priority_evidence": "Head 0ccbc7a87d2a2105f0561d719ed9ad4d43568b1d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3326",
+        "title": "feat(keccak): open both GKR claims with one 64-slice query",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier construction combines two GKR openings at distinct points. Here the opening, transcript and weight remain fixed. The optimization applies directly to the single 64-slice call in leanVM.",
+        "priority_evidence": "Head 3a4de5931ff6a3f9ae2f8965e87b9783fc0e805d."
+      }
+    ],
+    "discovery_basis": "Compared the pinned Annex A cost table, the verifier, the credited Keccak index and the open queue, including PR 371. The proof uses standard Vandermonde inversion and polarization. The claim concerns the joint minimum for this verifier interface."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ring-budget.json",
+    "reproduce": "Run pnp check research/submissions/ring-budget.json --lean. The PR includes a Rust replay with 9,472 target comparisons and 54 packed openings."
+  },
+  "dependencies": [
+    {
+      "id": "pr-249-0ccbc7a87d2a-8b7203605888",
+      "use": "Apply AnnexC.RingFibers.certificate after proving a nonzero weighted Frobenius moment for any distinct pair of inputs.",
+      "importance": "The resulting bound is strictly below the number of challenge pairs. This separates slices in the operand space of every correct target evaluator, which is needed for the width lower bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the moment schedule, formalized the EthLib lane identity, target equivalence and both width bounds, and replayed the optimized target against the pinned Rust functions."
+  },
+  "limitations": "The first stage exposes every coefficient through additive readout of joint summaries and arbitrary single-row offsets. The second uses one product layer, additive slice maps and readout, and arbitrary challenge offsets. Deeper slice-dependent products and a redesigned weight are outside the bound. The new target uses 4032 squarings and 4032 fixed generator steps. General-product counts exclude these, as in Annex A. Rust timings are local measurements of the target alone."
+}

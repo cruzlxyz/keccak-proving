@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 Merkle authentication path binds leaf position at one-block order",
+  "claim": "For the pinned EthLib one-block Keccak-256 over a uniform permutation of the 1600-bit state, a depth-2 Merkle authentication path (two position bits, leaf, sibling, uncle; 64-byte node hashes N(x,y)=H(x||y)) binds the leaf to its position at exactly the one-block security order. For every adversary with at most q permutation queries, with no hypothesis on q: (1) path forgery, folding a path whose leaf differs from the honest leaf at the claimed position to the honest root, has advantage at most ((q+5 choose 2)*2^1344+(q+5)*2^1088)/(2^1600-(q+5)); (2) path preimage, folding any path to a given digest, has advantage at most (q+2)(2^1344+2^1088)/(2^1600-(q+2)). The reduction evaluates the claimed inner node and the two honest child nodes and outputs whichever one-block pair already collides, the root inputs if they differ and otherwise the inner pair against the honest child pair, so the capacity term 2^1088 and rate term 2^1344 keep their one-block exponents. (3)(4) Both collision levels are sharp: explicit permutations realize an inner-only forgery and a root-only forgery. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-23: research ledger 692 keccak-proving slugs has no inclusion/authentication-path/position-binding slug (its five merkle slugs are multiproof DAG, circuit upper/depth/AND flats, and the credited root-binding #3454); evidence index 2894 entries has no inclusion-proof or authentication-path title; bricks index (4607, generated 2026-12-22) has no keccak-track authentication-path advantage entry (the one position-binding brick is a post-quantum-signatures alias count with no hash); GitHub search returns 0 PRs for 'inclusion proof' and for the theorem name, 1 unrelated GKR hit for 'position binding'. The pinned OneBlock module proves one-block bounds but never folds an authentication path; Policy v7 names 64-byte Merkle-node keccak256 in scope and position binding is the property inclusion proofs are deployed for. Distinct from credited root binding #3454: there the adversary outputs two leaf tuples, here a single claimed position/leaf/path against an honest tree, with the sibling/uncle ordering and the honest-child comparison as the new content.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3454",
+      "relationship": "Own credited PR (150 pts): depth-2 Merkle root collision/preimage/leaf-root cross-collision bounds over two leaf tuples. Distinct object: here one authentication path (position bits, leaf, sibling, uncle) against an honest tree; forgery is leaf-position mismatch, reduction compares claimed inner node with the honest child, dichotomy is root-input vs inner level."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Merged brick: DAG-deduplicated Merkle multi-proof verification correctness and permutation bound. Distinct axis: proof verification algorithm cost/correctness versus ideal-permutation forgery advantage of a single authentication path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3298",
+      "relationship": "Closed unmerged PR: leaf/node ambiguity dichotomy, a 64-byte node preimage as leaf message folds with empty proof. Distinct: here leaf/sibling/uncle are 32-byte digests, position bits are explicit, and the statement is a quantitative forgery/preimage advantage bound with both collision levels sharp, not a domain-separation dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1086",
+      "relationship": "Cross-track brick: authentication-path position-binding alias counting over abstract paths. Distinct track and content: no Keccak hash, no adversary advantage bound; here the bound is over the pinned EthLib one-block Keccak-256 in the ideal-permutation model."
+    }
+  ],
+  "research_direction": "Keccak-256 Merkle composition security: authentication-path position binding exact advantage bounds.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/OneBlock.lean and Cryptography/Proofs/LazyPermutation.lean at pinned commit 212d502f",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock): oneBlockState, ShortMessage, keccak256_collisionAdvantage_le, keccak256_preimageAdvantage_le, oneBlockState_injective, and the LazyPermutation PermComp/forward/collisionAdvantage/preimageAdvantage model.",
+        "priority_evidence": "EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416 in the live Policy v7 library set (prefix EthLib); OneBlock.lean proves the one-block collision bound ((Q choose 2)*2^1344+Q*2^1088)/(2^1600-Q) and preimage bound Q*(2^1344+2^1088)/(2^1600-Q) that this reduction composes."
+      }
+    ],
+    "discovery_basis": "A forged authentication path must already collide at the root input or at the inner node against the honest child: evaluating the claimed inner node and both honest children lets a reduction output the colliding one-block pair, so position binding costs only three extra queries and no exponent; explicit permutations show neither level can be removed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-merkle-path-position-binding-exact-frontier.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock]; compile source with Lean 4.36.0 against pinned EthLib@212d502f (lean --trust=0, exit 0) and check #print axioms Contribution.keccak256_merkle_path_position_binding_exact_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "Ideal-permutation model, depth-2 tree over 32-byte leaf digests only: no claim about deeper trees, multi-block leaves, the concrete Keccak-f[1600] permutation, or tightness of the pinned one-block bounds themselves; the bounds inherit the pinned exponents and only the composition step is exact."
+}

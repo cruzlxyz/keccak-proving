@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact double differential-linear connectivity frontier of EthLib Keccak chi: row spectrum to 1024, weight decay, 320-row product",
+  "claim": "For the pinned EthLib KeccakBits model (EthLib@212d502f), define the double differential-linear connectivity table DDLCT(A, V) of the chi layer, after Hadipour-Derbez-Eichlseder (CRYPTO 2024), as the differential-linear switch convolution sum over intermediate differences M of DDT(A, M) * ACT(M, V), where DDT is the difference distribution table and ACT(M, V) is the signed autocorrelation sum over states s of (-1)^(V . (chi(s) xor chi(s xor M))). The layer entry factors exactly as the product of the 320 chi-row entries. A row entry takes only the values 0, -64, -128, +-256, +-512, +-1024; for a nonzero output mask its magnitude is at most 512 at input-difference weight two, at most 256 at weight three or four, and at most 64 at weight five; and magnitude 1024 occurs exactly for zero input difference, zero output mask, or a singleton input difference equal to the mask. All nine values are attained. Hence, when every row mask is nonzero and every row input difference has weight at least two, the layer magnitude is at most 512^320, while the zero entry is exactly 1024^320. This prices the two-S-box differential-linear switch of the Keccak chi AND layer: a deterministic switch needs a singleton difference aligned with the mask, and heavier differences cap the switch correlation at 1/2, 1/4 or 1/16 per row.",
+  "novelty": "New exact quantity for this track: the double differential-linear connectivity table DDLCT (Hadipour-Derbez-Eichlseder, CRYPTO 2024), the two-consecutive-S-box DL-switch convolution sum_m DDT(a, m) * ACT(m, v), classified for the EthLib chi row by its nine-value spectrum 0/-64/-128/+-256/+-512/+-1024, the input-difference weight decay 512/256/256/64, the deterministic-switch classification |DDLCT| = 1024 iff a = 0, v = 0, or a = v singleton, plus the exact 320-row product and sharp layer bound 512^320 in the weight-at-least-two regime. Fresh dedup 2026-12-24: ddlct, double differential-linear, differential-linear switch, udlct, ldlct and edlct have 0 submission/artifact slugs and 0 PR titles among 4038 PRs (271 open, 877 merged) on research head 86727ded; the occupied neighbours are the one-switch DLCT trichotomy, the two-mask EACT, boomerang tables including own open EBCT #4029, and the credited multiple-differential joint derivative, none of which states the DDLCT convolution spectrum, weight decay or deterministic-switch classification.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving dlct-chi-row-trichotomy-exact slug, merged #1952; DLCT titles #3635/#2867/#861",
+      "relationship": "DLCT is the one-S-box differential-linear entry ACT(a, v) itself (values 0/+-32 for a chi row). DDLCT convolves the DDT of a first chi S-box with the ACT of a second, sum_m DDT(a, m) ACT(m, v), pricing the DL switch across two consecutive S-boxes; its spectrum reaches +-1024 with weight decay and a deterministic aligned-singleton case that the single DLCT does not state."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-chi-extended-autocorrelation-frontier #3942 (EACT, 150 points)",
+      "relationship": "EACT is Nyberg's two-mask signed sum over one chi evaluation pair, values 0/+-8/+-16/+-32 by mask xor. DDLCT has one output mask and an intermediate-difference convolution over two S-boxes; different table, spectrum and classification (weight decay, deterministic iff aligned singleton)."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving boomerang slugs and titles, own open EBCT #4029, LBCT open #4005, UBCT closed #2687",
+      "relationship": "Boomerang tables count difference quartets with a return condition and no output mask. DDLCT is a signed differential-linear correlation with an output mask and no quartet return condition; it is not a boomerang, upper/lower or extended-boomerang entry."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-chi-multiple-differential-joint-derivative-frontier #3791 (1200 points); lane-saturation #3927 terminal merit 0",
+      "relationship": "The credited joint derivative counts states satisfying two derivative conditions and proves injectivity above three active positions. DDLCT states no joint derivative, active-position injectivity or saturation multiset; it is the DL-switch convolution spectrum and weight frontier."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving differential spectrum slug keccakbits-chi-differential-spectrum-law, merged #3097; Walsh spectrum merged #3892",
+      "relationship": "DDT and Walsh/ACT spectra are the two factors of the convolution separately. Neither factor spectrum gives the convolved DDLCT values, the sign asymmetry (no +64/+128 row entries), the weight decay, or the deterministic-switch classification."
+    }
+  ],
+  "research_direction": "Keccak proving: exact double differential-linear connectivity spectrum of the chi layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits State, theta, rho, pi, chi, iota, round",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned definitions characterized here; no @[simp] on these declarations upstream.",
+        "priority_evidence": "Upstream definitions pinned and claimed only as the object characterized; no priority for EthLib itself is claimed."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-031-68385-5_2",
+        "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective (Hadipour, Derbez, Eichlseder, CRYPTO 2024)",
+        "authors": [
+          "Hosein Hadipour",
+          "Patrick Derbez",
+          "Maria Eichlseder"
+        ],
+        "relationship": "DDLCT definition: double differential-linear connectivity table for two consecutive S-boxes in a DL switch, DDLCT(a, v) = sum_m DDT(a, m) * DLCT(m, v) up to the stated normalization; here DLCT(m, v) is the signed autocorrelation ACT(m, v), so the row entry ranges over +-1024 = +-32^2.",
+        "priority_evidence": "Published CRYPTO 2024 definition; no priority for the DDLCT concept is claimed, only for its exact EthLib chi spectrum, weight decay, deterministic classification and 320-row product."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] round step mappings.",
+        "priority_evidence": "Normative reference only."
+      }
+    ],
+    "discovery_basis": "DDLCT definition after Hadipour-Derbez-Eichlseder, Revisiting Differential-Linear Attacks via a Boomerang Perspective, CRYPTO 2024, doi:10.1007/978-3-031-68385-5_2. Fresh dedup 2026-12-24 via github_api.py read-only: research head 86727dedc79eb61029aa0428a5538e4ba67c4948, tree 1600 paths not truncated, 795 submissions, 759 artifacts, no bricks path; ddlct, double differential-linear, differential-linear switch, udlct, ldlct, edlct slug 0 and PR title 0 among 4029 PRs (282 open, 875 merged); own open PRs [4029] (EBCT, other cap slot); dlct 2 paths/4 titles, autocorrelation 2 paths/8 titles, boomerang 6 paths/14 titles, multiple-differential 2 paths/2 titles, near neighbours distinguished in prior_art. Theorem-name and key-function search: ddlctrow/ddlctlayer/actrow/ddtrow slug 0 and title 0. Canonical 24918B measured, root 6 parts strong battery 0/6, exact artifact isolated compile Lean 4.36.0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-double-differential-linear-connectivity-frontier.json",
+    "reproduce": "Run pnp check on the submission with pinned Policy v7 tools; locally the same source checks under Lean --trust=0 against a faithful pinned-signature stub with axioms only as recorded in spec.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCe7b1e13069F6Fab7a16719e7905b72b15f8115E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Keccak second-slot reserve: dedup, formalization, canonical measurement, packaging, claim."
+  },
+  "limitations": "Chi layer only; the DDLCT convolution models two consecutive chi S-boxes under the DL-switch independence convention of Hadipour-Derbez-Eichlseder, with no theta/rho/pi diffusion between them, no multi-round trail, sponge bound or AND-gate claim. Normalization: signed ACT convention, row maximum 1024 = 32^2."
+}

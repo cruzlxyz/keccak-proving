@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact factorial count of EthLib lazy-permutation cache extensions: (card - answered)! agreeing permutations (formal)",
+  "claim": "Stated over the pinned EthLib lazy permutation oracle (EthLib.Cryptography.LazyPermutation, re-exported by the credited Proofs.Indifferentiability module behind sponge indifferentiability): for every partial-bijection cache c over a finite type A, the permutations agreeing with c, extensions c, number exactly (FinEnum.card A - c.length)!. Each answered pair removes exactly one factor: a fresh query has exactly FinEnum.card A - c.length unused answers, the fibers of extensions c over those answers are equinumerous by swap composition, and no answer is favoured. Upstream proves only that a partial bijection has a nonempty extension set; the exact count is new.",
+  "novelty": "First exact count of the lazy-permutation cache extensions. The proof splits extensions c into fibers over the unused answers at a fresh query, shows all fibers equinumerous via composing with the swap of two unused answers, and inducts on the cache; this pins the simulator uniformity invariant behind sponge indifferentiability quantitatively, not just existence.",
+  "prior_art": [
+    {
+      "reference": "Exact consistency frontier for EthLib lazy-permutation cache extensions (merged PR #4122)",
+      "relationship": "Proves extensions c nonempty iff two-way consistency and the uniformExtension fallback; it does not count the extensions. This submission gives the exact factorial count for partial-bijection caches."
+    },
+    {
+      "reference": "Upstream PermCache.IsPartialBijection.extensions_nonempty (pinned EthLib)",
+      "relationship": "Existence only, no cardinality. The exact (card - length)! count and the equinumerous-fiber step are new."
+    }
+  ],
+  "research_direction": "Sponge indifferentiability simulator invariant: exact uniformity count of lazy-permutation cache extensions.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Search 2026-12-27: PermCache 0 PR hits, extensions+factorial 1 unrelated, uniformExtension only #4122 (nonempty iff consistency), slug 0 hits; distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lazy-cache-extensions-card-factorial-exact-frontier.json",
+    "reproduce": "pnp check the submission; lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved exact factorial count of EthLib lazy-permutation cache extensions; lean --trust=0 verified."
+  },
+  "limitations": "Count stated for partial-bijection caches (the invariant the lazy oracle maintains); inconsistent or repeated-pair caches are covered by the consistency frontier of #4122, not counted here."
+}

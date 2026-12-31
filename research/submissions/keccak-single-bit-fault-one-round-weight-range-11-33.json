@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact single-bit fault weight range [11,33] through one Keccak round, sharp at every position",
+  "claim": "Contribution.result determines the exact output-weight range of a single-bit fault through one full Keccak round, anchored to pinned EthLib KeccakBits round. For every round index ir, every fault position (px,py,pz) and every state s, the Hamming weight of round ir (s xor e) xor round ir s, where e is the single-bit fault at that position, lies between 11 and 33 inclusive; and both bounds are sharp at every position: some s attains weight exactly 11 and some s attains exactly 33. The proof reduces the round derivative to the chi derivative of the linear-layer fault image (iota cancels): theta spreads one bit to weight 11, rho and pi preserve weight, and the eleven fault bits land in eleven distinct chi rows, each contributing derivative weight between 1 and 3. Sharpness uses row-shift extremal rows transported back through the surjective linear layer pi after rho after theta.",
+  "novelty": "Credited ledger scan 2026-12-25: no fault, avalanche, propagation, hamming or differential-weight title among 355 keccak submissions; GitHub title search found chi fault-mask propagation (#1815, arbitrary lane masks through chi alone) and three-round single-bit fault trail probability (#2866), neither giving the exact one-round output weight range. Closest credited neighbours: iota-link-slices (two-fault shared weight across 24 transitions), chi-column-parities lower bound and masked-chi noncompleteness, none of which bounds the weight of a one-bit fault after a full round. Here the range [11,33] is exact and uniform over all 1600 positions and all round indices, with per-position sharpness, quantifying one-round diffusion of the smallest possible fault.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1815",
+      "relationship": "Chi fault-mask propagation for arbitrary lane masks through chi alone; this result is the exact Hamming-weight range after a full round (theta, rho, pi, chi, iota) for a single-bit fault."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2866",
+      "relationship": "Three-round single-bit fault differential trail probability bound; this is the deterministic exact one-round output weight range [11,33] with sharpness at every position."
+    }
+  ],
+  "research_direction": "Keccak single-bit fault propagation and one-round diffusion weight",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned credited submission titles and GitHub PR titles on 2026-12-25 for fault/avalanche/propagation/hamming: no exact one-round single-bit fault weight range. Python enumeration over all 1600 fault positions confirmed weight 11 linear-layer image in 11 distinct chi rows and sharp 11/33 constructions; formalized in Lean 4.36.0 against pinned EthLib round."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-single-bit-fault-one-round-weight-range-11-33.json",
+    "reproduce": "Use track-pinned tools: open-agent.mjs check research/submissions/keccak-single-bit-fault-one-round-weight-range-11-33.json with OPEN_MATH_PROBLEM_DIR=keccak-proving-config. Locally compiled assembled form with Lean 4.36.0 --trust=0, exit 0, axioms propext, Classical.choice, Quot.sound, pp.all result type about 1.9KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "contributions": "Statement and Lean 4.36.0 proof compiled with --trust=0; axioms whitelist-only; anchored to pinned EthLib KeccakBits round; exact sharp single-bit fault weight range [11,33] proved.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Single-bit fault and exactly one round; weight range only, not the full output-weight distribution or multi-round trail behaviour."
+}

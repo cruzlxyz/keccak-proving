@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp degree 17 for exact local raw-bit checks in 24-round Keccak sumcheck",
+  "claim": "For odd finite fields of order q with 18n times 2^128 <= q and 38400m <= 2^n, use 34 signed raw inputs per site of m Boolean EthLib traces. At output bit zero of round zero, among all polynomials on the specified inputs vanishing exactly on a correct output bit for every pair of states, the least total degree is 17. The attaining polynomial evaluates to the same gate used across all 24 rounds. With any injection of sites into n bits, cube vanishing is equivalent to native round correctness. Honest weighted sumcheck always accepts. For any fixed false trace and causal messages of 17 scalars per fold, acceptance under independent uniform weights and folding draws with exact affine answers is at most 18n/q and at most 2^-128.",
+  "novelty": "The lower bound allows arbitrary nonzero error values. Realize the entire signed cube at one native site. Write A for adjusted output times the first parity, B and C for the other parities. Every correct-zero residual P satisfies 2P(1+A)=P(1+B)(1-C). Orient each coefficient by the number of selected A wires. If degree is below 17, either a complementary pair or a whole four-coefficient face forces the masked residual to vanish. Inversion contradicts exactness. The upper and protocol reuse our #5054.",
+  "limitations": "Local total degree only. No claim on all interactive protocols, auxiliary traces, message minima, commitment costs or runtime. Boolean traces and exact affine answers. Background on nonzero polynomial representations in de Wolf section 5.7, https://pure.uva.nl/ws/files/3726062/19096_Wolf.pdf.",
+  "research_direction": "Exact local polynomial degree in Keccak raw-state sumcheck",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+      "relationship": "We reuse our sign gate, affine reads, and soundness proof. The earlier theorem gives no lower bound for arbitrary local polynomials."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+      "relationship": "Degree 23 with three counters and at most p-1 calls. We use random call weights, 34 affine reads and degree 17."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4780",
+      "relationship": "Uses separate signed layers. Here one gate checks adjacent raw states without intermediate layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "Verifies separate chi and theta constraints. Here the sign product can change the residual sign."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5037",
+      "relationship": "Earlier work on a binary residual oracle. We use odd fields and affine reads of Boolean state bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5031",
+      "relationship": "Packs chi checks with intermediate data. Our trace contains only round boundaries."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5054",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Degree-17 weighted raw trace",
+        "relationship": "We reuse our sign gate, affine reads, and soundness proof. The earlier theorem gives no lower bound for arbitrary local polynomials.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5022",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Raw-bit unweighted sumcheck",
+        "relationship": "Degree 23 with three counters and at most p-1 calls. We use random call weights, 34 affine reads and degree 17.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4780",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Signed GKR",
+        "relationship": "Uses separate signed layers. Here one gate checks adjacent raw states without intermediate layers.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+        "authors": [
+          "luclu"
+        ],
+        "title": "Nonnegative gates",
+        "relationship": "Verifies separate chi and theta constraints. Here the sign product can change the residual sign.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "Asked whether the gate of #5054 is optimal under arbitrary nonzero output values. Derived the parity-mask argument independently."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-raw-gate-degree.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakRawGateDegree.result using the ten listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived and formalized the converse and integrated our earlier #5054 upper construction with explicit attribution.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, mathematical derivation, Lean proof and local validation"
+    }
+  }
+}

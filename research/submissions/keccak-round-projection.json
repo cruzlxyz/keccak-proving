@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact cost of the Keccak GKR round-constant sum for every segment depth and step",
+  "claim": "Let d divide 24 and let t be the verifier step, 0 ≤ t < d. The correction reads the bits of EthLib RC[d(i+1)−t−1] in lane zero for each of n = 24/d segments i. Put r = min(7,n), with the single exception r = 3 at (d,t) = (6,4).\n\nFor arbitrary segment weights and arbitrary lane-zero data over a finite field of characteristic two, the segment correction takes exactly r products of a lane expression with a segment-weight expression in the separated model. The charged sum gives the same value and returns r as its product count. When lane weights are available in the fused form of #676, the same masks give a 12r-product circuit including the segment products. This latter count is an upper bound.\n\nEven if the weights are restricted to the verifier’s equality kernel with any sufficient point width, every encoding of the lane into field elements that determines all answers uses at least r elements. Neither a linear encoder nor a linear decoder is assumed.",
+  "novelty": "Prior work fuses the 11 feeders of one masked iota correction or shares the equality lookups within it. Treating each segment independently repeats work across the same lane. Here a verified binary factorization builds all the required masks from r masks. The same kernel checks isolate r distinct input bits by XOR combinations of the actual rows on a restricted set of columns. These certificates cover all 60 legal depth and step pairs. At depth 6 and step 4, RC[1] XOR RC[7] equals RC[13], and RC[19] adds one more independent direction.\n\nBoolean equality points recover every individual segment response. On the restricted columns, two lane inputs with the same encoding must agree at each isolated bit. Counting this injection also lower-bounds separated products, since retaining one lane factor per product is a sufficient encoding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Direct import. WeightFuse.result transports a single mask through the linear transpose and charges eleven products. It supplies the inner contraction for each retained mask."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2388",
+      "relationship": "Shares the lookup plan for the slice equality entries requested by round constants. The new factorization instead combines masks across the segment index before any contraction. The two reductions address different costs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/verifier/src/keccak.rs#L373-L386",
+      "relationship": "Determines the round index, lane entries and segment weighting of the target. The final common factor is shared and excluded."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/verifier/src/multilinear.rs#L6-L19",
+      "relationship": "Its point coordinates parameterize the restricted family used in the lower bound."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L140-L147",
+      "relationship": "The earlier pinned verifier uses the same segment-indexed masks and lane-zero sum. Its lines 189–198 compute the transposed weights. Independently compared all 60 depth and step plans against both Rust versions."
+    }
+  ],
+  "research_direction": "Keccak GKR verifier work. Batch the weighted round-constant corrections across segments, for stored weights and for the fused representation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+        "title": "Stable Keccak GKR verifier: skip the 1,600-entry weight table between layers (3,225 -> 2,635 multiplications per transition)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Direct import. WeightFuse.result transports a single mask through the linear transpose and charges eleven products. It supplies the inner contraction for each retained mask.",
+        "priority_evidence": "Earlier signed contribution dated 2026-12-12T16:08:57Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2388",
+        "title": "Sparse equality tables for Keccak GKR round-constant corrections",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Shares the lookup plan for the slice equality entries requested by round constants. The new factorization instead combines masks across the segment index before any contraction. The two reductions address different costs.",
+        "priority_evidence": "Earlier signed contribution dated 2026-12-19T05:54:09Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/verifier/src/keccak.rs#L373-L386",
+        "title": "Iota correction in verify_layer",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Determines the round index, lane entries and segment weighting of the target. The final common factor is shared and excluded.",
+        "priority_evidence": "Inspected source at leanVM commit ce9d18fe2679781bd3e575182234dc4372b176ea."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/verifier/src/multilinear.rs#L6-L19",
+        "title": "LSB-first equality kernel",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Its point coordinates parameterize the restricted family used in the lower bound.",
+        "priority_evidence": "Inspected source at leanVM commit ce9d18fe2679781bd3e575182234dc4372b176ea."
+      }
+    ],
+    "discovery_basis": "Read the pinned verifier, round table and equality kernel. Inspected the credited weight-fusion, sparse table, correlation and projection work and searched active submissions on iota and segment reductions. Binary row reduction is standard. The new work is the exact profile, certificates and two charged implementations for these verifier calculations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-projection.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-projection.json --lean with the pinned Keccak Proving verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-676-9e3ae241c93e-0e3b7bdbe4fe",
+      "use": "Use WeightFuse.result for a single arbitrary bit mask in a factorization of the full correction over segments, including its cost.",
+      "importance": "Relates the native transposed weights to eleven products per mask so the new rank calculation can drive both representations."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, calculated the profile, generated the two-sided certificates, proved their consequences and the equality-kernel information bound, and connected the charged algorithms to #676."
+  },
+  "limitations": "The matching lower bound concerns arbitrary lane-zero inputs and a summary independent of the segment point. It does not establish optimality for correlated transposed tables, multiplication circuits with arbitrary mixed intermediates, or the fused 12r construction. The count excludes forming the equality kernel, additions, mask preprocessing, the final common scaling by the sum of instance weights and the other verifier checks. The Rust code is the comparison target, not a binary verified by Lean."
+}

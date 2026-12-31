@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact programmed-challenge frontier for the seeded duplex simulator",
+  "claim": "For the pinned EthLib seeded duplex D with challenge table g, label hash iv and simulator state s satisfying D.Inv g iv s, programmed challenges form an exact frontier: the first challenge (r,0) is used iff the first state D.first r iv has been answered; for a programmed first answer e of root r and a nonzero branch index j, the branch challenge (r,j) is used iff the branch state D.next j e.2.1 has been answered; and every log entry at a first state D.first r iv carries exactly the label (r,0) with D.out of its answer equal to g (r,0). No challenge is programmed silently and no answered derivation state is unprogrammed.",
+  "novelty": "Upstream EthLib proves only the one-way Inv.used_zero and Inv.used_branch (a used challenge's derivation state is answered) and keeps the NextOK fields Inv.fst/Inv.nxt inside the invariant, but never the converse that an answered first or branch state forces its challenge to be used, and never the classification that a log entry at a first state carries exactly (r,0) with output g (r,0). This is a different construction and event from the duplex shadow-book capacity collisions, the sponge path-value simulator rooted paths, sponge absorb extraction, and the closed seeded-duplex capacity frontier (capacity shadowing and the bad flag). Three-gate search 2026-12-21: PR searches SeededDuplex/SeedState/used_zero/NextOK/efflab 0.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Sponge/Duplex/Seeded/Inv.lean Inv, NextOK, Inv.used_zero, Inv.used_branch (EthLib 212d502f)",
+      "relationship": "Upstream simulator invariant with one-way used-implies-answered lemmas; no answered-implies-used converse, no exact used-iff-answered frontier, no first-state entry classification."
+    },
+    {
+      "reference": "EthLib Proofs/Sponge/Duplex/Seeded/Basic.lean SeededDuplex, SeedState.used, SeedState.answer (EthLib 212d502f)",
+      "relationship": "Upstream seeded-duplex structure and simulator state whose programmed-challenge boundary this result isolates."
+    },
+    {
+      "reference": "Duplex book CapCollision first-lighting (open #2837), VStruct rooted-path freshness (open #2961), absorbBlocks extraction (merit-rejected #2653), seeded-duplex capacity frontier (closed unmerged #2718)",
+      "relationship": "Duplex book capacity collisions, sponge path-simulator rooted paths, sponge extraction and seeded capacity shadowing; none classifies programmed challenges of the seeded duplex."
+    }
+  ],
+  "research_direction": "Keccak duplex Fiat-Shamir challenge derivation: exact programmed-challenge frontier of the seeded duplex simulator",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "PR search 2026-12-21 SeededDuplex/SeedState/used_zero/NextOK/efflab total 0; research-tree evidence in candidates/keccak-ethlib-seeded-duplex-programmed-challenge-frontier.md.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Duplex/Seeded/Inv.lean",
+        "relationship": "Pinned upstream simulator invariant whose exact programmed-challenge consequences this result adds; import anchor module.",
+        "title": "EthLib Proofs/Sponge/Duplex/Seeded/Inv.lean at pin 212d502f: invariant of the seeded duplex simulator"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Signatures verified in local pinned EthLib 212d502f checkout; anchored proof compiled against its oleans, 2026-12-21.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Duplex/Seeded/Basic.lean",
+        "relationship": "Pinned upstream SeededDuplex structure, SeedState.used and SeedState.answer.",
+        "title": "EthLib Proofs/Sponge/Duplex/Seeded/Basic.lean at pin 212d502f: seeded duplex with branches"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-21: PR search repo:MuncleUscles/keccak-proving type:pr SeededDuplex 0, SeedState 0, used_zero 0, NextOK 0, efflab 0, SeedState.used 0, programmed challenge 0, seeded duplex only closed unmerged #2718 (capacity frontier, different event); research tree recursive untruncated 1154 paths, branch/nextok/efflab/seedstate slugs 0, seed only polynomial-seeded-chi-batching, duplex only duplex-call-set and duplex-indiff-bound. Pinned EthLib 212d502f signatures verified in local pinned checkout and by anchored compile."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-seeded-duplex-programmed-challenge-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-seeded-duplex-programmed-challenge-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the seeded-duplex programmed-challenge family after the three-gate check showed SeededDuplex/SeedState/used_zero/NextOK/efflab unoccupied while duplex book capacity collisions and VStruct rooted paths are in flight and sponge extraction is merit-rejected; formulated the exact used-iff-answered frontier for first and branch challenges plus the first-state entry classification over the pinned SeededDuplex/SeedState/Inv declarations with no self-defined types in the root statement; proved the forward directions from upstream Inv.used_zero and Inv.used_branch and the reverse directions and classification from the NextOK fields Inv.fst and Inv.nxt together with Inv.out. AI assistance used for search and drafting; machine-checked anchored proof."
+  },
+  "limitations": "Statement is about simulator states s satisfying D.Inv g iv s only; it does not bound the bad-flag or capacity-collision probability (upstream Seeded Collision/Bound) and does not classify answers at non-derivation states. Anchored proof compiled locally against EthLib 212d502f oleans (lean --trust=0, axioms within propext/Classical.choice/Quot.sound, 2026-12-21); hosted Lean remains decisive. Merit risk medium: jury could read invariant consequences as bookkeeping; counterweight is the exact reverse direction upstream lacks (answered derivation state implies programmed challenge, for both first and branch challenges), which is precisely the no-silent-programming boundary of the seeded-duplex challenge derivation."
+}

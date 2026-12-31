@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak Walsh coset spectrum: max correlation 1/4, exact masks (formal)",
+  "claim": "Contribution.result machine-checks the exact Walsh spectrum of the output bit at coordinate (4,2,0) after three Keccak-f[1600] rounds of arbitrary indices in the pinned EthLib KeccakBits model (EthLib 212d502f), restricted to the 128-state coset spanned by seven explicit input directions D0 to D6 spread over many slices.  For every base state and every linear mask below 128 on the coset coordinates, the Walsh sum over the coset has absolute value 32 if and only if the mask is 1, 3, 5, 7, 65, 67, 69 or 71, absolute value 16 if and only if mask bits 0 and 3 are both set, and absolute value 0 otherwise; in particular the spectrum is exactly {0, 16, 32} with 88, 32 and 8 masks respectively, the maximum coset correlation is exactly 32/128 = 1/4, the restriction is balanced on every coset, and its nonlinearity is exactly 48.",
+  "novelty": "Walsh results for Keccak rounds previously gave the exact maximum correlation 2^-11 for a two-round chi-lambda-chi output bit over all input masks, with multi-bit masks and three-or-more-round frontiers expressly not claimed, and linear trail bounds for four to six rounds that bound trail products, not hull sums, without sharpness.  Here the Walsh sum itself (the hull over the coset, not a trail product) is classified exactly after three full rounds: every one of the 128 masks, for every base state and arbitrary round indices, with the maximising masks named, the 16-level characterised by two mask bits, and 88 masks exactly uncorrelated.  The proof uses seven directions whose theta images are single bits propagating through the first two chi layers into the three factors of the final chi gate; on every coset the output bit is an explicit seven-variable cubic whose Walsh sum factorises into a three-variable and a four-variable sum of absolute values 4 or 0 and 8, 4 or 0.",
+  "limitations": "The spectrum is for one output coordinate after three rounds, for linear masks on the seven named coset directions, and for the pinned bit model rather than the lane implementation.  It does not bound the Walsh correlation over all 1600 input variables, other output bits or masks, or more rounds; the coset correlation 1/4 is a restriction statement, not a global linear distinguisher for the full permutation.",
+  "research_direction": "Linear cryptanalysis, Walsh spectra and nonlinearity of reduced-round Keccak-f",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2119: Exact two-round Keccak Walsh correlation frontier at output bit (0,0,0) for EthLib chi-lambda-chi: maximum 2^-11",
+      "relationship": "Two rounds, all input masks, maximum only, with multi-bit masks and three-or-more-round frontiers expressly not claimed.  Here three full rounds and the complete mask-by-mask Walsh spectrum on a seven-direction coset, including exact zeros and the maximising masks."
+    },
+    {
+      "reference": "Merged PR #2616: Four-round Keccak-f[1600] linear trail frontier: trail correlation at most 2^-8 for every nonzero final mask",
+      "relationship": "Bounds linear trail products over four rounds, hull not bounded and bound not claimed sharp.  Here the Walsh hull sum itself is computed exactly on the coset after three rounds, with sharp maximum 1/4 attained at named masks."
+    },
+    {
+      "reference": "Open PR #1044: Exact Walsh census of the third Keccak chi iterate: 616 zero correlations, 11 correlation-immune components",
+      "relationship": "Three chi layers without theta, rho, pi or iota between them, in row variables.  Here three full rounds in input variables, with the linear layer between chi layers."
+    },
+    {
+      "reference": "Open PR #3898: Chi row linear approximations: support 4 or 16, correlation 1/2 or 1/4",
+      "relationship": "Single chi row linear approximations.  Here the correlation is for a three-round output bit over a coset of the full 1600-bit state."
+    },
+    {
+      "reference": "Merged PR #3801: Three-round Keccak algebraic immunity at least three: no quadratic annihilator",
+      "relationship": "Same output bit and seven-direction restriction, algebraic-immunity conclusion.  Here the Walsh spectrum and nonlinearity of that restriction, a linear-cryptanalysis mechanism rather than annihilators."
+    },
+    {
+      "reference": "Open PR #4003: Three-round Keccak derivative spectrum: unique detecting cube, exact constant masks",
+      "relationship": "Same restriction, cube-derivative (superpoly) classification.  Here the Walsh transform of the restriction: correlation with linear masks, not cube sums; the maximising masks and exact zeros are different data."
+    },
+    {
+      "reference": "EthLib pinned KeccakBits round definition (Proofs/Models/KeccakBits.lean, EthLib 212d502f)",
+      "relationship": "Defines theta, rho, pi, chi, iota and round used for the anchored statement; upstream states no Walsh spectrum."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-three-round-walsh-coset-spectrum.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-walsh-coset-spectrum.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak refill: corpus and GitHub search found Walsh records only for two rounds over all masks, chi iterates and chi rows, and linear trail bounds without hull sums; no three-round Walsh spectrum; slug absent from research.  The spectrum was verified by exact evaluation over random base states for all 128 masks before formalisation.  Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

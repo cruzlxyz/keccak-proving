@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Hidden-query preimage: frequency-spread optimum and equality frontier",
+  "claim": "Exact hidden-query preimage optimum frontier for the pinned EthLib one-call permutation hash. Fix encoders e:M->A and o:A->D, a target digest t with fibre size f=|o^-1(t)|, N=|A|>=2, |M|>=1, a uniform permutation pi, and points z1,z0 in A whose encoder frequencies F1=|e^-1(z1)| and F0=|e^-1(z0)| are maximal and minimal. The queried message m is uniform in M but hidden from the adversary, who sees only oneCallHash e o pi m and answers with a guess function g:D->A, winning when o(pi(g answer))=t. The success S(g)=|M|^-1 * sum_m Pr[o(pi(g(oneCallHash e o pi m)))=t] satisfies S(g)<=B=f/N+(F1-F0)*f*(N-f)/(|M|*N*(N-1)) for every g, and B is attained, so B is the exact optimum over all hidden-query strategies. The gain over the zero-query value f/N is positive iff F0<F1 and 0<f<N; for 0<f<N a strategy attains B iff g(t) has maximal encoder frequency F1 and g(o y) has minimal frequency F0 for every y with o y<>t; a balanced encoder (F1=F0) collapses the optimum to exactly f/N, and at f=0 or f=N every strategy has success exactly f/N. No extra hypotheses. This advances the one-query preimage security boundary of the pinned oneCallHash/forward oracle from known-query to anonymous-query access, where hiding the query identity makes the encoder frequency spread the independent obstacle.",
+  "novelty": "Upstream EthLib bounds preimageAdvantage for the known-query one-call hash and has no anonymous-query model. Deleting the closest credited formulas (one-query known-query preimage/extraction optima, multi-target and two-query preimage bounds, erasure-oracle optimum, unique-mode digest guessing) still leaves an independent obstacle mechanism: hiding which message was queried, so the adversary can only repeat the queried point with probability governed by encoder frequencies, and the exact optimum is driven by the frequency spread F1-F0, vanishing exactly for balanced encoders. No credited result has a hidden query identity, an encoder frequency spread term, or a balanced-encoder collapse classification for preimage success; this is the first hidden-query adversary optimum on the pinned oneCallHash oracle.",
+  "prior_art": [
+    {
+      "reference": "Our credited one-call inverse-extraction preimage, multi-target preimage bound, two-query preimage search, average-target second-moment and erasure-oracle preimage results (research tree submissions)",
+      "relationship": "Those optimize or bound access where the adversary knows the queried message (exact or erased answers, several targets, two queries, or averaged target). None hides the query identity, averages over a uniform hidden message, or has an encoder frequency spread term or balanced-encoder collapse."
+    },
+    {
+      "reference": "Credited one-query unique-mode digest guessing and adaptive pair-selection optima, and merit-rejected fixed-point extraction PR #4832 and feedforward PR #4815",
+      "relationship": "Unique-mode and pair-selection change what the adversary outputs or selects with a known query, and fixed-point/feedforward change the query wiring. Here the query point itself is anonymous; the obstacle is that repeating it is only possible through encoder frequency, which is a different mechanism with a different exact optimum."
+    },
+    {
+      "reference": "Credited balanced-encoder RMFE/chi packing results and hidden-prefix indifferentiability / affine-masked chi identification PRs",
+      "relationship": "Those bound packing width for balanced encodings or identify masked chi from queries. They have no permutation-oracle preimage game, no hidden query message, and no frequency-spread success law; the shared words balanced and hidden are the only overlap."
+    }
+  ],
+  "research_direction": "EthLib one-call hash hidden-query frequency-spread preimage optimum frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, forward, lazyPermImpl and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation hash oracle whose query identity is hidden.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "lean --trust=0 verified 2026-12-29 CST in ethlib lake env assembled (Init + pinned OneCallPermutation import + B_hash wrapper, zero source imports, namespace/end balanced), axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide/bv_decide. Source 26309 bytes, 6 conjuncts (upper bound, attainment, gain iff, equality characterization, balanced-encoder collapse, endpoint collapse), triviality strong probe refine 6 parts then intros with rfl/trivial/decide/omega/aesop/simp_all/simp/tauto closes 0/6. Candidates dropped: constrained-output guess collapses to membership of the queried point in the constraint set under a uniform permutation; restricted-permutation counting is heavy and adjacent to merit-rejected fixed-point extraction. Duplicate checks 2026-12-29: (1) credited ledger live research tree 1040 submissions: hidden only hidden-prefix indifferentiability and hidden-call soundness, anonymous 0, frequency 0, balanced 0, identity 0, preimage only average-target, erasure-oracle, inverse extraction, multi-target, two-query; exact slug absent; (2) bricks ethpq.org/bricks.json: hidden query 0, frequency spread 0, balanced encoder 0, anonymous only an unrelated pq-theory brick, oneCallHash bricks are digest-guessing/extraction/advice/target-set/multi-target/erasure; (3) GitHub repo:MuncleUscles/keccak-proving is:pr: hidden query preimage 0, anonymous query 0, encoder frequency 0, frequency spread preimage 0, query identity preimage 0, oneCallHash hidden 0, oneCallHash frequency 0, balanced encoder only chi/RMFE packing, hidden-query only affine-masked chi identification and sponge indifferentiability, disclosed in prior_art. pnp estimateBundleRisks (da044c0, policyVersion 7, noSelfDefs+ethlibLint): estimatedStatementBytes 1200, estimatedEvidenceBytes 30724/65536, artifact 27024 bytes, reachableDefinitions none; canonical pp.all statement rendering 9844 bytes, well under 32768."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-hidden-query-frequency-spread-preimage-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-hidden-query-frequency-spread-preimage-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact optimum over all guess functions against a hidden uniform query message on the pinned EthLib oneCallHash oracle, with attaining strategy, gain-positivity iff in terms of encoder frequency spread, full equality characterization, balanced-encoder collapse, and endpoint collapse."
+  },
+  "limitations": "The result is for the abstract one-call permutation hash with arbitrary encoders e,o, one forward query at a uniform message hidden from the adversary, and a guess function on the digest. It does not formalize multi-query anonymous access, non-uniform query distributions, partial query-identity leakage, or the concrete Keccak-f permutation; maximal and minimal encoder frequencies are supplied as extremal points z1,z0 rather than computed from e."
+}

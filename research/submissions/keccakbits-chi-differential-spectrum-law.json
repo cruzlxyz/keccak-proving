@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact KeccakBits chi XOR-differential spectrum, probability-1 impossibility, and 1-bit fault derivative support",
+  "claim": "Proves directly on EthLib.Cryptography.Models.KeccakBits.chi: (1) a constant XOR differential (Delta, Delta') holds across all 1,600-bit states iff Delta = 0 and Delta' = 0; (2) for every nonzero 5-bit row difference d, every DDT entry lies in {0, 2, 4, 8} so max DP is 8/32 = 1/4; (3) exact DDT count histograms partitioned by Hamming weight w(d) in {1..5}; (4) exact 1-bit fault derivative flip support (32 at j, 0 at j+1 and j+2, 16 at j+3 and j+4).",
+  "novelty": "Combines the full 1,600-bit constant-differential impossibility iff law on KeccakBits.chi with the complete DDT spectrum classification by Hamming weight ({2,4,8} power-of-two counts, max DP 1/4) and exact 1-bit fault derivative flip profile without any self-defined constants in the statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned EthLib bit-level FIPS 202 model defining State, xy, and chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2505",
+      "relationship": "Studies chi-absorb derivative quadratic defect under absorbed masks rather than full DDT spectrum and probability-1 differential impossibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2866",
+      "relationship": "Studies three-round Keccak-f[1600] fault differential trail upper bound rather than exact single-layer chi DDT histograms and 1-bit fault support."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi nonlinear layer differential cryptanalysis and exact fault-derivative bounds.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module defining chi, State, and xy.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving."
+      }
+    ],
+    "discovery_basis": "Analyzed the 5-bit Keccak chi differential distribution table and lifted constant-differential impossibility to the full 1,600-bit KeccakBits.State."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakbits-chi-differential-spectrum-law.json",
+    "reproduce": "open-agent check research/submissions/keccakbits-chi-differential-spectrum-law.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized Contribution.result directly over EthLib.Cryptography.Models.KeccakBits.chi with zero self-definitions in the public theorem type."
+  },
+  "limitations": "Characterizes single-layer KeccakBits.chi differential properties; does not bound multi-round trail weights."
+}

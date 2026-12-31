@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "KeccakZeroLeakageRmfe.zero_leakage_and_rmfe_width_ge: let k be a channel count bounded by the EthLib Keccak-f[1600] state size, k <= EthLib.Cryptography.Hash.Keccak.LANES * EthLib.Cryptography.Hash.Keccak.W, t a number of hidden readouts, F a field (GF(2) for Keccak chi AND channels), K a field with F-algebra structure, E1 E2 : (Fin k -> F) -> K arbitrary encoders (not assumed linear or equal), and M : K -> (Fin k + Fin t -> F) an F-linear readout map packaging the decoder (left block) with t leakage readouts (right block). If M is surjective, so the leakage readouts are independent of the decoder and of each other, yet every product leaks nothing, M (E1 x * E2 y) = Sum.elim (fun i => x i * y i) 0 for all x y, then 2k - 1 + t <= finrank F K. In particular packing the 64 parallel chi lane channels into one multiplication while hiding the product from t independent linear side channels needs field dimension at least 127 + t, and 32 channels need at least 63 + t: each independent zero-leakage readout costs exactly one extra coefficient over the plain diagonal floor 2k - 1 for arbitrary encoders, so side-channel hiding is never free. Proof: surjectivity of M gives dim ker M = finrank F K - (k + t). The k - 1 cross products E1 (e s) * E2 (e 0) for s != 0 lie in ker M because both blocks vanish (the diagonal block e s * e 0 is zero coordinatewise and the leakage block is zero by hypothesis); they are independent there: cancel the nonzero factor E2 (e 0) (nonzero since M (E1 (e 0) * E2 (e 0)) has left coordinate 0 equal to 1), then read the diagonal block against E2 (e s) at left coordinate s to isolate each coefficient. Hence k - 1 <= dim ker M. No encoder linearity is used, and the bound holds over every field F, not only GF(2).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-zero-leakage-and-rmfe-width-2k-minus-1-plus-t.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-zero-leakage-and-rmfe-width-2k-minus-1-plus-t.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Lower bound only: no matching construction at width 2k - 1 + t is claimed, and sharpness is open. The leakage readouts are F-linear and jointly independent of the decoder (M surjective onto the left-plus-right readout space); the result does not bound nonlinear leakage, leakage readouts dependent on the decoder block, multi-product packings, or packings that hide the product only for restricted input distributions. The zero-leakage condition is exact vanishing on every product E1 x * E2 y.",
+  "novelty": "Checked 2026-12-28 against local contrib-keccak-proving/research/submissions (388 records), bricks.json, open-keccak-proving.json, progress-gen.md and next-targets.md: grep zero_leakage/zero-leakage/leakage/side-channel gives no keccak-proving hits (the only bricks.json hit is an unrelated post-quantum-signatures leakage title) and the slug is absent. Closest work differs in the constraint imposed: merged asymmetric RMFE 2k-1 has no leakage readouts at all; merged decoder-annihilated 2k annihilates the left encodings under the decoder itself, a single design constraint with no side-channel block and no t-scaling; never-vanishing 2k+1 forbids zero encoder values for the diagonal readout only; joint AND-XOR 3k-2 demands a second decoded block from the product, whereas here the second block must vanish on every product while remaining independent of the decoder. The new content is the exact per-readout cost of zero leakage: joint surjectivity forces a (k + t)-dimensional readout range and k - 1 further independent cross-product directions hide in its kernel, giving 2k - 1 + t at every k and t over every field with arbitrary encoders.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Merged: diagonal-only asymmetric RMFE width at least 2k-1, no leakage readouts. Here t independent zero-leakage readouts raise the floor by exactly t."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-decoder-annihilated-encoder-width-2k.json",
+      "relationship": "Merged: decoder annihilates every left encoding, width at least 2k. Annihilation is by the decoder on encodings; here a separate leakage block vanishes on products and scales with t independent readouts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-never-vanishing-encoder-width-2k-plus-1.json",
+      "relationship": "Never-vanishing encoders for diagonal readout need width 2k+1. A constraint on encoder values; here encoders are unconstrained and the constraint is zero leakage of the product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-joint-and-xor-field-rmfe-width-3k-minus-2.json",
+      "relationship": "Merged: joint AND-XOR RMFE width at least 3k-2, second block decoded from the product. Here the second block must vanish on every product while staying independent of the decoder."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Surjectivity of the joint readout M gives dim ker M = finrank F K - (k + t). For s != 0 the cross product E1 (e s) * E2 (e 0) lies in ker M: its diagonal block is e s * e 0 = 0 coordinatewise and its leakage block vanishes by the zero-leakage hypothesis. E2 (e 0) is nonzero because M (E1 (e 0) * E2 (e 0)) has left coordinate 0 equal to 1, so it cancels in the field K; reading the diagonal block against E2 (e s) at left coordinate s then isolates each coefficient, giving k - 1 independent kernel directions and 2k - 1 + t <= finrank F K.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-28.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+        "relationship": "Diagonal-only 2k-1 floor background; here t zero-leakage readouts are added.",
+        "title": "Asymmetric binary field RMFE needs width at least 2k-1: two arbitrary encoders, one field multiplication, linear decoder (formal)"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-28.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-decoder-annihilated-encoder-width-2k.json",
+        "relationship": "Annihilation-constraint background; here annihilation is a t-dimensional leakage block on products, not the decoder on encodings.",
+        "title": "Decoder-annihilated RMFE encoder needs width at least 2k: equality rigid, sharp through three channels (formal)"
+      }
+    ]
+  },
+  "research_direction": "Zero-leakage AND RMFE width floor 2k-1+t: t independent hidden readouts from one field multiplication",
+  "schema_version": 3,
+  "title": "Zero-leakage AND RMFE needs width at least 2k-1+t: t independent hidden readouts, arbitrary encoders, linear decoder (formal)"
+}

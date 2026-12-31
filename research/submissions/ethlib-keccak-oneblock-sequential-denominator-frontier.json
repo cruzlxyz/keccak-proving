@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sequential-denominator frontier for one-block Keccak-256 collision bound",
+  "claim": "For one-block Keccak-256 (messages below 136 bytes) over a uniform permutation, an adversary with at most q permutation calls finds a collision with probability at most sum_{i<q+2} (i*2^1344+2^1088)/(2^1600-i). Each new cache entry is charged at its own denominator 2^1600-i instead of the upstream common smallest denominator 2^1600-(q+2), so no denominator slack is lost between the forward output-sharing charge i*2^1344 and the inverse encoding charge 2^1088.",
+  "novelty": "Upstream EthLib keccak256_collisionAdvantage_le proves only the collapsed bound (choose(Q,2)*2^1344+Q*2^1088)/(2^1600-Q) with Q=q+2, because prEvent_bad_lazy_le applies sum_range_div_le to replace every per-entry denominator |A|-i by the smallest one. This result keeps the sequential denominators in the one-block collision game. Different from the open second-preimage frontier (#2926, a given message and a second preimage), from closed 128-bit query-threshold evaluations of the upstream collapsed bound (#2252/#2458/#3368), from the merged one-block state image classification (#1975), and from sponge switching/capacity accounting, which sharpen other terms of other games.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/OneCallPermutation.lean collisionAdvantage_le, preimageAdvantage_le, prEvent_bad_lazy_le, sum_range_div_le (EthLib 212d502f)",
+      "relationship": "Upstream collapsed-denominator bounds for the same collision and preimage games; sum_range_div_le explicitly shares the smallest denominator N-Q across all union-bound terms. No sequential-denominator form, no strictness frontier."
+    },
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/OneBlock.lean keccak256_collisionAdvantage_le, keccak256_preimageAdvantage_le (EthLib 212d502f)",
+      "relationship": "One-block Keccak-256 instantiation with F=2^1344, K=2^1088, N=2^1600 in collapsed form; this result sharpens exactly these two bounds."
+    },
+    {
+      "reference": "Open #2926 one-block second-preimage frontier; closed #2252/#2458/#3368 query thresholds; merged #1975 one-block image classification; credited switching product frontier #3292 and duplex hash-collision sharp birthday #3130",
+      "relationship": "Second-preimage event, threshold evaluations of the collapsed bound, state image classification, and sponge/duplex term sharpening; none keeps sequential denominators in the one-block collision and preimage games."
+    }
+  ],
+  "research_direction": "Keccak-256 one-block security: sequential-denominator collision bound",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "PR search 2026-12-22 sequential denominator/sum_range_div_le/prEvent_bad_lazy_le total 0; research tree 1320 paths slug search 0.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/OneCallPermutation.lean",
+        "relationship": "Pinned upstream one-call collision/preimage union bounds with collapsed denominator, whose sequential form this result adds.",
+        "title": "EthLib Proofs/OneCallPermutation.lean at pin 212d502f: collisions and preimages of one call to a random permutation"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Signatures verified in local pinned EthLib 212d502f checkout; anchored proof compiled against its oleans, 2026-12-22.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/OneBlock.lean",
+        "relationship": "Pinned one-block Keccak-256 encoding oneBlockState, zeroCapacity and squeeze256 fiber bounds fixing F=2^1344 and K=2^1088; import anchor module.",
+        "title": "EthLib Proofs/Hash/Keccak/OneBlock.lean at pin 212d502f: one-block Keccak-256 over a random permutation"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-22: research tree recursive untruncated 1320 paths, onecall/one-call/collisionadvantage/preimage/sequential/denominator slugs 0; PR search repo:MuncleUscles/keccak-proving sequential denominator 0, sum_range_div_le 0, prEvent_bad_lazy_le 0, badOnGrowthBy_lazyPermImpl 0, collisionAdvantage 2 closed unmerged threshold evaluations, oneBlockState open #2926 second-preimage distinct. Protocol pin da044c0f verified live on main. Pinned EthLib 212d502f signatures verified in local checkout and by anchored compile exit 0 (axioms propext/Classical.choice/Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-oneblock-sequential-denominator-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-oneblock-sequential-denominator-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the one-block sequential-denominator family after the three-gate check showed sequential/sum_range_div_le/prEvent_bad_lazy_le unoccupied in open and merged PRs while second-preimage (#2926) and query-threshold evaluations are distinct events/forms. Reproved the collision game through badOnGrowthBy_lazyPermImpl directly, bypassing the denominator-collapsing sum_range_div_le. AI assistance used for search and drafting; machine-checked anchored proof."
+  },
+  "limitations": "Statement is for one-block messages (below 136 bytes) over a uniform permutation, the FIPS 202 short-message regime upstream OneBlock treats; it does not restate multi-block sponge indifferentiability or the preimage bound. Anchored proof compiled locally against EthLib 212d502f oleans (lean --trust=0, axioms propext/Classical.choice/Quot.sound, 2026-12-22); hosted Lean remains decisive. Merit risk medium: the gain over the collapsed denominator is second-order for small Q; counterweight is the exact per-entry charging the upstream union bound discards, in the same bound-sharpening form as the credited switching product frontier."
+}

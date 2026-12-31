@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One 44,766-bit tape for the 24-round interactive verifier across all padded Keccak-256 blocks",
+  "claim": "For p = 2130706433 and q = p^5, fix a field of size q and characteristic p, a coordinate order, a field enumeration and an injective packing of 16 bits. TapeVerifier.result gives a single decoder for 289 field symbols from 28 chunks of 1549 bits and one of 1394 bits. Each chunk emits low base-q digits first. The decoder is injective and its domain has 2^44766 elements. For every byte array and candidate digest, fix the prover’s proposed padded blocks, incoming permutation states and outgoing states before the tape. Each block runs the signed 24-round verifier with 11 degree-at-most-34 polynomials and a 33-value reply per round. Replies can depend on earlier challenges. Every block reuses the same 289 symbols. The first also evaluates all packed padding and state checks. For the correct EthLib keccak256 digest some strategy accepts every seed. For any incorrect digest every strategy accepts at most C = 11343*q^288 seeds. The theorem proves 2^44765 < 2^128*C < 2^44766. Thus a uniform binary seed gives error below 2^-128, and 44766 is the smallest bit length certified by this absolute count.",
+  "novelty": "The decoded symbols can be dependent. To carry the uniform-field game over to such a distribution, realize each conditional average by the truth set of a causal list strategy, in both directions. Induct through the complete message schedule, convert averages into exact counts, then restrict to the injective image. A probability-one strategy works on every tape. If a fixed claimed transition is false, the total accepting set is contained in its single-block event. Otherwise a false digest leaves at most 99 possible first symbols by the packed boundary theorem. Counting their tails suffices. Neither case pays a factor for block count. For completeness build the honest incoming state function by extending a fold over distinct block indices. The bit threshold uses rational brackets on q^18 instead of reducing a 44,766-bit power by reflection. The auxiliary resource lemma also limits any independent lossless chunk partition meeting this certificate to 29 chunks and requires at least one chunk spanning 10 or more symbols.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+      "relationship": "The single-permutation game supplies independent-field average probabilities. I prove a two-way correspondence with adaptive acceptance sets, then count tapes in the image of a binary decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/739",
+      "relationship": "A shared challenge checks 68 packed message words and 100 state words given exact permutations. I use this bound in the correct-permutation branch and simultaneously verify each permutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+      "relationship": "My other digest protocol relays a scalar across absorption with no boundary tables. Here the prover supplies fixed boundary tables, which enables parallel verification with one finite supply of bits across all blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2540",
+      "relationship": "Optimizes a quadratic chi discrepancy game with m field elements revealed as seeds. This result converts the degree-34 signed verifier itself to a fixed binary input and proves a digest-level bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/230",
+      "relationship": "This PR transfers the Annex C count under bijective fresh coins. My decoder maps a binary space into a strict subset of the field tape space. No per-draw bijection or Fiat-Shamir assumption enters the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/768",
+      "relationship": "A dense quadratic check for sponge links. My proof uses the packed single-symbol boundary theorem together with all 24 signed rounds for each proposed transition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "Proves a multilinear zerocheck for the full odd-field trace. Here acceptance is defined by the actual scalar messages and by the shared decoding rule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Proves a packed characteristic-two GKR reduction for Annex C. The odd-field game here uses signed bits and checks the digest on a finite binary seed space."
+    }
+  ],
+  "research_direction": "I-D. Make the finite binary randomness cost of a signed Keccak-256 interactive proof independent of padded message length.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+        "title": "feat(keccak): verify all 24 signed rounds without sending state tables",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "The single-permutation game supplies independent-field average probabilities. I prove a two-way correspondence with adaptive acceptance sets, then count tapes in the image of a binary decoder.",
+        "priority_evidence": "PR head 9b492d5f7d3ff066c0e5fbbf4500eca6213034cf."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/739",
+        "title": "One shared KoalaBear^5 challenge bounds packed Keccak-256 sponge boundary error by 99/2130706433^5 for any block count",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "A shared challenge checks 68 packed message words and 100 state words given exact permutations. I use this bound in the correct-permutation branch and simultaneously verify each permutation.",
+        "priority_evidence": "PR head e589e88677441098ef0e982aecb23cbb7a537564."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+        "title": "feat(keccak): check the full sponge with scalar messages and no boundary states",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My other digest protocol relays a scalar across absorption with no boundary tables. Here the prover supplies fixed boundary tables, which enables parallel verification with one finite supply of bits across all blocks.",
+        "priority_evidence": "PR head 506469ed15030c55b231129aa55fa2265907e058."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L269-L423",
+        "title": "EthLib bit and byte sponge correspondence",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The honest state chain uses the padded blocks and the theorem relating the bit squeeze to byte-level keccak256.",
+        "priority_evidence": "EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared credited Keccak proofs on the brick index and active research PRs for interactive soundness, challenge entropy, shared symbols and sponge verification. The claim is scoped to this signed protocol, binary decoder and digest composition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/binary-tape.json",
+    "reproduce": "Run pnp check research/submissions/binary-tape.json --lean with the pinned verifier. The Lean proof includes inputs, transcript, transfer, lossless, resource, joint and TapeVerifier.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3203-9b492d5f7d3f-8878b3d5ba23",
+      "use": "Recover the exact set of accepting probabilities in ScalarGKR.result as the counts of successful challenge sequences of length 289, divided by the tape count. Apply both its completeness and its soundness clauses.",
+      "importance": "This supplies the actual EthLib permutation gate and the certified bound on the number of accepting field tapes. A bit encoder alone says nothing about acceptance of an incorrect permutation."
+    },
+    {
+      "id": "pr-739-e589e8867744-fab6fe707121",
+      "use": "When every proposed permutation transition is correct, use Main.boundary on the packed padding and absorption checks. Reuse the first challenge on all of them and project the surviving tapes onto that coordinate.",
+      "importance": "A wrong digest may have correct permutations applied to incorrectly linked states. The boundary theorem limits the first field symbols for exactly this case independently of the number of blocks."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, constructed and checked the Lean strategy correspondence, decoder, sharp counting threshold and joint digest verifier. Replayed the decoder against an independent integer oracle and tested full shared-tape transcripts locally."
+  },
+  "limitations": "This is an interactive theorem. The prover sees the decoded symbols in order, with later bits kept private. Earlier symbols can influence all subsequent messages. The verifier must bind the proposed blocks and states before any challenge. Their communication and the prover work still grow with message length. No commitment, Fiat-Shamir transformation, or implementation of the field is certified. The gate and weight update are existentially fixed before the message and constructed from the signed circuit. The bit threshold applies to this counting certificate. A tighter acceptance bound or a different verifier may allow fewer bits."
+}

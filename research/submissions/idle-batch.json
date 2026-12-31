@@ -1,0 +1,116 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Checking a Keccak-256 computation with shared prefixes and suspended states without extra prover messages",
+  "claim": "IdleBatch.result proves perfect completeness and adaptive soundness for a batch of public EthLib byte messages and claimed 32-byte digests. In each slot k live jobs independently select earlier registers, absorb one block and apply all 24 rounds. Each destination can copy any old register or select any job result. The list of blocks on its path must equal the actual padded message at the end. Sharing, reordering and arbitrary pauses are legal under that condition. Fix a field of size q = 2130706433^5 with two nonzero, h coordinates for the message-digest bit pairs, and n_s for the 320 k_s job addresses in slot s. The error for any incorrect family is at most (h + sum_s (240 n_s + 409))/q. The theorem proves strict error below 2^-128 whenever this numerator is at most 129056130. The protocol sends sum_s (240 n_s + 480) prover field elements. It uses h + sum_s 72(n_s + 1) independent field draws. The numbers count occurrences of slots. All wiring, gate functions and weight maps are chosen before the blocks, the schedule list, the messages and the proposed outputs. No authenticated intermediate table or per-lane response is needed.",
+  "novelty": "An idle projection is an unknown additive constant on the first active sumcheck. I place its average on the cube and let the verifier recover each missing polynomial constant by the endpoint equation. After the first ten terminal values the scaled residual is the implied idle claim. The verifier checks 24 rounds on the live jobs only and uses the existing final seven-port challenge with one additional power to test the deferred claim as well. The proof needs a stronger intermediate invariant. If the pending claim is false, every continuation is bounded, even one giving the correct active answer. Thus the new cost is one error unit for the whole slot, with no extra field draw or prover element. I also prove the transpose identities for many-to-one routes and a path invariant connecting a public schedule to the actual sponge.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3228",
+      "relationship": "My earlier end-aligned batch proof uses one common width for every message and slot. Its dormant rows must be blank. I reuse the digest projection and replace the alignment invariant by arbitrary paths, including suspended nonblank states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3315",
+      "relationship": "My pending single-stream proof gives the 4,3,3 gates and polynomial tails. I reuse the signed factorization and port identities. The new proof restricts each layer to live jobs and verifies a deferred linear claim through all 24 rounds before rejoining the idle state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "This credited evaluator shares repeated prefixes between already padded streams. I use the same motivation for sharing computation. Here public copies, jobs and paths schedule actual byte messages inside one adaptive interactive verification game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3270",
+      "relationship": "My other batch proof takes an authenticated opening of 38,400 field cells per block. No such opening is assumed here. The input of every job is folded back into public coefficients of earlier registers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3302",
+      "relationship": "My earlier 320-address plane argument uses full-column products and shared corrections inside one state. I apply the improved split across a variable number of independent jobs per slot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Verified dependency. SignedWalk.sharp ties the three local gates on each job to all 24 rounds of the EthLib state permutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Verified dependency for the prefix-conditional polynomial error at the active sumchecks, ordinary mixes, extraction and final weighted join."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Verified dependency for the initial multilinear digest check. I extend the signed output vector by zero and transfer the resulting equality to the schedule through a public transpose."
+    }
+  ],
+  "research_direction": "I-D. A scalar interactive sumcheck for arbitrary public schedules of Keccak-256 blocks with copying, fan-out and paused nonblank states.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3228",
+        "title": "feat(keccak): verify mixed-length digest batches with one scalar sumcheck",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier end-aligned batch proof uses one common width for every message and slot. Its dormant rows must be blank. I reuse the digest projection and replace the alignment invariant by arbitrary paths, including suspended nonblank states.",
+        "priority_evidence": "PR head 06237c2b175e80f06ae57b3924267acef8a8d4e1."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3315",
+        "title": "feat(keccak): prove the signed round degree minimum and verify a 110-scalar protocol",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My pending single-stream proof gives the 4,3,3 gates and polynomial tails. I reuse the signed factorization and port identities. The new proof restricts each layer to live jobs and verifies a deferred linear claim through all 24 rounds before rejoining the idle state.",
+        "priority_evidence": "PR head 91df14f71b52a385d11768a94cbee31d3891c0ed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+        "title": "Formal lemma: exact prefix-cache scheduling for Keccak-256 batches",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "This credited evaluator shares repeated prefixes between already padded streams. I use the same motivation for sharing computation. Here public copies, jobs and paths schedule actual byte messages inside one adaptive interactive verification game.",
+        "priority_evidence": "PR head 2bbacbcf4d01996424840dc6fc04381be6f018aa."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L269-L423",
+        "title": "EthLib Keccak byte digest and bit sponge",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The path condition reconstructs the actual padded block stream. Bit extraction and squeeze connect its final state to the public bytes of keccak256.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "I compared the credited prefix-cache evaluator, my end-aligned scalar protocol and my single-message column gates with the current queue. I derived an implicit copy claim by preserving the omitted constant of a sumcheck and worked out where to mix it back using the last existing draw. I then proved that a weighted public route works even with repeated sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/idle-batch.json",
+    "reproduce": "Run pnp check research/submissions/idle-batch.json --lean using the keccak-proving verifier. The root IdleBatch.result exposes the terminal order, every reverse slot, the path condition, both digest outcomes and the numerical error threshold."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Lift SignedWalk.sharp across just the active messages, using the signed 24-round transition for each of their current padded blocks.",
+      "importance": "Connects the moving batch of active indices to the actual Keccak permutation."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Use Contribution.result on each polynomial difference after fixing the preceding transcript.",
+      "importance": "Controls both sumcheck and the fresh linear combination that reunites the suspended claims."
+    },
+    {
+      "id": "pr-210-6a0df110f244-4e4858b8dddf",
+      "use": "Invoke Ky.first_claim_sound on the padded family of per-message digest signs.",
+      "importance": "One multilinear claim binds the whole vector of public digests before entering the reverse schedule."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "With Codex I derived the scaled residual and deferred mix, proved the strengthened conditional invariant and routing laws, lifted the local gates to active jobs, and connected scheduled block histories to the pinned byte digest. The prior art section identifies the single-message and digest lemmas I adapted."
+  },
+  "limitations": "Public-coin interactive model with independent uniform field elements. No Fiat-Shamir, zero knowledge, commitment scheme or binary RMFE equivalence. The aggregate idle projection is inferable. Address injections and a path-correct schedule are supplied. I prove correctness for every such choice, without optimizing a scheduler or bounding verifier computation. The traffic count is for field elements on full plays. The signed split differs from the binary leanVM transcript. This is a verification game for the EthLib byte function and uses no information about a private state table other than the messages in the game."
+}

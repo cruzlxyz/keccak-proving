@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] in 8,800 unrestricted witness cells: a quintic zerocheck with two bits per cell",
+  "research_direction": "Public-coin sumcheck for paired slices of the even-round Keccak-f[1600] witness table",
+  "claim": "Over every finite field K of characteristic two with q >= 2^143 elements, eleven rows of 800 unrestricted field cells suffice to check all 24 rounds of EthLib Keccak-f[1600]. There exist a field element a with a^4 != a, twelve distinct field nodes tau(t) and two families P and Q of 1,600 polynomials each. These choices precede the input, output, witness and challenges. P has total degree at most four and Q at most five.\n\nAt each lane and offset z from 0 to 31, E(S) stores bit z of S plus a times bit z+32, with bits cast into K. Let M(n) be iota at round n on the zero state. For t from 0 to 11 and cell vectors U,V, D(t,U,V) has two parts. The first lists U and the 1,600 bits of M(2t). The second is V + E(M(2t+1)). Write R_i for P_i on the first part minus Q_i on the second. For every state S and arbitrary V, all residuals on D(t,E(S),V) vanish exactly when V encodes the state after two rounds starting at round index 2t on S.\n\nFix input A, proposed output B and rows W. Form the sequence E(A), W in order, E(B). Let d(t) apply D at t to consecutive entries t and t+1. All 19,200 residuals vanish if and only if B = keccakF(A) and W encodes the states reached from A after 2, 4, ..., 22 rounds. Call this condition good.\n\nInterpolate each coordinate of d at the twelve nodes and write point(z) for the resulting values at z. A strategy g chooses a univariate polynomial g(r) after seeing r and before seeing z. Pass requires degree at most 55, sum over t of r^(1600t) times g(r) evaluated at tau(t) equal to zero, and g(r) evaluated at z equal to the sum over i from 0 to 1599 of r^i times R_i(point(z)). Good data admit a strategy passing every pair. Otherwise every strategy passes on at most 19254 q pairs, with 19254 times 2^128 < q. For independent uniform draws the error is below 2^-128.",
+  "novelty": "The two-round split and cubic inverse of Boolean chi are known. Pairing bits halves the eleven internal rows from 17,600 cells to 8,800, while separate decoding would give degree six. Storing pairs with weight a and comparing inverse rows with weight a^3 uses (x+a*x')yz + a*x'(y+a*y')z + a^2*x'y'(z+a*z') = xyz + a^3*x'y'z' in char 2. Each term keeps one packed affine factor and two quadratic decoders, and both weights separate all four bit pairs.\n\nFor each adjusted successor cell u, u(u+1)(u+a)(u+1+a) enforces the alphabet, d=(u^2+u)/(a^2+a) recovers the upper bit, and u+a*d recovers the lower bit. The 800 symbol tests and 800 comparisons share 1,600 slots. Forward constraints decode the predecessor and apply round one plus the next linear layer. Backward constraints apply the inverse row after the symbol test, with no odd-round or bit advice.\n\nInterpolating inputs rather than residuals lets the verifier evaluate fixed checks from two 800-cell witness-affine vectors and public data, multiplying degree by at most eleven. Distinct powers 1600t+i leave at most 19,199 bad seeds. Elsewhere any passing reply differs from the honest polynomial and agrees at most 55 times.\n\nIn odd char over KoalaBear^5, luclu's 5-point (c, d) frontier on single-round Boolean chi traces reaches (c=2, d=7) at five bits per cell via Frobenius-permuted weights (and d=3 at c=4, d=4 at c=3). Our char-2 protocol uses Frobenius decoding and a^3-telescoping on unrestricted two-round checkpoints at two bits per cell and degree five.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/847dfe18832f5e422bf4a60e238a7b31f997742f/research/submissions/keccakf-half-trace-affine-opening-sumcheck.json",
+      "relationship": "Same-wallet cubic sumcheck with eleven unrestricted 1,600-cell checkpoints and one affine read. Here checkpoints use 800 cells at degree five with 1,600 terminal values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ce33e4b9a69a559afb6398e0b356a810df64a48e/research/submissions/keccakf-char2-zero-booleanity-cubic-air.json",
+      "relationship": "Same-wallet 19,200-equation cubic AIR without symbol checks, opening a residual table. This proof enforces the four-symbol alphabet and interpolates packed inputs directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/6544135550e355c03f10b18316e14387476cbc09/research/submissions/keccak-mitm-degree3-frontier.json",
+      "relationship": "Introduces the two-round split and cubic inverse chi expression. Here paired cells use quadratic decoders and weight-a^3 telescoping."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c88844e25545747dff40c264409cfd714b922e94/research/submissions/keccak-mitm-adjoint-zerocheck-frontier.json",
+      "relationship": "Eleven-state Boolean MitM adjoint zerocheck (17,600 bits, 34 adaptive vs 67 simultaneous reads). Here unrestricted cells pack two bits each with quartic symbol guards and degree-at-most-five comparisons."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/df3bf241fc0b2ec060181bc3c812530b6865d714/research/submissions/keccak-mitm-gkr-frontier.json",
+      "relationship": "Unifies (m-1)-layer char-2 Hybrid MitM-GKR across divisors m of 24 on Boolean checkpoints lifted into the field. Here unrestricted checkpoints pack two bits per cell with quartic symbol guards and degree-at-most-five comparisons."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ae88152fd12eacafe0d6e5e756edd54bcd18ab80/research/submissions/keccak-packed-frontier.json",
+      "relationship": "Orthogonal odd-char KoalaBear^5 frontier on single-round Boolean chi traces: (2, 7) at 5 bits/cell via Frobenius weights, (4, 3) at 2.5, (3, 4) at 3.33. Our char-2 scheme uses unrestricted two-round checkpoints at 2 bits/cell and degree 5."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bc5cc5c75509d0b011e40a243d2a2ee96af120b1/research/submissions/keccak-weighted-descent.json",
+      "relationship": "Three-round cuts and quartic residual oracle in prime extension degree above 288. Our paired check also covers GF(2^192) and interpolates the witness."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean#L20-L107",
+      "relationship": "Round splitting and keccakF equivalence, alongside Linear.lean#L59-L174 for linear support, chi and iota bit equations."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Starting from the cited two-round split, derived a paired inverse-row comparison by changing the weight from a to a^3 and telescoping its cubic products. Combined this with a four-symbol test and a seed-dependent polynomial reply for the original packed witness. The Lean proof uses the pinned libraries directly, without importing earlier submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-paired-cell-quintic-zerocheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-paired-cell-quintic-zerocheck.json --lean with the pinned Policy v7 image for Lean 4.36.0. The selected theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the paired-cell constraints and formalized their equivalence to the executable rounds, the interpolation bound and the two-challenge soundness count with AI assistance."
+  },
+  "limitations": "The condition q >= 2^143 excludes single-run GF(2^128) (covering fields such as GF(2^192) and GF(2^256)). Input, output and witness are fixed before the two uniform challenges, and the verifier needs 1,600 exact interpolated values. No authentication, commitment or Fiat-Shamir is included. The 8,800 count measures internal field cells, not bit entropy, communication, memory or runtime, and covers one permutation, not a sponge."
+}

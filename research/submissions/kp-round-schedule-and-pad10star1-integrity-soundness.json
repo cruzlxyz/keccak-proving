@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Binding the Keccak round ROM and pad10*1 metadata with two tagged products and one 136-node sumcheck",
+  "claim": "SchedulePad.integrity checks a fixed metadata witness for any EthLib keccak256 input. Two grand-product ratios bind 24 labels and all 1536 bits of the iota ROM to their positions. For a finite field of characteristic p=2130706433 and size at least p^5, sample t,x independently outside casts 0..3071. The theorem counts this domain (Q=|K|-3072), proves denominator safety, and constructs an honest response after t valid for every x. For every polynomial strategy g(t), either labels, masks, field tail u, block count q+1, and suffix s = padding RATE_256 m.size are exact, with FIPS Algorithm 6 constants, actual iota action, and replay equal to keccak256, or at most 1535Q pairs accept, strictly less than Q^2/2^144.\n\nEncode absence as 0 and byte b as b+1. Interpolate the public EthLib.padding tokens at u. Check sum_i(g(i)-expected_i(u)/(t-i)) = V(u)+t*((n-136q)-u), where V is the monic product over 0..135. Test (t-x)g(x)+coeff_135(g)V(x) against one evaluation of the raw suffix interpolation. Integer guards require 136q <= n, n-136q < p, and suffix size <= 136. Extraction gives u=cast(n mod 136), exact suffix equality s = padding RATE_256 m.size, and the full extra block at exact multiples of 136. Degree 136 is minimal for a nonzero polynomial vanishing on all 136 residues.",
+  "novelty": "Rather than assume trusted round wiring and already padded bytes, check both with a shared first challenge. Keys 24r+label[r] and 128r+2j+bit(mask[r],j) prevent reordering. Monic cancellation saves one degree per lookup. Clearing the rational sumcheck isolates every escaped suffix token at a grid node; the remaining line binds range and length without a separate random combiner. Reusing the top coefficient of g as quotient correction needs no extra scalar and lowers the terminal degree to 135. Counting bad first coins and then bad second coins gives 137+135 even for adaptive g.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2392",
+      "relationship": "HyperPlonk PermCheck and denominator analysis. Here a fixed public exclusion set and position tags authenticate the ordered Keccak ROM."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/607",
+      "relationship": "Costs programmable iota schedules rather than checking a supplied label and mask table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3447",
+      "relationship": "Removes a known padding table from GKR openings. Here the suffix byte string and its length are untrusted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1162",
+      "relationship": "Our earlier segmented state-trace result concerns layer cuts, not authentication of the shared metadata."
+    }
+  ],
+  "research_direction": "Keccak-specific lookup and sumcheck reductions for the 24-round iota ROM and pad10*1 witness columns",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] and Keccak-256",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the implementation and the Basic and Rounds proof modules for constants, padding, loop and sponge refinements.",
+        "priority_evidence": "Library pinned by Policy v7 at 212d502f."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2019/953",
+        "title": "PLONK: Permutations over Lagrange-bases for Oecumenical Noninteractive arguments of Knowledge",
+        "authors": [
+          "Ariel Gabizon",
+          "Zachary J. Williamson",
+          "Oana Ciobotaru"
+        ],
+        "relationship": "Background for grand-product permutation tests. The typed position keys here need no random tuple compression.",
+        "priority_evidence": "IACR ePrint report 2019/953."
+      },
+      {
+        "reference": "https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf",
+        "title": "Proofs, Arguments, and Zero-Knowledge",
+        "authors": [
+          "Justin Thaler"
+        ],
+        "relationship": "Sumcheck and identity testing background for the rational rate-136 reduction.",
+        "priority_evidence": "Foundations and Trends in Privacy and Security, 2022."
+      }
+    ],
+    "discovery_basis": "Checked prior repository contributions on Keccak round constants, iota schedules, lookups, padding, and sponge sumchecks. No matching joint metadata check was found, and no prior contribution bundle is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kp-round-schedule-and-pad10star1-integrity-soundness.json",
+    "reproduce": "Run pnp check research/submissions/kp-round-schedule-and-pad10star1-integrity-soundness.json --lean using Policy v7. Theorem: SchedulePad.integrity."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and verified the round-schedule grand-product lookup and pad10*1 vanishing-polynomial sumcheck soundness proof with AI assistance."
+  },
+  "limitations": "Interactive metadata reduction with exact evaluations and one shared schedule for all blocks. Assumes typed Fin labels, UInt64 words and natural-number window tests. Does not check separate per-block schedules or arbitrary intermediate states. Digest equality is for replay, not an independently asserted digest. No PCS, Fiat-Shamir, sampler, Rust refinement or timing claim. The degree minimum is for one nonzero univariate vanishing polynomial, not all possible range protocols. Field size and characteristic are explicit hypotheses."
+}

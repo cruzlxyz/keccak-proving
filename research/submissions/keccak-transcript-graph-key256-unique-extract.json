@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 transcript graphs: unique lookup by digest and length for a duplex verifier",
+  "claim": "Start with an empty DMap. At depth k+1, key256 returns (d,n) iff the state yields d, k = n / 136 and the last block pads a fragment of n mod 136 bytes. For any log, if preimage256 returns m at (d,n), then m has n bytes and keccak256With replays d using forward256. MapGraph.resolve returns a node with path spongePad m and key (d,n). On every supported run of the logged program with duplexSimulator256 from empty cache, forward256 agrees with cached duplex answers and every lookup hit has its digest cached. If the program makes no hash calls, then for each n, cached hashes are injective on n-byte messages iff lookup at (d,n) returns m exactly when m has n bytes and cached digest d, for all m and d. Give this hash-free program budget Q. A hash-free selector reads the output and log, makes duplex calls and chooses (m,d). The verifier hashes m once. If on all supported logged outputs the selector makes at most K calls and selects only messages shorter than 136 * B bytes, the game costs at most Q + K + B. If the selector respects IsDuplexCall256 on every input and total cost is at most N, the probability of either failure in duplexRealRun keccak256Over is at most N^2 / 2^510 + (Q^2 + 1) / 2^256. Failure means that lookup misses a listed pair or misses the selected pair despite a matching final answer. Each lookup must return the specified message at its own byte length.",
+  "novelty": "The graph lookup theorem and the duplex transfer theorem do not by themselves certify a pair chosen after adaptive calls. I prove the length-specific cache criterion and use it to cover all listed paths with one collision bound. The selector preserves the hash cache. A fresh final answer matches the fixed digest with probability 1 / 2^256.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Extract.lean",
+      "relationship": "I use the key formula, unique path lookup and agreement with first forward answers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Unpad.lean",
+      "relationship": "The inverse padding law identifies the last fragment."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Transcript.lean",
+      "relationship": "I transport replay of listed messages to the graph."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Verifier.lean",
+      "relationship": "I use the simulator support laws and the N^2 / 2^510 transfer bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Duplex/HashCollision.lean",
+      "relationship": "I lift the two-oracle computation to apply the hash collision bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/94df61cced3d5c834f18b357b244add3a922d8b7/research/artifacts/ethlib-duplex-hashcollision-sharp-birthday-frontier.json",
+      "relationship": "This proof sharpens the cache bound alone. I use the EthLib estimate instead."
+    }
+  ],
+  "research_direction": "Keccak-256 padding and length-indexed transcript verification under duplex indifferentiability",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I compared the EthLib graph and verifier interfaces with merged and open work. I connected path resolution to the hash cache and defined a joint failure event for adaptive selection."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-transcript-graph-key256-unique-extract.json",
+    "reproduce": "Run pnp check research/submissions/keccak-transcript-graph-key256-unique-extract.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "With AI assistance I formalized the padding split, node certificate, cache criterion, selector invariant, cost and joint probability bound in Lean 4.36.0 using EthLib and VCVio."
+  },
+  "limitations": "The graph indexes listed paths only. The bound charges all hash collisions, even across lengths. Q counts permutation calls in either direction. Coins are free for the first program. The selector has no private coins. N charges the final hash by padded blocks. The model uses a uniform permutation and classical queries, not fixed Keccak-f[1600] or quantum queries."
+}

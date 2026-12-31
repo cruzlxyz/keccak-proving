@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Merkle path index range is load-bearing at every height: aliasing outside, one-block bound inside",
+  "claim": "Contribution.result prices both sides of the index-range boundary for EthLib Merkle authentication paths at the pinned keccak256 node hash over the 64-byte concatenation of two 32-byte children, at every height h, in the ideal-permutation model. Outside the range, position is unbound for free: for every permutation, index j, leaf and h siblings, climbing from index j + 2^h reaches exactly the root that climbing from j reaches, because the node hash ignores the position and a climb reads only the low h index bits, so an opening verifier that does not check j < 2^h accepts the same opening at a different claimed position with zero queries. Inside the range, position is bound at one-block order: for j < 2^h, an adversary making at most q permutation queries that outputs two openings of index j with different leaves and h siblings each, climbing to one root, succeeds with advantage at most ((q+2h+2 choose 2)*2^1344 + (q+2h+2)*2^1088)/(2^1600-(q+2h+2)). The reduction truncates both openings to h siblings, runs the upstream findCollision search at two evaluations per level, and composes the extracted pair with the pinned one-block collision bound, so the depth price is exactly 2h added queries. A Merkle or BCS opening verifier taking an index, a leaf and siblings therefore has a load-bearing range check, and a depth-priced soundness bound once it is enforced.",
+  "novelty": "Credited depth-2 authentication-path position binding proves the forgery bound only for a depth-2 tree over a four-leaf tuple, with limitations stating no claim about deeper trees, and no aliasing side. Credited depth-2 root binding has the same limitation. Upstream climb_binding and root_binding extract a collision qualitatively under j < 2^h with no advantage bound and no keccak instantiation, and upstream climb_const_shift_root states the shifted-index alias qualitatively for a generic position-ignoring hash with no bound on either side; the upstream random-oracle collision bound is a position-tweaked oracle birthday bound, not the ideal-permutation one-block bound with its capacity term. Searches for merkle path depth, general height, climb index, leaf index, index bound, position alias, index range and opening index check found no such result. The independent addition is the quantitative dichotomy at every height on the EthLib climb: total free aliasing outside the range paired with the exact depth-priced one-block bound inside it.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3614: Keccak-256 Merkle authentication path binds leaf position at one-block order",
+      "relationship": "Proves depth-2 path forgery and preimage bounds for a four-leaf tuple, explicitly leaving deeper trees out of scope and stating no aliasing side. Here every height is covered on the EthLib climb, with free aliasing at j + 2^h outside the range and the bound cb(q+2h+2) inside it."
+    },
+    {
+      "reference": "EthLib Cryptography/Proofs/Merkle/Binding/Collision.lean: climb_binding, root_binding, findCollision_valid",
+      "relationship": "Extracts a node-hash collision from two climbs reaching one root, qualitatively and for a generic hash. Here that search is run through the permutation oracle at the keccak256 64-byte node hash and priced by the one-block collision bound at two queries per level."
+    },
+    {
+      "reference": "EthLib Cryptography/Proofs/Merkle/Binding/Index.lean: climb_const_shift_root, climb_root_position",
+      "relationship": "States the shifted-index alias and the honest-shape dichotomy qualitatively for a position-ignoring hash. Here the alias is instantiated at the pinned keccak256 node hash and paired with the quantitative inside-range advantage bound, pricing both sides of the boundary."
+    },
+    {
+      "reference": "EthLib Cryptography/Proofs/Hash/Keccak/OneBlock.lean: keccak256_collisionAdvantage_le",
+      "relationship": "Bounds one-block keccak256 collisions over a uniform permutation. Here it is composed with the Merkle collision search so a path forgery at height h inherits the bound with exactly 2h added queries."
+    },
+    {
+      "reference": "keccak-proving PR #3856: one-rerun soundness for Kilian and interactive BCS with Keccak-256 Merkle openings",
+      "relationship": "Consumes Merkle opening soundness for the BCS opening layer. Here the index range check that opening soundness presupposes is proved load-bearing, with the depth-priced bound a BCS verifier budgets against."
+    }
+  ],
+  "research_direction": "keccak: Merkle authentication path position binding, index range check, general height advantage bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2011/495",
+        "title": "Vector commitments and their applications",
+        "authors": [
+          "Dario Catalano",
+          "Dario Fiore"
+        ],
+        "relationship": "Defines position binding for vector commitments, the property an authentication path must give at a claimed index; here its index-range boundary is priced for Keccak-256 Merkle paths at every height.",
+        "priority_evidence": "Published as IACR ePrint 2011/495 and at PKC 2013."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and keccak256, the pinned 64-byte-input node hash at which the path dichotomy is stated.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "The EthLib node hash receives the position but the keccak256 instantiation ignores it, and climb orders children by index parity alone, so a climb of h siblings depends only on the low h bits of the claimed index: index j + 2^h aliases j exactly, with no hash query. Inside the range, two openings of one index reaching one root from different leaves force the upstream findCollision search to return a valid pair; running that search through the permutation oracle costs two forward calls per level, and truncating adversary openings to h siblings keeps the cost at 2h for arbitrary output. Composing the extracted 64-byte pair with the pinned one-block collision bound gives advantage at most cb(q+2h+2). No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-merkle-path-index-range-dichotomy.json",
+    "reproduce": "pnp check research/submissions/keccak-merkle-path-index-range-dichotomy.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, dichotomy derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "Ideal-permutation model: the node hash is one-block keccak256 with a uniform permutation in place of Keccak-f[1600], over 32-byte leaf digests, and the bound inherits the pinned one-block exponents. The inside-range statement is the two-opening position-binding game at a fixed index j < 2^h with h siblings per opening; it does not state a preimage bound, multi-block leaves, or tightness of the one-block bound itself. The alias side is exact for every index and height and needs no hypothesis."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact column-parity lumpability frontier of pinned EthLib Keccak: theta and iota lump, rho pi chi and every round do not (formal)",
+  "claim": "Let col A be the column parity of a pinned EthLib Keccak state A (c x = xor over the five rows of lane (x,y), a 320-bit quotient of the 1600-bit state), row A the row parity, and qdef A the quadratic defect q x = xor_y (A[x+1,y] &&& A[x+2,y]). Contribution.result proves eight exact statements with no hypotheses. (1) Theta is lumpable on column parity: col (theta A) = thetaCol (col A), where thetaCol c has components c x xor c (x-1) xor rotl (c (x+1)) 1, because the theta correction D x is added to all five rows and 5 is odd. (2) Pi sends column parity to row parity exactly: col (pi A) = row A. (3) Chi has an exact defect formula: col (chi A) = chiCol (col A) (qdef A), components c x xor c (x+2) xor q x, since (~u &&& v) = v xor (u &&& v) lane-wise. (4) Iota is lumpable: col (iota ir A) = iotaCol ir (col A), only component 0 xor RC[ir]. (5)-(7) Rho, pi and chi are not lumpable: explicit state pairs with equal column parity whose rho, pi and chi images have different column parity (rho offsets 36 vs 3 on one column; pi reads row parity; chi defect q is not determined by col). (8) No round is lumpable: one explicit pair with equal column parity (both zero) has col (round ir A) != col (round ir B) for every round index ir, so no 320-bit column-parity quotient can simulate even one Keccak round; lumpability dies at the first rho and the chi defect is exactly the quadratic term qdef.",
+  "novelty": "This is the exact equitable-partition (lumpability) classification of the 320-bit column-parity quotient of the full Keccak-f[1600] state across all five pinned step mappings and every round, with the chi quadratic defect formula col(chi A) = chiCol (col A) (qdef A) as the mechanism. GitHub search: lumpability 0, equitable 0, quotient dynamics 0. Closest prior art differs in quantity: #3079 is slice parity (64-bit z-slice quotient, different partition), #3336 studies when theta column parities rotate/vanish (theta only, no quotient dynamics or non-lumpability), #3212 is lane-parity transport nilpotency over rounds, #2278 theta-pi commutation defect. None classifies which steps are lumpable on column parity, gives the chi defect term, or proves every round non-lumpable with one witness pair.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3079",
+      "relationship": "Closed slice-parity step frontier: chi quadratic form, theta shift, pi invariant, iota flip on the 64-bit slice-parity quotient. Different partition (slice vs column parity); no lumpability classification, no chi column defect qdef, no round simulation impossibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3336",
+      "relationship": "Open theta parity-rotation frontier: column parities rotate iff all equal, correction vanishes iff all zero or all-ones. Theta-only fixed/rotation conditions; does not give quotient dynamics for pi/chi/rho/iota or non-lumpability witnesses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3212",
+      "relationship": "Open lane-parity nilpotency frontier: parity transport dies at six rounds. Tracks a parity vector through rounds; does not classify step lumpability on column parity or the exact chi defect formula."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2278",
+      "relationship": "Open theta-pi commutation frontier: defect formula, commute iff column and row parities constant. Commutation of two steps, not quotient lumpability of each step and every round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3511",
+      "relationship": "Open chi column-parity broadcast frontier: broadcast commutes iff AND-term column parity equals parity AND term. Chi-only broadcast condition; does not classify lumpability of theta/rho/pi/iota/rounds or give the qdef defect formula and non-lumpability witnesses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3431",
+      "relationship": "Open column-parity map frontier: additivity, surjectivity, kernel iff and fiber bijection for State.column. Static map properties; no quotient dynamics of the step mappings or round non-lumpability."
+    }
+  ],
+  "research_direction": "Column-parity quotient dynamics of Keccak-f[1600]: exact lumpability classification of theta/rho/pi/chi/iota and every round",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct computation 2026-12-22: theta correction D x added to five rows survives column xor (5 odd), giving thetaCol; pi column parity is row parity by the lane permutation; chi column parity expands via (~u &&& v) = v xor (u &&& v) to c x xor c (x+2) xor q x with q the adjacent-column AND overlap; iota touches lane (0,0) only. Non-lumpability witnesses verified by evaluation: rho pair a5=1 vs a10=1 (offsets 36 vs 3), pi pair a1=1 vs a6=1, chi pair a0=1 vs a0=a1=a6=1 (defect differs), round pair 0 vs a5=a10=1 (both col zero, pre-iota col (0,0,0,0,0) vs (8,2^36,8,0,2^36), so every round index differs). Formulas checked on 1000 random states in Python before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-column-parity-lumpability-frontier.json",
+    "reproduce": "Assemble import EthLib.Cryptography.Hash.Keccak plus artifact source (zero import lines in source, namespace Contribution closed) inside a wrapper namespace and compile with Lean 4.36.0 --trust=0 -DwarningAsError=true: exit 0. #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]. No sorry/native_decide/bv_decide. Root 8 top-level parts, intake triviality probe (rfl/simp/simp_all/simp_all[defs]/decide/omega/grind) 0/8 fallen (56 probes). pnp check syntax-pass, estimated statement 11165B, warnings []. Canonical pp.all proxy (root type + reachable col/row/qdef/thetaCol/chiCol/iotaCol/xx/x5/an/r1/Col, pattern-matching quotient defs) 14176B, under the 16000B target and 32768B hard limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the column-parity lumpability axis after dedup showed Hasher256 streaming/defect, pad/absorb/squeeze, overwrite composition, theta/pi grid, invariant-face, linear-lane-map and lambda-iota families occupied or retired; verified quotient formulas and witnesses by Python evaluation on random and sparse states; formalized the eight-part root over pinned EthLib theta/rho/pi/chi/iota/round/RC/rotl with canonical-size slimming (x5/an/r1 helpers) and triviality probing."
+  },
+  "limitations": "The quotient is column parity only (320 bits); row parity, slice parity and finer quotients are different partitions and are not classified here. Non-lumpability witnesses are explicit sparse states; the result does not bound approximate or probabilistic quotient simulation, and the chi defect qdef is exact but is itself a 320-bit quadratic quantity, so the defect formula is a decomposition, not a simulation."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Shout one-hot lookups for Keccak-256: 128-bit interactive soundness through 2^32 padded blocks",
+  "claim": "Shout.result proves a read-only lookup reduction for every ByteArray and every finite field K of characteristic above 31. Boolean cells, unit column sum and equality of binary address sums force exactly the indicator of the five wire bits. The theta and chi table extensions equal the structured parity and XOR formulas at arbitrary field points. Theta uses three width-32 selectors instead of one width-32768 selector. Chi uses one width-32 selector. For B padded rate blocks, each layer has 7680 B reads indexed by block, round, line and bit. The theorem constructs a cycle embedding and parallel sumcheck oracles whose Boolean cycle sums test the address constraints and give each lookup residual. The equations with the squeeze boundary hold for some read tensors iff the two return states at every round are the unique EthLib trace and the digest equals keccak256 m. An honest strategy passes every tape with the same output as both EthLib models. Let t = ceil(log2(7680 B)). Fix a trace that gives a wrong digest and fix the read tensors. For a uniform challenge tape, every adaptive strategy passes with probability at most (6 * t + 75) / |K|. For B ≤ 2^32, the field GF(2130706433^5) has characteristic above 31 and cardinality at least (6 * t + 75) * 2^128.",
+  "novelty": "The construction reads one five-bit theta result from the two neighboring parity columns and the center column. The right neighbor uses the preceding bit plane. Rho and pi route those result bits to the chi addresses. The proof uses 96 address cells per theta read and no timestamps or global frequency counters. Each verifier component sums over the cycle cube and 15 address bits. Shorter reads pin spare address axes to zero. The proof factors the integrand into multilinear openings and uses a common challenge tape for all components. One failing component suffices to bound the acceptance probability. The cycle test contributes t and the degree-five sumcheck contributes 5 * (t + 15), giving a numerator of 6 * t + 75.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2025/105",
+      "relationship": "Setty, Thaler and Zhu introduce Shout for read-only memory. The contribution here is the Keccak-specific reduction and Lean proof, not the one-hot protocol idea."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines the target permutation, padding, absorption and digest. The lookup trace uses the pinned lane conventions and all 24 rounds per padded block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9679e723194a924be7ec02a7219b6f9506bc79b5/research/submissions/keccak256-lasso-offline-memory-frontier.json",
+      "relationship": "Checks a timestamped memory multiset. Here each cycle binds independent five-bit selectors without a timestamp range condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9679e723194a924be7ec02a7219b6f9506bc79b5/research/submissions/keccak256-sparse-base-logup-frontier.json",
+      "relationship": "Uses sparse-base nibble tables and LogUp multiplicities. The selector proof instead binds a binary address by a local field sum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9679e723194a924be7ec02a7219b6f9506bc79b5/research/submissions/keccak-round-sparse-operand-and-frontier.json",
+      "relationship": "Bounds AND gates for sparse affine operands of a round bit. Here sparsity is in the tensor of read addresses, not the support of an AND operand."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9679e723194a924be7ec02a7219b6f9506bc79b5/research/submissions/keccak-compact-zerocheck.json",
+      "relationship": "Checks a compact sign trace by a quartic row constraint. This reduction instead proves read sums over cycle and address coordinates for structured five-output tables."
+    }
+  ],
+  "research_direction": "Keccak-specific lookup sumcheck with small address factors and a 128-bit interactive soundness budget",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I derived the column and row decomposition from the pinned EthLib steps and proved its cycle identities, adaptive tape bound and field instance in a standalone Lean development. No proof was ported or imported from another submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-shout-onehot-sparse-lookup-soundness.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-shout-onehot-sparse-lookup-soundness.json --lean with the pinned KP policy and Lean 4.36.0 image. The theorem is Shout.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and formalized the Keccak lookup reduction, proved trace equivalence and counted adaptive challenge tapes with AI assistance."
+  },
+  "limitations": "This is a public-coin interactive protocol with fixed Boolean return wires, fixed field tensors and exact oracle openings. The bound (6 * t + 75) / |K| does not imply that any strategy attains it. The proof does not cover polynomial commitments, the Fiat-Shamir transform or zero knowledge. Selector widths do not measure total memory or runtime."
+}

@@ -1,0 +1,71 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: sharpening of the merged paired chi-lambda wiring tensor interval [129,225] at the lower end. Restricting the Y-group to the diagonal slice ay=by and taking the second exterior power (p=2 Koszul flattening), the alternating domain has dimension 37500 and its kernel injects into 1575 explicit parameters: singleton-support pivots kill every non-alive variable, size-two equations identify the alive variables into components, and 425 components are then determined by size-three equations, leaving 1575 free parameters. Each coordinate-separable term contributes at most 276 dimensions (pairs avoiding one chosen point), so 37500 <= 1575 + 276r and r >= 131 over any field; reduction modulo a maximal ideal extends this to every nontrivial commutative ring. The 225-term upper decomposition is the paired three-tap product over the 25 output positions, rederived here, and the terminal extension against two independent depth weight vectors is shown to share the same minimum; Lean formalisation and this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "Contribution.result sharpens the lower end of the merged Keccak paired chi-lambda wiring tensor interval. Grouping coordinates as X=(x,ax,bx), Y=(y,ay,by), Z=(z,az,bz), the tensor W is the product of the lambda singleton bits at output lanes x+1 and x+2; in characteristic two it is exactly the quadratic part of the EthLib chi-after-lambda bit for every state and position, alongside the two linear lambda bits at lanes x and x+2. Over every nontrivial commutative ring there is a minimum coordinate-separable term count n with 131 <= n <= 225: a sum of r products of separate X, Y and Z functions equals W if and only if r >= n, and the same n governs the terminal extension K that sums both input depths az and bz against two independent 64-entry weight vectors, the paired evaluator form a Keccak GKR layer reduction checks. The lower end beats the p=1 Koszul bound 129 of the merged record #4579: restricting Y to the diagonal slice ay=by (25 points) and forming the second exterior power Koszul flattening, the alternating domain has dimension 37500. Its kernel is bounded by explicit structure in each class of bx-ax: singleton-support pivots kill all non-alive variables, size-two equations identify the 6625 alive variables into 2000 components, and 425 components (the 125 mixed delta=0/2 components and 300 non-star diagonal components) are determined by size-three equations whose other components are parameters, so the kernel injects into the remaining 1575 parameters over any field. Each separable term contributes at most 276 dimensions, the pairs avoiding one chosen point, so 37500 <= 1575 + 276r and r >= 131 over any field, and reduction modulo a maximal ideal gives the same bound over every nontrivial commutative ring. The upper end 225 is the paired three-tap product: three taps per lane over the 25 output positions.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-paired-chi-lambda-tensor-rank-interval-131-225.json",
+    "kind": "formal",
+    "reproduce": "Lean: pnp check research/submissions/keccak-paired-chi-lambda-tensor-rank-interval-131-225.json and hosted preflight; artifact imports EthLib KeccakBits, Rounds, Linear, BitsPermutation, Mathlib.Tactic, Mathlib.LinearAlgebra.FiniteDimensional.Lemmas and Mathlib.RingTheory.Ideal.Quotient.Operations in the bundle imports array, no sorry, no native_decide, namespace Contribution closed by exactly one end Contribution. The support classifications of the restricted tensor at the pivot rows are finite decisions over Fin 5 coordinates; the kernel peeling, the component identification, the 425 determined components, the 1575-parameter injection, the spanning bound 276 per term, rank-nullity, and the maximal-ideal reduction are proved in Lean. Hosted compile-check run 52088707061 RESULT PASS lean trust=0 axioms propext Classical.choice Quot.sound; linter warnings silenced in source, remaining warnings 2 letI suggestions; canonical measured 29350/32768."
+  },
+  "kind": "lemma",
+  "limitations": "The exact minimum inside [131,225] remains open; no lower bound above 131 and no construction below 225 is settled here, and the upper end 225 is the previously merged construction value, rederived as the paired three-tap product, not a new upper bound. The bounds count coordinate-separable products for the paired chi-lambda wiring tensor and its two-weight terminal extension only, not field operations, gates, memory or runtime. This record does not reprove the 24-round GKR protocol of the merged record; it sharpens the wiring-cost interval that protocol's paired terminal evaluator uses.",
+  "novelty": "Search-first 2026-12-27 via GitHub API on keccak-proving: paired tensor rank 131 and paired chi-lambda 131 return only unrelated closed records, and Koszul paired returns only merged #4579, whose paired interval is [129,225] from the p=1 Koszul flattening. The lower endpoint 131 here is not in #4579 or #4441: it needs the second exterior power, whose alternating domain is 37500 with exact kernel 1350, and the gain is certified by an explicit 1575-parameter injection (425 components determined by size-three equations) rather than a raw minor certificate, giving 37500 <= 1575 + 276r.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #4579 Keccak paired chi-lambda wiring tensor rank interval [129,225] (merged)",
+      "relationship": "Sharpens the paired interval lower end to 129 by the p=1 Koszul flattening on the diagonal Y-slice ay=by, kernel injecting into 50 core parameters, 24 dimensions per term. This record raises the exterior degree to p=2 on the same slice, alternating domain 37500, kernel injecting into 1575 parameters, 276 dimensions per term, sharpening the interval to [131,225] with the same terminal-extension minimum, without reproving the protocol."
+    },
+    {
+      "reference": "keccak-proving PR #4441 Keccak-f[1600] coordinate GKR wiring tensor CP rank (merged)",
+      "relationship": "Establishes the lambda and fused chi-lambda wiring tensors, paired flattening ranks (125,70,100), interval [125,225] with a common minimum for the terminal extension, and the 24-round GKR consumer; its limitations state the exact minimum inside either interval is open."
+    },
+    {
+      "reference": "keccak-proving PR #4528 Keccak lambda wiring tensor rank interval [41,72] (merged)",
+      "relationship": "Sibling record sharpening the single-lambda interval from both ends; the paired tensor here is the product of the two adjacent lambda singleton bits, and the present lower bound is independent of that record's signed decomposition and nilpotent argument."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned bit-level theta/rho/pi mappings whose singleton wiring bits define the tensor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned executable chi and lambda that the tensor contracts to in characteristic two."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Interval sharpening of merged #4579 [129,225]. Exact elimination of the p=2 Koszul system on the diagonal slice ay=by gives rank 36150 and kernel 1350 over GF(2), GF(3), GF(5) and GF(101), so r >= 131 since 276*130 = 35880 < 36150. The formal proof replaces elimination by structure: singleton pivots kill non-alive variables in two rounds, size-two equations identify 6625 alive variables into 2000 components, and 425 components are determined by size-three equations, leaving a 1575-parameter injection with margin 45 over the 1619 threshold. Anti-duplication searches 2026-12-27 returned only #4579 for Koszul paired and unrelated records for rank 131 terms.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "KeccakBits.lean at 212d502f: theta, rho, pi bit mappings and rhoOffset table used in the closed form.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Pinned frontier definitions for the wiring tensor.",
+        "title": "Keccak bit-level step mappings"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Merged PR #4579: paired chi-lambda wiring tensor interval [129,225] by p=1 Koszul flattening on the diagonal slice, terminal extension with common minimum.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4579",
+        "relationship": "Merged record whose interval [129,225] this record sharpens at the lower end to [131,225].",
+        "title": "Keccak paired chi-lambda wiring tensor rank interval [129,225]"
+      }
+    ]
+  },
+  "research_direction": "Keccak GKR wiring-table costs: exact coordinate-separable term counts for the paired chi-lambda tensor and its terminal evaluator",
+  "schema_version": 3,
+  "title": "Keccak paired chi-lambda wiring tensor rank interval sharpened to [131,225] over every nontrivial commutative ring, same minimum for the GKR terminal evaluator"
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact reusable row storage for Keccak GKR with prescribed late reads",
+  "claim": "For full support over a finite binary field larger than two, reread position zero in each five-cycle of S after the last fold. With r(T) the rank of the constant and normalized linear coefficients on T, a reusable row needs exactly 1600 - |S| + r(all) - r(complement S) field symbols. Even nonlinear codes need this many states in field units. Linear encoding preserves both scores, all messages and the final row.",
+  "novelty": "Characterize indistinguishable rows under every partner by two pooled moments of their local null shifts. Intersect this space with the lost reads to get a sharp count for each placement. A quotient attains the bound while preserving the 641-product quadratic form, normalized rounds and weighted EthLib chi.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Transport the exact coefficient packet, including the zero-coordinate branch, and its honest claim update through the compressed representation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/715",
+      "relationship": "Use the five-cycle polar line and 641-product construction. Prove exactly which shifts preserve the two scores for every partner and carry the products to a minimum-size state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3584",
+      "relationship": "My earlier basis change keeps every coordinate. Here four differences per group and up to two global moments suffice with planned late reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3611",
+      "relationship": "My earlier arithmetic bound counts fixed multiplications in scaled coordinates. Here storage is measured in states for unrestricted encoders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/551",
+      "relationship": "Caching low rows changes how many rows survive the first challenge. This result determines how much information to keep within each reusable row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/702",
+      "relationship": "Earlier translation of the two pinned scores. Both pair outputs remain observable here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs#L20-L219",
+      "relationship": "Reuse the same encoding on both operands through the post-skip folds. The terminal row is recovered after the last challenge."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L42-L62",
+      "relationship": "The position rounds consume the recovered row. No verifier or transcript change."
+    }
+  ],
+  "research_direction": "Keccak GKR prover. Compress the post-skip table across every round and recover the full position row at the end.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "title": "leanVM's Keccak GKR prover, step 3 after the skip: table.rs pair and fold_rows with Sumcheck::round send the honest normalized round polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Transport the exact coefficient packet, including the zero-coordinate branch, and its honest claim update through the compressed representation.",
+        "priority_evidence": "Head 6d46411fcb618f3e72e99a9ee0d37dbe141e2307."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/715",
+        "title": "Sharp nonlinear cost of both stable Keccak GKR tail sums across all 320 groups is 1,282 gates",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Use the five-cycle polar line and 641-product construction. Prove exactly which shifts preserve the two scores for every partner and carry the products to a minimum-size state.",
+        "priority_evidence": "Head 1445bbc5c88470ccd2b5d884f3f0679975a70abc."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3584",
+        "title": "perf(keccak): keep one diagonal basis across all post-skip folds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier basis change keeps every coordinate. Here four differences per group and up to two global moments suffice with planned late reads.",
+        "priority_evidence": "Head 6941fce43f4add3d15dfc458c2fb26f7a4cb2f82."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3611",
+        "title": "perf(keccak): prove the exact total cost of both scaled tail scores",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier arithmetic bound counts fixed multiplications in scaled coordinates. Here storage is measured in states for unrestricted encoders.",
+        "priority_evidence": "Head e1a36d0fe34a8d72e5013560df14cde1f85fa2cf."
+      }
+    ],
+    "discovery_basis": "Compared the pinned table and layer with credited pair and caching results, then classified the translations preserving the exact two-score interface."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pivot-rows.json",
+    "reproduce": "Run pnp check research/submissions/pivot-rows.json --lean. The PR supplies a separate Rust replay on the pinned prover."
+  },
+  "dependencies": [
+    {
+      "id": "pr-166-6d46411fcb61-b88c467a78ba",
+      "use": "Transport the exact coefficient packet, including the zero-coordinate branch, and its honest claim update through the compressed representation.",
+      "importance": "This links the cache to actual normalized tail coefficients and the next claim at every challenge."
+    },
+    {
+      "id": "pr-715-1445bbc5c884-6b638adeee33",
+      "use": "Use the five-cycle polar line and 641-product construction. Prove exactly which shifts preserve the two scores for every partner and carry the products to a minimum-size state.",
+      "importance": "This identifies the local degrees of freedom and supplies linear forms for evaluating both scores from a section of the cache."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the exact cache and read tradeoff and transported the pair formula to the compressed row. Wrote the pinned prover replay."
+  },
+  "limitations": "The lower bound is for one row reusable against arbitrary partners with no access to the source until reconstruction. Late reads are prescribed final-row coordinates. Joint packet caches, the cost of forming the basis and rereading the witness, zero-weight layers and overall prover time are outside this count."
+}

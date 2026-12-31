@@ -1,0 +1,114 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak reverse-pass work with arbitrary checkpoint eviction and parallel writes",
+  "claim": "With one fixed input and s ≥ 1 writable slots, request states n−1 through 0 in reverse order. At a tick retain or discard any cells and compute any set of successors of old cells, including by overwriting their sources. Count all new states through the last read. For each d, at most min(n, choose(s+d,s)) addresses cost at most d writes before their read. One run attains all those bounds and minimizes every nondecreasing additive charge on these per-address counts. For the least t with n ≤ choose(s+t,s), minimum work is t n − choose(s+t,s+1). A run is optimal exactly when every write is counted before its own read and all threshold bounds are tight. For the Keccak prefix every legal trace admits a memory realization. Every such realization returns the fused pre-chi rows from #2946 and at n=25 the EthLib Keccak-f output.",
+  "novelty": "The binomial cost law is classical. #326 constructs recursive split schedules and proves its lower bound by schedule induction. Here a competitor supplies only time-indexed live sets and read times. Cut at the largest attainable least live address still owed within a window. Every earlier interior address must have spent a write and be missing at this cut. Whenever the suffix is active it has one fewer slot. This gives a tail bound for any subset of cheap addresses without converting competitors to a stack. I integrate those inequalities, compile the #326 upper bound to legal ticks and use equality in each layer to characterize all minimizers. The separate memory induction connects arbitrary runs to #2946 across real and padded rows. My #3090 treated static pre-chi layouts. Here checkpoints can move after every read.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+      "relationship": "Use the checked nested schedule existence theorem for attainability. Replace schedule induction on the lower side by a live-set cut, and characterize every minimizing trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+      "relationship": "Use the fused witness equality to identify the pre-chi values read from every compatible live memory, including the shared padding block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3090",
+      "relationship": "My previous static layout result priced distance to a stored pre-chi key. The new variable is the number of times a state is created as checkpoints change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/528",
+      "relationship": "One-step cache plans bound the distance from fixed restart keys. Here a source cell may be overwritten even while its successor is produced."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/296",
+      "relationship": "Checkpoint-limited prefix tries price replay along branching message inputs. Here a single chain has ordered reverse requests and time-varying storage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/566",
+      "relationship": "Erasure recovery prices checkpoint width. Here all checkpoints are full-width and the work depends on their lifetimes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/457",
+      "relationship": "The inverse witness circuit uses a different operation set. I restrict new states to forward successors."
+    },
+    {
+      "reference": "https://journal.austms.org.au/ojs/index.php/ANZIAMJ/article/view/616",
+      "relationship": "Classical offline program reversal and checkpointing motivate the cost formula. The contribution is a checked live-set proof, exact simultaneous write profiles and the Keccak witness correspondence."
+    }
+  ],
+  "research_direction": "Keccak GKR witness generation. Determine whether unrestricted whole-state eviction or parallel rematerialization can beat the nested schedule frontier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+        "title": "Formal: exact memory-time optimality and binomial checkpointing frontier for reverse-pass 24-round Keccak-f[1600] GKR witness generation",
+        "authors": [
+          "ikwuoz"
+        ],
+        "relationship": "Use the checked nested schedule existence theorem for attainability. Replace schedule induction on the lower side by a live-set cut, and characterize every minimizing trace.",
+        "priority_evidence": "Merged 2026-12-07T23:49:03Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+        "title": "One-pass Keccak GKR witness and commitment-table equality",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Use the fused witness equality to identify the pre-chi values read from every compatible live memory, including the shared padding block.",
+        "priority_evidence": "Merged 2026-12-21T06:45:41Z."
+      },
+      {
+        "reference": "https://journal.austms.org.au/ojs/index.php/ANZIAMJ/article/view/616",
+        "title": "Optimal program execution reversal",
+        "authors": [
+          "Andreas Griewank",
+          "Andrea Walther"
+        ],
+        "relationship": "Classical offline program reversal and checkpointing motivate the cost formula. The contribution is a checked live-set proof, exact simultaneous write profiles and the Keccak witness correspondence.",
+        "priority_evidence": "ANZIAM Journal, 2000."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L126-L256",
+        "title": "Keccak GKR block and witness construction",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Identify the input, pre-chi rows and held padding block for comparison with dynamic replay.",
+        "priority_evidence": "Commit d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Compared the accepted Keccak index, bricks, current PRs, #326 and its explicit model limitation, #2946, #528, #1643 on independent job allocation, and my #3090. Read the pinned witness code and classical program reversal reference. I make no priority claim for binomial checkpointing in general."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/free-replay.json",
+    "reproduce": "Run pnp check research/submissions/free-replay.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-326-be80fb31e16c-65a1ccf23820",
+      "use": "Compile a valid recursive Keccak checkpoint schedule into a live-state trace and use the sharp cost construction, forward step semantics and permutation equality.",
+      "importance": "Supplies the achieving schedule and the exact 24-round transition function for the new lower bound over arbitrary non-nested overwrite and eviction policies."
+    },
+    {
+      "id": "pr-2946-98ca7455110c-d1795a4b8dfd",
+      "use": "Apply the pre-chi equality in C86.FusedWitness.result at every reverse read of a retained or replayed EthLib state.",
+      "importance": "Identifies the operational memory trace with the real pre-chi witness rows of the fused commitment and witness builder, including padding and repeated blocks."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, developed the live-set cut, per-threshold induction, trace compiler, equality criterion and Keccak value proof. Searched small traces independently for counterexamples and checked the pinned witness routines."
+  },
+  "limitations": "One forward chain of whole state addresses. The free origin occupies one permanent extra cell. Work counts all state creations through the last read. Elapsed ticks are outside the metric. No compressed states, inverse steps, content aliasing or cross-instance sharing. The value theorem covers the Keccak prefix through round 24. The pre-chi readout, scratch space within one round, hardware, commitment cost and runtime are outside the metric. No claim of a new GKR soundness bound or a change to leanVM."
+}

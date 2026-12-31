@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak chi in one AES byte: four channels, a 128-point subspace skip, Laurent reshaping and the Frobenius word switch",
+  "claim": "Contribution.result proves four batch identities. If two arbitrary encoders from four bits into a finite binary field K admit additive decoding of their product to the four Boolean products, then |K| >= 256. Every field of size 256 admits an AES polynomial root. Reading (02,10,4d,5e) and (93,8a,da,7e) as hexadecimal polynomials there gives encoder columns summing to one and a binary-valued additive trace decoder. It recovers all four Boolean products and every EthLib chi bit from p0 + (1 + p1)p2 on packed inputs. At 128 distinct trace-zero nodes, Lagrange interpolation packs a fixed bit from 128 groups of four states into a polynomial of degree at most 127. Its chi polynomial has degree at most 254 and decodes at every node.\n\nIn characteristic two, s0 = X and s(m+1) = s(m)^2 + s(m) have derivative one, stated coefficientwise using the parity of i+1. s7 is the eight-term Frobenius sum and s8 = X^256 + X. Whenever s(m) splits, its 2^m distinct nodes have monic Lagrange bases of degree 2^m - 1 summing to one. For every k, the product N_k of the s_i indexed by set bits of k is monic of degree k. Its node sum is one at k = 2^m - 1 and zero otherwise.\n\nFor arbitrary field tables of width n+1, H = T^n sum_g U_g(1/T) S_g(T) has degree at most 2n. Entry U_g(i) S_g(j) contributes at n - i + j. Coefficient n is the inner product and evaluation gives the shifted product at every nonzero t. Any polynomial of degree at most 2n with a different middle coefficient agrees there at b <= 2n points. For n = 127, b <= 254 and b times 2^128 < |F| - 1 if |F| >= 2^137.\n\nIn characteristic two the joint map eta_j(s) = sum_b X^(b times 2^(64-j)) s_b for j < 64 is linear and injective for distinct nodes. If X^(2^64) = X, raising sigma times eta_j of weighted bit sums to 2^j gives the word sum with weights (sigma times wt)^2^j, for any lane of any EthLib state table, using the bits of its UInt64 words. Cube equality weights commute with each Frobenius power. In finite fields every point has the required coordinate roots.",
+  "novelty": "Anthropic's Lean formalization already proves the AES constants and the scalar chi identity. This extension uses an additive decoder on the whole byte field, proves its outputs are bits and decodes the actual State.bit of chi before and after 128-point interpolation. A separate four-channel counting proof allows arbitrary encoders and does not require binary decoder values away from products. The subspace sum proof covers all m including zero and all basis indices, not only the first 512. The shifted Laurent proof counts equal evaluations for arbitrary widths. The simultaneous Vandermonde switch relates State.bit sums to words read with State.lane.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/batch-keccak-prover",
+      "relationship": "Anthropic's Lean formalization in RmfeEmbedding.lean proves byte_field and chi_bit. The byte arithmetic proof here adapts its finite certificate and root argument under the CC0 option."
+    },
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/notes/short-proofs/batch-keccak-prover.md",
+      "relationship": "Section B gives Lemmas 1 to 4, Section C describes interpolation of chi inputs and Section D bounds agreements after shifting the Laurent polynomial."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/786595bccb4ee6cc52e20cac4231ae74d206897f/research/artifacts/asymmetric-field-rmfe-width-two-k-frontier.json",
+      "relationship": "The merged result proves the 2k floor for k >= 4 with a binary linear decoder. Here a direct fibre count handles four channels and field-valued additive readouts. It uses the same normalization and off-diagonal product obstruction without importing that proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "bit_chi supplies the cyclic Boolean gate decoded from four parallel states and from the interpolated chi polynomial."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/State.lean",
+      "relationship": "State.bit_bitIndex identifies the bit in each weighted sum with the corresponding least-significant-bit index of the selected UInt64 lane."
+    }
+  ],
+  "research_direction": "Four-way binary RMFE and algebraic reductions for batched EthLib Keccak proving",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/batch-keccak-prover",
+        "title": "RmfeEmbedding.lean",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Source of the universal AES root construction, trace constants, byte multiplication certificate and unit-preserving scalar identity.",
+        "priority_evidence": "Commit a9d52cd52f439085d5bcb306a8c318cd258878e9 contains ByteFieldEmbed.byte_field and ByteFieldEmbed.chi_bit."
+      },
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/notes/short-proofs/batch-keccak-prover.md",
+        "title": "A batch prover for Keccak that commits only to the inputs",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Source of the recursive subspace polynomials, Laurent message, Frobenius switch and four-by-128 batch layout.",
+        "priority_evidence": "The pinned note states the four algebraic lemmas in Section B and the Laurent root estimate in Section D."
+      }
+    ],
+    "discovery_basis": "Checked the pinned Lean file and note, the merged asymmetric field floor and the EthLib step proofs. The extension formalizes the batch algebra on those step semantics. The search covered local research records and open titles, not all external implementations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-aes-byte-rmfe-subspace-skip-laurent-reshape.json",
+    "reproduce": "pnp check research/submissions/keccak-aes-byte-rmfe-subspace-skip-laurent-reshape.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized the field floor, adapted the AES certificate and proved the EthLib interpolation, Laurent and word identities with AI assistance."
+  },
+  "limitations": "The four-channel floor concerns one field product and additive decoding. The 512 bits are interpolation inputs, not a lossless encoding in a single evaluation. General node sums require splitting in the working field, proved here at m = 7 for every byte field. The Laurent bound is for one fixed alternative message. Sampling from the entire field and rejecting zero gives at most 254/|F| at width 128. Uniform nonzero sampling gives at most 254/(|F| - 1). The word map is injective jointly, not for one coordinate. These are local reductions, not a full 24-round protocol soundness or performance result."
+}

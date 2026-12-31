@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-packet quadratic folding of n+1 Keccak-f[1600] traces: n scalars and 2n bad second challenges are jointly optimal with linear decoding",
+  "claim": "Let 0 <= n <= 2^30 and let K have characteristic two and size q = 2^160. Fix an XOR-additive bijection B from 160 bits to K. Order the 38,400 sites (round, x, y, bit) bijectively by 240 blocks of 160 bits, with block zero in round 23. For a bit table f, let m_t(f) be the evaluation at t of the polynomial whose coefficient at degree l is B applied to block l.\n\nFix n+1 traces of 25 Boolean states before drawing t. A trace is good if each next state is the EthLib round applied to its predecessor. Every good trace ends at keccakF of its initial state after packing both into lanes. At a site, write p_i for trace i after theta, rho and pi in that round. Form A_ij by AND of the complemented bit of p_i at x+1 and the bit of p_j at x+2, wrapping x modulo five. Let C_i be the next bit XOR the corresponding bit of iota applied to p_i. Set M_ij = m_t(A_ij), adding m_t(C_i) on the diagonal. Call the batch live at t if some M_ii is nonzero.\n\nFor mixers v_i from K to K and a K-linear decoder P, accept a packet a when P(a)(z) equals Q(z) = sum over i,j of M_ij v_i(z) v_j(z). The prover sees t but not z before sending a. There are fixed mixers and a decoder using n scalars such that every good batch at every t admits a packet passing all z. For any live batch, each packet passes at most 2n values of z. For each fixed invalid batch and every choice a(t), fewer than q^2 / 2^128 pairs (t,z) pass.\n\nThere is a common set E of at most 239 first challenges. At each t outside E, take any mixers and any linear decoder on s scalars. Suppose every good batch admits a packet passing all z, and on every live batch every packet passes at most d values of z. If 2d < q, then s >= n and d >= 2n.",
+  "novelty": "The converse uses actual 24-round traces rather than assuming the verifier can receive arbitrary matrices. Take honest paths from the all-zero state, the all-one state and the indicator of column zero. Vary an anchor trace and one other trace in four good batches. Subtracting their checks in pairs cancels every term except the product of the two mixers times a common coefficient. Its bit table is nonzero at round 0, lane (0, 0), bit 0, so at most 239 masks kill it. Outside this single exceptional set, linear decoding must represent every such product.\n\nChanging only the final output bits in block zero realizes any diagonal shift, independently in each trace, without changing the mixed terms. A nonzero shift therefore cannot agree with any decoded packet on d+1 challenges. Choose d+1 points where the anchor mixer is nonzero. A dependence among its n products on these points would cancel the anchor and, after squaring in characteristic two, give a forbidden diagonal agreement. Thus the n product directions require at least n packet coordinates. Jointly evaluating those products and the n+1 squares injects K^(2n+1) into K^(d+1), giving the second bound for arbitrary mixers, without a degree bound.\n\nFor attainment, use the Lagrange basis on n+1 nodes. Q has degree at most 2n and takes the diagonal values there. The packet supplies its values at n more nodes. The decoder interpolates with zeros at the first nodes. In the proof, the two internal root counts give error at most (239+2n)/q, yielding the theorem's exported pair count below q^2 / 2^128.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L112",
+      "relationship": "The bit model supplies State, the wrapped coordinates and all five round steps from FIPS 202. The diagonal is the packed transition error for this round, including iota."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean#L174-L210",
+      "relationship": "The proof uses toLanes_permutation at lines 207-210 to transfer the 24 successive bit transitions to the lane permutation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L384-L405",
+      "relationship": "EthLib.Cryptography.Hash.Keccak.keccakF is the executable lane endpoint of the theorem. The batch test checks the permutation, not padding or squeezing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/fd361a8880bb3f90a2ccf754ac18c2d1987b171f/research/artifacts/keccakf-online-masked-cubic-folding-optimal-relay.json#L11",
+      "relationship": "The theorem starting at decoded line 1629 masks full traces in 300 blocks and combines two claims at a time with a cubic relay. Here one mask is shared across the batch, and one quadratic test determines both the packet and challenge bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/artifacts/keccak256-protogalaxy-multi-instance-folding-soundness.json#L9",
+      "relationship": "The ProtoGalaxy theorem starting at decoded line 792 counts challenge triples for interpolated rows and applies the estimate to a cubic sponge circuit. This result instead derives a necessary agreement bound without assuming a degree bound on competing mixers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/650a8c67cd1960d1171e179d3f42274922c1b01e/research/artifacts/keccak256-mergeable-checkpoint-gkr.json#L10",
+      "relationship": "Decoded lines 1882-1891 bound the report alphabet for a checkpoint test of a middle coefficient. That test requires completeness on all reachable polynomials. Here completeness on good traces alone forces the anchor products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f46837d56f3dade41b295d5370d703086a9d8219/research/artifacts/keccakf-mixed-radix-sumcheck-linear-opening-frontier.json#L18",
+      "relationship": "Decoded lines 2074-2092 give a linear image bound for separable products and capacity bounds for sumcheck schedules. The product family here comes from varying two honest Keccak traces, and the second bound counts accepting field points directly."
+    }
+  ],
+  "research_direction": "Communication and soundness of one-packet batch checks for all 24 Keccak-f rounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The new argument combines a mixed difference of honest Keccak traces with independent changes to the last state. The comparison covers the cited Keccak proving records on batch folding, online relays, checkpoint tests and sumcheck schedules. It is not an exhaustive search of folding protocols. Polynomial interpolation, root counting and the EthLib lane correspondence are prior tools, not priority claims."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-polar-star-batch-fold-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-polar-star-batch-fold-frontier.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I developed and formalized the quadratic batch test with AI assistance, including the interpolation construction, the adaptive error count and the two lower bounds from full Keccak traces."
+  },
+  "limitations": "The decoder must be K-linear in the packet: P : (Fin s → K) →ₗ[K] K → K. The theorem spells out this linearity law pointwise. It does not cover nonlinear decoders or additional trace-dependent advice. The bound 2n is optimal for live batches outside the common exceptional set, not a claim of sharpness for the overall error probability. The probability interpretation assumes two independent uniform challenges and traces fixed before the first draw. Exact evaluation of Q is assumed. The scalar count excludes commitments, openings and verifier work.\n\nThe proof takes the packing and ordering as inputs. Both exist: characteristic two and |K| = 2^160 give a 160-dimensional vector space over the two-element field, so a binary basis gives B. Since 240 * 160 = 38400, choose any 160 of the 1,600 last-round sites for block zero and enumerate the rest bijectively to obtain e."
+}

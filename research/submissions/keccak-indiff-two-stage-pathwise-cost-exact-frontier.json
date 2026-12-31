@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact pathwise cost frontier for two-stage EthLib sponge-indifferentiability games: stage budgets N and N compose to N, not 2N (formal)",
+  "claim": "Stated over the pinned EthLib sponge-indifferentiability game (GameSpec, WithinCost at unit hash cost, re-exported by the credited Proofs.Indifferentiability module): stage one flips a coin and asks the hash oracle N times on heads, stage two asks the hash N times exactly on tails. Stage one is within cost B iff N <= B; stage two, reached with the reported coin b, is within cost B iff b = true or N <= B; and the sequential composition of the two stages is within cost B iff N <= B. Hence worst-case stage budgets do not add for sequential distinguishers: each stage alone needs budget N, yet the composed game needs exactly N, because on every path exactly N hash calls are made. The factor-two overcount from adding stage budgets is attained already by this coin-and-hash game.",
+  "novelty": "First exact pathwise-versus-worst-case budget frontier for sequential composition in the EthLib indifferentiability game. Upstream proves monotonicity of WithinCost in the hash cost and the romGame query bound for a single game; no result characterizes the budget of a two-stage game whose stages share the coin outcome. This shows the composed budget is exactly N while both stage budgets are exactly N, so budget accounting for RSS-style composition must be pathwise, not additive in worst-case stage budgets.",
+  "prior_art": [
+    {
+      "reference": "Upstream WithinCost.mono (pinned EthLib Indifferentiability)",
+      "relationship": "Monotonicity in hash cost only; no composition or exact budget characterization. This gives exact budgets for both stages and their sequential composition."
+    },
+    {
+      "reference": "Upstream isQueryBoundP_romGame (pinned EthLib Indifferentiability)",
+      "relationship": "Bounds random-oracle calls of the simulator image of one cost-N game. This is about the cost of composing two games before any simulator is applied: stage budgets N and N compose to N."
+    },
+    {
+      "reference": "Credited romGame query-bound sharpness frontier (keccak-indiff-romgame-query-bound-sharp-exact-frontier)",
+      "relationship": "Sharpness of the single-game random-oracle query bound for hash-only games. Different object: here a coin-dependent two-stage game and non-additivity of stage budgets."
+    }
+  ],
+  "research_direction": "Sponge indifferentiability composition (RSS Theorem 3.1): exact pathwise budget accounting for sequential single-stage games sharing state.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Search 2026-12-27: WithinCost bind 0 PR hits, WithinCost composition 0, two-stage game cost 0, sequential game WithinCost 0, pathwise cost game 0, stage budget sponge 0; research tree 1976 paths, no withincost/two-stage/pathwise/stage-budget slug (only romgame sharpness and lazy-cache slugs adjacent)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-indiff-two-stage-pathwise-cost-exact-frontier.json",
+    "reproduce": "pnp check the submission; lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved exact pathwise WithinCost frontier for two-stage coin-and-hash sponge-indifferentiability games: stage budgets N and N compose to exactly N; lean --trust=0 verified."
+  },
+  "limitations": "Unit hash cost and a single shared coin; the witnessing stages are hash-and-coin only. The frontier is exact for this family and shows worst-case stage budgets can overcount by a factor of two; it does not give a general composition formula for arbitrary games."
+}

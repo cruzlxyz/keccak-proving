@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "CREATE2 address exact frontier: one Keccak permutation, address bytes iff high lane 1 and lanes 2-3 (formal)",
+  "claim": "Theorem Contribution.keccak_create2_address_exact_frontier over the pinned EthLib declarations keccak256, keccakF, Internal.squeeze256, Internal.absorbBlock, Internal.xorBlockByte, Internal.laneAt and EthLib.Base.packBytes, imports listed in the artifact, no import line in source. For every 20-byte deployer address, 32-byte salt and 32-byte init-code hash, the EIP-1014 CREATE2 preimage 0xff||addr||salt||hash is 85 bytes, fits one Keccak-256 rate block, and its digest is Internal.squeeze256 of exactly one keccakF call on the explicit preState (the padded block absorbed into the zero state, pad10*1 bits at bytes 85 and 135). The contract address, digest bytes 12 to 31, is reproduced by a state S if and only if S agrees with that permuted pre-state on the high half of lane 1 (a1 >>> 32) and on lanes 2 and 3 exactly. No other lane and not the low half of lane 1 can move the address, and each of the three lane parts is sharp, so in the last round only the 192 chi ANDs feeding lanes 1, 2 and 3 of 1600 can affect the address.",
+  "novelty": "Three-gate dedup re-swept 2026-12-23: credited ledger/bricks local grep 0 (no create2 slug); GitHub org:MuncleUscles open+closed+merged search: theorem name 0, slug 0, 'CREATE2 address keccak256 exact' 7 hits all different statements (open keccak-proving#3672 CREATE2 address binds deployer/salt/init code up to truncated collision, closed keccak-proving#425 CREATE2 AND-gate upper bound 36832, closed pq-evm-blueprints#3237 addressOfHash truncation fiber, closed verified-ethereum#1519 CREATE2 preimage injectivity). Essential difference: an exact if-and-only-if lane characterization of the CREATE2 address readout against the single permuted pre-state, not collision binding, not a gate-count upper bound, not a hash-preimage fiber count and not preimage injectivity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3672",
+      "relationship": "Open CREATE2 address binds deployer, salt and init code up to truncated collision; a collision-binding statement over inputs, not the exact lane if-and-only-if of the address readout against the permuted pre-state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/425",
+      "relationship": "Closed CREATE2 AND-gate upper bound 36832 via salt-window rank basis; it bounds circuit cost and does not state the exact lane if-and-only-if for the address readout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3237",
+      "relationship": "Closed EthLib addressOfHash truncation fiber count 2^96 hash preimages per address; a fiber count over hashes, not a lane characterization against the permuted CREATE2 pre-state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1519",
+      "relationship": "Closed EIP-1014 CREATE2 85-byte preimage injectivity and domain separation; about preimages, not about which final-state lanes determine the address bytes."
+    }
+  ],
+  "research_direction": "EthLib Keccak CREATE2 address readout exact lane frontier, one-permutation cost",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-21 recorded in novelty."
+      }
+    ],
+    "discovery_basis": "Derived from the pinned EthLib Keccak sponge definitions: the 85-byte EIP-1014 preimage fits one Keccak-256 rate block, so the CREATE2 address readout depends only on the single permuted pre-state; expanding Internal.squeeze256 lane by lane shows the address bytes 12..31 are exactly the high half of lane 1 plus lanes 2 and 3, each part sharp, with the last-round chi AND count feeding those lanes as the cost connection."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-create2-address-exact-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Base.Bytes','EthLib.Cryptography.Hash.Keccak'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice, Quot.sound (verified 2026-12-21 against exact pinned replica, flock serial, exit 0, stderr 0 bytes)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Address readout frontier for the 85-byte CREATE2 preimage only; it does not improve the closed #425 AND-gate upper bound, does not count hash preimages of an address, and says nothing about CREATE (nonce-based) addresses or multi-block messages. The 192 last-round AND figure is the chi ANDs feeding lanes 1, 2 and 3, not a full circuit lower bound."
+}

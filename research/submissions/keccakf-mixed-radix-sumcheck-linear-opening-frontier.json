@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Full Keccak-f[1600] mixed-radix sumcheck: 30 versus 29 prover scalars in twelve messages, and 28 in thirteen",
+  "claim": "For every finite characteristic-two field K of size q >= 2^128, check 24 arbitrary committed field states W and public EthLib output Y. All 1,600 input Booleanity and 38,400 transition defects vanish iff W contains the encodings of the first 24 states from one bit state S and Y = keccakF S. For m >= 2, let u_z and v_z be linear forms on K^m indexed by a finite challenge set. Suppose u_z(x)v_z(y) is nonzero on more than half the challenges whenever x and y have nonzero inner product. The exported theorem `result` shows that each projection escapes every linear hyperplane on more than half the challenges and any linear image containing all product columns (u_z(x)v_z(y))_z needs at least 2m-1 domain coordinates. An encoding of pairs in K^t needs at least t scalars if equal messages imply that the two input differences have zero inner product. For radices m_i and terminal width t, `result` bounds capacity t * product_i m_i at the prescribed cost t + sum_i 2(m_i-1). At most eleven folds and budgets 29 or 28 give capacities at most 15,360 or 12,288 respectively. Budget 27 gives at most 12,288 at any depth. For table- and output-independent linear batching on a finite uniform tape, assume each false trace has weighted sum zero with probability at most delta < 1/38400. The probability all transition weights are nonzero is at least 1-38400 delta. Each such mask has quadratic radical size q^7680 with a nonzero quadratic value in a direction fixing the input. It needs at least 15,361 products with K-affine bypass and 15,360 with additive bypass. For schedules covering these products, the prescribed cost is at least 30 and 29 respectively with at most eleven folds and at least 28 in either model at any depth. One fixed family of masks on 18 field coins attains both product budgets with masking error <= 15/q. For each fixed verifier the prover sends noncentral coefficients before fresh fold challenges and folded left operands before a fresh final challenge. One authenticated read is affine in W over K or under addition respectively and XOR-affine in Y. Eleven binary folds with t=8, ten binary and one ternary with t=5, and twelve binary with t=4 attain the respective minima with perfect completeness and adaptive false-trace error <= 45/q, 44/q and 43/q. Each is below 2^-128 for q >= 2^134. For q = 2^128 two fresh adaptive passes give error <= 2025/2^256 < 2^-245.",
+  "novelty": "The new step links separable linear folds to a trace-wide product lower bound instead of assuming a coefficient packet size. Private lemmas justify the cost formula for rectangular folds and affine terminal tests. For a positive-width separable fold with an affine update, completeness on all arrays and false-claim survival below half, testing the honest zero-array packet against each nonorthogonal pair in a single column gives the escape condition. The claim contributes one coordinate to the covering linear image, leaving at least 2m-2 message scalars. Cutting the left space by one evaluation removes at least one dimension from the product space at each step. For a complete terminal test with affine acceptance fibers and no false claim accepted on every challenge, two inputs sharing an always-accepted message satisfy the null-difference condition. Isotropic projections bound the sizes of these fibers. A single flipped successor bit followed by honest rounds witnesses the need for each transition weight. The polar radical is parametrized by one column per row. A later-round direction distinguishes field-linear from additive bypass. The construction squares products of binary row and adjacent column weights, pools the input squares with the row squares and applies Schwartz-Zippel after the injective squaring map. The adaptive game uses a separate continuation after each fresh draw. The five-cycle identities, dense row ranks and square pooling are ingredients rather than novelty claims.",
+  "limitations": "The lower bounds cover rectangular schedules with universal locally sound separable linear folds and affine terminal fibers. They do not cover arbitrary interactive proofs. Soundness assumes a fixed table and public output before sampling. The uniform sample space in the density bound is finite. The scalar count excludes commitment and authentication costs. An additive query can include a square and neither read is required to be a multilinear evaluation. There is no proof of commitment binding, Fiat-Shamir security, wall-clock improvement or compatibility with a deployed verifier.",
+  "research_direction": "Communication lower bounds and matching public-coin sumcheck verifiers for EthLib Keccak-f traces",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/882ab668dd051129e93bd6fdbc92f6cf20a0fda9/research/submissions/keccak-weighted-cut-circuit-frontier.json",
+      "relationship": "Counts dense binary cuts across 24 rounds. Here the committed precursors range over the whole extension field and the resource is prover communication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/43864bbb2fe7621300da69535a46f7756e74e32c/research/submissions/keccak-affine-tail-pair.json",
+      "relationship": "Studies weighted five-column quadratic tails and the cost per row. This construction batches temporal transitions and the initial Booleanity checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/e122f85face10c0169618888d4cdab828bf57d21/research/submissions/keccak-batch-tail.json",
+      "relationship": "Establishes the pooled-square and full-support rank ingredients for stable tail sums. Nine-fold zerocheck (https://github.com/MuncleUscles/keccak-proving/blob/62567beb7cc82601e6e8203b265c6f813684737b/research/submissions/keccak-nine-fold-zerocheck.json) realizes arbitrary transition-defect patterns at fixed input. Here single-defect traces bound the fraction of tapes missing any transition weight, linking rank to fold communication under two read interfaces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/53f7bfbc734b1043572e5148729a0f3b22f9b2e3/research/submissions/position-relay.json",
+      "relationship": "Uses causal packets to relay a position claim on packed states. The present result pays for all temporal transitions at once and bounds every universal separable fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5875c61977a8c2fd4ca09b22df882a7de8c4b2a8/research/submissions/keccakf-five-port-quadratic-gkr-optimal-communication.json",
+      "relationship": "Optimizes a quadratic affine cover per reverse layer on Boolean states. This model checks one committed field trace rather than relaying an arbitrary output weight through each layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5f15c04f6a339773061a72244c4d08477aebead1/research/submissions/column-gkr.json",
+      "relationship": "Checks Keccak-256 by column reductions per round. The trace zerocheck (https://github.com/MuncleUscles/keccak-proving/blob/cd898d459356e0af35fb37acca7f9e6468781655/research/submissions/keccak-trace-zerocheck-exact-soundness.json) checks 38,400 transition equations on committed bit states. Here the states range over K and the verifier also checks input Booleanity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/3fb6f5017cc50a5a1f556546c6d19de6cb8c376a/research/submissions/keccak256-private-transcript-single-query-sumcheck.json",
+      "relationship": "Combines Booleanity checks, sponge transitions and one authenticated affine terminal query for private Keccak-256. Here the goal is minimum prover communication for a single Keccak-f trace, not transcript simulation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f774c3107333662b99e0e7b08afea42eb1a0d381/research/submissions/keccakf-norm-fiber-time-sumcheck-single-opening.json",
+      "relationship": "Uses reversed powers in a norm-fiber time sumcheck, omits the central coefficient and ends with one authenticated opening over a quadratic extension. The Laurent reshape (https://github.com/MuncleUscles/keccak-proving/blob/75ab2ff6634239edcdd1c345783c216a47e79262/research/submissions/keccak-aes-byte-rmfe-subspace-skip-laurent-reshape.json) uses reversed-power multiplication to recover the inner product as the middle coefficient. A polynomial of degree at most 2n with a different middle coefficient agrees with the product on at most 2n nonzero points. Here each mixed-radix fold omits its central coefficient and the cost comparison distinguishes field-linear from additive reads."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the projection-space shortening proof, terminal fiber count and their connection to the committed trace independently in Lean using the pinned libraries. No external proof code was ported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-mixed-radix-sumcheck-linear-opening-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-mixed-radix-sumcheck-linear-opening-frontier.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the trace verifier, communication converse and Lean proofs with AI assistance."
+  }
+}

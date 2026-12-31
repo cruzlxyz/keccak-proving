@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One multilinear opening to audit all 171 carry digits per packed Keccak row",
+  "claim": "Fix E of characteristic 2130706433 and order Q = 2130706433^5. Use 2^n rows of 16 channels for all chi gates of a family of padded EthLib Keccak-256 byte strings. Fix linked bit tables and lists of field elements with the public channel lengths from #429. Place each row, channel and digit index below 13 injectively in a cube of dimension n+8, reading absent digits as zero. CarryAudit.result gives a bound of (4n+50)/Q on the fraction of accepting tapes if any claimed digest is wrong OR any supplied digit is outside {0,1}. For n ≤ 64 this is at most 2^(-146). This holds for every causal prover even with shared trace slots. For injective trace slots and correct digests, some linked witnesses and strategy pass every tape. The 47-coefficient packet check and the new cubic audit run in parallel with a shared prefix of n challenges. The audit ends at one digit opening and two public weight evaluations.",
+  "novelty": "In #3067 every carry must pass a deterministic Boolean check and the verifier uses its decoded value. Here the verifier needs only the list lengths up front. At digit j with submitted value c, I combine the value term 2^(j+1)c and the residual s^(j+1)c(c-1) into a single cubic sumcheck. The same s tests the packet, and the prover chooses that packet before s. A malformed witness yields a nonzero coefficient after projection except for a loss of n+4, using #331 on the first differing row and #210 across rows. The remaining losses are 13 and 3(n+8), totaling 4n+41. With legal carries the packet either misses the correct guard or reaches the original packet test. This split precedes s, so even with correlated scripts the maximum total stays 4n+50. I use both directions of #3067 to transfer digest soundness and extend honest strategies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3067",
+      "relationship": "My prior trace game assumes Boolean carries. Apply its honest case to obtain linked traces and its soundness case to rule out a wrong digest on a faithful chi table. Replace the deterministic carry check with a joint interactive audit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/331",
+      "relationship": "Specialize the adaptive opening bound to two length-16 channel tables. Counting one consistent reply plus one on collisions controls the channel projection in both branches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/429",
+      "relationship": "Use the fixed widths, honest 171-bit correction and 46-point packet bound recovered through #3067. Here the submitted lists can contain arbitrary field elements."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Apply the first-claim bound to compress the rows after the channel opening. This result enters through #3067."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Apply the polynomial root count to the new nonconstant degree-13 residual and the adaptive cubic checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/427",
+      "relationship": "Use checked-list semantics and the parity witness value bound. Prove a weighted digit expansion for arbitrary fixed-width lists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Use the pinned 16-channel word and projection tables via the trace dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "My earlier fixed trace uses a degree-five residual over nine columns. The new audit reuses a digit column twice in a cubic and shares a prefix with the packed packet check."
+    }
+  ],
+  "research_direction": "I-D. Verify field-valued carries inside the packed 24-round EthLib Keccak-256 sumcheck over the quintic KoalaBear field.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3067",
+        "title": "feat(keccak): check a full batch of chi gates with one carry-corrected sumcheck",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My prior trace game assumes Boolean carries. Apply its honest case to obtain linked traces and its soundness case to rule out a wrong digest on a faithful chi table. Replace the deterministic carry check with a joint interactive audit.",
+        "priority_evidence": "Merged 2026-12-21T14:22:39Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/331",
+        "title": "I-D: bound adaptive candidate-stack multiplicity in the pinned verifier",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Specialize the adaptive opening bound to two length-16 channel tables. Counting one consistent reply plus one on collisions controls the channel projection in both branches.",
+        "priority_evidence": "Merged 2026-12-08T00:51:23Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L16-L166",
+        "title": "leanVM packed verifier",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use the pinned tables and the polynomial product structure. The trace link removes iota in bits and the guard applies a checked odd-field parity correction.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L417-L423",
+        "title": "EthLib bit and byte sponge equality",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Relate the 24 rounds on every padded block to the concrete Keccak-256 digest via keccak256_eq.",
+        "priority_evidence": "Pinned revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Read the packed Rust tables, EthLib sponge, #3067 and its five dependencies and the little-endian opening proof in #331. Checked the live Keccak PRs, accepted index and bricks. This extends my own trace protocol by verifying raw carries interactively."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/carry-audit.json",
+    "reproduce": "Run pnp check research/submissions/carry-audit.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-331-3132e0b192d4-ee5ece533e57",
+      "use": "Apply adaptive_opening to the two 16-lane tables in a differing row. At the first table’s own little-endian multilinear opening, the second table agrees exactly on the collision set.",
+      "importance": "Controls the four-coordinate channel challenge before the n-coordinate row test, in both the malformed-digit and incorrect-output cases."
+    },
+    {
+      "id": "pr-3067-f3533033da52-bda09a8b87ee",
+      "use": "Apply both directions of CarryTrace.result to the actual message, digest and slot functions. Replay a complete legal check against its soundness clause and extend its honest linked witnesses to the joint verifier.",
+      "importance": "Connects padded EthLib traces and their claimed digests to the packed relation. The additional cubic sumcheck handles untrusted carry digits."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, adapted my #3067 counting and cubic sumcheck helpers, proved a new two-table compression, digit decomposition, joint challenge schedule, soundness and completeness. Replayed pinned Rust traces with deterministic subfield coins and checked both natural and permuted digit layouts independently."
+  },
+  "limitations": "Interactive fixed-table result with 2n+13 independent uniform field draws. Trace wiring, padding, the output projection, public weights and exact openings remain obligations. The extra sumcheck has n+8 rounds and its cube is larger than the row cube. This establishes a soundness bound, without a speedup claim, commitment scheme, Fiat-Shamir analysis, zero knowledge or equivalence to the segmented Rust verifier."
+}

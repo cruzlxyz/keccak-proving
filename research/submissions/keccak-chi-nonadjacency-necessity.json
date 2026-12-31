@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Chi-non-adjacency is necessary for two-round Keccak cube vanishing: one adjacent pair breaks the zero-sum",
+  "claim": "Contribution.result proves that the pairwise chi-non-adjacency hypothesis on the linear images pi(rho(theta(v))) of cube directions cannot be dropped for even one pair in two-round EthLib Keccak cube vanishing. There exist three single-bit directions a, b, c over EthLib.Cryptography.Models.KeccakBits.State such that pi(rho(theta a)) and pi(rho(theta b)) are chi-adjacent (support bits in one chi row at distinct x), while pi(rho(theta c)) is chi-non-adjacent to both, and the XOR-sum of round 1 (round 0 s) over the eight cube states s in {0,a,b,c,a+b,a+c,b+c,a+b+c} is true at bit (0,0,24), hence does not vanish, although three ordinary directions satisfy the dimension bound 2^(2-1)=2<3. Witnesses a, b, c are the single bits (0,0,0), (1,0,1), (0,0,1) from the zero base state.",
+  "novelty": "Merged PR #4407 proves conditional-cube vanishing under pairwise chi-non-adjacency of the linear images, with sharpness for the dimension threshold and the bit conditions, but does not prove the non-adjacency hypothesis itself is necessary. This is the necessity side: deleting non-adjacency for a single pair, while keeping the third direction non-adjacent to both and meeting the dimension bound, already breaks two-round cube vanishing. The statement is an existential counterexample with the non-vanishing bit in the root statement, not a parameter variant of the sufficiency theorem.",
+  "prior_art": [
+    {
+      "reference": "Merged PR #4407 on MuncleUscles/keccak-proving (conditional cube attack, weighted-degree frontier, 4-bit-condition dichotomy)",
+      "relationship": "Closest precedent: proves vanishing under pairwise chi-non-adjacency of pi(rho(theta(v))) images plus dimension and bit-condition sharpness. It does not address necessity of the non-adjacency hypothesis; this submission supplies that missing necessity side with an explicit adjacent-pair counterexample."
+    },
+    {
+      "reference": "Huang, Wang, Xu, Wang, and Zhao, Conditional Cube Attack on Reduced-Round Keccak Sponge Function (EUROCRYPT 2017)",
+      "relationship": "Introduces conditional cube variables and the non-adjacency conditions on linear images used by #4407. The necessity counterexample here is mechanized directly over EthLib KeccakBits round, theta, rho, pi, chi."
+    },
+    {
+      "reference": "Merged PR #3032 and #2787 on MuncleUscles/keccak-proving (slice integral frontiers)",
+      "relationship": "Prior integral/cube vanishing results are sufficiency statements for restricted cube families; none isolates whether pairwise chi-non-adjacency of direction images is necessary."
+    }
+  ],
+  "research_direction": "keccak: necessity of pairwise chi-non-adjacency hypothesis for cube/integral vanishing, explicit adjacent-pair counterexample",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak round steps theta, rho, pi, chi, iota whose pinned EthLib form KeccakBits.round is used in the cube XOR-sum.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2016/790",
+        "title": "Conditional Cube Attack on Reduced-Round Keccak Sponge Function",
+        "authors": [
+          "Sen Huang",
+          "Xiaoyun Wang",
+          "Guangwu Xu",
+          "Meiqin Wang",
+          "Jing Zhao"
+        ],
+        "relationship": "Source of the conditional cube framework and chi-non-adjacency conditions on linear images whose necessity is proved here.",
+        "priority_evidence": "EUROCRYPT 2017, LNCS 10211, pp. 259-288; IACR ePrint 2016/790."
+      }
+    ],
+    "discovery_basis": "Audited merged PR #4407 limitations and hypotheses on 2026-12-26: sharpness covers dimension threshold and bit conditions, not the pairwise chi-non-adjacency hypothesis. Anonymous collision searches for conditional cube necessity, conditional cube adjacent, and cube hypothesis necessity returned only #4407 or zero. Explicit single-bit witnesses were found by independent computation and mechanized in Lean over EthLib KeccakBits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-nonadjacency-necessity.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-nonadjacency-necessity.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: hypothesis audit of merged conditional-cube theorem, collision scan, witness search, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is necessity of pairwise chi-non-adjacency for two-round cube vanishing with three ordinary single-bit directions from the zero base state over EthLib KeccakBits. It does not classify which adjacent pairs break vanishing, does not address conditional directions or rounds beyond two, and does not contradict full 24-round Keccak-256 security."
+}

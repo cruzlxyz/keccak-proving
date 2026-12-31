@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: exact arithmetic multiplicative complexity of the Keccak chi layer under Boolean-input agreement over every field, via Boolean basis-pair polar second differences; circuit model follows credited #814 as disclosed in novelty.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "Exact arithmetic cost of the Keccak chi layer when agreement is only required on Boolean inputs: fix any field K of any characteristic and n chi rows. An arithmetic circuit is a sequence of multiplication gates, each the product of two wires in the K-span of the affine wires and strictly earlier gates, so addition, subtraction, scalar multiplication, constants, fanout, auxiliary witness wires, arbitrary depth and arbitrary sharing across rows are free and only multiplications are counted. Each output entry must be a wire in the span of the affine wires and gates that agrees with x_i+(1-x_{i+1})*x_{i+2} on every Boolean input (entries in {0,1}), however it behaves off the Boolean cube, so x^2=x reductions are freely available. For every budget m such a circuit exists if and only if 5*n<=m; in particular the full Keccak-f[1600] chi layer (LANES*W/5=320 rows) costs exactly LANES*W=1600 multiplications over every field. Boolean agreement saves no gate: the polar second difference at the Boolean basis pair (e_{i+1},e_{i+2}) is determined by Boolean values alone and isolates output i of its row with coefficient -1, so the 5n output polar forms are linearly independent while each lies in the span of the m gate polar forms. A prover designer pricing chi in a Boolean-witness constraint system over any field budgets exactly 1600 multiplications per layer; x^2=x tricks and auxiliary wires buy nothing.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/boolean-chi-arithmetic-cost-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/boolean-chi-arithmetic-cost-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "Scope is one chi layer (n rows, in particular the 320-row Keccak-f[1600] layer) over an arbitrary field, counting only multiplication gates with addition and scalar multiplication free, agreement required only on Boolean inputs. Constraint systems whose auxiliary witness wires are not required to be computed by the counted gates (free witness variables with separately priced constraints), the linear theta-rho-pi-iota layers, and multi-round composition are not priced here. The circuit model and polar-form mechanism follow credited #814; the new content is the Boolean-agreement frontier.",
+  "novelty": "This closes the case credited #814 explicitly left unpriced: its limitations state it does not price arithmetic circuits that only agree with chi on Boolean inputs while using x^2=x reductions. That relaxation a priori could save gates, because the polynomial-identity lower bound of #814 does not apply to wires that collapse off the Boolean cube, and auxiliary witness wires are allowed here. The new observation is that the polar second difference at the Boolean basis pair (e_{i+1},e_{i+2}) depends only on Boolean values (the four evaluation points are Boolean), so a Boolean-agreeing output wire has exactly the chi polar value -1 at its own adjacent pair and 0 at every other output's pair; hence the 5n output polar forms remain linearly independent and each lies in the span of the m gate polar forms, forcing m>=5n in every characteristic. The circuit model, span formalism and dimension count follow #814 and are not claimed as new; the Boolean-agreement exact frontier, which is outside #814's statement, is the addition. It differs from the GF(2) AND-gate frontier (Boolean gates, not field multiplications with free affine combinations) and from depth-one chi classifications (arbitrary depth and sharing here).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/814",
+      "relationship": "Credited exact arithmetic multiplicative complexity of the chi layer as a polynomial identity over every field (five per row, 1600 full layer); limitations explicitly leave Boolean-input agreement with x^2=x reductions unpriced. This submission proves that Boolean-agreement frontier; circuit model and polar mechanism are shared and disclosed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1459",
+      "relationship": "Open chi layer AND-gate exact frontier in an explicit Boolean circuit model; Boolean AND/XOR gates, not field multiplications with free affine combinations and Boolean-only agreement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1351",
+      "relationship": "Open optimal depth-one chi circuit classification; depth-one restriction, whereas here arbitrary depth, sharing and auxiliary wires are allowed over any field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4536",
+      "relationship": "Credited exact joint AND cost of private-length ZK padding circuits for EthLib Keccak-256; padding object and AND model, not chi-layer field multiplication cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3611",
+      "relationship": "Credited exact total multiplication cost of normalized stable Keccak GKR scores; GKR score object, not the chi layer under Boolean agreement."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Credited #814 determines the chi layer arithmetic cost as a polynomial identity over every field and explicitly leaves Boolean-input agreement with x^2=x reductions unpriced. The polar second difference at a Boolean basis pair (e_{i+1},e_{i+2}) evaluates the wire only at Boolean points (0, e_{i+1}, e_{i+2}, e_{i+1}+e_{i+2}), so any wire agreeing with a chi output on Boolean inputs has the same polar value there as the chi polynomial: -1 at its own adjacent pair, 0 at every other output's pair. Hence the 5n output polar forms are linearly independent even under Boolean agreement, while span membership puts each in the span of the m gate polar forms, forcing m>=5n; five adjacent products per row attain it. Circuit model and dimension mechanism follow #814, disclosed in novelty.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/814",
+        "relationship": "Credited polynomial-identity chi arithmetic frontier and stated Boolean-agreement gap; circuit model, span formalism and polar dimension mechanism follow it, Boolean-agreement frontier is new here.",
+        "title": "Keccak chi layer over any field costs exactly five multiplications per row: 1,600 for the full layer, any characteristic",
+        "authors": [
+          "chuanqili77"
+        ],
+        "priority_evidence": "Credited keccak-proving PR #814, merged 2026-12-13; limitations explicitly leave Boolean-input agreement unpriced (read in full in corpus and live)."
+      }
+    ]
+  },
+  "research_direction": "keccak: exact arithmetic multiplicative complexity of the chi layer under Boolean-input agreement over every field",
+  "schema_version": 3,
+  "title": "Boolean agreement saves no multiplication: chi layer over any field costs exactly five per row, 1600 full layer"
+}

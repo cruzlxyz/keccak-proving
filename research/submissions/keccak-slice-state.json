@@ -1,0 +1,118 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact storage across the low challenge in a single pass over Keccak commitments",
+  "claim": "Fix the pack point, the segment factors and any grid of weights on EthLib Keccak coordinates. Let N be the number of slots, including all spare slots, P the number of packs and F a finite field of characteristic two. A is the number of distinct subset sums of the P serial equality weights. R counts the distinct 16-element per_instance vectors produced by the stable opening on arbitrary committed blocks.\n\nThe first sumcheck keeps that vector. A prover allowed m further states can recover every slot and all 64 bit evaluations at every later four-coordinate low challenge, without reading the committed block again, if and only if R times m is at least A^(1024 N). The output is the multilinear extension of each actual committed column at low ++ pack. This is an information bound for arbitrary encoders and decoders.\n\nA is at most min(|F|,2^P) and R at most |F|^16. In particular, if the subset sums cover a 128-bit field, keeping the per-instance vector saves at most 16 additional field words from the 1024 N slices. Conversely at 512 instances P is 32, so even without using the side information the slice values require at most 32 bits each.",
+  "novelty": "#540 saves the slice array by a second read. I characterize the opposite case where only the per-instance vector and a code survive. I construct a single block of 64-bit words realizing every combination of subset sums, prove that the four low coordinates expose the entire array by projections, and identify the already retained information with the image of an additive map. Encoding the difference from a representative of each fiber attains the bound. This handles arbitrary weights, even zero weights and coincident subset sums, without independence assumptions on any field coefficients.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+      "relationship": "Apply Ko.slices_spec to identify each transposed chunk calculation with a bit-weighted sum and remove the padded tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Use Ke.eq_tables at four Boolean coordinates to recover an individual slice in the low challenge response."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Identify the side information with Kn.perInstance and the response with Kn.atInstance. Apply Kn.open_inputs_complete to recover the column MLE."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L129-L155",
+      "relationship": "The folded array survives the low draw, along with weights fixed before this cut."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+      "relationship": "The closest alternative computes slices twice. This proof quantifies storage when a second pass is unavailable."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2972",
+      "relationship": "My product polynomial result stores differences of coefficient rows across a different challenge. No polynomial half relation is available here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3001",
+      "relationship": "My other submission minimizes tables for one slice lookup. I reuse its Boolean point argument. Here the pack point is fixed while the low point varies, and no table scheme is assumed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L34-L41",
+      "relationship": "Use xy and zcoord to flatten an arbitrary grid of Keccak weights in the retained vector."
+    }
+  ],
+  "research_direction": "Keccak GKR. How much of the slice array must survive the low challenge if the prover cannot read the block again?",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+        "authors": [
+          "JspIIV"
+        ],
+        "title": "leanVM's Keccak GKR prover, opening: open.rs slices with transpose64 and BitFold evaluates every slot bit at a pack point",
+        "relationship": "Apply Ko.slices_spec to identify each transposed chunk calculation with a bit-weighted sum and remove the padded tail.",
+        "priority_evidence": "Merged 2026-12-06T13:39:52Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+        "authors": [
+          "JspIIV"
+        ],
+        "title": "leanVM's Keccak GKR prover, the eq tables: eq_table_serial, eq_table's tensor split and shrink_eq_high build and marginalize eq(r, .)",
+        "relationship": "Use Ke.eq_tables at four Boolean coordinates to recover an individual slice in the low challenge response.",
+        "priority_evidence": "Merged 2026-12-06T14:14:55Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+        "authors": [
+          "JspIIV"
+        ],
+        "title": "leanVM's Keccak GKR prover, open_inputs end to end: the opening at [low, pack] is the input claim with instance weights eq(low, .)",
+        "relationship": "Identify the side information with Kn.perInstance and the response with Kn.atInstance. Apply Kn.open_inputs_complete to recover the column MLE.",
+        "priority_evidence": "Merged 2026-12-07T09:39:11Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L129-L155",
+        "title": "Stable Keccak open_inputs",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The folded array survives the low draw, along with weights fixed before this cut.",
+        "priority_evidence": "Pinned source d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Read the stable prover, the two lowering stages, the committed slice and equality proofs and the streaming alternative. Searched open submissions and the track evidence index for storage across the low draw."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-slice-state.json",
+    "reproduce": "Run pnp check research/submissions/keccak-slice-state.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-174-a1149aa6fc90-37d0243a12d3",
+      "use": "Apply Ko.slices_spec to identify each transposed chunk calculation with a bit-weighted sum and remove the padded tail.",
+      "importance": "This is the link from actual committed words to a set of independently attainable subset sums."
+    },
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Use Ke.eq_tables at four Boolean coordinates to recover an individual slice in the low challenge response.",
+      "importance": "The opening output distinguishes all 16 low-instance coordinates before the challenge is known."
+    },
+    {
+      "id": "pr-184-af237da4b022-17f0a7bde3d0",
+      "use": "Identify the side information with Kn.perInstance and the response with Kn.atInstance. Apply Kn.open_inputs_complete to recover the column MLE.",
+      "importance": "The state bound refers to exactly the two arrays at the low-challenge boundary of the stable GKR opening."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived and proved simultaneous realization, the additive observation, the exact two-way coding theorem and the connection to both actual opening arrays."
+  },
+  "limitations": "Counts distinguishable states at one cut in open_inputs. The per-instance vector is available free to the decoder. There is no other input-dependent side information. The encoder may use arbitrary temporary storage. The construction by choice on finite images gives an existence bound and no efficient method for finding representatives. The model covers arbitrary block words. It does not restrict them to honest traces. It excludes rereading the input, peak memory, runtime, transcript soundness and equivalence to compiled Rust."
+}

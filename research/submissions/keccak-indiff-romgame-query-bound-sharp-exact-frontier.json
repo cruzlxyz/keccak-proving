@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact sharpness frontier for EthLib sponge-indifferentiability romGame query bound: hash-query game cost and RO queries both iff N <= B (formal)",
+  "claim": "Stated over the pinned EthLib sponge-indifferentiability game (GameSpec, WithinCost, romGame, re-exported by the credited Proofs.Indifferentiability module): for the game asking the hash oracle N times at unit hash cost, WithinCost (fun _ => 1) game B holds iff N <= B, and for every simulator S and start state, IsQueryBoundP (romGame S s0 game) (isRight) B holds iff N <= B. Hence the upstream isQueryBoundP_romGame bound (image of a cost-N game asks the random oracle at most N times for an AsksOnce simulator) is sharp: no smaller uniform bound holds, already for hash-only games, whatever the simulator does on permutation calls.",
+  "novelty": "First sharpness/exactness frontier for the romGame random-oracle query bound. Upstream proves only the upper bound N; this proves the matching lower bound for every simulator simultaneously (hash calls are forwarded to the random oracle in the ideal world, so the image makes exactly N random-oracle queries), together with the exact WithinCost budget of the witnessing game.",
+  "prior_art": [
+    {
+      "reference": "Upstream isQueryBoundP_romGame / isQueryBoundP_romGame_run (pinned EthLib Indifferentiability)",
+      "relationship": "Upper bound only: cost-N game image asks RO at most N times under AsksOnce and hashCost >= 1. No sharpness or lower bound; this submission shows N is best possible for every simulator."
+    },
+    {
+      "reference": "Upstream WithinCost.mono (pinned EthLib)",
+      "relationship": "Monotonicity in hash cost only; no exact budget characterization. This gives WithinCost iff N <= B for the N-hash-query game."
+    }
+  ],
+  "research_direction": "Sponge indifferentiability composition (RSS Theorem 3.1 query bound): exact sharpness of the random-oracle query budget of the simulator image.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Search 2026-12-27: romGame bound 0 PR hits, isQueryBoundP_romGame 0, AsksOnce sharp 0, WithinCost sharp 1 unrelated capacity-collision; merged artifacts grep romGame/WithinCost 0 slugs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-indiff-romgame-query-bound-sharp-exact-frontier.json",
+    "reproduce": "pnp check the submission; lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved exact WithinCost and romGame random-oracle query-bound sharpness frontier for the EthLib sponge-indifferentiability game; lean --trust=0 verified."
+  },
+  "limitations": "Witnessing game is hash-only at unit hash cost (the keccak256Cost >= 1 regime); sharpness is for the uniform bound over games of cost N, not for each individual game. Types A/Msg/Dg arbitrary with Dg nonempty."
+}

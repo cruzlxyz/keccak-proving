@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four-round Keccak-f[1600] impossible-differential frontier: weight-two column-even input never reaches eight single-bit outputs (formal)",
+  "claim": "Contribution.result machine-checks a four-round impossible differential for Keccak-f[1600] in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, EthLib 212d502f, arbitrary round indices, hence arbitrary iota constants, and arbitrary base state). The input difference is the weight-two column-even difference with bits (0,0,z) and (0,1,z) in one slice z. From the front, after two rounds the difference vanishes on all twenty-two slices z+4,5,6,11,19,23,24,25,30,31,32,35,43,47,48,49,50,52,53,59,60,61, and after three rounds it vanishes at the eight meet-in-the-middle positions (1,2,z+56), (0,1,z+52), (2,0,z+10), (2,2,z+14), (0,4,z+23), (4,4,z+51), (1,1,z+51) and (0,0,z+49). From the back, a single round landing on the single-bit output difference (0,0,z+delta), for delta in {0,2,12,16,37,56,59,63} paired with the meet positions above in order, forces the corresponding meet bit of its input difference to be set: the linear-layer difference is supported on the output row, and inverting theta on that row support gives a parity of the chi input row pattern that the single-bit chi output pattern forces to one. The two halves contradict each other, so no four consecutive rounds take the weight-two column-even input difference to any of the eight single-bit output differences in lane (0,0), for every slice z.",
+  "novelty": "Merged differential results on this track bound trail probabilities (three rounds at most 2^-14, four rounds at most 2^-16, boomerang quartets at most 2^-20) or count possible chi-layer difference pairs in a single layer; none excludes a specific multi-round input/output difference pair. This bundle is the first impossible differential across four full rounds: a weight-two input difference and weight-one output differences, with the exact miss-in-the-middle mechanism machine-checked on both sides -- twenty-two vanishing slices after two rounds from the front, and a theta-inverse parity forced by the chi row pattern from the back. The eight output slices are exactly those certified by the eight meet positions where the three-round difference vanishes by the slice argument.",
+  "limitations": "The impossibility is for the single input-difference shape with bits (0,0,z) and (0,1,z) (all slices z, by the z-translation symmetry of the difference propagation) and the eight listed single-bit output differences in lane (0,0) over exactly four consecutive rounds with arbitrary round indices in the pinned EthLib bit model. No claim is made for other input shapes, other output positions or weights, or five or more rounds; other output slices may also be impossible by stronger certificates and are not classified here. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib, not reproved.",
+  "research_direction": "Impossible differentials and miss-in-the-middle distinguishers for reduced-round Keccak-f[1600]",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2199: Exact impossible-differential frontier of the Keccak chi layer: 317^n possible pairs, 1024^n - 317^n impossible, affine-coset iff (formal)",
+      "relationship": "Impossible difference pairs for the chi layer alone, row by row. Here the impossibility is across four full rounds including theta, rho and pi: the chi row pattern is only the last step of the backward half, and the forward half is a two-round slice-vanishing statement."
+    },
+    {
+      "reference": "Merged PR #2360: Four-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-16 for every nonzero input difference (formal)",
+      "relationship": "Bounds the probability of every four-round differential trail. Here specific weight-two to weight-one transitions over four rounds are excluded entirely (probability zero), which no trail bound implies."
+    },
+    {
+      "reference": "Merged PR #2949: Three-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-14 for every nonzero input difference (formal)",
+      "relationship": "Three-round trail probability bound. Here the three-round difference is shown to vanish at eight explicit meet positions for the column-even weight-two input, which is the forward half of the four-round impossibility."
+    },
+    {
+      "reference": "Open PR #3048: Keccak rotation-xor exact frontier: xor of rotl taps injective iff odd tap count, theta correction recoverable from rho column defect",
+      "relationship": "Theta correction recovery as a standalone linear-algebra statement. Here a theta-inverse correction table is used only as the backward step of a four-round impossible differential: on a row-supported linear-layer difference it reduces to a parity of the chi input row pattern, which the single-bit output pattern forces to one."
+    },
+    {
+      "reference": "Merged PR #2703: Four-round Keccak-f[1600] boomerang trail frontier: quartet trail probability at most 2^-20 for distinct legs (formal)",
+      "relationship": "Boomerang quartet trail bound over four rounds. Here a single four-round differential transition is impossible, proved by miss-in-the-middle rather than quartet counting."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-four-round-impossible-differential-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-four-round-impossible-differential-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Keccak refill in the four-to-five-round impossible-differential family under the merit screen, avoiding absorb/sponge, degree, differential-linear, chi-gate Hall and generic sampling families and the in-production local-linear-structure, chi-quiet-adjacent, five-round trail, round-domain, algebraic-immunity and boomerang topics. The meet-in-the-middle certificate was computed from the pinned rho offsets: forward two-round vanishing slices from the six possible one-round difference positions, backward theta-inverse coefficient table inverting theta on column parities, and the chi row pattern parity forced by a single-bit output. GitHub search found no multi-round impossible differential on the track. Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Degree six is sharp for a two-column additive layout in a 79-scalar sumcheck of all 24 EthLib Keccak-f rounds",
+  "claim": "Over any field of size 2^140 and characteristic two, there exist two fixed XOR-additive columns mixing the five pre-chi bits and five proposed output bits. One check of line degree at most six vanishes exactly on the chi graph. No bivariate polynomial of total degree at most five separates that graph on these same columns. For every fixed Boolean trace and any injection of the 7680 rows into 13 address bits, all checks pass exactly for the 24 native transitions, giving the keccakF endpoint. A uniform mask, 13 fresh fold draws and a final independent scalar give perfect completeness and error at most 97/2^140, below 2^-128 against every causal prover. Each fold sends six field coefficients. The last claim costs one scalar and uses one exact linear read of the two folded columns.",
+  "novelty": "In the proof construction the five-cycle acts by squaring on a pair of mixed encodings in a 32-element subfield. Two sextic relations vanish together precisely on the 32 valid pairs. Combining them outside the subfield preserves exactness and a nonzero leading sixth power in the recovered column. An eleven-row linear certificate forces an extra zero for every degree-five candidate. At the same field size, fold count and single terminal linear read as PR 4971, this gives 79 instead of 92 prover scalars by allowing mixed encodings.",
+  "limitations": "Optimal degree only for the exhibited layout. No optimality over recodings or communication protocols. The theorem assumes uniform independent field draws and an exact transformed linear evaluation. It excludes commitment costs, Fiat-Shamir, sponge padding and runtime.",
+  "research_direction": "Keccak-specific interactive sumcheck for the 24-round permutation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4971",
+      "relationship": "Two separate additive codes with a degree-nine unary rule, 92 prover scalars and one linear read over the same field. I allow two mixed columns and an implicit equation. The unary optimum stands."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5089",
+      "relationship": "My earlier result uses three additive columns and a cubic over general large binary fields. Its quadratic obstruction leaves higher degrees open for two columns. With three columns, generic terminal batching can trade two final claims for one read and fewer prover scalars overall. No construction or proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5033",
+      "relationship": "Two packed columns at degree seven over odd characteristic. This construction is binary and mixes input and output bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5108",
+      "relationship": "Two pre-chi reads, one weighted by a random seed, permit 32 prover scalars in a larger field. Our comparison concerns two fixed encodings and one final read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5171",
+      "relationship": "My earlier quadratic check adds three auxiliary bits per row. This layout has no extra advice."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I searched Frobenius-equivariant pairs directly from the EthLib five-bit row rule and derived a dual evaluation identity by elimination. The proof uses standard polynomial interpolation, finite fields and sumcheck. No prior research proof, construction or bundle reused."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sextic-pencil.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakSexticPencil.result with the listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived and formalized the row separator, degree obstruction and native interactive reduction.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, formal proof and local validation"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Eight simultaneous mixed values are necessary and sufficient for the Keccak GKR skip extension",
+  "claim": "In the four-variable skip extension, keep the binary packs available and compute every mixed point once from the two specified parents. Count a mixed entry at its write and until its last use, allowing that use to overwrite it. The increasing order has at least ten live values immediately after point 70. Every assignment of times respecting the dependencies has a cut with at least eight. There is a strict permutation of all 65 gates and a single assignment to eight slots injective on the live values at every cut. The permuted fold produces the required face sums at all 81 points for every input over every field of characteristic two. For Boolean inputs the product read at the two cyclic neighbors equals EthLib chi on the XOR of the face states, plus the central and second-neighbor parities.",
+  "novelty": "Take the last of the eight corners in the high-infinity slice. For every corner, follow a path towards its smallest common face with that last corner, introducing wildcard digits from high to low. Each path crosses the cut at a live entry. Decoding each wildcard as the complement of the last corner recovers the unique starting corner, so all eight entries differ. For sufficiency, group the other components by the highest wildcard and the fixed digits above it. Check each gate against its parents and each assigned slot against its successive reuse times. A fold invariant and induction along the original addresses then prove equality with the verified outputs in the new order. Fold the verified face coefficients over the sixteen EthLib states to connect each emitted product to the nonlinear part of chi.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L24-L62",
+      "relationship": "The trit table specifies which two parents feed each mixed point. Lines 132 to 149 also specify the loop and packed output. The proof reorders this same set of additions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "Reuses the verified stable skip table Ks.mixed, its accumulator step and its multilinear evaluation theorem. Correctness of the original increasing order alone leaves both the scheduling optimum and order independence open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+      "relationship": "My earlier bound counts the information carried from a witness scan to later skip challenges. This question concerns simultaneous mixed temporaries inside one extension, with output storage separate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/332",
+      "relationship": "The experimental implementation also evaluates all 65 mixed entries. Here a fixed slot assignment and a universal storage obstruction are proved for the stable dependency graph."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L75",
+      "relationship": "Prove the mixed product readout by applying chi to the face parity of sixteen states and removing its two linear terms."
+    }
+  ],
+  "research_direction": "I-D. Reduce the live mixed intermediates in the stable Keccak GKR prover while retaining its ternary extension graph and its complete output.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L24-L62",
+        "title": "leanVM stable Keccak GKR mixed points and extend",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The trit table specifies which two parents feed each mixed point. Lines 132 to 149 also specify the loop and packed output. The proof reorders this same set of additions.",
+        "priority_evidence": "Pinned leanVM revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+        "title": "leanVM's Keccak GKR prover, the skip: extend fills {0,1,inf}^4 with the packs' values, and the four skip rounds send honest polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Reuses the verified stable skip table Ks.mixed, its accumulator step and its multilinear evaluation theorem. Correctness of the original increasing order alone leaves both the scheduling optimum and order independence open.",
+        "priority_evidence": "PR head 89358d1242e61547f1663b2597e37c6081f00a19."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+        "title": "feat(keccak): prove the exact storage cost of four GKR skip rounds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier bound counts the information carried from a witness scan to later skip challenges. This question concerns simultaneous mixed temporaries inside one extension, with output storage separate.",
+        "priority_evidence": "PR head b5f83d056fba3a0a8485f3dc5c4b154fe515291c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L75",
+        "title": "EthLib Keccak bit model",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Prove the mixed product readout by applying chi to the face parity of sixteen states and removing its two linear terms.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared the stable and experimental skip implementations and their verified extension proofs, the previous inter-round memory bound, the credited brick index and current open submissions. I found no matching proof for this internal temporary allocation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/skip-frontier.json",
+    "reproduce": "Run pnp check research/submissions/skip-frontier.json --lean using the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-168-89358d1242e6-ef12f872969e",
+      "use": "Use Ks.mixed for all dependency, liveness and order predicates. The first conjunct of Ks.skip_rounds identifies the original Ks.stepV fold with Ks.tv. Prove its exact equality to the permuted execution.",
+      "importance": "The prior proof supplies the exact 65 triples and all 81 face-sum semantics, connecting the memory optimum to a verified extension algorithm."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, constructed the disjoint paths, derived and checked the eight-slot schedule, proved simultaneous liveness and permutation correctness, and tested the packed implementation against the pinned Rust extension."
+  },
+  "limitations": "The chi readout uses one Boolean coordinate per pack in characteristic two. It does not model the full packed embedding. The optimum counts simultaneously live mixed entries under this fixed one-write graph. Inputs remain readable and emitted results have separate storage unavailable for rereads. A last read may share its slot with the new result. Lean models logical liveness and the full output fold, without compiling the assignment to machine code. The result excludes recomputation, alternative linear circuits, message storage, runtime and end-to-end protocol costs."
+}

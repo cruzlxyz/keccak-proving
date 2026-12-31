@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "At critical width, one Keccak chi AND per state forces Chinese remainder packing and full block product recovery",
+  "claim": "Work over ZMod 2. For natural numbers n, m and b, put t = 2b + 1. Fix n carrier polynomials c_i of degree at most m. For every i require some j different from i with coefficient 1 at X^m in c_j. Use the same encoder E(x) = sum_i c_i x_i on both inputs. Each input has n polynomial blocks of degree at most b. Write P = E(x) E(y) for the unreduced product. Assume m + t <= n t. The following three conditions are equivalent. (1) There are linear bit readers D_i that work for every pair of inputs, every batch of n EthLib Keccak states S_j and every common site (a,r,p). For all j, set the X^b coefficients of x_j and y_j to NOT S_j(a+1,r,p) and S_j(a+2,r,p), respectively. Columns wrap modulo five and lower coefficients are arbitrary. Then D_i(P) equals S_i(a,r,p) XOR chi(S_i)(a,r,p) for every i. (2) We have m + t = n t and there are pairwise coprime monic polynomials g_i of degree t. Each g_i is coprime to c_i and divides every other carrier. Each c_i equals the product of all g_j with j different from i. (3) There are linear polynomial readers L_i such that L_i(P) = x_i y_i for every i and every pair of inputs, without any state constraints.",
+  "novelty": "The readers may use the entire packed product. Asking only whether chi flips one site in each state already forces the carriers and permits recovery of every local product. At input width d = m + b + 1 the budget is d <= n t - b, and recovery forces equality. At the origin, columns one and two realize any two top coefficients independently in every state. Products of single-block monomials then test every shift below t. In a nonzero relation sum_i c_i f_i = 0 with all degrees of f_i below t, choose a nonzero f_i of maximal degree r. Multiplying by c_i X^(t-1-r) exposes its leading coefficient to reader i, a contradiction. Thus the shifted carriers form a basis under the budget. Reducing first by a full-degree rival extends the reader to vanish on every multiple of every rival. Expanding the next shift of c_i gives a monic modulus g_i. A nonzero rival remainder modulo g_i would expose its leading coefficient after shifting, contradicting that vanishing. Expanding 1 gives the inverse of c_i modulo g_i. The other moduli are pairwise coprime and their product already has degree m. Since c_i is nonzero and the only nonzero scalar is 1, that product equals c_i. Conversely, multiplying P by the squared inverse and reducing modulo g_i recovers x_i y_i exactly. Reading its X^(2b) coefficient gives the chi AND.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L76",
+      "relationship": "Lines 32-38 define the state and coordinate wrap. Lines 74-76 give EthLib.Cryptography.Models.KeccakBits.chi from FIPS 202 section 3.2.4, Algorithm 4. The theorem uses this operation directly. Columns one and two realize any pair of AND inputs at the origin."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L32-L38",
+      "relationship": "The embedding lemma packs sixteen binary chi products into one carryless product at input width 24. This is the design motivation, not a width claim for the equal-size blocks here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L158-L182",
+      "relationship": "The construction starts with places of degrees one, three and five. Lines 171-177 explain the quadratic local map and the X^4 readout. Here no places are given. The proof derives them from the last readout alone in the uniform block model."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L218-L311",
+      "relationship": "The fixed embedding and projection appear at lines 218-233. The basis product law at lines 258-285 yields the bilinear law at lines 287-311. This is a design reference only. The present proof varies the carriers and does not use the table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/85ff8d58f0acf7eae5a9991b1636de1812141999/research/submissions/ethlib-chi-rmfe-square-root-accumulation.json#L5-L6",
+      "relationship": "My earlier result derives an additive decoder from arbitrary readout on sufficiently long sums of chi products. Here the readers are linear from the start. There is one shared encoder and only one product, and the conclusion constrains the carriers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/858db2e150126bd937ff7fe09e57503c47afeff8/research/submissions/keccak-rmfe-ideal-encoder-exact-width-cost.json#L5-L6",
+      "relationship": "The prescribed-zero theorem charges the degree of a common divisor imposed on every encoded input. In contrast, each divisor here is forced and must be coprime to the one carrier it singles out."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c45483b3c4b48e86b5f301c681596e9902cb67d9/research/submissions/leanvm-rmfe-tables.json#L5-L6",
+      "relationship": "The table result fixes the 16-in-24 embedding and proves uniqueness of its masks. I derive factors of an unknown encoder from existence of readers, without asserting that the readers are unique."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/89b91592fce8023a2c539dee8cb79ec63d610e62/research/submissions/linked-polynomial-packing-width-family.json#L7-L8",
+      "relationship": "The linked construction assembles carriers from other factors and removes them by modular inverses. That sufficiency mechanism is prior work. The converse here needs neither prescribed places nor a prescribed decoder."
+    }
+  ],
+  "research_direction": "Policy v7 objective (2): binary polynomial RMFE width for Keccak chi with shared block carriers over ZMod 2",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/89b91592fce8023a2c539dee8cb79ec63d610e62/research/submissions/binary-packing-width-window.json#L5-L6",
+        "title": "Bound the width of 16-channel polynomial packing and exclude independent local channels at width 23",
+        "authors": [
+          "Edgars Nemse",
+          "Codex"
+        ],
+        "relationship": "The local width bound assumes independent decoding at distinct places. Here the input has a shared carrier per block but the reader can use the entire product.",
+        "priority_evidence": "The earlier record states the local block bound and its distinct-place hypothesis."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/89b91592fce8023a2c539dee8cb79ec63d610e62/research/submissions/projective-packing-width-family.json#L5-L8",
+        "title": "Attain the unrestricted binary packing width lower bound from eight through thirty channels",
+        "authors": [
+          "sofakingdom82",
+          "Codex"
+        ],
+        "relationship": "This family starts with finite moduli and adds two channels at infinity. The converse here applies to uniform blocks only and does not improve unrestricted widths.",
+        "priority_evidence": "The earlier construction already supplies unrestricted witnesses for the small channel counts, including 27."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/7c55be614f3faff9cd175c71e2f8a4757672581c/research/submissions/ethlib-chi-asymmetric-two-shift-rmfe-arbitrary-decoder-width.json#L5-L6",
+        "title": "Two-shift width bound for Keccak chi with separate linear encoders and arbitrary decoding",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "My earlier two-shift inequality allows separate encoders and arbitrary decoding. It bounds total width rather than deriving a factorization for a shared block encoder.",
+        "priority_evidence": "The earlier record gives the EthLib site formulation and the bound 14k <= 5(a + b) + 12."
+      }
+    ],
+    "discovery_basis": "I asked what a shared carrier must look like if only the top AND in each block is required. The key was to extend a reader by reducing modulo a rival and then recover a private modulus from the shift just outside the basis. The comparison is limited to the cited Keccak packing work. I claim no priority for Chinese remainder interpolation, the quadratic local map or general polynomial packing bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chi-block-rmfe-top-bit-crt-rigidity.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-chi-block-rmfe-top-bit-crt-rigidity.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I developed and formalized the shared-carrier converse and the full local product reader with AI assistance."
+  },
+  "limitations": "The width budget and carrier hypothesis require at least two carriers with nonzero X^m coefficient. Both inputs use the same carriers and the readers are linear. The result does not bound unrestricted packing. Illustration only, not a separate formal conclusion: for b = 2, encode (u,v,w) as u + (u+v+w)X + wX^2. Evaluating each recovered block product at 0 and 1 and reading its X^4 coefficient gives three ANDs. For n = 9, pairwise coprime quintics have decimal masks 37, 41, 47, 55, 59, 61, 32, 51, 49, with bit j giving the coefficient of X^j. Taking each carrier as the product of the other eight quintics gives 27 channels at width 43 in this model."
+}

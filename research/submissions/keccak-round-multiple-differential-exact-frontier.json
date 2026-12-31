@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact multiple-differential frontier of one EthLib Keccak round: two output differences determine the state iff every row pair separates (formal)",
+  "claim": "Stated over pinned EthLib Keccak declarations round, lambda, chi, iota, State.bit and bitIndex. For every round index and input directions a and b, Contribution.keccak_round_multipleDifferential_jointDerivative_exact_frontier proves: the joint derivative map A -> (round(A+a)+round(A), round(A+b)+round(A)) is injective iff every row pair (lambda a, lambda b) separates its row (joint kernel size one); every nonempty joint fiber has size exactly the product over all 320 rows of the row joint-kernel sizes; and exactly 750^320 direction pairs (a,b) are separating, so two output differences can determine the full 1600-bit state. Reduction: iota cancels in output differences, lambda is a bijection, and the derivative of a chi row is affine with the stated linear part, so joint fibers factor over independent chi rows; the row count 750 of separating direction pairs is a finite five-bit check.",
+  "novelty": "First exact multiple-differential classification for a full EthLib Keccak round: joint-derivative injectivity is equivalent to row-by-row separation of the lambda direction patterns, nonempty joint fibers have the exact 320-row kernel product size, exactly 750^320 of the 2^3200 direction pairs separate. This pins down exactly when two related input differences determine the whole state through one round.",
+  "prior_art": [
+    {
+      "reference": "Merged keccak-chi-multiple-differential-joint-derivative-frontier (chi layer joint derivative)",
+      "relationship": "Chi layer only, injectivity above three active row positions. This card is the full round (lambda+chi+iota) for arbitrary direction pairs, with the exact fiber product formula, the exact separating-pair count 750^320, and the one-difference 2^320 fiber floor."
+    },
+    {
+      "reference": "Closed PR #2129 (differential census of one Keccak round)",
+      "relationship": "Single-direction differential counts are 0 or 2^k. This card is the two-direction joint derivative: injectivity criterion, joint fiber sizes, and separating-pair count."
+    },
+    {
+      "reference": "Closed PR #1271 (one-round differential frontier, probability at most 1/4)",
+      "relationship": "Maximum single differential probability. This card determines when two output differences jointly identify the state and counts the direction pairs that do so."
+    },
+    {
+      "reference": "Open PR #4005 (LBCT dichotomy of EthLib Keccak chi row)",
+      "relationship": "Lower boomerang connectivity of one chi row. This card is multiple-differential state determination for the full round, a different observable."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] multiple-differential cryptanalysis: exact joint-derivative injectivity and fiber sizes for round direction pairs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-25: research-branch tree (793 artifact slugs) has only the chi-layer multiple-differential slug, no round joint-derivative slug; GitHub PR search in MuncleUscles/keccak-proving for multiple differential Keccak round (0), 750^320 (0), jointKernelCard (0), rowLin Keccak (0), joint derivative Keccak round (only AND-frontier and chi self-feedback cards), distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-multiple-differential-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-multiple-differential-joint-derivative-exact-frontier.json; locally Lean 4.36.0 lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the full-round multiple-differential target after duplicate search over merged slugs and open+closed PR keyword search, derived the row-kernel equality criterion and fiber product formula, counted the 750 separating chi-row direction pairs, and formalized the proof over pinned EthLib lambda/chi/iota/round declarations."
+  },
+  "limitations": "One round and two input directions only; multi-round multiple differentials and three-or-more-direction joint fibers are not classified here."
+}

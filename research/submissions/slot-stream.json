@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The depth-12 Keccak GKR output check needs exactly 25 field products in a read-once linear stream",
+  "claim": "SlotStream.result proves that 25 field products are sufficient and necessary to evaluate the checked committed-output scalar in the pinned leanVM Keccak GKR at depth 12, in a read-once linear stream over any field of characteristic two. The theorem quantifies over all input orders, all raw field inputs and every proposed final sumcheck value. It proves identical acceptance for each input, including any claimed word. Replacing only this comparison therefore adds zero error to any existing soundness bound. The 13 inputs are five lane coordinates L, six slot coordinates S, one segment coordinate t and one word w. With two segments, open(first=1,count=1) gives exactly w times the sum over l=0..24 of (eq([t],0) times eq(S,25+l)) times eq(L,l). At slice zero the bit basis element is one. The theorem uses the serial equality-table recursion from #176 and the pinned EthLib KeccakBits.index map for every position. The same scalar scaled by g^z gives the full weighted check at each of 64 slices for any basis generator g. With z=0 this is the exact comparison used in Rust. At a step the current input and old registers are available for free linear combinations with constants. One charged product multiplies the input by a linear combination of old registers. A single set of these products serves every new register. The order 4,9,10,3,8,2,7,1,6,0,5,11,12 uses 0,1,2,3,3,3,3,3,2,2,1,1,1 products.",
+  "novelty": "The target in #679 already drops 63 slices but still uses equality tables. Here a 23-product program fuses both table evaluations with the slot contraction. Two further products incorporate the segment and word. For the converse, freeze each suffix and toggle the incoming coordinate. Subtract a common reference history. The resulting matrix factors through the paid products in that layer. Lean checks 124 triangular witnesses covering all 53,235 nonempty history-set and next-input choices with parallel Boolean masks. A potential accounts for the skipped segment and word coordinates in every order. The constructive proof checks the schedule on the entire Boolean cube and extends it to every field point by separate affinity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/679",
+      "relationship": "The first-claim rank-one rewrite reduces the committed opening to its z=0 row given equality tables. I synthesize the guard directly from the raw variables and prove a matching lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1184",
+      "relationship": "Uses restrictions of unread variables to bound costs for 40 rho correlations on six incoming pairs. My guard reads thirteen individual scalars. The new proof handles all orders with small triangular minors and a potential for the two extra factors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "I use the certified serial equality-table and tensor split theorem to identify the output guard with the 25 supported Boolean labels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+      "relationship": "Gives the slot weight layout and row contraction. My result includes a sharp stream cost for the output guard at the depth-12 configuration."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/550",
+      "relationship": "Factors the slot opening after equality-table generation. I bypass both table constructions for this guard."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/695",
+      "relationship": "Factors the segment sum for input openings. Here the target is the other, committed-output check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/706",
+      "relationship": "Uses a carry automaton for shifted rho correlations. The slot offset here is 25 lanes, and the target also includes the segment and claimed word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3214",
+      "relationship": "My earlier, closed submission concerned two window rows at another revision. This theorem uses the configured d3228718 slot formula and no window data or hypotheses."
+    }
+  ],
+  "research_direction": "I-D. Optimize the checked committed-output opening in the 24-round Keccak GKR verifier while preserving its answer for every transcript.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/679",
+        "title": "Stable Keccak GKR verifier: the first claim is rank one (layer 0 and the output opening: 4,850 -> 143 multiplications)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "The first-claim rank-one rewrite reduces the committed opening to its z=0 row given equality tables. I synthesize the guard directly from the raw variables and prove a matching lower bound.",
+        "priority_evidence": "PR head cbeadbae4e0a2a92a8859260494a140df8dddd12."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1184",
+        "title": "Exact Multiplication Complexity of Keccak GKR Shifted Correlations in a Multiaffine Streaming Model",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Uses restrictions of unread variables to bound costs for 40 rho correlations on six incoming pairs. My guard reads thirteen individual scalars. The new proof handles all orders with small triangular minors and a potential for the two extra factors.",
+        "priority_evidence": "PR head 4d56c62ec12faa46934e4b859cd418c062201fb4."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+        "title": "leanVM's Keccak GKR prover, the eq tables: eq_table_serial, eq_table's tensor split and shrink_eq_high build and marginalize eq(r, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "I use the certified serial equality-table and tensor split theorem to identify the output guard with the 25 supported Boolean labels.",
+        "priority_evidence": "PR head 7098d9fc14a9b6b4251ffbf0b26da45b7d60fdec."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L203-L283",
+        "title": "leanVM Keccak GKR open and verify_keccak",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Source of the exact committed-output comparison, including slot offset, position weights, checked slice and multiplier.",
+        "priority_evidence": "Pinned revision d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Compared pinned verify_keccak and the slot-weight specification with credited equality, shift and opening proofs, the public brick index and open Keccak research PRs. The layout uses Ethereum EthLib 212d502f, KeccakBits.index (line 131). The optimization and lower bound concern this exact comparison and cost model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slot-stream.json",
+    "reproduce": "Run pnp check research/submissions/slot-stream.json --lean with the pinned verifier. See connection, triangular, certified, all_charges, build and SlotStream.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Apply both serial correctness and the tensor split from Ke.eq_tables to unfold the segment, lane and slot factors into a thirteen-variable product.",
+      "importance": "The comparison in the public statement uses the serial table itself. Both the attaining program and the lower bound rely on its exact bit order and factors."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the slot evaluation program and lower bound, synthesized the triangular witnesses, and wrote the Lean proof of coverage, interpolation, cost and comparison equivalence."
+  },
+  "limitations": "Scope is the scalar compared after the committed-output sumcheck, using the 24-round depth-12 layout from d3228718. This is a local acceptance equivalence. It does not establish an independent error bound for all of leanVM. Only products of the current coordinate with previous linear combinations are counted. No arbitrary circuit lower bound, implementation speedup or reduction in total verifier time is claimed. The optional post-scaling by g^z is outside the cost, and is one at z=0. Other verifier uses of the lane table remain. Coordinates can be buffered and evaluated in a different order from transcript sampling. The theorem models the formula. It does not verify the Rust compiler or execute the full verifier."
+}

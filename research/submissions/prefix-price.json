@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact weighted checkpoint prices and integral certificates for depth-limited Ethereum Keccak-256 prefix batches",
+  "claim": "For every byte-array batch, positive depth h and nonnegative integer storage price on each prefix, the minimum cost of a legal cut set equals the maximum number of overlong paths counted with integral multiplicity subject to each possible cut consuming at most its price in path incidences. Both optima are attained. The chosen cuts admit a componentwise earliest schedule. The trace shares each padded prefix once and produces the pinned EthLib digests. Zero rows suffice iff every message has fewer than 136h bytes.",
+  "novelty": "A longest outstanding path supports a local price reduction. Put a cheapest position back for free at reduced prices and keep only the shortest chosen key in that window. The ancestor overlap proof preserves all demands, permitting the certificate to charge that window exactly once per unit of price removed. A second induction equates these path covers with valid schedules. The solver includes zero prices and arbitrary sharing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Direct proof dependency. Instantiate the credited cache with the pinned EthLib permutation, reverse its padded paths into parent-tail form, prove digest correspondence and optimize over the resulting execution trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Direct dependency. Use the credited block count at rate 136 with the padded bit length to show a schedule without stored states exists exactly below the strict byte threshold for every message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/296",
+      "relationship": "Earlier nested live checkpoints minimize recomputation for a traversal. Here each distinct prefix runs once, every selected state remains available and the deadline is a hard parallel-depth limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+      "relationship": "Earlier reverse-pass replay costs for a single permutation. Here the variables are per-prefix storage prices and slot indices of full 24-round absorptions across an arbitrary message batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3617",
+      "relationship": "My earlier verifier accepts any legal cuts. Its replay certifies unit-cost examples. This proof obtains the exact optimum, a dual certificate, and a schedule on every real cache trace for arbitrary integer prices."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L108-L195",
+      "relationship": "Use the real 24-round transition, 1088-bit rate, byte order and message padding for the bit-vector evaluator."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L417-L423",
+      "relationship": "The output comparison is to the executable Keccak-256 of every input byte array."
+    }
+  ],
+  "research_direction": "Keccak proving. Minimize persistent 1600-bit prefix checkpoints in a depth-limited schedule of full EthLib absorptions, including nonuniform storage prices.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+        "title": "Formal lemma: exact prefix-cache scheduling for Keccak-256 batches",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Direct proof dependency. Instantiate the credited cache with the pinned EthLib permutation, reverse its padded paths into parent-tail form, prove digest correspondence and optimize over the resulting execution trace.",
+        "priority_evidence": "Credited head 2bbacbcf4d01996424840dc6fc04381be6f018aa."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+        "title": "Exact pad10*1 frontier of pinned EthLib Keccak padding: fiber is length mod rate, support is first/last byte only, pad size is rate times blockCount (formal)",
+        "authors": [
+          "songyu776"
+        ],
+        "relationship": "Direct dependency. Use the credited block count at rate 136 with the padded bit length to show a schedule without stored states exists exactly below the strict byte threshold for every message.",
+        "priority_evidence": "Credited head 0448935fafc05a2db26b053dc6ac032e10574f02."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/296",
+        "title": "Exact replay cost for checkpoint-limited Keccak-256 prefix tries",
+        "authors": [
+          "chuanqili77"
+        ],
+        "relationship": "Earlier nested live checkpoints minimize recomputation for a traversal. Here each distinct prefix runs once, every selected state remains available and the deadline is a hard parallel-depth limit.",
+        "priority_evidence": "Credited head 15b2064f8f403cad6ab23c776ce11311dd3dd393."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+        "title": "Formal: exact memory-time optimality and binomial checkpointing frontier for reverse-pass 24-round Keccak-f[1600] GKR witness generation",
+        "authors": [
+          "ikwuoz"
+        ],
+        "relationship": "Earlier reverse-pass replay costs for a single permutation. Here the variables are per-prefix storage prices and slot indices of full 24-round absorptions across an arbitrary message batch.",
+        "priority_evidence": "Credited head be80fb31e16c67c50ca1659ce3b8cb8d0ed37fae."
+      }
+    ],
+    "discovery_basis": "Checked credited Keccak cache and replay results, active research PRs and EthLib. Used the credited cache and padding proofs, then proved the pinned transition, digest identification and weighted scheduling result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/prefix-price.json",
+    "reproduce": "Run pnp check research/submissions/prefix-price.json --lean. The PR includes the planner, certificate checker, exhaustive search and digest cross-check."
+  },
+  "dependencies": [
+    {
+      "id": "pr-163-2bbacbcf4d01-0b0ed6b47eb8",
+      "use": "Imports B_aa6cf32cd6fe392aff794710afe8d27e1658734f6f8eacd8f273bf7f1816bf57.KeccakPrefixCache.ethereum_prefix_schedule (pr-163-2bbacbcf4d01-0b0ed6b47eb8) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_aa6cf32cd6fe392aff794710afe8d27e1658734f6f8eacd8f273bf7f1816bf57.KeccakPrefixCache.ethereum_prefix_schedule from pr-163-2bbacbcf4d01-0b0ed6b47eb8 eliminates reproving KeccakPrefixCache.ethereum_prefix_schedule from scratch."
+    },
+    {
+      "id": "pr-2674-0448935fafc0-3c3184b95e58",
+      "use": "Imports B_2f6c2578e01231432893b150bbf08ffa295617fc9afce6d63e67e0016cc1ba9d.Contribution.result (pr-2674-0448935fafc0-3c3184b95e58) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_2f6c2578e01231432893b150bbf08ffa295617fc9afce6d63e67e0016cc1ba9d.Contribution.result from pr-2674-0448935fafc0-3c3184b95e58 eliminates reproving Contribution.result from scratch."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the prefix-window equivalence, weighted primal and dual induction, EthLib codec, byte threshold and optimality on the credited cache trace. Implemented the solver and independent exhaustive checks."
+  },
+  "limitations": "Each distinct nonempty padded prefix runs once. Slots have unlimited width, the initial blank is free, and a stored whole state is available throughout verification. Each price is paid once. No recomputation, eviction, hash collisions, prover timing or commitment cost is modeled. The result optimizes storage and gives earliest levels for its chosen set. It makes no optimal communication claim."
+}

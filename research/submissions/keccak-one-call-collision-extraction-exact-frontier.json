@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Collision extraction frontier: one forward and one inverse query extract a colliding mate",
+  "claim": "Exact collision-extraction frontier for the pinned EthLib one-call hash collision game (EthLib.Cryptography.LazyPermutation.oneCallHash and collisionAdvantage in Proofs.OneCallPermutation, the game behind one-block Keccak-256 collision security). For every finite state type A with |A|=N at least 2, finite message type, encoding e, output o and message m such that e is injective at m (every x with e x = e m equals m), let z be the size of the image of e and S the number of points y of A whose output fibre {x : o x = o y} has at least two points. There is an adversary making one forward and one inverse permutation call: it forward-queries e m, obtaining y; it then inverse-queries a chosen mate w of y in the same output fibre, w different from y when such a mate exists and w = y otherwise; and it returns m together with the message encoding the inverse answer when that answer lies in the image of e, and m otherwise. Its collision advantage is exactly S*(z-1)/(N*(N-1)): extraction can start exactly when y lies in a non-singleton output fibre, with chance S/N, and then the inverse answer is uniform over the N-1 points other than e m and encodes a second message with chance (z-1)/(N-1), whose hash output is o w = o y. Hence the advantage is zero if and only if S=0 or z=1, is one if and only if S=N and z=N, is at most (z-1)/(N-1) with equality if and only if S=N or z=1, and is at most S/N with equality if and only if z=N or S=0. This is a constructive two-query attack with an exact value, not an upper-bound rearrangement: deleting every credited upper bound, the extraction success law and its saturation and vanishing dichotomies remain.",
+  "novelty": "Upstream EthLib only upper-bounds collisionAdvantage for arbitrary adversaries, and the credited one-call pieces bound collision events from above, compute the zero-query fixed-pair law, or extract a preimage with one inverse call. None constructs a collision adversary or lower-bounds collisionAdvantage. The new mechanism is collision extraction: a forward answer y in a non-singleton output fibre supplies a mate w with the same output, and one inverse call on w extracts a uniform second encoding point, so success factors exactly as the non-singleton-fibre mass S/N times the fresh encoding density (z-1)/(N-1). The vanishing and saturation dichotomies and the equality cases of both caps are not consequences of any credited upper bound, which cannot distinguish an adversary that extracts a mate from one that guesses a pair.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation: oneCallHash, collisionAdvantage and collisionAdvantage_le (pinned EthLib stack)",
+      "relationship": "Upstream upper-bounds every q-query adversary. This bundle constructs a one-forward-one-inverse-query adversary, computes its collision advantage exactly as S*(z-1)/(N*(N-1)), and derives vanishing, saturation and cap-equality dichotomies; it is the matching attack side, not a rearrangement of the bound."
+    },
+    {
+      "reference": "Our credited PR #4286 keccak-one-call-fixed-pair-collision-exact-frontier",
+      "relationship": "Zero-query fixed pair of distinct messages: exact fibre-pair count over ordered distinct answers. Here the pair is extracted adaptively with one forward and one inverse call, the value depends on the non-singleton-fibre mass S and encoding image size z, and injectivity is needed only at the starting message."
+    },
+    {
+      "reference": "Our credited PR #4648 keccak-one-call-inverse-extraction-preimage-exact-frontier",
+      "relationship": "One inverse call extracts a preimage of a fixed target digest, with a fallback residual. Here extraction targets a collision: a forward call first creates the target output fibre, the inverse call is made on a mate of the forward answer, and there is no fallback success term, giving the clean product S*(z-1)/(N*(N-1))."
+    },
+    {
+      "reference": "Our credited PR #4540 keccak-one-call-target-set-collision-bound-exact-frontier",
+      "relationship": "Upper bound for collisions forced into a prescribed digest target set, linear in the query budget. Different direction and event: no target set, no union bound, and a constructive adversary attaining an exact value with equality dichotomies."
+    },
+    {
+      "reference": "Closed PR #4593 keccak-encoding-saturation-collision-exact-frontier (jury merit-rejected, not merged)",
+      "relationship": "Upper bound on the cache collision event with the shared-output set capped by encoding-set saturation. This bundle does not cap a bad-event sum; it exhibits the extracting adversary and prices it exactly, so deleting that bound leaves the result unchanged."
+    },
+    {
+      "reference": "Closed PR #3820 keccak-one-call-zero-advantage-exact-frontier (jury merit-rejected, not merged)",
+      "relationship": "Classified when collision and preimage advantages vanish for every adversary. Here the advantage of one explicit adversary is computed at its exact, generally positive value, with vanishing only as one dichotomy among saturation and cap-equality cases."
+    }
+  ],
+  "research_direction": "Forward-inverse collision extraction attacks for the one-call Keccak hash game",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, collisionAdvantage, PermComp, IsQueryBoundP and lazyPermImpl are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash collision game whose extraction attack this bundle determines exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Live credited ledger: research branch tree, 957 submissions, collision-extraction 0, extraction only Hyrax and inverse-extraction-preimage pieces, fibre only chi column parity pieces, none a forward-inverse collision extraction law. (2) Bricks index: 1136 bricks, collision extraction 0. (3) GitHub PR search in keccak-proving for collisionAdvantage: hits include credited #4286 fixed-pair fibre-pair, #4540 target-set and closed #4593 encoding-saturation and #3820 zero-advantage pieces, all disclosed in prior_art; the 4 open collision PRs are unrelated to this mechanism. Triviality probe aesop 0/10 and simp_all 0/10 per part with arbitrary adversary and value; cap from evidence index cap 6, penalty streak 0/8, own open 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-call-collision-extraction-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-call-collision-extraction-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact collision-extraction frontier for the EthLib one-call collision game: the forward-then-inverse adversary with one call in each direction, its exact advantage S*(z-1)/(N*(N-1)) under injectivity of the encoding only at the starting message, the vanishing dichotomy (zero iff S=0 or z=1), the saturation dichotomy (one iff S=N and z=N), and the two one-sided caps (z-1)/(N-1) and S/N with their exact equality cases."
+  },
+  "limitations": "The encoding must be injective at the starting message m, the message type is finite so the image size z is defined, and |A| is at least 2. The adversary spends one forward and one inverse call and its success depends only on S and z; no optimality claim is made over other two-query strategies or larger budgets, and multi-block sponge collisions need the indifferentiability layer on top of this one-call game."
+}

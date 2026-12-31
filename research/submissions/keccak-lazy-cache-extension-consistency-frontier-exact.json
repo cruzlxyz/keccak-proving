@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact consistency frontier for EthLib lazy-permutation cache extensions: agreeing permutation iff two-way consistency",
+  "claim": "Exact frontier for the pinned EthLib lazy-permutation cache (EthLib.Cryptography.LazyPermutation.extensions, uniformExtension and PermCache.IsPartialBijection, reached through the credited OneCallPermutation import closure). The hypothesis that a cache has an agreeing permutation is the exactness premise of lazy sampling: uniformExtension draws uniformly from extensions, and upstream sampling lemmas assume extensions nonempty. (1) For every cache c over a finite type A, with no hypotheses, (extensions c).Nonempty iff c is two-way consistent: for all pairs p, q in c, p.1 = q.1 implies p.2 = q.2 and p.2 = q.2 implies p.1 = q.1. Repeated pairs are allowed. (2) If c is not two-way consistent, uniformExtension c degenerates deterministically to pure (Equiv.refl A): the exact fallback behaviour when the lazy-sampling premise fails. (3) The frontier is strictly weaker than the upstream invariant: for all a b, the doubled cache [(a,b),(a,b)] has a nonempty extensions set but is not a PermCache.IsPartialBijection. Hence the exact premise of lazy-permutation sampling is two-way consistency, strictly weaker than the partial-bijection invariant upstream uses.",
+  "novelty": "Upstream EthLib proves only the sufficient direction PermCache.IsPartialBijection.extensions_nonempty and notes in a comment that its converse fails for a repeated pair; no upstream theorem states the exact consistency frontier, the deterministic identity fallback of uniformExtension on inconsistent caches, or the strict separation from IsPartialBijection as a classification. Deleting the upstream sufficient condition, the frontier remains: the reverse direction is proved by induction on the cache, reusing the agreeing permutation when the head query already occurs (consistency forces the same answer) and composing with a swap otherwise, which is exactly where two-way consistency, not nodup, is the sharp hypothesis. This pins down the exact premise behind lazy-permutation sampling for the Keccak state space, not a restatement of a pinned function, a zero-endpoint classification, or a routine consequence of the credited duplex, programmed-permutation or bad-on-growth bounds.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.LazyPermutation: Agrees, extensions, uniformExtension, PermCache.IsPartialBijection, PermCache.IsPartialBijection.extensions_nonempty",
+      "relationship": "Upstream defines the agreeing-permutation set and proves a partial bijection has an agreeing permutation, commenting that the converse fails. This bundle proves the exact iff frontier (two-way consistency, repeats allowed), the identity fallback of uniformExtension on inconsistent caches, and strict separation from IsPartialBijection, none of which upstream states."
+    },
+    {
+      "reference": "Our credited PR #4044 keccak-bad-on-growth-product-survival-frontier-exact (225 points), #3955 keccak-programmed-permutation-conflict-exact-frontier (150 points) and #2618 keccak256-duplex-indiff-bound-exact-frontier (900 points)",
+      "relationship": "Different families: #4044 is the product survival form of the bad-on-growth bound, #3955 the programmed-permutation overlay conflict probability, #2618 the duplex indifferentiability bound. This bundle is the exact consistency frontier of the lazy cache extension set, with no probability bound, overlay or duplex game."
+    },
+    {
+      "reference": "Closed PR #3292 ethlib-keccak-switching-product-frontier in MuncleUscles/keccak-proving",
+      "relationship": "That merged work bounds lazy-permutation event probability by independent-answers probability plus a product switching term. This bundle classifies when a cache has any agreeing permutation at all and what uniformExtension does when it does not; no switching bound or event probability is claimed."
+    },
+    {
+      "reference": "Closed PR #3381 in MuncleUscles/keccak-proving (extensions keyword hit)",
+      "relationship": "Transcript listed-digest functionality frontier, unrelated to lazy-permutation cache extensions. Disclosed for completeness of the duplicate check."
+    }
+  ],
+  "research_direction": "EthLib lazy-permutation cache exact consistency frontier for agreeing permutations and uniformExtension fallback",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; extensions, uniformExtension and PermCache.IsPartialBijection.extensions_nonempty are present at the pin.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the lazy-permutation cache, its extension set and the partial-bijection sufficient condition this bundle sharpens to an exact frontier.",
+        "title": "EthLib Cryptography Proofs LazyPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-25 02:2x CST. (1) Credited keccak-proving slugs (423): extension, uniformExtension and admissible all 0 hits. (2) Local bricks/evidence keyword scan: no cache-extension consistency piece in state or proofs. (3) GitHub search in MuncleUscles/keccak-proving: uniformExtension 0, IsPartialBijection 0, extensions+cache only unrelated closed #3381 disclosed in prior_art; nearest merged switching work #3292 disclosed and distinguished. Own open keccak PRs live-checked 0 before opening. Cap: credited track, streak cleared by credited #4044, cap at least 2, open 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lazy-cache-extension-consistency-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-lazy-cache-extension-consistency-frontier-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact two-way consistency frontier for EthLib lazy-permutation cache extensions, the deterministic identity fallback of uniformExtension on inconsistent caches, and strict separation from the upstream IsPartialBijection invariant, anchored directly to extensions, uniformExtension and PermCache.IsPartialBijection. Local lean --trust=0 verified in assembled verifier form through the credited OneCallPermutation import closure, axioms propext/Classical.choice/Quot.sound, source zero import lines, namespace Contribution explicitly closed, triviality probe aesop 0/3."
+  },
+  "limitations": "Classification of the agreeing-permutation premise for finite caches and the uniformExtension fallback; no new advantage, switching or indifferentiability bound value is claimed, and the distribution of uniformExtension on consistent caches is not classified."
+}

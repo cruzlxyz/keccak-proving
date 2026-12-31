@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact five bad challenges for an inverse-chi (chi^3) Keccak GKR sumcheck round, sharp (formal)",
+  "claim": "SELECTED THEOREM KeccakInvChiGkrSoundness.result (Lean 4.36.0, imports [EthLib.Cryptography.Proofs.Models.KeccakBits], dependencies [], axioms [propext, Quot.sound], reachableDefinitions []). Anchored on pinned EthLib KeccakBits.chi/State/xy (EthLib@212d502f), proves the exact per-round GKR sumcheck soundness frontier for inverse Keccak chi (chi^-1 = chi^3) over any integral domain / odd-characteristic challenge field (including leanVM's KoalaBear^5): (1) Exact order-4 inversion chi (chi (chi (chi A))) x y z = A x y z and closed-form Boolean law chi^3(A) x y z = a0 xor (!a1 && (a2 xor (!a3 && a4))) on every KeccakBits State; (2) Boolean faithfulness of the quintic multilinear wiring polynomial invChi(y0,y1,y2,y3,y4) = y0 + (1 - 2*y0)*(1 - y1)*(y2 + (1 - 2*y2)*(1 - y3)*y4) under the 0/1 embedding in any commutative ring; (3) Exact degree-5 univariate expansion along every affine line restriction y_i(t) = u_i + v_i*t, and unconditional soundness in any integral domain: any degree-<=5 residual polynomial vanishing at 6 pairwise distinct challenges is identically zero, so a nonzero false-claim residual has at most 5 bad challenges per inverse-chi GKR sumcheck round (soundness error <= 5/|F|); (4) Sharpness: whenever 2, 3, 5, 7 != 0 (true in KoalaBear^5), the explicit quintic residual (t-2)(t-3)(t+1)(t+2)(t+3) attains 5 pairwise distinct bad challenges with R(0)+R(1) = 84 != 0, scaling to every nonzero false-claim gap.",
+  "novelty": "Completes the exact Keccak GKR sumcheck bad-challenge ladder for iterates of EthLib KeccakBits.chi: single forward chi has 3 bad challenges (#2172), fused double-chi (chi^2) has 4 bad challenges (#3253), and here inverse chi (chi^-1 = chi^3, required for reverse-direction Keccak GKR sumcheck verification and backward layer fusing) is proved to have exact bad-challenge frontier 5 with zero Mathlib imports, zero contributor-defined types in the theorem statement, and constructive axioms [propext, Quot.sound] only.",
+  "limitations": "(1) Covers the inverse-chi (chi^3) nonlinear layer per GKR sumcheck round; linear layers (theta, rho, pi) and multi-round composition are not fused into this bound. (2) Sharpness requires 2, 3, 5, 7 != 0 in the challenge field (satisfied by KoalaBear p = 2^31 - 2^24 + 1 and all characteristic > 7 prime/extension fields, not small-characteristic fields with char in {2,3,5,7}). (3) Establishes exact per-round sumcheck soundness error <= 5/|F| and attainment; full 24-round Fiat-Shamir QROM soundness is outside this lemma.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2172",
+      "relationship": "Credited cubic forward-chi GKR sumcheck frontier (exact 3 bad challenges); our theorem establishes the exact quintic frontier (5 bad challenges) for inverse chi (chi^-1 = chi^3)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3253",
+      "relationship": "Credited fused double-chi (chi^2) GKR sumcheck frontier (exact 4 bad challenges); we extend the iterate ladder to chi^-1 = chi^3 (degree 5, exact 5 bad challenges, sharp)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned EthLib bit-level Keccak-f[1600] specification (KeccakBits.chi, State, xy) directly verified in KeccakInvChiGkrSoundness.result."
+    }
+  ],
+  "research_direction": "Prove exact 5-bad-challenge GKR sumcheck soundness and sharpness for inverse Keccak chi (chi^-1 = chi^3) on pinned EthLib KeccakBits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib KeccakBits.chi specification anchored in our inverse-chi GKR sumcheck theorem.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Algebraic degree analysis of KeccakBits.chi iterates showed chi^-1 = chi^3 has exact multilinear degree 5 over odd-characteristic fields (extending #2172 degree 3 and #3253 degree 4); we formalized exact order-4 inversion, quintic wiring faithfulness, affine-line degree-5 expansion, 6-root integral-domain vanishing, and explicit 5-root sharpness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-inv-chi-gkr-five-bad.json",
+    "reproduce": "Run Lean 4.36.0 (--trust=0, -DmaxHeartbeats=200000) and pnp check (protocol da044c0f, Policy v7) on research/submissions/keccak-inv-chi-gkr-five-bad.json and research/artifacts/keccak-inv-chi-gkr-five-bad.json targeting KeccakInvChiGkrSoundness.result with imports [EthLib.Cryptography.Proofs.Models.KeccakBits]. #print axioms gives [propext, Quot.sound]; 0/2 top-level conjuncts closed by simp/simp_all/omega/decide/rfl."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC4Fe284a18fE66C17864F9Ee9B879278A61b7fc2",
+    "contributions": "AI-assisted Lean 4 formalization of inverse-chi algebraic inversion, quintic multilinear wiring, generic polynomial root-factoring soundness, and sharpness; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

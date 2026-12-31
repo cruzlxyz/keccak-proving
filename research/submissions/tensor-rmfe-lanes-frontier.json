@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Tensor RMFE composition exact frontier, 9 vs 8 separation, and EthLib LANES width floor 49",
+  "claim": "In the truncated-convolution RMFE model over GF(2)[x]/(x^d) (trilinear form tri f e d a b c = xor-sum over i+j<d of f a (i+j) e b i e c j), Contribution.result proves five things. (1) General width floor: every RMFE of k channels and width d satisfies 2*k-1<=d, because squares are supported on even positions, forcing the k encoder rows to be independent in the (d+1)/2 even coordinates read by the decoder. (2) Anchored at the pinned EthLib Keccak lane count: E EthLib.Cryptography.Hash.Keccak.LANES d implies 49<=d, i.e. packing one channel per Keccak-f[1600] lane (LANES=25) needs width at least 49. (3) Multiplicative composition: RMFEs of widths d1,d2 for k1,k2 coordinates tensor to a matrix RMFE of width d1*d2 for k1*k2 coordinates under two-dimensional truncated convolution, via tri2(tensor)=tri1*tri2, and every tensor-form witness yields RMFEs of the factor widths. (4) Exact frontier inside the tensor-form class: if d1,d2 are the minimum unrestricted widths for k1,k2, tensor form attains width d1*d2 and no tensor-form witness has smaller width product. (5) Strict separation: E 2 3 holds and every E 2 d has d>=3, unrestricted E 4 8 holds (explicit masks), yet every 2x2 tensor-form witness has width >=9. The tensor restriction is already strictly more expensive than unrestricted RMFE at k=4; the false global identity d*(k1*k2)=d*(k1)d*(k2) is not claimed. No macro, notation or syntax declaration is used anywhere in the bundle source, and there is no finite search declaration: the whole proof compiles in seconds.",
+  "novelty": "Direct-sum composition (additive channel concatenation) is the known RMFE composition law; this is the missing multiplicative half: Kronecker tensoring of two RMFEs for matrix pointwise products, with a two-sided characterization (construction plus factor extraction), an exact minimum-width frontier inside the tensor-form class, and a proved strict separation (9 vs 8 at k=4) showing the tensor restriction itself has exact cost and refuting naive global multiplicativity of RMFE width while pinpointing where multiplicativity holds. The even-support square identity additionally gives the general 2k-1 floor and the pinned EthLib LANES=25 floor of 49 in the same model. Tensor/Kronecker RMFE composition searched empty of same-object open or credited work on this track.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR 1151, direct-sum RMFE composition",
+      "relationship": "Additive channel concatenation, width adds. Here multiplicative Kronecker composition for matrix pointwise product, width multiplies, plus separation. Different operation, different frontier."
+    },
+    {
+      "reference": "keccak-proving PR 926, chi GKR wiring tensor",
+      "relationship": "Tensor/CP-rank of Keccak chi GKR wiring. Here tensor product of RMFE encoder/decoder pairs and its width law. Different object."
+    },
+    {
+      "reference": "keccak-proving PR 1090, erasure RMFE",
+      "relationship": "Deleted-coordinate recovery width. Here composition of two packings. Different question."
+    },
+    {
+      "reference": "keccak-proving PR 2695 and PR 2448, own earlier self-dual RMFE submissions (closed, verification stopped before merit review on kernel deterministic timeout in the k=4 exclusion search)",
+      "relationship": "Decoder equals encoder transpose constraint with exact small widths 3/7/9. Here the decoder is free, the object is two-factor tensor composition and its separation from unrestricted width, and this bundle contains no finite search declaration at all. Different constraint, different theorem shape."
+    },
+    {
+      "reference": "keccak-proving PR 1349 (closed), truncated tensor-algebra RMFE capacity",
+      "relationship": "Capacity of a fixed tensor-algebra modulus structure. Here composition of arbitrary RMFE factor pairs, exact tensor-form frontier, and separation from unrestricted RMFE. Different object."
+    }
+  ],
+  "research_direction": "GF(2) RMFE packing structure: multiplicative composition law",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup rerun 2026-12-21: GitHub search repo:MuncleUscles/keccak-proving tensor RMFE (21 hits, all different objects: cyclic convolution AND frontier, tensor-algebra capacity, Zinbiel, outer-product sum-width), kronecker (15 hits, quiver/algebra capacities and chi slice, no tensor composition), tensor-form (12 hits, no same object); no open same-object PR. Credited slugs/bricks checks from 2026-12-15 unchanged (tensor/kronecker empty)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/tensor-rmfe-lanes-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak]. Replica with LANES=25 prepended: lean --trust=0 exit 0 in about 7s; theorem Contribution.result, axioms propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide/decide, no macro/notation/syntax, no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x69d3f440CA63A7fbf33dE925b9eF38C442329F12",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the proof, exact frontier statement, and submission record with AI assistance."
+  },
+  "limitations": "Frontier exactness is inside the tensor-form class, not global width multiplicativity (which the 9 vs 8 separation refutes). TensorW is defined by existence of factor witnesses, so factor extraction is partly definitional; structural content is the tri2 factorization construction, the separation, and the even-support 2k-1 floor. E 4 8 is reachability only, d*(4)=8 is not claimed. Truncated-convolution model as in prior RMFE work on this track."
+}

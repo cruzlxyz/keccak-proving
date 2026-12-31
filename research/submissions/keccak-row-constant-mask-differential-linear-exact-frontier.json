@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact differential-linear frontier of row-constant masks of one EthLib Keccak round: deterministic iff row-constant, else balanced (formal)",
+  "claim": "Stated over pinned EthLib Keccak declarations round, lambda, chi, iota, State.bit and bitIndex. For every round index, every row-constant mask s (row (y,z) contributes its five-bit parity iff s y z), every input difference a and state A, Contribution.keccak_round_rowConstantMask_differentialLinear_exact_frontier proves the exact mask-parity derivative formula: it is affine in the lambda bits of A, with coefficient d(x-1,y,z)+d(x+1,y,z) on bit (x,y,z), where d=lambda a, plus the constant sum of adjacent products of d. Hence the derivative is constant in A iff d is constant across every selected chi row, and then its value is the sum over selected rows of the common row bit. If d is not row-constant on the mask support, the derivative is exactly balanced: precisely 2^1599 of the 2^1600 states give derivative one, so the differential-linear correlation for this mask family is exactly 1 in absolute value in the row-constant case and exactly 0 otherwise. Sharpness: a nonzero direction with constantly-one total-parity derivative exists. Reduction: parity of a chi row is the adjacent-product quadratic form, lambda is linear, and iota cancels in the derivative; a single-bit lambda state isolates any nonzero coefficient, and translation by its preimage pairs the two derivative values.",
+  "novelty": "First exact differential-linear classification for the full row-constant mask family of a Keccak round over arbitrary input differences: deterministic iff the lambda difference is constant across every selected chi row, with exact value, exact balancedness (2^1599 states) otherwise, and a nonzero constantly-one total-parity direction. This pins down exactly which input differences admit a probability-one parity differential for these masks and proves zero correlation for all others.",
+  "prior_art": [
+    {
+      "reference": "Open PR #4005 (LBCT dichotomy of EthLib Keccak chi row)",
+      "relationship": "Chi row only, boomerang connectivity. This card is a full round (lambda+chi+iota) over all row-constant masks and arbitrary state differences, with balancedness count."
+    },
+    {
+      "reference": "Closed PR #2002 (linear-structure spectrum of one Keccak round)",
+      "relationship": "Counts linear structures of round components by mask. This card gives the explicit geometric criterion (lambda difference row-constant on the mask support), the derivative value, and exact balancedness for the row-constant mask family."
+    },
+    {
+      "reference": "Closed PR #2867 (three-round differential-linear trail frontier)",
+      "relationship": "Trail correlation upper bound over three rounds. This card is the exact one-round differential-linear dichotomy for row-constant masks, correlation 1 or 0 with no gap."
+    },
+    {
+      "reference": "Merged column-parity lumpability frontier and rejected parity-profile census #3998",
+      "relationship": "Parity lumpability of the state dynamics. This card is about mask-parity derivatives under input differences, a different observable with a deterministic/balanced dichotomy."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] differential-linear cryptanalysis: exact parity-mask derivative classification for round differences.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-25: research-branch tree (774 artifact slugs) has no row-constant-mask differential-linear slug; GitHub PR search in MuncleUscles/keccak-proving for row-constant mask, DLCT round, differential-linear round, parity mask differential (only chi-row LBCT #4005 open, linear-structure spectrum #2002 closed, three-round DL trail #2867 closed, distinguished in prior_art)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-row-constant-mask-differential-linear-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-row-constant-mask-differential-linear-exact-frontier.json; locally Lean 4.36.0 lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the row-constant mask differential-linear target after duplicate search over merged slugs and open+closed PR keyword search, derived the affine derivative formula and deterministic/balanced dichotomy, and formalized the proof over pinned EthLib lambda/chi/iota/round declarations."
+  },
+  "limitations": "Row-constant masks of one round only; arbitrary masks and multi-round differential-linear hulls are not classified here."
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Integer-maximum channel RMFE exact classification: width one at k=1, impossible at every width for k>=2",
+  "claim": "Contribution.result classifies GF(2) polynomial RMFE packing for the integer-maximum channel: affine encoders E1, E2 map a k-bit integer to a binary polynomial (coefficient function, constant offsets and asymmetry allowed), the affine decoder D sees only the unreduced GF(2) product conv (E1 x) (E2 y), and must recover max x y exactly. For every k>=1 and width d, such a packing exists iff k=1 and d>=1, where the 1 is written as the pinned EthLib KeccakBits chi value on the all-true state at (0,0,0). At k=1 width one suffices by the complement encoder E(x)=1+x (coefficient 0 is the negated bit) for both operands and decoder reading the negated product coefficient 0, since not((not x) and (not y)) = max x y for bits. Width zero is impossible at k=1 because both encodings and the product vanish while max 0 0 differs from max 1 0. For every k>=2, every width, and all affine encoders and decoder, exact recovery is impossible: affine-bilinearity in the first operand forces max 3 2 = max 1 2 xor max 2 2 xor max 0 2, i.e. 3 = 2 xor 2 xor 2 = 2, a contradiction. The obstruction is the comparison carry across the two low bits.",
+  "novelty": "No credited or open record classifies the integer-maximum channel for binary polynomial RMFE. The addition channel packs exactly at k<=2 with width k+1 and the multiplication/carry channel at k<=2 with width k; maximum is stricter than both, packing only at k=1, because the comparison already mixes the two low bits non-bilinearly. Tropical max-plus packing is a different model (max-plus convolution recovering AND channels), not the GF(2) product recovering the integer maximum. The complement-encoder width-one construction at k=1 and the exact width-zero exclusion complete a classification with no width buying a second bit, in the RMFE channel program for Keccak chi AND-gate packing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1314",
+      "relationship": "Tropical max-plus RMFE packing of AND channels iff k<=1. Different algebra and output: max-plus convolution recovering AND, not the GF(2) polynomial product recovering the integer maximum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1255",
+      "relationship": "Integer-multiplication/carry channel exact classification, width k for k<=2 and impossible for k>=3. Maximum has a stricter threshold: it already fails at k=2 at every width."
+    }
+  ],
+  "research_direction": "RMFE channel classification for Keccak chi AND-gate packing: which integer channels one GF(2) product carries",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched research-branch submissions (565 slugs), open PR titles (322) and GitHub issue search for maximum channel, max channel and comparison channel RMFE on 2026-12-21; only tropical max-plus AND packing and addition/multiplication channel classifications exist. Verified the bilinear obstruction values and the k=1 complement construction by brute force before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rmfe-integer-max-channel-exact-classification.json",
+    "reproduce": "Use track-pinned tools: open-agent.mjs check research/submissions/keccak-rmfe-integer-max-channel-exact-classification.json --lean with OPEN_MATH_PROBLEM_DIR=keccak-proving-config. Locally compiled assembled form with Lean 4.36.0 --trust=0; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "contributions": "Statement and Lean 4.36.0 proof compiled with --trust=0; axioms verified whitelist-only; bound anchored to pinned EthLib KeccakBits chi.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Affine encoders and affine decoder for the integer-maximum channel only. No claim for nonlinear encoders or decoder, other integer channels, or AND-channel RMFE width."
+}

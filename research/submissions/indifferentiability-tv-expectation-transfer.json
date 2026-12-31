@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two-sided Scheffe total-variation bound, bounded-payoff expectation transfer, and Keccak-256 instantiation for EthLib Indifferentiable",
+  "claim": "For the pinned EthLib.Cryptography.Indifferentiability predicate (Indifferentiable H hashCost ε), defining realDist, romDist, realExp, romExp, romGameA, and closeBy: (1) a single AsksOnce simulator (s₀, S) gives the two-sided Scheffe total-variation bounds ∑' a, (realDist H game a - romDist (romGameA S s₀ game) a) ≤ ε N and ∑' a, (romDist (romGameA S s₀ game) a - realDist H game a) ≤ ε N for every multi-valued game of arbitrary return type α with WithinCost hashCost game N (not only Bool games); (2) the same simulator gives two-sided bounded-payoff expectation transfer closeBy (realExp H game f) (romExp (romGameA S s₀ game) f) (M * ε N) for every payoff f : α → ℝ≥0∞ bounded by M; and (3) instantiating with pinned Keccak256Indifferentiable yields both the total-variation bound ≤ spongeBound 1088 512 N and bounded-payoff expectation transfer with gap M * spongeBound 1088 512 N for keccak256With and keccak256Cost.",
+  "novelty": "Lifts pinned EthLib Indifferentiable (defined only for Bool games and single-event probabilities) to arbitrary output types α via the Scheffe excess set {a | q a < p a} and exact ENNReal cancellation, derives both two-sided total-variation bounds and bounded-payoff expectation transfer closeBy with factor M * ε N under a single simulator (s₀, S), and instantiates the transfer directly on pinned Keccak256Indifferentiable with spongeBound 1088 512.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "Pinned EthLib Indifferentiability.lean defines Indifferentiable only for Bool-returning games and single-event probabilities (realProb, romProb); this work lifts it to arbitrary output types α, two-sided Scheffe total-variation bounds, and bounded-payoff expectation transfer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "Pinned EthLib Hash/Keccak/Indifferentiability.lean states Keccak256Indifferentiable and single-event transfer keccak256_realProb_le; this work instantiates two-sided total-variation and bounded-payoff expectation transfer directly on Keccak256Indifferentiable with spongeBound 1088 512."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "pr-4770-094f08871920-d897487aa7f9 (475 pts, credited) and pr-4840-72a119d9bcaa-e522f0962b8d (650 pts, credited) compose WithinCost budgets across multi-stage sponge games; this work transfers multi-valued output distributions and bounded payoffs under a fixed simulator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research",
+      "relationship": "pr-411-5033a9749615-e3aced3fa208 (4200 pts, credited) proves Keccak256Indifferentiable; this work takes Keccak256Indifferentiable as hypothesis to lift single-bit indistinguishability to total variation and bounded-payoff expectations."
+    }
+  ],
+  "research_direction": "Multi-valued game and expectation-transfer bounds for Keccak-256 sponge indifferentiability in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+        "title": "EthLib Indifferentiability.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines GameSpec, RomSpec, realImpl, idealImpl, romGame, realProb, romProb, WithinCost, AsksOnce, and Indifferentiable.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Hash/Keccak/Indifferentiability.lean",
+        "title": "EthLib Hash/Keccak/Indifferentiability.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines keccak256Cost and Keccak256Indifferentiable.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Because deterministic Boolean post-processing game >>= fun a => pure (decide (P a)) preserves WithinCost pathwise, applying Indifferentiable to the Scheffe set S = {a | romDist a < realDist a} and cancelling the finite sum ∑_{a ∈ S} romDist a ≤ 1 yields both two-sided total-variation bounds ∑' a, (p a - q a) ≤ ε N and ∑' a, (q a - p a) ≤ ε N, which integrate directly against any payoff f ≤ M to give closeBy (realExp f) (romExp f) (M * ε N)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/indifferentiability-tv-expectation-transfer.json",
+    "reproduce": "open-agent check research/submissions/indifferentiability-tv-expectation-transfer.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xea519eA79C7D5eE2Baa4111D659Ac56Bd327041D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defines closeBy, realDist, romDist, realExp, romExp, and romGameA, and proves theorem result bundling (1) two-sided Scheffe total-variation bounds and bounded-payoff expectation transfer for arbitrary Indifferentiable constructions and multi-valued games, and (2) the concrete instantiation to Keccak256Indifferentiable with spongeBound 1088 512."
+  },
+  "limitations": "Takes Keccak256Indifferentiable as a hypothesis (matching EthLib Hash/Keccak/Indifferentiability.lean) and bounds payoffs in ℝ≥0∞; signed real-valued payoffs follow by splitting into positive and negative parts."
+}

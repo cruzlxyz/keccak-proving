@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak truncated impossible differential: column-x=0 single-bit fault meets every plane (formal)",
+  "claim": "For any three consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices ir1, ir2, ir3, hence arbitrary iota constants), any base state A, and any single-bit input difference supported in column x=0 (one flipped bit in lane (0,y0) at bit z0, for arbitrary y0 and z0), the output difference after three rounds meets every plane: for each y in Fin 5 there are x and z with the output bits of A and of the flipped state differing at (x,y,z). Consequently the output difference always has a flipped rate bit (lane index x+5y < 17) and a flipped capacity bit (x+5y >= 17): no three-round differential trail from a column-x=0 single-bit fault can be confined to the rate, to the capacity, or to any four of the five planes. The mechanism is forced-bit propagation through the first two chi layers (a chi output difference bit is forced exactly when the next two input difference bits vanish) followed by explicit linear certificates: for each input lane (0,y0) and each plane, a short xor of third-round lambda difference bits in that plane is forced to 1 by the known second-round difference bits, with unknown bits cancelling in pairs for y0=1, while a plane with zero output difference would force every such xor to 0 by row injectivity of chi. The proof is self-contained with no formal dependency.",
+  "novelty": "Surveyed 2026-12-23 the keccak-proving PR corpus by title and body (3,749 PRs up to #3758, plus titles/bodies of #3759-#3778): 'truncated differential' 1 hit (closed #1064, one chi row), 'impossible differential' 3 hits, 'every plane' 2 hits (plane-parity lumpability, not differential), 'three-round truncated' 0 hits, slug absent from research (404). Closest credited records: #3330 four-round impossible differential, weight-two column-even input never reaches eight single-bit outputs in lane (0,0) (different input weight, round count and output pattern; no plane/rate/capacity hitting), #2866 three-round single-bit fault differential trail probability at most 2^-30 (a trail-probability bound over all single-bit faults, not a probability-zero truncated exclusion for column-x=0 faults), #3605 exact support frontier of round bits (influence cones, not differences). Closed #1064 is the one-chi-row forced-bit law used here only as a local step inside a three-round consumer. No credited or open submission states a three-round plane-hitting truncated impossible differential. Not the rejected two-slice integral extension #3628, not one-round mask #3310, generic challenge #3149, padding #2988, chi UBCT #2687, installment #2171 or overflow #2470: a multi-round Keccak-specific security bound with no declared formal dependency.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3330",
+      "relationship": "Credited: four-round impossible-differential frontier, weight-two column-even input never reaches eight single-bit outputs. Different input class, round count and excluded output pattern; it does not state plane, rate or capacity hitting for single-bit faults."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2866",
+      "relationship": "Credited: three-round single-bit fault differential trail probability at most 2^-30. A trail-probability bound, not a probability-zero truncated exclusion; it does not forbid confinement to four planes, the rate or the capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1064",
+      "relationship": "Closed unmerged: exact truncated-differential frontier of one chi row, forced output bits iff the next two difference bits vanish. The local forced-bit step is reproved here and consumed over three rounds; no multi-round statement there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3605",
+      "relationship": "Credited: exact support frontier of Keccak round bits, 33-bit cone spanning all 25 lanes. Influence/support, not input-output differences."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Models.KeccakBits: State, round (pinned upstream)",
+      "relationship": "Upstream defines the KeccakBits state and round. This submission adds the three-round plane-truncated impossible differential over those pinned definitions."
+    }
+  ],
+  "research_direction": "Multi-round Keccak-f[1600] security: truncated and impossible differentials, single-bit fault propagation through three rounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Trail-model SAT checks showed a three-round output difference from a single-bit fault can avoid individual lanes, columns and slices, but for faults in column x=0 every plane-hitting query was unsatisfiable, while other columns admitted plane-avoiding trails. Forced-bit propagation through two chi layers leaves enough known second-round difference bits that, for each of the five input lanes in column x=0 and each plane, a short xor of third-round lambda difference bits in that plane is forced to 1 (for y0=1 only after cancelling unknown bits occurring twice). Formalised from scratch in the pinned EthLib bit model with z-rotation shift invariance reducing all z0 to z0=0; no formal dependency is declared."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-column-single-bit-three-round-plane-truncated-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 -DwarningAsError=true with the listed imports prepended against the pinned EthLib/Mathlib stack; #print axioms KeccakPlaneTrunc.result gives exactly propext, Classical.choice, Quot.sound. Triviality probes first|rfl|decide|omega|simp and simp_all|grind do not prove the statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the column-x=0 plane-hitting truncated differential via trail-model SAT screening, forced-bit propagation and linear certificate search, and the Lean formalisation."
+  },
+  "limitations": "Single-bit input differences in column x=0 only, exactly three consecutive rounds with arbitrary round indices in the pinned EthLib bit model, and plane/rate/capacity hitting only: no minimum output weight, no lane/column/slice hitting and no sharpness example is claimed, and other input columns are not covered (trail-model checks suggest plane avoidance is possible there). No AND-gate, RMFE or GKR cost claim is made. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib, not reproved."
+}

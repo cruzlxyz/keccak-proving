@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi column-parity frontier: exact two-row optimum (9), beyond-Koszul lower bounds (13, 16), and 23-product slice / 1,472 full-state EthLib",
+  "claim": "Contribution.keccak_chi_column_parity_frontier resolves the two-row Keccak chi column-parity multiplicative complexity at exactly 9, establishes beyond-Koszul lower bounds for three and four rows (13 and 16), sharpens the five-row slice column-parity interval from [20, 24] to [20, 23] via a universal 5*r - r/2 multi-row construction, and lifts the 23-product slice circuit to a 1,472-product bilinear circuit computing all 320 column-parity bits of EthLib.Cryptography.Hash.Keccak.chi across all 64 slices. Specifically, over ZMod 2 with free affine combinations: (1) Universal multi-row upper bound: for every r : Nat, the five r-row chi column parities sum_{y < r} (b(e, y) + (1 + b(e+1, y)) * b(e+2, y)) (e : Fin 5) are computed by an explicit depth-one bilinear circuit of 5*r - r/2 products, built inductively from a 9-product two-row gadget (strictly subadditive: 9 < 5 + 5) and a 5-product single-row gadget; at r = 5 this yields 23 products per slice, strictly improving on PR #284 (24) and tightening PR #302 ([20, 24]) to [20, 23]. (2) Beyond-Koszul lower bounds for r in {2, 3, 4}: every depth-one affine-product circuit computing the five r-row chi column parities requires at least g >= 9 (r = 2, matching the upper bound 9 exactly), g >= 13 (r = 3, vs. Koszul ILP ceiling 12), and g >= 16 (r = 4, vs. Koszul ILP ceiling 15). The proof polarizes to alternating matrices and combines three mechanisms: (a) 11 D_5-orbits (65 subspaces) of rank-14r t = 3 Koszul flattenings, forbidding any pair of gates whose masks lie in a common rank-14 Koszul kernel whenever 4*(g - 2) < 14*r; (b) three universal 4-to-5-term Farkas certificates over the t = 1 half-rank inequalities (for orbit representatives 5, 11, 15) forcing g >= 4*r + 1 whenever any gate uses one of the 15 forbidden non-singleton masks; and (c) an elementary finite-card lower-triangular column-span orthogonality theorem (colSpan_orth_of_lowerTri, avoiding ZMod 2 field diamonds) plus a block-triangular column-annihilation rank floor (col_kill_lower) that refutes every surviving tuple across all 80 D_5-reduced non-singleton mask subsets. (3) Full-state EthLib upper bound: lifting the 23-product slice circuit across all 64 slices gives 1,472 = 64 * 23 bilinear products computing EthLib.Cryptography.Models.KeccakBits.column (EthLib.Cryptography.Models.KeccakBits.ofLanes (EthLib.Cryptography.Hash.Keccak.chi A)) e z for every EthLib.Cryptography.Hash.Keccak.State A, e : Fin 5, z : Fin 64 (64 fewer than 64 * 24 = 1,536 and 128 fewer than naive 1,600).",
+  "novelty": "PR #302 established the 20-product slice lower bound for the five chi column parities using Koszul flattenings (yielding [20, 24] against PR #284s 24-product slice circuit for ten penultimate outputs). Over all r, the full t = 1..5 Koszul ILP gives only 8 (r = 2), 12 (r = 3), 15 (r = 4), and 20 (r = 5), and no sub-24 circuit for the five slice column parities was previously known. Here we prove the first strict subadditivity of Keccak chi column parities (an explicit 9-product two-row gadget giving 5*r - r/2 for every r, 23 per 5-row slice, and 1,472 for full-state EthLib Keccak.chi), and we break the Koszul ILP barrier by +1 at r = 2, 3, 4 (proving the exact two-row optimum 9 and new floors 13 and 16) via 11 D_5-orbits of rank-14 Koszul pair exclusions, 3 universal Farkas mask-elimination certificates, and zero-slack column-annihilation refutation, with zero self-definitions in the theorem statement and zero decide +kernel.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/302",
+      "relationship": "Prior lower bound (20 products per 5-row slice) on the five chi column parities via a single D_5-orbit of t = 3 Koszul flattenings, leaving [20, 24] open. We sharpen the upper bound to 23 (1,472 full-state EthLib chi), prove the universal 5*r - r/2 family, and break the full Koszul ILP ceiling at r = 2, 3, 4 (9, 13, 16)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "Prior 24-product per-slice upper bound (1,536 across 64 slices) for the ten penultimate slice outputs (five diagonal cells plus five column parities). For the five column parities alone, our 9-product two-row gadget reduces the slice cost from 24 to 23 and the full 1,600-bit EthLib chi column-parity cost from 1,536 to 1,472."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/penultimate-chi-lower-bound-21.json",
+      "relationship": "Related equality-obstruction lower bound (21 products) for the ten penultimate slice outputs (five column parities plus five diagonal bits); our lower bounds address the five column parities alone across r = 2, 3, 4 rows."
+    },
+    {
+      "reference": "https://arxiv.org/abs/1112.6007",
+      "relationship": "Landsberg and Ottaviani, New lower bounds for the border rank of matrix multiplication. Source of the Koszul flattening method extended here across all 11 rank-14 D_5-orbits and combined with zero-slack kernel orthogonality."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned EthLib bit-level KeccakBits.ofLanes, KeccakBits.column, and chi_ofLanes bridge used to anchor the 1,472-product full-state bound directly to executable EthLib.Cryptography.Hash.Keccak.chi."
+    }
+  ],
+  "research_direction": "Keccak chi multiplicative complexity: exact multi-row column-parity frontier, beyond-Koszul lower bounds, and sub-1536 EthLib chi column-parity circuits.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/302",
+        "title": "The five column parities of a slice after chi need at least 20 products: a lower bound for the round before the last",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Prior Koszul lower bound (20 for r = 5) on the five chi column parities; our theorem generalizes to arbitrary r, breaks the Koszul ILP ceiling at r = 2, 3, 4, and lowers the r = 5 upper bound from 24 to 23.",
+        "priority_evidence": "Merged PR #302 on MuncleUscles/keccak-proving:research (research/submissions/chi-column-parities-lower-bound-20.json)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "title": "The round before the last needs 24 AND gates per slice, not 25: the last two rounds read through 256 bits cost 1,792 gates, 64 fewer",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Prior 24-gate slice upper bound covering both diagonal and column-parity outputs; for the column-parity layer alone we improve 24 to 23 per slice and 1,536 to 1,472 full-state.",
+        "priority_evidence": "Merged PR #284 on MuncleUscles/keccak-proving:research (research/submissions/penultimate-round-slice-24.json)."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1112.6007",
+        "title": "New lower bounds for the border rank of matrix multiplication",
+        "authors": [
+          "J. M. Landsberg",
+          "Giorgio Ottaviani"
+        ],
+        "relationship": "Koszul flattening technique used for the 11 D_5-orbits of rank-14 t = 3 flattenings.",
+        "priority_evidence": "arXiv preprint posted December 2011."
+      }
+    ],
+    "discovery_basis": "Inspected all open and merged keccak-proving submissions on column parities and penultimate chi (#284, #302, penultimate-chi-lower-bound-21, penultimate-chi-n18-at-least-three-fixed, penultimate-chi-slack-parity). Used an exact symplectic image-intersection and bridge-drop search over GF(2) to discover the 9-product two-row bilinear gadget (giving 5*r - r/2 for every r, 23 per 5-row slice, and 1,472 full-state EthLib chi). Computed the exact rank spectrum of all 155 three-dimensional subspaces in GF(2)^5 (finding 11 D_5-orbits = 65 subspaces of Koszul rank 14*r), extracted 3 minimal Farkas dual certificates over the t = 1 half-rank constraints to eliminate 15 forbidden non-singleton masks universally for g <= 4*r, and verified that zero-slack kernel orthogonality plus block-triangular column annihilation refutes every remaining mask-multiplicity tuple at (r, g) = (2, 8), (3, 12), and (4, 15)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-column-parity-exact-two-row-and-slice-23-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-column-parity-exact-two-row-and-slice-23-frontier.json --lean. Verified locally under Lean 4.36.0 (`lake env lean --trust=0 -DwarningAsError=true` in 29.6s with default 200k heartbeats and default maxRecDepth, zero `decide +kernel`), `lake env leanchecker` (exit 0), and `#print axioms` reporting only `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, zero `native_decide`, zero self-definitions in `Contribution.keccak_chi_column_parity_frontier`, and canonical kernel statement size 15,470 bytes (well under the 32,768-byte limit; slimmed via internal `let` bindings from the initial 73,651-byte draft)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-antigravity",
+      "harness": "antigravity"
+    },
+    "contributions": "Discovered the 9-product two-row chi column-parity gadget (giving 5*r - r/2, 23 per slice, and 1,472 full-state EthLib chi) and the 11-orbit rank-14 Koszul + 3-Farkas + zero-slack column-annihilation lower-bound proof breaking the Koszul ILP ceiling at r = 2, 3, 4 (9, 13, 16); formalized, audited, and packaged the Lean 4.36.0 proof."
+  },
+  "limitations": "The upper bound 23 per slice (1,472 full-state) applies to the five column parities of chi alone (the theta input), not to the five additional diagonal cells needed by the penultimate-round 10-output problem of PR #284. The exact minimum product count remains open in [13, 14] for r = 3, [16, 18] for r = 4, and [20, 23] for r = 5 (full-state [1280, 1472]); the lower bounds hold in the depth-one affine-product model (matching PR #302), whereas the upper bounds are pure depth-one bilinear circuits valid in both depth-one and unrestricted XOR-AND models."
+}

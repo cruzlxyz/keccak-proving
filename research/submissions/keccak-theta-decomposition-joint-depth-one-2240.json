@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint depth-one AND frontier of plain, correction-fed and parity-fed Keccak chi: 2240 gates, nested monomial supports, triangular private extraction",
+  "claim": "The quadratic coefficients of all 2240 target bits are linearly independent: the 1600 plain EthLib chi output bits, the 320 chi-after-theta-correction gates (chi applied to the state whose lane x holds D[x]) and the 320 chi-after-column-parity gates (chi applied to the state whose lane x holds C[x]). Independence is stated in the root theorem as: every Bool coefficient family whose xor-sum of coefficient-and-quadratic-coefficient vanishes at every input pair is identically false, where the quadratic coefficient is the second derivative at basis states. Each target bit is also one product of two linear Bool forms xor a linear Bool form. Hence a depth-one AND bank for the three families needs at least 2240 products and 2240 suffice. The monomial supports nest plain inside parity inside correction (1600, 8000 and 24000 distinct monomials), and extraction is triangular: correction gates have private monomials, then parity gates, then plain gates.",
+  "novelty": "Theta is decomposed into its correction state D and column-parity state C, both singular linear layers feeding chi, and the three quadratic families are proved jointly independent by nested monomial support and triangular private extraction, not by a coordinate CP-rank computation. Live search found no chi-after-parity or chi-after-correction frontier. Distinct from PR 1944 (chi after an arbitrary affine pre-layer, single family), rejected theta-chi quadratic independence PR 1093 and PR 1199, credited known-rate capacity chi PR 4068, and rejected correction-by-parity products PR 2917. The root genuinely uses EthLib chi, theta, State.bit and bitIndex with Fin indices and Bool coefficients, no ZMod coordinate model.",
+  "limitations": "Depth-one quadratic-part frontier for the three stated families. The correction-fed and parity-fed gates are auxiliary seam gates from the theta decomposition, not standard round outputs alone, and no unrestricted multi-round AND lower bound is claimed. The parity state is defined in the artifact as repeated column parity lanes; the correction state is theta A xor A.",
+  "research_direction": "Keccak-specific GKR and sumcheck wiring reductions and multiplicative circuit bounds for the theta and chi layers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1944",
+      "relationship": "Exact AND frontier for chi after an arbitrary affine pre-layer, single family; this result is the joint three-family theta decomposition with nested supports."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4068",
+      "relationship": "Credited capacity chi frontier under known rate; different restriction mechanism, no correction or parity families."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1093",
+      "relationship": "Rejected theta-chi quadratic independence; this result avoids the theta-chi seam bank and uses singular correction and parity pre-layers with private extraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2917",
+      "relationship": "Rejected correction-by-parity products; different target family and no joint independence or triangular extraction."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1944",
+        "title": "Exact AND frontier of chi after an arbitrary affine pre-layer",
+        "authors": [
+          "unknown"
+        ],
+        "relationship": "Predecessor shape for singular pre-layers; no dependency, different joint mechanism.",
+        "priority_evidence": "Public PR 1944 in the keccak-proving repository, read live this run."
+      }
+    ],
+    "discovery_basis": "Direct monomial enumeration of plain, parity-fed and correction-fed chi quadratic parts showing nested supports 1600 inside 8000 inside 24000 and private extraction pairs, replayed in Python and formalized in Lean over EthLib State, theta and chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-decomposition-joint-depth-one-2240.json",
+    "reproduce": "Replay ThetaDecomp.theta_decomposition_frontier in the artifact source with the listed imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Produced by an AI coding agent run by the PR author, the contributor of record. The agent enumerated the monomial supports of plain, parity-fed and correction-fed chi, found the nested support and triangular private extraction, and formalized the joint depth-one frontier in Lean over EthLib State, theta and chi."
+  }
+}

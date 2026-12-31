@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact LSS-11 frontier of EthLib Keccak chi row: affine agreement at most 11, independent-set translates, vectorial nonlinearity 21 (formal)",
+  "claim": "Contribution.result, anchored on the pinned EthLib chi step (EthLib.Cryptography.Hash.Keccak.chi and State.lane at EthLib@212d502f, via EthLib.Cryptography.Proofs.Hash.Keccak.Steps), proves, with the chi row map and the maximum set each bound once by a defining equation, as 6 quantified conjuncts: (1) every affine map agrees with the Keccak chi row map on at most 11 of the 32 five-bit row patterns, so no linearizable subset (LSS) of size 12 exists; (2) agreement 11 is attained by the linear part of chi exactly on the 11 cyclic independent sets {0,1,2,4,5,8,9,10,16,18,20}, the cyclic independent sets; (3) every translate of that set is the exact agreement set of an explicit translated affine model (translation stability of quadratic chi, derivative linear part plus constant spelled out); (4) the 32 translates are pairwise distinct, giving 32 maximum-size LSS-11 sets; (5) equivalently the vectorial nonlinearity of the chi row is exactly 21: every affine map is at Hamming distance at least 21 from chi and 21 is attained; (6) on the full pinned chi layer, chi agrees with its linear part lane-wise exactly on states with no two adjacent row bits set in any row slice. The bound is proved by counting ordered pairs of an agreement set by their difference against the difference-distribution caps 8/4/2 of chi, which sum to 122 < 12*11.",
+  "novelty": "Collision scout 2026-12-23 (gh search prs on MuncleUscles/keccak-proving, merged+open+closed; plain phrases: linearizable subset, simultaneous linear, vectorial nonlinearity, affine agreement chi, Hamming distance chi affine, LSS-11, Dillon set chi) returned no relevant hit; grep of 2,110 repo titles: linearizable 0, LSS 0, Dillon 0, vectorial nonlinearity 0, partial linearization 0. Indifferentiability frontier phrases are saturated (merged #411/#1656/#2209/#2618/#3104, closed siblings #2529/#3593/#3814), so this is the distinct classification family of Courtois-Amiel-Bonnard de Fonvillars ePrint 2024/802 (maximum-size simultaneous linear approximations), not an enlargement of the indiff, trail, or affine-subspace families.",
+  "prior_art": [
+    {
+      "reference": "Courtois, Amiel, Bonnard de Fonvillars, On Maximum Size Simultaneous Linear Approximations in Ascon and Keccak, IACR ePrint 2024/802 (LSS-11, translation stability for quadratic permutations, vectorial nonlinearity).",
+      "relationship": "Literature source of the LSS-11 notion, translation stability and vectorial nonlinearity; this contribution formalizes the exact maximum, attainment set, orbit and maximality for the pinned EthLib chi row, which the paper does not formalize."
+    },
+    {
+      "reference": "Pinned EthLib@212d502f EthLib/Cryptography/Hash/Keccak.lean (chi), EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean (State.lane, chi_eq), EthLib/Cryptography/Proofs/Hash/Keccak/Steps.lean; FIPS 202 section 3.2.4.",
+      "relationship": "Pinned upstream definitions anchored in the statement (chi, State.lane); the classification proved here is not in EthLib."
+    },
+    {
+      "reference": "Repo neighbours, distinct: #1072 largest affine subspace in chi layer graph (LAS, subspace), #1031 affine subspace trails, #898 chi order four, #2802 quadratic-invariant threshold, #1307 chi promise-domain AND classification, #3605 support frontier.",
+      "relationship": "Distinct neighbours disclosed: affine-subspace (LAS) and chi-order/invariant results do not state affine agreement bounds, LSS maxima or vectorial nonlinearity; no conjunct repeats them."
+    }
+  ],
+  "research_direction": "Exact maximum-size simultaneous linear approximation (LSS-11) classification of the Keccak chi row and the affine sector of the full chi layer",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Extension: pinned chi step is upstream; the new step is the quantified LSS-11 maximum, independent-set attainment, translation orbit, vectorial nonlinearity 21, maximality, and full-layer affine-sector iff."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-lss11-maximum-simultaneous-linear-approximation.json",
+    "reproduce": "pnp format + pnp check research/submissions/keccak-chi-lss11-maximum-simultaneous-linear-approximation.json; Lean 4.36.0 gate against pinned EthLib declarations, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: LSS-11 classification, pair-counting proof, formalization and gates by Muse; literature direction ePrint 2024/802."
+  },
+  "limitations": "Classifies maximum-size linearizable subsets of one chi row and the affine sector of one chi layer; it does not classify LSS sets of size below 11, does not prove that the 32 translates are the only maximum-size sets, and does not by itself bound multi-round subspace trails or sponge indifferentiability."
+}

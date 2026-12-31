@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Left/right separable rank at least 96 for the first digest bit of 64-byte Merkle-node EthLib keccak256 (formal)",
+  "claim": "Let f(L,R) be the first digest bit of the 64-byte Merkle-node keccak256 in the artifact: L and R are Nat masks for the 256-bit left and right children placed in lanes 0-3 and 4-7 of the pinned EthLib State, lane 8 = 1 (pad10*1 bit at rate position 512), lane 16 = 2^63 (final pad bit at rate position 1087), all other lanes 0, then 24 pinned EthLib rounds (iterU 0 24) and bit 0 of lane 0. SepLE t says f(L,R) = xorList (zipWith (fun g h => g L && h R) gs hs) XOR gr L XOR hc R for lists gs, hs of length t and arbitrary one-sided functions gr, hc. The root theorem Contribution.result proves: for every t, SepLE t implies 96 <= t. Equivalently every meet-in-the-middle / rectangle decomposition of this Merkle-node digest bit across the left/right child cut, with arbitrary left-only and right-only correction terms, needs at least 96 left-times-right product terms.",
+  "novelty": "Objective mapping: configured objective (1) of the keccak-proving open-policy, cost and security of Keccak-f[1600] through full 24-round and 64-byte Merkle-node pad10*1 keccak256. Downstream consumer: meet-in-the-middle / rectangle decomposition cost across the protocol-natural left/right child cut of a Merkle node; the quantity advanced is the separable (rectangle) rank lower bound across that cut for the full 24-round permutation, here at least 96 product terms. The bound is not a definition readout: it is the rank of the mixed second-derivative (Hessian) matrix of the composite 24-round digest bit across the child cut (full 256x256 Hessian rank 255; a certified invertible 96x96 submatrix is formalized), so any separable decomposition with fewer product terms contradicts linear algebra over GF(2).",
+  "research_direction": "EthLib Keccak Merkle-node security: separable/rectangle rank across the left/right child cut of 64-byte pad10*1 keccak256",
+  "prior_art": [
+    {
+      "reference": "Merged PR #3638 four-round rate/capacity separable rank at least 64; merged PR #3030 three-round rate/capacity separable rank at least 28",
+      "relationship": "Same separable-rank method but a different cut (rate/capacity lanes), reduced rounds (3-4), and no Merkle padding base state. Here the cut is the left/right Merkle child boundary, the permutation is the full 24 rounds, and the base state carries both pad10*1 bits; the bound 96 exceeds the merged 64."
+    },
+    {
+      "reference": "Closed PR #3803 two-round rate/capacity separable rank at least 57 (merit-rejected)",
+      "relationship": "Reduced-round rate/capacity rung below the merged 64. This card is full-round, Merkle-cut, and stronger than every merged separable-rank bound."
+    },
+    {
+      "reference": "Closed PR #3619 separable-rank growth across meet-in-the-middle cuts",
+      "relationship": "Growth statement across cuts, closed without a merged left/right Merkle bound. This card gives the concrete full-round Merkle-node number 96 with a certified invertible Hessian submatrix."
+    },
+    {
+      "reference": "Open PR #720 conditional AND floor for 64-byte Merkle node; closed PR #3834 permutation invocation counts for pad10*1/Merkle (merit-rejected)",
+      "relationship": "AND-gate floor / invocation counting for the same Merkle setting, not separable rank across the child cut. No open or merged card found for left/right separable rank of the Merkle digest bit."
+    },
+    {
+      "reference": "Own in-flight PR #4011 fused lambda-chi formula-leaf frontier",
+      "relationship": "Different genus: single fused lambda-chi bit XOR-AND formula leaf/AND pricing versus full-permutation Merkle digest-bit separable rank across the child cut; different round structure, resource quantity, and consumer."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh dedup 2026-12-24 via authenticated GitHub helper: searches \"separable rank Merkle\" and \"separable left right digest\" returned 0; \"rectangle digest bit\" returned only unrelated #4007/#892; slug paths research/artifacts and research/submissions for this slug returned 404 on the research branch; title-list grep over 283 open and 800 recent closed keccak PRs found separable rank only in #3638 (merged), #3030 (merged), #3803 (closed), #3619 (closed), none on the left/right Merkle cut. EthLib pin rechecked fresh in .open-math/open-policy.json on main: commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-merkle-node-left-right-separable-rank-96.json",
+    "reproduce": "Lean 4.36.0: assembled file = imports [EthLib.Cryptography.Hash.Keccak.State, Mathlib.Data.ZMod.Basic, Mathlib.Algebra.BigOperators.Ring.Finset, Mathlib.Tactic.Ring, Mathlib.Data.Fintype.Pigeonhole, Mathlib.Tactic.IntervalCases, Mathlib.Algebra.BigOperators.Fin, Mathlib.Tactic.LinearCombination] + artifact source (namespace Contribution closed by end Contribution), checked with lean --trust=0, exit 0 in about 90 seconds locally; #print axioms Contribution.result gives [propext, Classical.choice, Quot.sound]. Certificate rows are verified by packed parallel evaluation: 96 evaluations of the 24-round permutation are packed into 6144-bit Nat words (bit z*96+k), so each maskP row is one decide; the inverse-matrix identity combMask i = 2^i is verified by chunked decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc63021383cBCe556b5241804A5D1875b0e05627B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the left/right separable-rank lower bound 96 for the 64-byte Merkle-node digest bit: computed the mixed Hessian across the child cut (full rank 255), selected a certified invertible 96x96 submatrix and its GF(2) inverse, formalized the pinned EthLib round composition, a Nat-lane model, and a 96-wide packed parallel evaluation model with extract-word invariant, and proved the rank lower bound by the Hessian factorization / dimension argument."
+  },
+  "limitations": "First digest bit only (lane 0 bit 0); other output bits and joint multi-bit separable rank are not claimed. The bound 96 is a certified-submatrix bound, not the exact separable rank (the full Hessian rank is 255, so the true separable rank is at least 255 by the same argument, but only 96 is formalized). Decomposition model is exact left-times-right product terms plus arbitrary one-sided terms; approximate/epsilon decompositions are not addressed."
+}

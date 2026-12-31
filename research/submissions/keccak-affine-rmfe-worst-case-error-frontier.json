@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Affine offsets buy no worst-case discount in RMFE packing of Keccak chi AND channels: least-weight sacrifice is the exact minimax error",
+  "claim": "Contribution.result proves, over pinned EthLib Keccak chi/State.ofFn, the exact worst-case (minimax) weighted-error frontier for affine packing of k chi AND channels into m packed bits with an affine decoder, for arbitrary nonnegative weights w and m <= k. Affinity is pointwise xor-affinity in each operand of the packing B and for the decoder D (constant offsets allowed). There is a least-weight set s of exactly k-m sacrificed channels, of weight W, such that: (1) every affine packing B with affine decoder D has some operand pair whose weighted error against the chi AND channel bits is at least W; and (2) coordinate packing of the complementary m channels attains weighted error at most W at every operand pair. Hence affine terms buy no worst-case discount over the bilinear frontier: a uniform error budget T is achievable iff some k-m channels have total weight at most T. The obstruction is a kernel coset: at the all-ones operand the packed word is constant on {b : B 1 b = B 1 0} (dimension at least k-m), so the decoded word is a constant e there and the error vector ranges over the coset b+e; a weight-maximal coset element has support at least k-m, hence weight at least W. The lower bound in fact needs only affinity in the second operand and an arbitrary decoder. Root is baseline-only, no candidate definitions.",
+  "novelty": "Prices the affine terms left unpriced by credited merged #4632 (bilinear worst-case frontier), whose limitations state verbatim that affine terms are not priced there. The affine class is strictly larger (constant offsets in packer and decoder), and a priori an offset could shift the decoded word on the kernel and halve the forced error; the coset argument shows it cannot: the error ranges over a coset of a subspace of dimension at least k-m, and some coset element has support at least k-m. Closed #2796 prices affine terms only in the average-error metric (exact quarter); closed #828 is about normalization doubling worst-case error of noisy affine packings, not the exact minimax value; merged #802 normalizes affine to additive only for exact decoding, and merged #2274 normalizes bounded affine error with a factor-4 loss, neither giving the exact weighted minimax frontier. Scout 2026-12-27 anonymous: 'affine RMFE' returns #2274/#828/#802 and exact-width pieces, 'worst-case error' returns #828/#4632, 'minimax' returns #3327/#4632, 'sacrifice' returns #4632/#1760/#2796; no affine worst-case frontier. Witnesses: exhaustive k=2,m=1 over all affine packings/decoders (minimax = least sacrifice for weights (1,1),(1,3),(2,5),(0,7)) and coset-lemma exhaustion k<=5.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4632 (merged, credited): exact worst-case weighted-error frontier for bilinear RMFE packing, least-weight sacrifice",
+      "relationship": "Foundation extended here: same channel model and least-weight sacrifice set, but bilinear packing with additive decoder only; its limitations explicitly leave affine terms unpriced. This record proves the affine class has the identical exact minimax value W, via a kernel-coset obstruction rather than the kernel itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2796 (closed): affine-bilinear RMFE average-error frontier, exact quarter bound",
+      "relationship": "Closed sibling pricing affine terms in the average-error metric only. This record is the worst-case metric, where the exact value is the full sacrifice weight, four times the average frontier value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/828 (closed): noisy affine RMFE packings, normalization exactly doubles worst-case error",
+      "relationship": "Closed unmerged; about the cost of normalizing a noisy affine packing, not the exact minimax weighted-error value over the affine class, which is proved here with matching upper bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/802 (merged): affine RMFE packings gain exactly zero width, offsets normalize for exact decoding; #2274 (merged): bounded-error affine normalization with factor-4 loss",
+      "relationship": "Exact-decoding normalization (#802) and lossy bounded-error normalization (#2274) do not determine the approximate weighted minimax value; routing through #2274 would lose a factor 4. This record gives the exact value with no loss by a direct coset argument."
+    },
+    {
+      "reference": "EthLib pinned EthLib.Cryptography.Hash.Keccak.State (chi, State.ofFn, State.a0), Policy v7 library",
+      "relationship": "Root is stated over pinned chi and State.ofFn: each packed channel bit is the lane-0 chi output on the state encoding its two operand bits in lanes 1 and 2, identified with a_t && b_t in the proof."
+    }
+  ],
+  "research_direction": "Exact worst-case weighted-error frontier for affine GF(2) RMFE packing of Keccak chi AND channels (Policy v7 territory 2)",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Extension of credited merged #4632: its bilinear worst-case frontier leaves affine terms unpriced in its limitations. New argument: fix the first operand to all-ones; the packed word is constant on the kernel coset {b : B 1 b = B 1 0}, whose linear part has dimension at least k-m, so the decoded word is a constant e there and the error vector ranges over the coset b+e. A coset element maximal for weight then support size must have support at least k-m, else a nonzero kernel vector vanishing on its support enlarges weight or support; hence its weight is at least the least weight of any k-m channels. Coordinate packing attains that weight uniformly. No proof dependency on #4632 is imported; the extension is at the statement/class level and the proof is self-contained. Small-k exhaustion (k=2,m=1 all affine packings/decoders; coset lemma k<=5) confirmed the exact value is the full sacrifice weight, not a discounted fraction.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4632",
+        "title": "Exact worst-case weighted-error frontier for bilinear RMFE packing of Keccak chi AND channels: least-weight sacrifice is the minimax error (formal)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited bilinear worst-case frontier extended to the affine packing/decoder class; limitations of #4632 leave affine terms unpriced, which this record prices exactly at the same least-weight sacrifice value.",
+        "priority_evidence": "Earlier merged and credited research PR on the same ledger."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-affine-rmfe-worst-case-error-frontier.json",
+    "reproduce": "pnp format + pnp check research/submissions/keccak-affine-rmfe-worst-case-error-frontier.json under Policy v7, then hosted preflight before signing. Locally verified 2026-12-27: source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib Keccak State and Mathlib (serial writer-priority throttle), no sorry/native_decide, root baseline-only over pinned chi/State.ofFn."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: affine extension of the credited bilinear worst-case frontier #4632, kernel-coset minimax obstruction at the all-ones operand, least-weight sacrifice set, coordinate-packing uniform upper bound, EthLib chi AND channel identification, Lean formalization with baseline-only root, small-k exhaustive witness, anonymous collision scout merged+open+closed on 2026-12-27."
+  },
+  "limitations": "Affine packing (xor-affine in each operand) with affine decoder; the lower bound needs only second-operand affinity and an arbitrary decoder, but nonlinear packers and list decoding are not priced here. The average-error affine frontier remains the closed #2796 quarter bound. Weights are arbitrary nonnegative integers; zero-weight channels can be sacrificed for free. The frontier is for the channel model with independent operand vectors, as in #4632, not for correlated operands inside a full Keccak permutation."
+}

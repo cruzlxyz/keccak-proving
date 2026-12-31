@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two affine products check a Boolean chi row in a sumcheck for 24 EthLib Keccak layers",
+  "claim": "Five fixed linear forms on the ten supplied bits give a single AB + CD + E residual over the KoalaBear prime field. It vanishes exactly for the five correct outputs. By counting 24 x 5 x 64 rows this uses 15360 products instead of 38400 for five separate bit tests per row. For arbitrary fixed Boolean state pairs over 24 layers the interpolated sumcheck has perfect completeness and adaptive false acceptance at most 2^-128 with two independent uniform KoalaBear^5 draws.",
+  "novelty": "Fix two linear factors and solve for the remaining forms on the 32 correct rows. Beyond the tautological cancellation there is a factored relation separating every one of the 992 incorrect rows simultaneously. The same five forms supply the terminal check. Random cardinal polynomial weights detect nonzero residual vectors without assuming positivity.",
+  "limitations": "Counts products of variable forms on the Boolean table with free linear operations. Both sides are already bits. No claim of forcing unrestricted field outputs, optimality, full round linkage, proof length savings or runtime. Exact interpolant evaluations are assumed. The prover polynomial can have degree 23037.",
+  "research_direction": "Keccak-f[1600] chi layer sumcheck with a two-product row equation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5122",
+      "relationship": "Independent bit equations force unrestricted outputs. The five-product reference is restricted here to Boolean inputs and outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3507",
+      "relationship": "A signed quadratic checks one Boolean wire. Its five translates have no mixed output pair. This relation has such a term even after multilinear reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2175",
+      "relationship": "Computes a single chi output. This comparison concerns checking supplied rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1091",
+      "relationship": "Counts quadratic equations over the binary field. The present zero test uses an odd prime."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1676",
+      "relationship": "Packed products recover adjacent ANDs. No channel decoding is needed for a single zero test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5171",
+      "relationship": "My earlier quadratic uses three hints per row for an unweighted nonnegative check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5176",
+      "relationship": "My earlier unweighted cubic controls aggregate peak. This signed equation needs random weights."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived by searching linear factor pairs and solving rational equations on the native Boolean row graph. The protocol uses standard polynomial interpolation and root counting. No candidate proof, construction or research bundle reused."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-row-biproduct.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier on KeccakRowBiproduct.result."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the construction, soundness argument and Lean proof.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, formal proof and local validation"
+    }
+  }
+}

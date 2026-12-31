@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One quadratic-extension opening for all 24 Keccak-f[1600] transitions via norm-fiber temporal sumcheck",
+  "claim": "Let K be a finite field of characteristic two with decidable equality and q > 46 elements. For each natural k put n = k + 11. There is a field E over K of size q^2 and a common verifier for batches of 2^k EthLib Keccak-f[1600] permutations. It fixes distinct n-bit addresses for all batch and bit positions, a K-linear equivalence p from E to K^2 and, for each nonzero alpha in K, q + 1 distinct points z with z^(q+1) = alpha. These choices and the verifier functions precede the public endpoints and 23 intermediate tables of arbitrary K elements. After uniform alpha and a uniform spatial point w in K^n, the prover sends 46 coefficients for degrees 0 through 46 except 23. The verifier samples z uniformly on that fiber and a fresh d in K. If p sends the polynomial value at z to (a,b), the first sumcheck starts at a + d*b. After n quadratic rounds ending at claim s, the prover announces A in E and the verifier draws two K challenges. The next n quadratic rounds start at s minus an offset that is jointly affine under bitwise XOR of the input and output states for every fixed choice of challenges and A. The last claim must equal a K-linear function of one authenticated E value. The read returns the multilinear evaluation at the second sumcheck point of the original tables weighted by z^1 through z^23, with unused addresses zero. Each round takes two K elements before a uniform K challenge. The prover sends 4n + 48 base field elements, or 92 at k = 0, excluding the read. The optimal adaptive acceptance probability is at most one and equals one for outputs given by keccakF and tables equal to every corresponding round prefix, bit by bit. If any output or entry is wrong it is at most e = (5n + 2)/q + 23/(q - 1) + 46/(q + 1). We have e < (5n + 71)/q and e < 2^-128 when k = 0 and q >= 2^135 or when k <= 64 and q >= 2^137.",
+  "novelty": "The proof uses the coefficient of degree 23 to select equal round indices in a product with reversed powers. For each position write the 24 equations as A B + C = 0 and let D have all 24 coefficients equal to one. Sum the spatially weighted A(X) B(alpha/X) + C(X) D(alpha/X), multiplied by X^23. This has degree at most 46. The prover fixes all 46 off-centre coefficients after alpha and the spatial point w, before z. We enumerate each nonzero norm fiber z^(q+1) = alpha by the norm kernel. On this fiber the reciprocal point alpha/z = z^q is the conjugate of z. The successor evaluation follows by shifting the same polynomial and correcting both public endpoints. There is no division by D. The fresh projection gives a scalar sumcheck with spatial weights absorbed into one factor and the additive term. Announcing its folded left factor makes the remaining equation affine. Two fresh coefficients batch the two coordinates of this announcement with the equation. Transposing the linear part gives the second quadratic check on the original trace. The proof charges both adaptive sumchecks, spatial and temporal cancellation, conditional polynomial disagreement, projection and batching separately. Sumcheck and finite field facts are standard. The contribution is the conditional reciprocal construction and its verified composition for the EthLib permutation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bbbe81e1f77a8038a7e5a43c9fe0930d4478c762/research/submissions/keccak-trace-zerocheck-exact-soundness.json",
+      "relationship": "Checks a committed trace on a Boolean cube of round and bit addresses. The time dimension here is evaluated by a polynomial and its reciprocal instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bbbe81e1f77a8038a7e5a43c9fe0930d4478c762/research/submissions/kp-telescoping-round-diff-gkr-trace-soundness.json",
+      "relationship": "Checks differences across 24 rounds using a telescoping relation. Here a shift of the time polynomial uses the public endpoints, leaving only one authenticated evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bbbe81e1f77a8038a7e5a43c9fe0930d4478c762/research/submissions/kp-ethlib-keccak-gf4-grid-frobenius-twist-hidden-call-soundness.json",
+      "relationship": "Uses a ternary grid and a Frobenius switch. Here the conditional norm fixes a reciprocal time point as the conjugate of the first one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bbbe81e1f77a8038a7e5a43c9fe0930d4478c762/research/submissions/keccak-aes-byte-rmfe-subspace-skip-laurent-reshape.json",
+      "relationship": "Uses Laurent reshaping and a Frobenius switch for packed chi channels. This proof instead aligns the two time indices of all 24 state transitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bbbe81e1f77a8038a7e5a43c9fe0930d4478c762/research/submissions/keccak-trace-single-opening.json",
+      "relationship": "Reduces nine column claims to one opening in an odd field. One opening alone is not new. This construction handles reciprocal values and the successor of an arbitrary binary-field trace at one time point."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "Supplies the exact bit identities for the linear step, chi and iota. These identify the unique trace accepted by all transition equations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/2cf15eaca547ccfecc5cc58958c1d809d51b9fc7/research/submissions/batch-opening.json",
+      "relationship": "Combines sixteen terminal columns of odd-characteristic signed Keccak-256 traces in one read for mixed-length messages. Here each permutation uses 23 * 1600 intermediate cells in characteristic two. Folding time on z^(q+1) = alpha makes alpha/z = z^q available by conjugation without a second read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/54d5c994c9e42aefb4a8652d4fd1067b5f546dfe/research/submissions/quadratic-packet.json",
+      "relationship": "Packs signed quadratic equations at interpolation nodes over an odd field, using 92,160 cells per padded block and a quotient message. Here the 23 * 1600 characteristic-two cells per permutation are time-folded instead. The missing degree-23 coefficient tests matching rounds and z^(q+1) = alpha gives the conjugate alpha/z = z^q."
+    }
+  ],
+  "research_direction": "Interactive sumcheck for full Keccak-f[1600] with a single original trace opening over a quadratic extension.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original standalone construction for the pinned permutation. I compared the merged trace, Laurent, Frobenius and single-opening approaches cited here. No credited proof was copied or imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-norm-fiber-time-sumcheck-single-opening.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-norm-fiber-time-sumcheck-single-opening.json --lean with the pinned KP configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I developed and formalized the trace reduction, conditional sampling and adaptive verification proof with AI assistance."
+  },
+  "limitations": "This interactive protocol assumes an ideal authenticated evaluation of a fixed trace and fresh independent uniform coins. The statement fixes the initial projection through a K-linear equivalence. The update must subtract an XOR-affine function of the endpoints from the running claim, and the closing test must be K-linear in the read. These constraints do not bound verifier runtime. One extension element represents two base field elements. The communication count excludes the authenticated opening. There is no commitment binding proof, Fiat-Shamir theorem, leanVM transcript equivalence or hardware comparison."
+}

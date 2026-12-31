@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] in characteristic two: one and two rounds tie at 47 states for explicit CCS folding, with an LCCS alternative",
+  "claim": "For every finite field F of characteristic two with decidable equality and every k dividing EthLib ROUNDS = 24, put B = 24/k and d = 2^k. Contribution.result constructs a residual R for each start, represented on arbitrary field assignments by sums of products of d linear forms on (u,x,y). When start + k <= 24, at u = 1 and encoded input A, the residual is the encoded output of the k consecutive EthLib rounds plus the arbitrary field vector y. A chain with the two encoded endpoints has a satisfying boundary witness iff the final state is keccakF A. Separately, in every field with 2 nonzero, even the diagonal of a biadditive map on the input bits and a constant cannot give output bit 64 of any fixed round on all states.\n\nCharging one vector per interior cut and d-1 coefficient vectors per block gives (B-1)+B(d-1) = B*d-1. The interior cuts occupy (B-1)*1600 field elements. For k = 1,2,3,4,6,8,12,24 the totals in vectors are 47,47,63,95,255,767,8191,16777215. The first two tie at 75,200 elements and every other divisor is strictly worse. For arbitrary pairs of block assignments, the folded residual at x+r*y is E1+r^d E2 plus the sum of r^i T_i for 1 <= i < d. With exact E2, the count of r in S accepting an incorrect pair (E1,T) is at most d-1 per block and at most min(|S|,B(d-1)) for any such acceptance across the permutation.\n\nFor any injective row layout on the Boolean cube of dimension nu (11 suffices), the theorem also gives a HyperNova-style scalar sumcheck combining a running linearized CCS evaluation with the fresh CCS equations. All point and linear-weight tests agree with a claimed running vector iff it is correct and the fresh residual vanishes. For each test the terminal polynomial has individual degree at most d+1, its cube sum is the specified target, and honest messages always pass. Against arbitrary history-dependent messages for a false scalar target, the accepting count times |S| is at most nu*(d+1)*|S|^nu. The new linear evaluations fold exactly by adding r times the second vector at the common point, without any T_i commitments.",
+  "novelty": "The comparison keeps the entire 24-round EthLib graph fixed while changing the number of boundary states. Fusing pairs saves twelve boundary vectors but adds twelve coefficient vectors, so reducing the witness alone does not improve the explicit fold at k = 2. The proof derives the homogeneous product representation, including the output variable and round constants, before comparing costs. A separate eight-state parity calculation rules out transferring even the first quadratic step directly to odd characteristic. The same residual supports a second comparison: linearizing the padded matrix rows allows one adaptive scalar sumcheck per block in place of committing the intermediate coefficients. The all-tests equivalence distinguishes the whole relation from the soundness of one scalar test. The novelty claimed is this Keccak-specific combination and frontier, not CCS, folding, multilinear extension or sumcheck in general.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving: chi-r1cs-witness-floor",
+      "relationship": "Counts Boolean rank-one constraints with all round states exposed. Here the charged objects are interior states and explicit fold coefficients after grouping rounds."
+    },
+    {
+      "reference": "keccak-proving: keccak-nonlocal-r1cs-19680",
+      "relationship": "Gives a nonlocal lower bound on Boolean R1CS constraints, rather than the cost of homogeneous higher-degree folding."
+    },
+    {
+      "reference": "keccak-proving: gated-keccak-zerocheck",
+      "relationship": "Studies degree versus auxiliary columns for selector-gated chi and iota. Here a product expansion eliminates states between adjacent rounds and supplies the linearized row maps."
+    },
+    {
+      "reference": "keccak-proving: keccak-chi-eq-polynomial-batching-frontier",
+      "relationship": "Studies equality weights on the 1600 chi outputs. The cube here indexes the rows of fused CCS matrices, and the challenge count is for adaptive sumcheck after weighting."
+    },
+    {
+      "reference": "keccak-proving: keccak-chi-row-four-quadratic-equations-exact",
+      "relationship": "Minimizes checking equations for a Boolean chi row. This work uses full output residuals, not a minimum equation basis."
+    },
+    {
+      "reference": "Setty, Thaler and Wahby, Customizable constraint systems for succinct arguments, https://eprint.iacr.org/2023/552",
+      "relationship": "The CCS product-of-linear-forms model is the background for the homogeneous block representation."
+    },
+    {
+      "reference": "Kothapalli and Setty, HyperNova: Recursive arguments for customizable constraint systems, https://eprint.iacr.org/2023/573",
+      "relationship": "Provides the LCCS and sumcheck approach. The proof specializes its algebraic idea to one running and one fresh instance and does not formalize the recursive argument."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "Pinned Lean definitions and proofs supply state bits, the lambda supports, chi and iota identities, consecutive runs and the equality of keccakF with all 24 rounds."
+    }
+  ],
+  "research_direction": "CCS high-degree folding and HyperNova LCCS frontier for EthLib Keccak-f[1600]",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I compared the local Keccak research corpus and the pinned EthLib round and bit lemmas with the CCS and HyperNova models. The search covered the available track snapshots and the named literature, not all prover implementations. I derived the block construction by doubling the homogenizing degree at each chi and expanding products by concatenating coordinate tuples. Varying bit 20 in lanes 0, 5 and 10 gave the odd-field test. Counting the exposed cuts and the interior powers of the folding variable led to the tie. I wrote the Lean arguments from the baseline libraries, including the grid count by induction over adaptive message histories. No prior proof bundle is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ccs-high-degree-folding-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-ccs-high-degree-folding-frontier.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty developed and formalized the fused Keccak constraints, field obstruction, folding cost comparison and linearized sumcheck proof with AI assistance."
+  },
+  "limitations": "The exact count is for the stated explicit coefficient schedule, not a lower bound on all systems or an implementation benchmark. It excludes endpoints, relaxed errors, matrix storage, evaluation claims, sumcheck communication and commitment overhead. The dense expansion is finite but potentially enormous. Degree d is the homogeneous product arity, not a lower bound on reduced Boolean degree. Iota is affine before homogenization. No input bitness constraints are needed because the initial state is supplied encoded. The odd-field result excludes direct quadratic evaluation, not auxiliary wires or different encodings. The biadditivity test is stronger than needed to cover bilinear forms.\n\nThe second error in the explicit fold is the actual residual, so the top coefficient cancels in the discrepancy. This is not a d-1 bound for two independently false endpoint errors. Coefficients and claims are fixed before the challenge. Rates divide the counts by the grid size for independent uniform draws from nonempty S and can be trivial for small sets. The LCCS bound is for a false combined scalar with exact terminal evaluations. The universal test equivalence does not imply that every single choice of weights detects every false relation. Random batching loss, authentication of the linear openings, commitment binding, Fiat-Shamir and recursive composition are not included. Zero cross-term commitments means the algebraic LCCS update uses only the two sets of linear evaluations, not that there are zero opening or proof costs."
+}

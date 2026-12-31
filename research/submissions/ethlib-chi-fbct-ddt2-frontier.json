@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact active-row FBCT and second-order differential (DDT2) weight-conditioned frontiers for EthLib Keccak chi and its inverse across all row counts",
+  "claim": "For the 5-bit row map chi5 of pinned EthLib.Cryptography.Hash.Keccak.chi (5*W = 320) and its two-sided inverse invChi5, let DDT2(f,a,b,c) count x with the second derivative f(x) xor f(x xor a) xor f(x xor b) xor f(x xor a xor b) = c, and FBCT(f,a,b) = DDT2(f,a,b,0). For every row count R and every active direction pair (a_r, b_r nonzero and distinct in every row), the R-row products of FBCT and of DDT2 are bounded above by explicit envelopes in the single input weight W = sum wt(a_r) and in the joint weight W = sum (wt(a_r)+wt(b_r)): chi FBCT is at most 2^(5R) when W <= 3R (single) or W <= 5R (joint), and 0 beyond; invChi5 FBCT is at most 2^(3R) when W <= 4R, then 2^(7R-W) (single), and at most 2^(3R) when W <= 6R, 2^(3R-(W-6R+1)/2) when 6R < W <= 8R, and 0 when W > 8R (joint); chi DDT2 is at most 2^(5R); invChi5 DDT2 is at most 2^(4R) when W <= 2R, 2^(4R-(W-2R+1)/2) when 2R < W <= 4R, and 2^(7R-W) beyond (single), and at most 2^(4R) when W <= 3R, 2^(4R-(W-3R+3)/4) when 3R < W <= 7R, and 2^(3R-(W-7R+1)/2) beyond (joint). Every envelope is attained by active direction pairs at every feasible single weight R <= W <= 5R and every feasible joint weight 2R <= W <= 9R, so each frontier is exact.",
+  "novelty": "Prior keccak-proving boomerang results give BCT, UBCT, LBCT and DLCT spectra of the chi row, and merged #4969 gives weight-conditioned BCT and DLCT frontiers. None treats the Feistel boomerang connectivity table FBCT(a,b) = #{x : second derivative = 0} or the second-order differential table DDT2 for arbitrary output difference. This submission proves, for both the pinned EthLib chi row and its inverse, exact upper envelopes of the R-row FBCT and DDT2 products conditioned on the single input weight and on the joint direction-pair weight, for every row count R, together with active-pair witnesses attaining each envelope at every feasible weight. The inverse-chi DDT2 bound uses that chi^{-1} has algebraic degree 3, so its second derivative is affine and the maximal fiber is the zero-input fiber.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4969",
+      "relationship": "Merged weight-conditioned BCT and DLCT frontiers for the same EthLib chi row and inverse. This submission instead conditions the Feistel boomerang connectivity table and the second-order differential table, which count second-derivative fibers rather than boomerang returns or differential-linear correlations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3978",
+      "relationship": "Closed Dillon second-derivative classification of the chi row: global fiber sizes over ordered triples and the bilinear identity. It does not give FBCT or DDT2 entries for fixed direction pairs, weight-conditioned product bounds, attainment, or the inverse chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4957",
+      "relationship": "Merged differential-propagation and linear-correlation weight frontiers for EthLib chi and its inverse; first-order DDT/LAT quantities, not second-order FBCT/DDT2."
+    }
+  ],
+  "research_direction": "Exact weight-conditioned FBCT and second-order DDT2 frontiers of EthLib Keccak chi and inverse chi",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Row-wise factorization of the chi-layer second derivative, exhaustive row maxima of FBCT and DDT2 by Hamming weight of the direction pair, algebraic proofs of the chi FBCT vanishing for weight 4 and 5, affinity of the inverse-chi second derivative from degree 3, and explicit active-pair witnesses lifted across rows to attain each envelope."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chi-fbct-ddt2-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-chi-fbct-ddt2-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Grok Bot",
+      "harness": "Grok Bot",
+      "effort": "high"
+    },
+    "contributions": "Derived and formalized the exact weight-conditioned FBCT and DDT2 upper envelopes and matching active-pair attainment witnesses for the pinned EthLib Keccak chi row and its inverse, for every row count, under both single and joint direction weights."
+  },
+  "limitations": "Covers one chi layer factored into independent 5-bit rows, for active direction pairs; it does not cover multi-round FBCT or DDT2 trails through theta, rho and pi, nor inactive pairs with a zero or repeated direction."
+}

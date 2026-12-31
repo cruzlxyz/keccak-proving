@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact cost of the Keccak GKR lane update with a budget for nonbinary output masks",
+  "claim": "Let S shift each row by one predecessor. For five lane challenges z take u to be entries 0 through 24 of the little-endian equality table. The verifier needs u + β S u + β² S² u. Over any field of order 2^128 and characteristic two, charge one unit for each product r(z) g(β). Distribute each product using a fixed vector in F^25. At most d vectors may use coefficients other than zero or one. Allow arbitrary r and g, sharing across all rows and arbitrary separate offsets A(z) + B(β). A network of at most k such products exists exactly when k ≥ 25 and 2k + d ≥ 70. The upper bound even works for 25 independent inputs. The same network gives a true next-layer GKR claim on the packed input state and preserves both fused verifier evaluations using the EthLib rotation table and all 24 EthLib round constant masks.",
+  "novelty": "My #2803 restricts the β factors and allows arbitrary output coefficients. My #3050 allows both factors and the entire readout to use the field freely. Neither gives an intermediate lower bound with arbitrary β factors and a limited number of general output vectors. Extract the graph of S from live and padded equality inputs. The error images for this graph and its coordinatewise square each have dimension at most k−25. A binary output with distinct normalized coefficients contributes through their sum. Equal coefficients contribute through their intersection. Together these account for at most 2(k−25) of the 20 independent row differences. Every exception can supply at most one more direction. For a matching construction, interpolate one, three or five consecutive entries per row with fifth-root modes and repair each remaining adjacent pair using three binary masks. In particular the three-entry window gives six products per row with just two nonbinary masks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+      "relationship": "Use the packed-state next-claim theorem after converting the prover scatter into the verifier lane formula by reversing the cyclic offsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Use the fused linear and iota identities. Substitute the certified output of each budgeted network into both consumers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2803",
+      "relationship": "My 35-product construction plus one square. Its lower bound restricts the challenge factors to binary combinations of β and β². Here the factors are arbitrary functions and the restriction concerns output coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3050",
+      "relationship": "My unrestricted 25-product endpoint and two-stage cost theorem. Reuse fifth roots. New contributions include the partial interpolation schedule and a sharp lower bound at every output budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+      "relationship": "The 1,575-product result concerns multiplication by the separate slice table. Here the charged products occur earlier, between the lane challenge and β."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/550",
+      "relationship": "Lane factoring in the slot opening uses one set of bit weights across segments. Here the costed operation is the cyclic update of the lane coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2950",
+      "relationship": "The three state columns there are evaluated through successive coordinate folds. This result concerns distributing β products in the next weight vector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/582",
+      "relationship": "A binary AND with two destinations in chi differs from a product of separated field functions feeding all 25 GKR lane coefficients. Here d charges nonbinary coefficients regardless of fan-out."
+    }
+  ],
+  "research_direction": "Determine the cost of distributing products across the 25 lane outputs of the stable leanVM Keccak verifier, before slice expansion and transpose.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+        "title": "leanVM's Keccak GKR prover, the next claim: next_weights' loop and prove_positions' t give pr-138's true claim on the round input",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Use the packed-state next-claim theorem after converting the prover scatter into the verifier lane formula by reversing the cyclic offsets.",
+        "priority_evidence": "Merged 2026-12-06T17:14:46Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+        "title": "Stable Keccak GKR verifier: skip the 1,600-entry weight table between layers (3,225 -> 2,635 multiplications per transition)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Use the fused linear and iota identities. Substitute the certified output of each budgeted network into both consumers.",
+        "priority_evidence": "Merged 2026-12-12T16:33:06Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2803",
+        "title": "feat(keccak): prove a 36-product lane fold and its optimality under binary challenge factors",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My 35-product construction plus one square. Its lower bound restricts the challenge factors to binary combinations of β and β². Here the factors are arbitrary functions and the restriction concerns output coefficients.",
+        "priority_evidence": "Merged 2026-12-20T22:50:18Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3050",
+        "title": "feat(keccak): prove exact two-stage costs for next-layer weights",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My unrestricted 25-product endpoint and two-stage cost theorem. Reuse fifth roots. New contributions include the partial interpolation schedule and a sharp lower bound at every output budget.",
+        "priority_evidence": "Merged 2026-12-21T13:34:02Z."
+      }
+    ],
+    "discovery_basis": "Read the credited proofs and live queue and compared the verifier and stable prover at leanVM d3228718. The endpoints are prior work. The graph projection, the simultaneous sum and intersection count for squared columns, and the interpolation with residual pairs give the new budget characterization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lane-fold.json",
+    "reproduce": "Run pnp check research/submissions/lane-fold.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-189-99f7f2c28516-cc412733ea7c",
+      "use": "Apply Kg.next_claim_true to certify the new lane circuit on the full packed witness and transposed weights.",
+      "importance": "This relates the optimized 25 lane outputs to the same packed 1,600-position claim that next_weights produces after every genuine triple of position openings."
+    },
+    {
+      "id": "pr-676-9e3ae241c93e-0e3b7bdbe4fe",
+      "use": "Specialize WeightFuse.result to the optimized weights for the local query and every iota mask.",
+      "importance": "The product count concerns the step that creates lane weights. The two fused verifier consumers must get exactly the values they would get with the original weights and full transpose."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived and formalized the lower bound, the matching family of schedules, allocation across rows and the two consumer links. I compared the constructions with the pinned Rust computations using the scalar verifier field."
+  },
+  "limitations": "This is a count of products mixing the two input blocks, with a separate budget for output vectors. Preprocessing within each block, additions, squaring β and multiplication by fixed coefficients are outside the product count. No runtime speedup, optimality with nonlinear postprocessing, or end-to-end cost bound for Keccak or a proof system is claimed. The final two identities use the imported packed-state and fused-weight models."
+}

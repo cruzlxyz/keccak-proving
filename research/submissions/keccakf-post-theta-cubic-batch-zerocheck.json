@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "A six-port cubic KoalaBear^5 zerocheck for 512 Keccak-f calls with 79 prover scalars and 27 draws",
+  "claim": "For 512 public pairs of Keccak states, one interactive check uses 79 prover field elements and 27 independent uniform field draws, plus one exact affine read of a fixed witness. It checks all 24 rounds. Any wrong output or witness passes with probability below 2^-128. A correct batch has a witness and a strategy that always passes.\n\nTake any finite field with decidable equality, characteristic 2130706433 and order q = 2130706433^5. Let k,t be natural numbers with k <= 64 and 1 <= t <= min(k+16,26). Put n = k+16, h = n-t and err = 2^t-1+h+3n+4. Then err*2^128 < q. One bijection onto the n-bit cube and one table builder work for every batch of 2^k EthLib input and output states I,O.\n\nEach call has 23 internal boundaries with 320 columns of seven unrestricted field entries each. For every witness, each row supplies six ports and an offset to any consumer. The residual on (a,b,c,d,e,f,l) is abc-def-l. There are 38,400 transitions, 22,080 column rows and 5,056 zero rows per call. A transition supplies (2KA,U,D,1+B,C-1,1,2) for consecutive rho-pi signs A,B,C and iota sign K. The first load uses theta of the public input. The last transition uses the output sign and D=1. Column rows check D^2=1, P U0 U1=U2 U3 U4 and D Dleft Dright=Pleft Pright with the right neighbor one bit back.\n\nA zero-residual witness exists iff O_j = keccakF(I_j) for every j. All residuals vanish iff those equalities hold and every boundary records the prescribed values from the corresponding round prefix: five post-theta signs U, their column parity sign P and the product D of the two neighboring pre-theta parity signs. False has sign 1 and true has sign -1.\n\nStarting at zero, the verifier uses weights rho^(2^i) for i<t and h fresh weights thereafter. Each of n steps takes three coefficients before its draw, recovering the constant for zero weight or the linear coefficient otherwise. Four reports for ports 1,2,4,5 precede a final draw beta. Its first four powers weight the port discrepancies in the final read. For fixed point, reports and beta, Q(w+cv)=Q(w)+c(Q(v)-Q(0)). Every valid witness admits replies passing every tape. For each invalid witness and every strategy using the seed and only preceding draws, at most err*q^(n+h+1) of q^(n+h+2) tapes pass. At k=9,t=25 this gives 3n+4=79 scalars and n+h+2=27 draws.",
+  "novelty": "Store the result of theta instead of the raw state. Given correctness of the preceding boundary, a transition determines U times D, not U alone. A square check on D makes each U a sign. The split parity product then leaves exactly one factor D because column height 5 is odd. Cancel the two adjacent corrections to recover D itself. This handles all 23 internal boundaries without assuming Booleanity or inverting theta on arbitrary field elements.\n\nOne cubic difference of triple products checks all four row types. Each sumcheck step interpolates the ports before multiplication and uses the weight only at the endpoints. The low t address bits index distinct powers of one seed (costing at most 2^t-1 exceptional seeds for a nonzero slice), while the remaining h coordinates cost one each. For a false running claim, at most three values of the next draw restore equality, including at weights 0 and -1. The last four discrepancies form a degree-4 polynomial in beta. For 512 calls, t=1 gives 51 draws and error numerator 104, versus 27 draws and 33554510 at t=25. Distinct from previously credited beta-power terminal recovery, batched 23-table endpoints, signed terminal reporting, and odd-field single-opening machinery cited in discovery_basis, the new contribution is the six-port post-theta forcing algebra coupled with this selectable hybrid power-seeded batch game.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ba75b519d51be5159e7152b0b94f6eaafaf7adbc/research/artifacts/keccakf-signed-parity-eight-port-zerocheck.json",
+      "relationship": "The closest signed check uses two residuals, eight ports, 44,480 cells and 70 prover scalars for one permutation. This check spends 7,040 more cells per call to use one cubic and four terminal reports. At k=0 it sends 52 scalars. The six-report lower bound there concerns a different gate. It also lowers random draws from 39 to 18 at k = 0 (t = 16) and replaces six terminal weights with one beta draw."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d3e78c0598eb741c1bc3f32cf0872ac0315c5402/research/artifacts/keccak-compact-zerocheck.json",
+      "relationship": "This odd-field hash trace uses 53,760 values per block and a degree-five interactive check. Here the public endpoints are full permutation states and the degree is three."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/54d5c994c9e42aefb4a8652d4fd1067b5f546dfe/research/artifacts/quadratic-packet.json",
+      "relationship": "This check uses 92,160 cells per padded block and packs quadratic equations. Here each row holds a single cubic with no packet interpolation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/3521a48d3d62a2437a4c9287f6d7ab733d166467/research/artifacts/keccak-signed-booleanity-frontier.json",
+      "relationship": "Forward forcing of signed Boolean values is prior work. Here both post-theta parities and separate correction signs must be forced from unrestricted entries, with a tape bound for that relation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/3f8c4c8dbc3e55baf5d4cdc550b6059a65b6db6d/research/artifacts/keccak256-annex-c-hankel-packet-free-sumcheck.json",
+      "relationship": "This quadratic sumcheck reads a linear combination of packed chi coefficients and carry digits for Keccak-256. Here the affine read covers the signed post-theta witness itself, without a Boolean trace or carry conditions as hypotheses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/62819e9debc30b40e7752d9e2c72c2d6a3f0ef98/research/artifacts/keccak-theta-column-parity-constraint-degree-frontier.json",
+      "relationship": "This result bounds the degree of a single parity constraint on Boolean inputs. It does not give the coupled constraints or the interactive reduction here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/artifacts/keccak256-protogalaxy-multi-instance-folding-soundness.json",
+      "relationship": "This folding argument already uses powers of one draw for row weights and cubic Keccak block equations. The protocol here checks a fixed batch with a selectable number of power-weighted bits, not a fold into an accumulator."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L82-L95",
+      "relationship": "Annex C, Overview and Packing, describes reducing output claims layer by layer and packing binary permutations. This alternative checks public state pairs over an odd field without that packing."
+    }
+  ],
+  "research_direction": "Reduce the number of field elements and random draws in sumcheck for batches of Keccak-f[1600] calls.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I checked the signed, quadratic, parity, folding, and terminal-opening results in local research history and compared against pinned EthLib bit/lane proofs, finding no matching six-port post-theta check with this batch game (not a global priority claim). Prior merged KP reductions already establish beta-power terminal discrepancies and affine recovery (https://github.com/MuncleUscles/keccak-proving/blob/f46837d56f3dade41b295d5370d703086a9d8219/research/artifacts/keccakf-mixed-radix-sumcheck-linear-opening-frontier.json), batched public permutation endpoints over 23 internal tables with one opening (https://github.com/MuncleUscles/keccak-proving/blob/f774c3107333662b99e0e7b08afea42eb1a0d381/research/artifacts/keccakf-norm-fiber-time-sumcheck-single-opening.json), signed terminal partial reporting with power-weighted linear queries (https://github.com/MuncleUscles/keccak-proving/blob/f306210732931d572fcb2b48c4ad755150063e02/research/artifacts/linear-relay.json), and odd-field adaptive batch verification with one opening (https://github.com/MuncleUscles/keccak-proving/blob/2cf15eaca547ccfecc5cc58958c1d809d51b9fc7/research/artifacts/batch-opening.json). The post-theta table layout, odd-column forcing algebra, and hybrid power-seeded batch game were designed and formalized standalone for this submission, with no external proof port or credited bundle import."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-post-theta-cubic-batch-zerocheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-post-theta-cubic-batch-zerocheck.json --lean with the pinned Keccak proving configuration and Lean image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and formalized the post-theta table, its exact relation to the EthLib permutation, affine read and causal acceptance counts with AI assistance."
+  },
+  "limitations": "This is a public-coin reduction for the permutation on full states. It assumes independent uniform draws and one exact affine evaluation of a witness fixed before the seed. The scalar count excludes the witness and authentication of the read. The theorem does not construct a commitment scheme, establish Fiat-Shamir security, cover padding or a sponge, or describe the deployed binary leanVM protocol. It gives an upper bound on error, not a tightness or optimality result. It does not measure time, memory or gas. The theorem assumes a finite field of characteristic 2130706433 and order 2130706433^5 rather than proving primality of 2130706433 inside this bundle."
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Mergeable Keccak-256 checkpoint GKR with H summary words: D = 2M-2 scalars are optimal for the restricted one-report test if N = MH, M >= 2 and q >= 2D+1",
+  "claim": "Let F be a finite field of characteristic two and size q. For L < 2^64 bytes take N = floor(L/136), d = ceil(log2(1600(N+1))), 1 <= H <= max(1,N), M = max(1,ceil(N/H)), m = M-1 and D = 2m. There exist distinct d-bit position addresses and one verifier for all inputs of this length. Fix the message, an arbitrary 1600-field-element checkpoint after each full block and a claimed 256-bit digest before sampling. The verifier uses independent uniform field coordinates for the initial equality mask, 24 layers of d quadratic folds and a two-challenge relay per layer. The prover sends two scalars before each fold challenge and two before each relay.\n\nThe affine terminal check uses tape-only weights and offset, independent of prover messages and the private uniform point z. Raw bits get input weights. Checkpoints get next-row input weights plus the initial mask times the product of fold challenges. The padded last block and digest contribute separately. For every record table, a polynomial R of degree <= D has middle coefficient [X^m]R equal to its weighted sum. R(z) equals entry zero of an H-word summary S. At every residue s, S_s(U++V) = S_s(U) + z^floor((s+|U|)/H) S_((s+|U|) mod H)(V), even at zero. The last report supplies the D other coefficients in order before z is known. Acceptance compares the resulting polynomial with R at z. D is zero exactly when H = max(1,N).\n\nCorrect checkpoints and the executable EthLib keccak256 digest admit acceptance on every tape. Otherwise adaptive acceptance is at most E/q for E = 49d+D+24 and at most E^2/q^2 on two fresh passes, even with the first tape available in the second. Beyond the records, the prover sends 48(d+1)+D scalars per pass. Always d <= 68 and E < 2^58. At N = 65536 and H = 256, the cost is 1,854 scalars per pass (3,708 across both passes) and E = 1857. At q = 2^128 the two-pass bounds are below 2^-140 and 2^-234 respectively.\n\nIf N = MH with M >= 2, then 2H <= N and some tape realizes every degree <= D polynomial for any message using only checkpoint columns 0 and 1. At z = 1 any finite encoding of H records determining all offsets of S needs at least q^H states. If q >= 2D+1, any test seeing only a claimed middle coefficient, one report, z and R(z) needs at least q^D reports if each such polynomial has a correct report accepted everywhere and every false claim with any report passes on at most D points.",
+  "novelty": "This removes the checkpoint opening by making the actual final query mergeable, then proves both limits for that query. The relay adapts an idea from an unpublished internal proposal: the prover announces both factors before the verifier draws beta and gamma. We retain A = 1 + lambda_(x+1) at zero-weight positions, weight B and C, and carry C + beta A + gamma B. Separating the scalar transcript from the backwards linear map lets the verifier prepare all coefficients before reading a record. Reversing group exponents in each residue class turns the dot product into a middle coefficient. No inverse of the secret point is used.\n\nThe all-ones address is the last block at (4,0,0). Select checkpoint (H-1,1), use all-one folds, zero relay challenges except for the final beta = 1, and use that lambdaSupport(0) contains 0 but not 1. The two columns give X^m P + Q with both degrees below M. Prefix lengths recover the H independent entries of one column at z = 1. For communication, sharing a report between distinct polynomials with the same middle would allow one changed value among D+1 separating nodes. A Lagrange basis with nonzero middle makes that splice a false claim accepted on all those nodes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5d0af201d8ae1ea9a86699ee0b75f98accf3fd83/research/submissions/segmented-keccak256-exact-gkr.json",
+      "relationship": "Checks segmented padded hashes by adaptive signed GKR. The packed protocol at https://github.com/MuncleUscles/keccak-proving/blob/c53d928f6fb91bf21152b24629730c44e823974a/research/submissions/packed-path.json already verifies padded sponges in characteristic two with adaptive two-pass amplification. Here a mergeable checkpoint interface replaces terminal access to the cuts with independently computed summaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/30a7ca31896d3423dd8245e64c9c53c9237fe74f/research/submissions/cut-sponge.json",
+      "relationship": "Checks a single stream in parallel with one authenticated checkpoint evaluation. The new terminal check needs no authenticated evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/106f6b30766c44e060dc9e5dc08279f87a3320b8/research/submissions/prefix-cuts.json",
+      "relationship": "Allows non-Boolean checkpoint tables in a prefix forest with one opening. This result treats one byte stream and proves exact summary and report bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/75ab2ff6634239edcdd1c345783c216a47e79262/research/submissions/keccak-aes-byte-rmfe-subspace-skip-laurent-reshape.json",
+      "relationship": "Supplies the middle-coefficient reshaping idea. We connect it to reachable Keccak queries, unaligned segment composition including zero, and a one-report converse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/5875c61977a8c2fd4ca09b22df882a7de8c4b2a8/research/submissions/keccakf-five-port-quadratic-gkr-optimal-communication.json",
+      "relationship": "The Keccak-f relay uses the prover's vector of left factors to weight the right factors in the next input read. The quadratic fold in https://github.com/MuncleUscles/keccak-proving/blob/f1554f25a2bbee6f00bb45332663cd98bac600a5/research/submissions/keccak-unpacked-gkr-exact-adaptive-rounds.json is algebraically identical to ours in characteristic two. The new two-factor relay lets the verifier tape alone fix the checkpoint weights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/53f7bfbc734b1043572e5148729a0f3b22f9b2e3/research/submissions/position-relay.json",
+      "relationship": "The packed position relay uses the announced left factor as a coefficient in the input read. Here both announcements affect the scalar claim, not the tape-only checkpoint weights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/3fb6f5017cc50a5a1f556546c6d19de6cb8c376a/research/submissions/keccak256-private-transcript-single-query-sumcheck.json",
+      "relationship": "The private sumcheck requires an authenticated read of beta A' + a B + C', where the prover announces a. Here readers use tape-only weights to summarize checkpoints without an authenticated read."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "BitsSponge.lean links bit and byte sponges for the digest and padding. https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean supplies the support and bit equations for the parallel layer proof and the two-column witness."
+    }
+  ],
+  "research_direction": "Streaming verification of Ethereum Keccak-256 with explicit communication and data-dependent storage bounds.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the residue summary and both matching lower bounds together with a new standalone Lean proof of the causal game against pinned EthLib and Mathlib. No prior proof bundle or external port is used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-mergeable-checkpoint-gkr.json",
+    "reproduce": "pnp check research/submissions/keccak256-mergeable-checkpoint-gkr.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the mergeable verifier and reachable-query lower bounds and formalized the integrated proof with AI assistance."
+  },
+  "limitations": "The stream is fixed before the coins. Summaries stay private. H counts data-dependent field words per segment, excluding lengths, randomness and input-independent preprocessing. The storage bound is for exact offset-independent encoding on the exhibited tape at z = 1, not average memory. The report bound requires completeness for every reachable polynomial, not only honest traces, and no other stream-dependent input. It does not bound arbitrary interactive protocols. This is not a runtime, zero-knowledge or deployed Annex C claim."
+}

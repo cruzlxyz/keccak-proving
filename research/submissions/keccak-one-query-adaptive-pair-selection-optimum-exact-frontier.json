@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-query adaptive pair-selection optimum: exact collision frontier at the fibre threshold",
+  "claim": "Exact one-query adaptive pair-selection optimum for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.collisionAdvantage and forward, the one-permutation-call abstraction behind one-block Keccak-256). For an injective encoding e into a finite type A of size N>=3, output o : A -> D, fibre sizes F d, second moment S = sum_d F d * F d, and three messages with pairwise distinct encodings, let v = (sum_d F d * max ((F d - 1) * (N - 2)) (S - N - 2 * (F d - 1))) / (N * (N - 1) * (N - 2)). Every deterministic one-forward-query pair-selection strategy, querying an arbitrary point a and then outputting a pair c y depending on the answer y, has collisionAdvantage at most v. The bound is attained by querying e m1 and keeping the queried message exactly when S <= N * F (o y), outputting (m1,m2) in that case and the fresh pair (m2,m3) otherwise. The fixed pair value is (S - N) / (N * (N - 1)), never above v, and strictly below v iff some fibre satisfies S < N * F d. Moreover v is at most twice the fixed-pair value, with equality iff every digest satisfies F d <= 1 or S - N <= 2 * (F d - 1); v = 0 iff o is injective; and constant o gives v = 1. Adaptivity therefore buys exactly the truncated fibre moment above the threshold F d >= S / N.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage for q queries by a union bound but has no exact one-query optimum and no adaptive pair-selection game. Deleting the closest credited formulas (fixed-pair collision (S-N)/(N(N-1)), correlation-relation overlap, related-digest autocorrelation and the one-bit advice third-moment optimum), independent content remains: an upper bound over every deterministic query point and answer-dependent pair choice, whose proof splits each answer into the keep-the-queried-message regime (F(o y)-1)/(N-1) and the fresh-pair regime (S-N-2(F(o y)-1))/((N-1)(N-2)); the two regimes cross exactly at the fibre threshold N * F d = S, so the optimum is governed by the truncated moment sum_d F d * max ((F d-1)(N-2)) (S-N-2(F d-1)), which is not determined by S or by the third factorial moment; the gain over the fixed pair is strict iff some fibre lies above threshold; and the at-most-doubling equality classification is per-digest. The fixed-pair value is recovered and disclosed as the non-adaptive baseline. Different mechanism from correlation-relation overlap (choosing one message to satisfy a relation), related-digest malleability (relating two digests by a transformation), one-bit advice (non-uniform bit about the permutation choosing among three pairs), one-bit leakage, combiners, average-target, mixed/self-feedback/two-query search and one-call extraction.",
+  "prior_art": [
+    {
+      "reference": "Our credited one-bit advice collision optimum (PR #4754)",
+      "relationship": "One non-uniform advice bit about the whole permutation choosing among three fixed pairs, optimum governed by the third factorial moment. Here the adversary makes one online forward query and chooses an arbitrary pair from the full answer; the upper bound is over all query points and choice functions and the governing term is the truncated fibre moment at threshold N * F d = S, not the third moment."
+    },
+    {
+      "reference": "Our credited correlation-relation overlap frontier (PR #4766) and related-digest malleability frontier (PR #4768)",
+      "relationship": "Correlation chooses one of two messages to satisfy a message-digest relation; related-digest fixes a pair and relates its digests by a transformation g. Here the output is a collision pair chosen after one query, with optimality over all such strategies and a keep-versus-fresh threshold; neither prior game has an upper bound over pair-selection strategies."
+    },
+    {
+      "reference": "Our credited one-call fixed-pair collision (#4286) and upstream EthLib collisionAdvantage_le",
+      "relationship": "Fixed pair value (S-N)/(N(N-1)) and a q-query union bound. Disclosed as the non-adaptive baseline; the adaptive optimum, threshold strategy, strict-gain iff and doubling classification are not in those results."
+    },
+    {
+      "reference": "Credited Keccak chi autocorrelation / threshold results in keccak-proving",
+      "relationship": "Round-function Walsh/threshold notions; unrelated to the fibre-profile threshold of the one-call collision game proved here."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation one-query adaptive collision pair-selection optimum frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; collisionAdvantage, forward, lazyPermImpl and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation collision game whose one-query adaptive optimum this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 780, rawSpecBytes 156, sourceBytes 30401 zero import lines, bundleBytes 30948, estimatedEvidenceBytes 34228, reachableDefinitions [] (no self-defs in statement), one verifier-timeout-risk warning for the long result tactic block. Statement 8 conjuncts (about 13 parts with iff splitting); aesop/simp_all/omega/decide/trivial/rfl/simp/tauto probe each fails on the whole statement (triviality probe 0, re-run after slimming: 8/8 fail). lean --trust=0 verified in ethlib lake env in assembled form (pinned import EthLib.Cryptography.Proofs.OneCallPermutation + source), axioms propext/Classical.choice/Quot.sound, namespace Contribution explicitly closed. Three duplicate checks 2026-12-28 CST. (1) Credited ledger state/credited-keccak-slugs.txt (423 lines): pair-selection 0, adaptive-pair 0, one-query 0, truncated-moment 0, collision optimum 0, pair-choice 0. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks): pair-selection 0, adaptive-pair 0, one-query 0, truncated moment 0, collision optimum 0, pair-choice 0, collisionAdvantage 0. (3) Open PR list state/open-prs-keccak-proving.txt: pair-selection 0, one-query 0, truncated 2 (chi truncated-differential/series, unrelated), adaptive 6 (GKR/parity-query, unrelated); public web search for one-query adaptive pair-selection collision optimum and collisionAdvantage adaptive pair threshold returned no same-mechanism result (nearest theta-placement optimum PR and EthLib one-block bounds). Nearest credited mechanisms (advice #4754, correlation #4766, related-digest #4768, fixed-pair #4286) disclosed in prior art and distinguished by mechanism. Reserve lane only: no PR opened, no claim, no submit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-query-adaptive-pair-selection-optimum-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-query-adaptive-pair-selection-optimum-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact one-query adaptive pair-selection collision optimum: truncated-moment formula, upper bound over all deterministic query points and choice functions, attainment by the fibre-threshold keep-versus-fresh strategy, fixed-pair baseline with strict-gain iff S < N * F d for some d, at-most-doubling bound with per-digest equality classification, v = 0 iff output injective, and constant output saturation v = 1."
+  },
+  "limitations": "The optimum is over deterministic one-forward-query pair-selection strategies (a query point and an answer-dependent pair choice) in the one-call permutation abstraction with N>=3, injective encoding and three distinct encodings; randomized strategies are mixtures of these but are not formalised, and inverse queries, multi-query adaptivity and multi-block Keccak-256 beyond the one-call abstraction are not treated."
+}

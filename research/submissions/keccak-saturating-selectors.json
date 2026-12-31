@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact binary selector cost for saturating private lengths in EthLib Keccak-256 padding",
+  "claim": "For every positive capacity N smaller than 2^w, the circuit receives every possible w-bit raw length. It must produce the N threshold bits of the effective length min(raw,N). Let p be the least set bit of N, let z count zero digits above p within the w bits, and let a count indices i such that 2^w-1-2^i < N. Every chronological XOR-AND circuit needs at least N-a+max(z-1,0) ANDs to return all thresholds, and a circuit attains that bound. Eight more ANDs per capacity byte suffice to reproduce every bit of pinned EthLib Keccak-256 pad10*1 on the selected prefix, extended with zeros. For N=271 and w=9 the selector costs 273 and the padding bound is 2441, against 2448 in #3284 under the same input semantics.",
+  "novelty": "Restrict the one digits of N above its least set bit to one. Every nonzero target supported on raw<N then contains the product of the z upper zero digits and the pivot complement. At the first gate prefix to hit a non-affine target on that cube, Boolean degree forces z-1 independent earlier directions outside the restricted target-plus-affine space. These lift back and add to the N-a rank lower bound. A common descending chain of upper zero-digit products and the supported cube monomials attain both charges. Neither rank nor Boolean degree alone yields the simultaneous count.",
+  "limitations": "Optimality is for computing all saturated length selectors. The bound for the padded stream is constructive. The circuit assumes free XOR, constants and fanout. It covers arbitrary input bytes beyond the chosen prefix and makes no claim about permutation costs or measured runtime.",
+  "research_direction": "Exact AND cost of saturating private length decoding for Keccak-256 pad10*1",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4536",
+      "relationship": "This gives exact joint padding cost when each effective length has one code row. Our input domain includes all overflow rows. Its rank bound does not charge the extra Boolean degree needed on the overflow restriction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+      "relationship": "This accepts all raw codes, saturates at capacity, and budgets N+w binary ANDs for the selectors. We prove the exact selector budget under the same semantics and use it to reduce the counted EthLib padding step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1000",
+      "relationship": "This gives the exact selector cost on codes at most the capacity. It does not require identical readouts on the extra raw codes."
+    },
+    {
+      "reference": "https://pure.tue.nl/ws/portalfiles/portal/164890486/20201211_Vreede.pdf#page=19",
+      "relationship": "The classical degree-minus-one AND bound is used on a restricted cube. The extra dimensions are charged to the quotient by the entire selector space."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4536",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Exact joint padding under a valid length code",
+        "relationship": "This gives exact joint padding cost when each effective length has one code row. Our input domain includes all overflow rows. Its rank bound does not charge the extra Boolean degree needed on the overflow restriction.",
+        "priority_evidence": "Public theorem at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+        "authors": [
+          "JoshMelton"
+        ],
+        "title": "Private binary lengths across any number of rate blocks",
+        "relationship": "This accepts all raw codes, saturates at capacity, and budgets N+w binary ANDs for the selectors. We prove the exact selector budget under the same semantics and use it to reduce the counted EthLib padding step.",
+        "priority_evidence": "Public theorem at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1000",
+        "authors": [
+          "halihalibt"
+        ],
+        "title": "Exact unary decoding under a length promise",
+        "relationship": "This gives the exact selector cost on codes at most the capacity. It does not require identical readouts on the extra raw codes.",
+        "priority_evidence": "Public theorem at the cited pull request."
+      }
+    ],
+    "discovery_basis": "Comparing the valid-length and all-raw-code models exposed a paid prefix of auxiliary gates. The proof uses the standard Boolean monomial basis and degree bound, and the pinned EthLib padding byte lemmas."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-saturating-selectors.json",
+    "reproduce": "Run the pinned Keccak Proving Policy v7 verifier on KeccakSaturatingSelectors.result with Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin authorized and scoped the research. Codex derived the restricted-cube rank and degree argument, constructed the optimal selector, and formalized the EthLib padding readout. The prior valid-length and saturating circuit results are credited above.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Prior-work comparison, derivation, Lean formalization and local checks"
+    }
+  }
+}

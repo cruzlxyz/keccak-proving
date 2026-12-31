@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive affine guessing linearizes inverse Keccak chi in exactly 960 guesses: three per row, below the nonadaptive 1280",
+  "claim": "For an R-row Keccak chi layer, consider adaptive affine guessing strategies for chi^3 = chi^{-1}: a decision tree whose internal nodes query affine forms over all 5R input bits (forms may mix rows, and later forms may depend on earlier answers through the tree structure) and whose leaves carry affine readouts of the full output; in the formal statement an affine query or readout is recorded by an additive coefficient or readout map, which over F2 is exactly linearity since the only scalars are 0 and 1, with the equivalence to the linear-map form proved in the source. Such a strategy computing chi^3 on every row exists with worst-case depth D if and only if 3R <= D. In particular the full 320-row layer has exact adaptive depth 960, strictly below the nonadaptive price 1280 (four fixed forms per row): adaptivity saves exactly one guess per row for the inverse, and cross-row mixed forms cannot save more. The upper bound is an explicit depth-3 row tree run row by row: query x0; then x1+x4 if x0=0 and x4 if x0=1; then x2 or x2+x3 according to the second answer; all eight leaves have affine chi^3 readout. The lower bound is a flat-dimension argument. A leaf of a depth-D tree is an affine flat of dimension at least 5R-D on which chi^3 is affine, and any affine flat on which the chi^3 layer is affine has dimension at most 2R, so D >= 3R. One row: chi is quadratic, chi(x)_i = x_i + x_{i+2} + x_{i+1} x_{i+2}, so on a flat the product of adjacent coordinate functionals must be linear, forcing adjacent functionals to be dependent; a basis among the five coordinate functionals would be three pairwise nonadjacent vertices of the 5-cycle, impossible, hence dimension at most 2 for chi, and for chi^3 by applying the chi bound to the image flat since chi o chi^3 = id. The layer bound follows by projection/fiber induction: projecting a flat to one row gives dimension at most 2 (an affine section exhibits chi^3 affine on the projection), and the fiber over that row is an (R-1)-row flat. The statement records the exact depth 3R for every R (960 at 320 rows) and the row formula identified with the pinned EthLib chi bit formula.",
+  "novelty": "The credited nonadaptive results price fixed affine guessing at three forms per row for chi and four per row for chi^2 and chi^3 (1280 for the layer), and their limitations explicitly leave adaptive guessing unpriced: whether letting later forms depend on earlier answers, or mixing forms across rows, can beat four per row for the inverse was open. The answer is exact: adaptivity saves one guess per row for chi^3 (960 total). The saving mechanism is branch-dependent second forms (x1+x4 versus x4 after querying x0), which no fixed triple of forms can simulate. The independent addition is the matching lower bound for arbitrary adaptive, cross-row strategies: leaf flats of an affine-readout decision tree have dimension at most 2R, proved by the adjacent-functional dependence on the 5-cycle for one row plus projection/fiber induction across rows, so neither adaptivity nor row mixing can go below three per row. Downstream, a guess-and-determine or linearization-based attack designer pricing inverse-chi layers learns the adaptive budget is exactly 2^960 rather than 2^1280, and that scheduling guesses adaptively across rows cannot improve it further.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1176",
+      "relationship": "Credited: nonadaptive affine guessing for chi^2 and chi^3 needs four fixed forms per row (1280 for the layer); its limitations explicitly leave adaptive guessing unpriced. The present result prices exactly that adaptive model at three per row (960), with an explicit branch-dependent tree the fixed-form lower bound does not rule out, and a leaf-flat lower bound showing no adaptive or cross-row strategy goes below three per row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1033",
+      "relationship": "Credited: nonadaptive affine guessing for chi needs three fixed forms per row, adaptive guessing likewise left unpriced. The new content here is the chi^3 saving and the adaptive lower bound against cross-row mixed forms."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1100",
+      "relationship": "Credited: coordinate guess-and-determine pricing (one round, 1537) in the guessing family. That model guesses coordinates, not arbitrary affine forms with affine leaf readouts, and does not price adaptivity of form choice; the present exact 960 is in the affine-form decision-tree model and is neither implied by nor comparable as a coordinate count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/999",
+      "relationship": "Closed unmerged: coordinate guess-and-determine at 960, same coordinate model as the credited 1537 result. The shared numeral is a coincidence of models: here 960 is the exact worst-case depth over adaptive affine-form queries with affine readouts for chi^3, with a matching lower bound against cross-row forms, which the coordinate result does not state."
+    }
+  ],
+  "research_direction": "keccak: exact adaptive affine guessing depth of the chi^3 (inverse chi) layer, 3R and 960 at 320 rows.",
+  "provenance": {
+    "discovery_basis": "The credited nonadaptive affine guessing results leave adaptive guessing unpriced in their limitations. A five-bit enumeration shows the adaptive row depth of chi^3 is 3 (query x0; branch-dependent second form x1+x4 or x4; then x2 or x2+x3), while chi and chi^2 gain nothing or are not claimed. The layer lower bound reduces to affine flats: a leaf flat where chi^3 is affine has dimension at most 2 per row because chi is quadratic and adjacent coordinate functionals on such a flat must be dependent, and three pairwise nonadjacent vertices do not exist in the 5-cycle; projection/fiber induction lifts this to 2R for arbitrary cross-row flats, so depth at least 3R.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines the Keccak-f[1600] chi step, y[x] = x[x] xor ((not x[x+1]) and x[x+2]) per row, whose inverse chi^3 layer is priced here.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the chi row equation and the 320-row layer priced here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Credited nonadaptive affine guessing price four forms per row for chi^2 and chi^3, with adaptive guessing explicitly left unpriced in its limitations.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1176",
+        "relationship": "Source of the adaptive gap closed here; same affine guessing model without adaptivity.",
+        "title": "Credited nonadaptive affine guessing result for chi^2 and chi^3 (four forms per row)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact adaptive affine guessing depth 3R for the chi^3 (inverse chi) layer and 960 at 320 rows, closing the adaptive-guessing gap left in the credited nonadaptive limitations and beating the nonadaptive 1280 by 320; explicit depth-3 row decision tree (x0, then x1+x4 or x4, then x2 or x2+x3) with affine leaf readouts; leaf-flat lower bound: any affine flat on which the chi^3 layer is affine has dimension at most 2R, via adjacent coordinate functional dependence on the 5-cycle (one row, dimension at most 2, transferred from chi to chi^3 through the image flat) and projection/fiber induction, ruling out cross-row mixed forms; the row formula identified with the pinned EthLib chi bit formula.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is one chi layer (R rows, in particular the 320-row Keccak-f[1600] layer) and the affine guessing model: queries are affine forms over F2 in the input bits, leaves must read out the full chi^3 output by an affine map, and cost is worst-case decision-tree depth (number of guesses on the longest path), not average depth, total leaves, or circuit size. It does not price guessing with nonlinear queries, auxiliary witness variables, or other Keccak steps, and it does not claim the adaptive depth of chi^2. The chi row formula is the FIPS 202 formula; finite checks are used only for one-row facts (chi^4 = id and the two explicit row trees, 32 inputs each).",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi3-adaptive-affine-guessing-exact-960.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}

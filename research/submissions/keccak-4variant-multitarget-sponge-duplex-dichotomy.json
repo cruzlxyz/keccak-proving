@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unified Keccak-224/256/384/512 multi-target sponge vs duplex integer query-threshold dichotomy",
+  "claim": "Anchored on EthLib.Cryptography.Hash.Keccak (LANES, W, RATE_256, RATE_512, DIGEST_LEN_256, DIGEST_LEN_512), proves the exact integer multi-target query-threshold dichotomy across all four FIPS 202 capacities c in {448, 512, 768, 1024} and arbitrary target count u >= 1: (1) strict multi-target scaling sponge < u*sponge < u*duplex for u >= 2 and N >= 1; (2) sufficient condition u * N^2 <= 2^(c-s) implies multi-target sponge bound <= 2^-s; (3) exact exponent shift witness for u = 2^(2*t) at N = 2^(c/2 - k - t) where multi-target sponge stays <= 2^(-2k) while multi-target duplex strictly exceeds 2^(-2k).",
+  "novelty": "Generalizes single-target Keccak sponge vs duplex query-threshold bounds (PR #3104) to arbitrary multi-target count u >= 1 with exact exponent-shift separation witnesses across all four FIPS 202 capacities.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned EthLib module defining LANES, W, RATE_256, RATE_512, DIGEST_LEN_256, and DIGEST_LEN_512."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3104",
+      "relationship": "Proves the single-target (u=1) 4-variant sponge vs duplex dichotomy; this generalizes to arbitrary multi-target count u >= 1 with exact 2^(2t) exponent-shift witnesses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2618",
+      "relationship": "Studies Keccak-256 single-target duplex thresholds alone rather than parameterized multi-target scaling across all four FIPS 202 capacities."
+    }
+  ],
+  "research_direction": "Exact algebraic, circuit, and capacity-threshold properties of FIPS 202 Keccak over EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module in keccak-proving.",
+        "priority_evidence": "Pinned EthLib commit 212d502f."
+      }
+    ],
+    "discovery_basis": "Exact integer and Boolean polynomial analysis directly over pinned EthLib Keccak definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-4variant-multitarget-sponge-duplex-dichotomy.json",
+    "reproduce": "open-agent check research/submissions/keccak-4variant-multitarget-sponge-duplex-dichotomy.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized Contribution.result over pinned EthLib imports with zero self-definitions in the public statement and zero external-kernel recursion helpers."
+  },
+  "limitations": "Proves exact structural/arithmetic laws on the stated EthLib definitions; does not claim full 24-round circuit lower bounds or probabilistic game reductions."
+}

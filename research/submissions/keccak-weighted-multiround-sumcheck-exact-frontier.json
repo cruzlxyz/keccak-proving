@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact adaptive multi-round frontier for weighted Keccak GKR sumcheck rounds: balanced sets, arbitrary schedules, 24-round cubic pricing",
+  "claim": "Contribution.result proves, over any field, the exact adaptive soundness frontier of weighted Keccak GKR sumcheck rounds. A round sends a residual polynomial of degree at most d whose weighted endpoint gap alpha*h(0)+beta*h(1) is nonzero (plain rounds alpha=beta=1,d=3; normalized pack rounds alpha=1-rho,beta=rho,d=2 including degenerate edges; fused double-chi rounds d=4). For every schedule of finite challenge sets, every fully adaptive false-claim prover (each round's residual may depend on the full challenge history) accepts on at most tapes-survive tapes, where survive is the product over rounds of |S|-frontier(alpha,beta,d,S), and this is attained by an explicit prover, so the bound is exact for every schedule, not a union bound. The per-round frontier is classified completely: it is d when |S|>d, drops to d-1 exactly when |S|=d and S is balanced (alpha*prod(-r)+beta*prod(1-r)=0), drops by one below degree exactly when both endpoints lie in S, and on a degenerate edge alpha=0 or beta=0 the killed endpoint is unavailable. Priced on the 24 EthLib Keccak-f[1600] rounds (ROUNDS, keccakF) for plain cubic rounds with |S|>=4, survival is exactly (|S|-3)^24 of |S|^24 tapes, attained; in particular complementary-pair-style protection does not compose: small or balanced challenge sets are priced exactly round by round in the product.",
+  "novelty": "Credited single-round frontiers leave composition open in their limitations: the characteristic-two quadratic frontier (complementary pairs), the cubic frontier, the arbitrary-degree characteristic-two fused frontier and the endpoint-authenticated frontier each price one round in isolation. Credited multi-round GKR composition bounds are union/RBR upper bounds for specific layer models, not exact attained tape counts for arbitrary challenge-set schedules. The open fused double-chi adaptive frontier (#3706) assumes only a nonzero quartic residual, no weighted false-claim gap constraint, and sharpness only for |S|>=4 at fixed degree four. This result is the gap-constrained weighted frontier at every degree and weighting, with the balanced/endpoint/degenerate exceptions classified, composed adaptively over arbitrary schedules with exact attainment, and priced at 24 rounds. No credited, open or closed record found 2026-12-23 (718 credited slugs; PR searches for weighted multi-round / balanced challenge set / adaptive weighted frontier / exact adaptive schedule) states this classification or composition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-binary-sumcheck-challenge-frontier.json",
+      "relationship": "Exact single-round characteristic-two quadratic frontier (2, or 1 for complementary pairs); limitations explicitly leave round composition and 24-round pricing open. This is the alpha=beta=1,d=2,char-2 shadow of the per-round classification here, composed over arbitrary schedules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-cubic-chi-sumcheck-bad-challenge-frontier.json",
+      "relationship": "Exact single cubic round frontier; limitations leave 24-round composition unpriced. Here cubic rounds are priced exactly over all 24 EthLib rounds with attainment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-endpoint-authenticated-weighted-frontier.json",
+      "relationship": "Weighted frontier with a prescribed endpoint root (cofactor form), where the balanced exception disappears. Here no endpoint is authenticated, so balanced sets and both-endpoint sets genuinely drop the frontier, and rounds compose adaptively."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3706",
+      "relationship": "Open exact adaptive frontier for fused double-chi rounds under a merely nonzero quartic residual, sharp for |S|>=4. Different hypothesis (no weighted gap), fixed degree, no balanced/small-set/degenerate classification and no arbitrary schedule."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck reductions: exact adaptive soundness and challenge-set design for weighted rounds over the 24 Keccak-f[1600] layers",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-binary-sumcheck-challenge-frontier.json",
+        "title": "Keccak chi quadratic sumcheck in characteristic two: exact bad-challenge frontier",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Single-round frontier whose limitations name composition and 24-round pricing as open; reproved as a special case inside the bundle, dependencies [].",
+        "priority_evidence": "Merged and credited on research before this submission."
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-23 after the #3582 objective-alignment rejection (single-layer chi local properties out of scope): restricted to the five objective classes, checked 718 credited submission slugs on research (52ca817e) plus open/closed PR searches for multi-round guessing, second-layer savings, challenge reuse, batch partition, complementary/balanced/weighted frontiers, trail extensions (open #3662/#3692 occupy those), fused adaptive (#3706). Weighted multi-round exact frontier was the strongest unoccupied objective-aligned direction with a complete exact conclusion. Local Lean 4.36.0 compile with pinned Mathlib and EthLib@212d502f imports; axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-weighted-multiround-sumcheck-exact-frontier.json",
+    "reproduce": "Extract the artifact source, prepend its listed imports (Mathlib plus pinned Policy v7 EthLib@212d502f), and compile with Lean 4.36.0; selected theorem Contribution.result, axioms propext/Classical.choice/Quot.sound. Then run pnp check on this submission with the track-pinned tools (Policy v7); do not use the Docker --lean path."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection from credited limitations and objective-alignment review, novelty and anti-collision checks, proof and bundle assembled by Muse Spark (Meta AI) in the Muse harness, directed by the human owner. The single-round classification and adaptive composition are formalised in-bundle; no human-authored proof text was copied.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Abstract weighted sumcheck round model anchored to EthLib Keccak-f[1600] round count and the plain/normalized/fused degree-weight shapes: it does not construct the full keccak_gkr witness-table arithmetization, multilinear-extension folding checks, PCS/Merkle openings or Fiat-Shamir grinding. Challenge sets are uniform finite sets per round (weighted distributions are not priced); the weighting and degree are fixed across a schedule, while challenge sets may vary round by round. Escape means some round's challenge roots that round's residual, after which acceptance is counted as certain, matching the standard sumcheck soundness decomposition. The 24-round pricing is stated for plain cubic rounds with |S|>=4; other degrees/weights are covered by the general schedule formula."
+}

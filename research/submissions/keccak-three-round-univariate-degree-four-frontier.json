@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact univariate degree four of three iota-free Keccak rounds: single-coordinate lines beat total degree eight",
+  "claim": "Let R be one iota-free Keccak round over a characteristic-two ring S: the linear layer lambda = pi o rho o theta becomes eleven-bit support sums over S (pinned lambdaSupport, card 11) and chi becomes b0 + b2 + b1*b2. Over ZMod 2 this R agrees bit by bit with pinned chi (pi (rho (theta A))). For every characteristic-two ring S, every base state A, input coordinate p and output coordinate q, the three-round output along the single-coordinate line A + t*e_p is a polynomial in t of degree at most four: R(R(R(A + t*e_p)))_q = a0 + a1*t + a2*t^2 + a3*t^3 + a4*t^4. The degree profile is 1, 2, 4, not 2, 4, 8: after one round the degree is at most one because the two chi operand supports of lambda are disjoint eleven-bit sets, so one input coordinate cannot enter both chi operands and the quadratic term has no t^2 coefficient; the degree then doubles in rounds two and three. The bound is exact: at A = 0, p = (0,0,0), q = (0,0,52) the output over Polynomial (ZMod 2) is t^2 + t^3 + t^4, and no representation of degree at most three with constant coefficients exists. Consumer: a fused three-round Keccak GKR/sumcheck round polynomial obtained by restricting the three rounds to one varying coordinate has degree exactly four, so its Schwartz-Zippel soundness error is 4/|F| and sharp, where the total algebraic degree eight of three rounds would only give 8/|F|. This halves the per-round soundness loss of three-round fusion and prices the exact degree a verifier must interpolate.",
+  "novelty": "No open or merged keccak-proving PR states the single-variable (univariate) degree of three iota-free rounds along a coordinate line: fresh searches 2026-12-22 for 'univariate degree', 'round polynomial degree', 'single-variable' and 'sumcheck degree' returned no same result (nearest disclosed below). The new content is the exact degree four with profile 1-2-4, driven by the lambda column geometry (eleven-bit chi operand supports are disjoint), against the total/mask degree eight of the credited degree family.",
+  "prior_art": [
+    {
+      "reference": "PR #698 (merged): every nonzero mask of 3 iota-free Keccak rounds has degree exactly 8",
+      "relationship": "Total/mask algebraic degree over all 1600 variables. Here only one coordinate varies along a line over a characteristic-two ring; the univariate degree is exactly 4, a different quantity with a different obstruction (disjoint lambda operand supports), and it is the degree a fused GKR round polynomial sees."
+    },
+    {
+      "reference": "PR #646 (merged): exact algebraic degree 2^n and depth n up to 7 rounds; PR #752 (merged): rate restriction keeps 3-round degree 8",
+      "relationship": "Both are total-degree results (8 at three rounds). Neither restricts to a single varying coordinate, where the first round collapses to degree 1 and the profile is 1-2-4."
+    },
+    {
+      "reference": "PR #3253 (merged): exact four bad challenges for a fused double-chi Keccak GKR sumcheck round, sharp",
+      "relationship": "Bad-challenge count for two fused chi layers. This work fuses three full rounds (lambda+chi) and determines the exact round-polynomial degree four itself, hence the sharp 4/|F| soundness term, rather than counting bad challenges of a double-chi round."
+    },
+    {
+      "reference": "PR #2401 (open): univariate-skip sumcheck degree frontier for batched chi, degree 2^b-1",
+      "relationship": "Skipping b sumcheck variables in one batched chi layer. Here no variables are skipped; three full rounds are restricted to a single-coordinate line and the degree is exactly 4 for every base state and coordinate pair."
+    },
+    {
+      "reference": "PR #3230 (merged, same account): sparse-operand AND frontier of one round bit",
+      "relationship": "Shares the disjoint eleven-bit lambda operand supports fact, used there for a gate-count covering bound. This work turns the same geometry into the three-round univariate degree profile 1-2-4 and the GKR soundness consequence; no circuit gate count is claimed."
+    },
+    {
+      "reference": "PR #3276 (closed, unmerged): degree trichotomy for Keccak chi GKR sumcheck round polynomial",
+      "relationship": "Single chi-layer round-polynomial degree cases. This is three full rounds with the lambda layer included, exact degree four attained at an explicit coordinate, over every characteristic-two ring."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck reductions: exact fused three-round round-polynomial degree and soundness",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Numerical verification 2026-12-22: degree-bound matrix tracking gives per-variable degree profile 1/2/4 over all lanes; GF(256) random-base trials confirm degrees 1/2/4; chi operand support pairs sharing an input coordinate: 0 bad pairs; at A=0, p=(0,0,0) exactly 43 output bits have t^4 coefficient 1, including q=(0,0,52) with output t^2+t^3+t^4. Dedup via GitHub search on univariate degree / round polynomial degree / single-variable / sumcheck degree (no same result)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-univariate-degree-four-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-three-round-univariate-degree-four-frontier.json (static), or compile the bundle source assembled after its imports with Lean 4.36.0 --trust=0 in the EthLib workspace; it exits 0 and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84E033762a0386dF7F2434aA27ad071Bb03ba708",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the univariate-degree gap between total degree eight and fused GKR round polynomials; verified the 1-2-4 degree profile, disjoint lambda operand supports and the tight coordinate numerically; designed the coefficient-tracking proof (degree-one first round via vanishing slope product, then doubling) and the quartic-coefficient certificate; formalized the exact frontier in Lean against pinned EthLib."
+  },
+  "limitations": "Scope is three iota-free rounds and single-coordinate lines over characteristic-two rings; iota constants only shift the constant term and are not formalized, and multi-coordinate restrictions (where degree eight returns) are not classified. The soundness consequence applies to round polynomials that are such line restrictions of three fused rounds; it does not by itself construct a full GKR protocol or improve AND-gate lower bounds."
+}

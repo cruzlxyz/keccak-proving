@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact fixed-pair collision frontier for EthLib one-call hash: fibre-pair law, saturation, sharp fibre bound",
+  "claim": "Exact frontier for the zero-query fixed-pair collision game of the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.collisionAdvantage with a pure adversary returning a fixed message pair, the game behind the one-block Keccak-256 collision bound with encode = oneBlockState and output = squeeze256 there). For every finite state type A, message type M, digest type D, encode : M -> A, output : A -> D and distinct messages m1, m2 whose encodings are distinct, with no extra hypotheses: (1) the collision advantage is exactly (sum over x in A of (|output fibre of x| - 1)) / (|A| * (|A| - 1)), the ordered fibre-pair count over the ordered distinct-answer count; (2) it equals 1 iff output is constant; (3) if every output fibre has size at most F then the advantage is at most (F - 1) / (|A| - 1), with no encoding-set size term. Upstream proves only the query bound collisionAdvantage_le, whose zero-query case is (F + 2K) / (|A| - 2) for an encoding set of size K; the exact value, the saturation classification and the sharper fibre bound are new.",
+  "novelty": "Upstream EthLib proves only the one-sided query bound collisionAdvantage_le for adversaries with at most q permutation queries. No upstream theorem computes the fixed-pair (zero-query) advantage exactly, classifies when it saturates at 1, or gives the fibre bound (F - 1) / (|A| - 1); the upstream zero-query bound still carries the encoding-set term 2K and denominator |A| - 2. Deleting the upstream bound, the frontier remains independent content: the exact ordered fibre-pair law for two answers drawn without replacement, saturation iff the output is constant, and the sharp fibre cap with no encoding-set term. This is the exact per-pair term that the one-block Keccak collision bound sums over query pairs, without restating that bound.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage/collisionAdvantage_le and Proofs.LazyPermutation uniformOutside (pinned EthLib 212d502f)",
+      "relationship": "Upstream defines the collision game and bounds a q-query adversary by ((q+2 choose 2) * F + (q+2) * K) / (|A| - (q+2)). This bundle computes the zero-query fixed-pair advantage exactly as the ordered fibre-pair count over |A| * (|A| - 1), classifies saturation at 1, and proves the sharper fibre bound (F - 1) / (|A| - 1); upstream states none of these."
+    },
+    {
+      "reference": "Our credited PR #4253 keccak-uniform-outside-fresh-answer-exact-frontier (325 points), #4122 lazy-cache extension consistency (650), #4044 bad-on-growth product survival (225), #3955 programmed-permutation conflict (150), #2618 duplex indiff bound (900)",
+      "relationship": "Different families: single fresh-answer hit law, cache-extension consistency, product survival of the bad-on-growth bound, programmed overlay conflict probability, and the duplex bound. This bundle is the exact two-answer fixed-pair collision law of the one-call hash; no single-draw hit chance, extension set, product bound, overlay or duplex value is claimed."
+    },
+    {
+      "reference": "Closed PR #3820 and #3680 keccak-one-call-zero-advantage-exact-frontier in MuncleUscles/keccak-proving (merit rejected)",
+      "relationship": "Those classified when every adversary has zero collision/preimage advantage. This bundle makes no zero-advantage classification for arbitrary adversaries; it computes the exact nonzero value for a fixed pair with distinct encodings, its saturation at 1, and the sharp fibre bound."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation hash fixed-pair collisionAdvantage exact fibre frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; collisionAdvantage, collisionRun, collisionAdvantage_eq_lazy, lazyPermOracle and uniformOutside are present at the keccak pin (EthLib 212d502f) in Proofs.OneCallPermutation and Proofs.LazyPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash collision game and its query bound that this bundle sharpens to an exact fixed-pair frontier.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-25 16:2x CST. (1) Local credited ledger state/credited-keccak-slugs.txt: collision/preimage/one-call slug hits 0. (2) Local state/proofs scan: no prior fixed-pair collision piece; the one-call zero-advantage specs are the merit-rejected #3820/#3680 family, disclosed and differentiated. (3) GitHub PR search in keccak-proving: collisionAdvantage 8 hits, all closed (one-block query frontier, zero-advantage, two-block bound, Merkle aliasing), none open and none computing the fixed-pair exact law; oneCallHash 2 hits, both closed second-preimage. Cap: credited track, streak 0/8 after #4253 credited (proof-invalid #4170 does not count), own open keccak PRs live 0, no intake pause."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-call-fixed-pair-collision-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-call-fixed-pair-collision-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact fixed-pair collision frontier for the EthLib one-call hash: exact advantage as ordered fibre-pair count over |A| * (|A| - 1) for distinct encodings, saturation at 1 iff the output is constant, the sharp fibre bound (F - 1) / (|A| - 1)."
+  },
+  "limitations": "The exact law is stated for a fixed message pair with distinct messages and distinct encodings; adversaries making permutation queries, equal encodings, and the preimage game are not claimed. The fibre bound assumes a uniform fibre cap F; no encoding-set size term is needed at zero queries, and none is claimed for positive query counts."
+}

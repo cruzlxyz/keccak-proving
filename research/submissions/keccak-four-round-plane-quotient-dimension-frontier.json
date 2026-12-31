@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four Keccak rounds: plane outputs have quotient dimension 25 modulo degree-four wires, at least 25 helpers (formal)",
+  "claim": "Stated over the pinned EthLib KeccakBits model (round, rounds 0-3): if each of the 25 plane output bits (z = 0, lane i = x + 5y) after four rounds is represented, as a ZMod 2-valued function of the 1600-bit input state, as a degree-at-most-4 MvPolynomial wire plus a linear combination of b arbitrary helper functions, then 25 <= b. Equivalently the 25 four-round plane outputs are linearly independent modulo degree-at-most-4 wires: their quotient dimension is 25, so at least 25 helpers beyond degree-four wires are necessary for the full plane. The proof exhibits 25 explicit 5-coordinate cubes whose fifth finite differences over the plane form an invertible 25x25 matrix over GF(2) (certified by bitsliced truth-table evaluation in 4096-bit lane words, with an explicit inverse matrix), while every degree-at-most-4 wire has vanishing fifth finite difference on every such cube; a rank argument then forces b >= 25.",
+  "novelty": "New rung of the quotient-dimension ladder for Keccak round outputs: the merged three-round plane card works modulo degree-four wires after three rounds, and the merged four-round row card works modulo degree-eight wires for five row outputs; here the full 25-bit plane after four rounds is shown independent already modulo degree-four wires. Unlike the private-monomial certificates of those cards, the fifth finite differences here are not unit vectors: the 25 derivative vectors form a dense invertible matrix, and the argument goes through its explicit GF(2) inverse. The bitsliced finite-difference machinery is adapted from the merged quotient cards, with new cubes, derivative matrix and inverse.",
+  "prior_art": [
+    {
+      "reference": "Merged three-round-plane-quotient-dimension-frontier (PR #3509): 25 plane outputs after three rounds independent modulo degree-at-most-4 wires, private degree-5 monomials.",
+      "relationship": "Same remainder degree and plane, one fewer round. This card adds the fourth round: independence modulo degree-four wires persists after four rounds, with a dense invertible derivative matrix instead of private monomials."
+    },
+    {
+      "reference": "Merged four-round-row-quotient-dimension-frontier (PR #3499): five row outputs after four rounds independent modulo degree-at-most-8 wires, private degree-9 monomials; bitsliced cube evaluation machinery adapted from this card.",
+      "relationship": "Same round count, but only a 5-bit row and a larger remainder class (degree eight). Here all 25 plane outputs are independent modulo the smaller degree-four class."
+    },
+    {
+      "reference": "Open PR #3736: five-round plane outputs quotient dimension 25 modulo degree-eight wires; open PR #3753: three-round lane outputs quotient dimension 64 modulo degree-four wires.",
+      "relationship": "Different round counts and output selections (five rounds / degree eight; three-round lane). Neither implies four-round plane independence modulo degree-four wires."
+    },
+    {
+      "reference": "Pinned EthLib KeccakBits round/theta/rho/pi/chi/iota (Proofs.Models.KeccakBits) and BitsPermutation.",
+      "relationship": "Upstream supplies the bit-level round model; the cubes, derivative matrix, inverse and rank argument are new here."
+    }
+  ],
+  "research_direction": "Multiplicative circuit lower bounds for multi-round Keccak-f[1600]: quotient dimension of round outputs modulo low-degree wires, AND-gate layer budgets.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-23: research-branch file tree (741 submission slugs, not truncated; four-round-plane slug 0, plane-quotient only the merged three-round card), open+closed PR title search (four-round plane quotient: only open five-round #3736; FourRoundPlane: 0 hits). Adjacent merged/open quotient cards distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-four-round-plane-quotient-dimension-frontier.json",
+    "reproduce": "Lean 4.36.0, imports ['EthLib.Cryptography.Proofs.Models.KeccakBits', 'EthLib.Cryptography.Proofs.Hash.Keccak.BitsPermutation', 'Mathlib.Algebra.MvPolynomial.Degrees', 'Mathlib.LinearAlgebra.Matrix.Rank', 'Mathlib.Data.Matrix.Mul', 'Mathlib.Data.ZMod.Basic', 'Mathlib.Data.Nat.Bitwise']; lean --trust=0 exit 0; axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the four-round plane quotient target after duplicate search; searched degree-5 monomial cubes for the 25 plane outputs and found a set whose fifth finite differences form an invertible GF(2) matrix; computed its explicit inverse; adapted the bitsliced finite-difference machinery of the merged quotient cards to cube length five, degree-four remainders and the full plane; proved the rank lower bound b >= 25."
+  },
+  "limitations": "Full plane only (z = 0, all 25 lanes) after rounds 0-3 with the standard round constants; remainders are degree-at-most-4 MvPolynomial wires over GF(2) in the 1600 input bits and helpers are arbitrary functions, so this is a quotient-dimension / helper-count lower bound, not by itself an AND-gate count for a specific circuit model."
+}

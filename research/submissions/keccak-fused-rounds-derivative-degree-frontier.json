@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact directional-derivative degree frontier for fused EthLib Keccak rounds: degree 2^n-1 iff polarization iterate nonzero",
+  "claim": "Proves Contribution.result directly over pinned EthLib@212d502f EthLib.Cryptography.Hash.Keccak.rounds and State.bit. For every start and n with start+n<=24, every Boolean base point a, derivative direction d, line direction e, output bit j, and states A, A' whose bits are a and a xor d, the coefficient map derivB of the directional derivative in direction d of n fused rounds (lambda, then chi, then iota, per round), restricted to the affine line a+t*e, has entry 2^n-1 exactly vB e n d j, the polarization iterate defined by v_0=d and v_{k+1}=(lambda v_k)_{j+1}(lambda u_k)_{j+2}+(lambda u_k)_{j+1}(lambda v_k)_{j+2} with u_k the iterated adjacent-product top iterate of e; every entry above 2^n-1 vanishes, so the derivative coordinate polynomial has degree exactly 2^n-1 if and only if vB e n d j is nonzero, with no extra hypotheses (the degree-2^n top coefficient of the two line restrictions cancels in the difference); and entry 0 equals the XOR of the pinned rounds start n A' and rounds start n A output bits. Hence a GKR/sumcheck or differential check that fuses n Keccak rounds and tests a directional derivative along a line faces a univariate polynomial of degree exactly 2^n-1 precisely on the explicit polarization nonvanishing locus, and the bad-challenge budget drops by exactly the cancelled top coefficient compared with the undifferentiated fused check.",
+  "novelty": "New family for this account after its merged fused line-degree result #4113: that result gives the degree-2^n top coefficient of a single line restriction, whereas here the object is the directional derivative (difference of two line restrictions), whose top coefficient cancels and whose exact degree 2^n-1 is governed by a different recursion, the polarization iterate coupling the derivative direction d with the top iterate of the line direction e. Disclosed nearest neighbours from the 2026-12-25 three-way check: #4113 merged fused line degree (undifferentiated); #4077 open inverse-chi GKR sumcheck derivative evaluation (single inverse layer, not fused forward rounds); #3646 closed unmerged eight bad challenges for fused three-round sumcheck (fixed three rounds, undifferentiated); #3405 and #3535 merged line-degree results (single-coordinate and pi-separated regimes); #3592 merged three-round cube superpoly threshold (this account, cube integrals); #3768 closed unmerged three-round line-degree collapse. No open, merged or closed-unmerged submission found for the general-n exact derivative-degree frontier or the polarization iterate over pinned rounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4113",
+      "relationship": "Merged/credited fused GKR line-degree frontier (this account): degree 2^n top coefficient of one line restriction. The present result differentiates in a second direction; the top coefficient cancels and the degree 2^n-1 coefficient is the polarization iterate, a different recursion and consumer (derivative/differential checks)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4077",
+      "relationship": "Open inverse-chi GKR sumcheck frontier with ANF derivative evaluation; single inverse layer, not the directional derivative of n fused forward pinned rounds or its exact degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3646",
+      "relationship": "Closed unmerged eight bad challenges for fused three-round GKR sumcheck; fixed three rounds and undifferentiated line polynomial, no derivative cancellation or polarization locus."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3405",
+      "relationship": "Merged/credited univariate degree four of three iota-free rounds on single-coordinate lines; collapse regime, not general-n derivative degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3535",
+      "relationship": "Merged/credited GKR line-degree nine for pi-separated fused chi layers; different layer separation and undifferentiated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3592",
+      "relationship": "Merged/credited three-round cube superpoly exact threshold (this account); cube integrals, not directional-derivative line degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3768",
+      "relationship": "Closed unmerged three-round iota-free line-degree collapse frontier; fixed three layers, undifferentiated, no pinned rounds/iota derivative agreement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned source of rounds, chi and State.bit; theorem, polarization iterate and proof are original to this submission."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] GKR/sumcheck and differential fused-rounds derivative-degree ladder: exact degree 2^n-1 frontier and polarization locus over pinned EthLib rounds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+        "title": "EthLib Cryptography Hash Keccak Rounds",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported pinned definitions of rounds, chi, lambda support and State.bit; theorem and proof original to this submission.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 pinned in keccak-proving Policy v7, confirmed 2026-12-23."
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Normative Keccak-f[1600] round definition (theta, rho, pi, chi, iota) that pinned EthLib implements; derivative-degree interpretation is standard differential and GKR/sumcheck analysis.",
+        "priority_evidence": "FIPS 202, cited by pinned EthLib Keccak sources."
+      }
+    ],
+    "discovery_basis": "Searched GitHub open/closed PR titles and research/submissions code on 2026-12-25 for the slug (absent), directional derivative degree, derivative frontier, polarization and fused rounds derivative; nearest neighbours #4113 merged, #4077 open, #3646/#3768 closed unmerged, #3405/#3535/#3592 merged, all disclosed above. Search limits: title, slug, theorem and function-name level, plus claim text of nearest neighbours."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fused-rounds-derivative-degree-frontier.json",
+    "reproduce": "Lean 4.36.0, assembled form (import Init + artifact imports + artifact source), lean --trust=0 exits 0 against pinned EthLib@212d502f Keccak closure; axioms of Contribution.result are [propext, Classical.choice, Quot.sound]. Artifact source has no import lines, no build-time print commands, and is under the 30000-byte limit; no decide tables are used. pp.all statement plus all own definitions measures 16351 bytes (about 21.1KB including auxiliary proof declarations), under the 32768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x70d121A8BD9edd50D7446Ac7465d81897e9E9329",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted target selection, three-gate novelty check, proof and local verification."
+  },
+  "limitations": "Derivative degree is for the compositional fused-rounds coordinate polynomial over GF(2) along an affine line, for start+n<=24 so the Boolean base points agree with pinned rounds; it does not by itself bound bad challenges in a specific extension field, give a multilinear-extension degree, or classify collapse below 2^n-1 beyond the exact vanishing locus of the polarization iterate."
+}

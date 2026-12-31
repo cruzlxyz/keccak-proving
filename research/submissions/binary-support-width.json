@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint support versus width for binary polynomial packing and the exact one-spare-term criterion",
+  "claim": "For a shared GF(2) polynomial encoder f and linear product reads D recovering k coordinate products, choose actual taps s_i read at 2s_i. Two possibly overlapping progression-free channel sets have combined size at least 4k minus the sum of min(4, |f_i|+|D_i|). For any J with chosen taps in U of progression-free capacity at most r, the same capped sum over J is at least 4|J|-2r. At total support at most 2k+1 recovery is equivalent to the existence of these taps with exactly the intended doubled hits and no cross-column hits. The same product supplies the nonlinear term in EthLib chi lane zero at k=W.",
+  "novelty": "Opposite encoder and decoder extremes give two simultaneous extractions despite cancellations. Each failed orientation consumes a separate surplus term. With one spare term even a single cross-column hit is fatal, but unequal taps within a square cancel. This addresses the open case in #2032 and gives a local obstruction at every budget. For the 16 channels in width 24 of EthLib issue #2965, capacity 10 forces at least 44 terms, including at least 12 extras after capping. Sharp local examples take m copies of the #3152 triple with taps {0,5},{6},{7,12} and reads 10,12,14. Translate copy j by 32 times 2^j and double that shift for reads. Residual sums below 32 force matching copies by progression-freeness of powers of two. The selected triples have combined capacity 2m and cost 8m for 3m channels.",
+  "limitations": "Shared linear encoder counted once, unreduced product, linear reads. The capacity computation and sharp local family are separate from the Lean theorem. No unrestricted optimal width, universal sharpness, operation count, security or milestone claim.",
+  "research_direction": "GF(2) binary polynomial channel packing width and joint support",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1686",
+      "relationship": "Monomial AP-free classification. We extract two such subsets from arbitrary supports."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2032",
+      "relationship": "Joint support model and explicit unresolved 2k+1 question. Its 2k endpoint was rejected as overlapping #1686."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2189",
+      "relationship": "Monomial inputs with unrestricted decoder. Here both supports vary and the decoder is linear."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2375",
+      "relationship": "Common factor restriction with arbitrary decoding. No such factor is required here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2395",
+      "relationship": "Asymmetric monomial cross-sum test. This result uses a shared encoder with general columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3152",
+      "relationship": "Same author's prescribed singleton reads and bounded two-tap coloring. Reuses the lane proof pattern, basis expansion and tooling. No graph or offset assumption here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/issues/2965",
+      "relationship": "Concrete 16-channel table dimensions for the separate width example."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1686",
+        "authors": [
+          "dzuz932717"
+        ],
+        "priority_evidence": "PR 1686 opened 2026-12-15T00:06:18Z",
+        "title": "Monomial-encoder binary polynomial RMFE packing is exactly AP-free exponent classification",
+        "relationship": "Monomial AP-free classification. We extract two such subsets from arbitrary supports."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2032",
+        "authors": [
+          "dzuz932717"
+        ],
+        "priority_evidence": "PR 2032 opened 2026-12-15T20:16:46Z",
+        "title": "Binary polynomial RMFE total encoder-decoder sparsity is exactly 2k: extremals are AP-free monomial packings",
+        "relationship": "Joint support model and explicit unresolved 2k+1 question. Its 2k endpoint was rejected as overlapping #1686."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2189",
+        "authors": [
+          "inescz-cyber"
+        ],
+        "priority_evidence": "PR 2189 opened 2026-12-17T11:18:44Z",
+        "title": "Monomial-encoder RMFE packing is exactly AP-free against arbitrary decoders: nonlinearity buys nothing, closing #1686 limitation (formal)",
+        "relationship": "Monomial inputs with unrestricted decoder. Here both supports vary and the decoder is linear."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3152",
+        "authors": [
+          "alaminvyn"
+        ],
+        "priority_evidence": "PR 3152 opened 2026-12-21T10:33:35Z",
+        "title": "Exactly when a shared two-tap binary encoder realizes prescribed product reads",
+        "relationship": "Same author's prescribed singleton reads and bounded two-tap coloring. Reuses the lane proof pattern, basis expansion and tooling. No graph or offset assumption here."
+      }
+    ],
+    "discovery_basis": "Followed the open case in #2032 and #3152. Replaced the prescribed-read graph by two opposite extremal tests and tracked the separate cost of their failures."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/binary-support-width.json",
+    "reproduce": "Check ExtractPair.result with the pinned Keccak v7 verifier. Empty credited dependency closure."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "New two-orientation extraction, local width inequality, one-spare criterion and Lean proof with OpenAI Codex assistance. Earlier support model, lane proof pattern and mathematical comparisons credited above. Native definitions by EthLib contributors."
+  }
+}

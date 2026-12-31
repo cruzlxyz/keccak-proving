@@ -1,0 +1,111 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One 64-slice query for both Keccak GKR openings at distinct pack points, with 12 challenges and 85+d scalars",
+  "claim": "For arbitrary start and middle EthLib states and fourteen free slots per instance, LineOpen.result verifies both the middle-word sum and the input-slice sum with one terminal read. The claims can have different high points a,b and independent lane, low-instance and slice weights of the specified form. In characteristic two let d count the coordinates where a and b differ. Project the two announced sums with a fresh scalar. Run ten shared compressed quadratic rounds on low instance and slot. A final message sends d+1 coefficients before a fresh line draw. The verifier interpolates the two weight vectors and reads all 64 slices once at (low, a+t(b-a), slot). The theorem proves all-tape completeness. For either or both claims wrong, any legal adaptive prover succeeds with probability at most (d+22)/q over a field of size q>2. Two fresh passes, allowing the second strategy to see the entire first tape, have error at most its square, strictly below 2^-128 when q=2^128 and m<=60. Counting the messages in the theorem gives 1+10+1 fresh draws and 20+(d+1)+64 field elements per pass after the two claims. The pinned verifier uses 6+4+6 draws and 32+1+64 elements. The new tail saves one point query and four draws. It saves 12-d field elements when d<12 and ties at d=12.",
+  "novelty": "The six-round product for words and ten-round product for slices have different summation domains and different high points. Sharing random coins between the existing checks still leaves two evaluations. Instead expand each word into basis-weighted slices and lift its low-instance kernel inside the product. Project before any round messages. Translating the resulting adaptive two-product strategy by the honest second strategy preserves every compressed round and gives a single-table soundness comparison. At the end the weights and data both differ. Restrict every high-coordinate factor to the same line, charging degree zero for equal coordinates. Interpolate the two 64-vectors of folded weights along this line as well. The degree-(d+1) polynomial has endpoint sum equal to the running claim. Sending the constant and coefficients from degree two upward suffices even in characteristic two and at d=0. The final check uses no claimed endpoint values. I prove the projection, transcript translation, line identity, degree bound, reconstruction and adaptive repetition together.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3102",
+      "relationship": "My closest attempt was rejected as a routine combination of two separate opening bounds. I reuse its stack addresses and gather identities. Here the output and input claims share one adaptive strategy and a single point even when their pack coordinates differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1078",
+      "relationship": "Verified dependency. Sharp.opening bounds one compressed ten-round product game. Subtraction of an honest legal strategy now transfers it to a sum of two products with different tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Verified dependency. I use the arbitrary-set univariate agreement theorem on the initial projection and, conditionally on ten more draws, on a compressed line message of variable degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1034",
+      "relationship": "The six-slot middle-state check consumes one whole word. I lift that claim to four low coordinates and six slots with a 64-slice basis so that it can share a ten-round transcript with the input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2799",
+      "relationship": "My signed trace check already uses interpolation to batch announced scalar evaluations. Here the two starting sums have unrelated weights. No values at the two endpoint queries are announced, and the last polynomial includes a changing weight vector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2710",
+      "relationship": "My 380-product factorization keeps the input-only message schedule. It neither mixes the other claim nor moves the high coordinates of the read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3088",
+      "relationship": "My two-segment round check stops at a pair of claims. This proof concerns the reduction of such a pair to a point query, independently of the layer checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3131",
+      "relationship": "My earlier reduction eliminates one of the three local values sent at a beta fold inside the layers. This changes the separate post-layer table opening phase."
+    }
+  ],
+  "research_direction": "I-D. Reduce both committed-state openings of the two-segment binary Keccak GKR verifier to a single point of the same table.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3102",
+        "title": "feat(keccak): bound both compressed GKR openings on a shared EthLib stack",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My closest attempt was rejected as a routine combination of two separate opening bounds. I reuse its stack addresses and gather identities. Here the output and input claims share one adaptive strategy and a single point even when their pack coordinates differ.",
+        "priority_evidence": "PR head 433a171ead56d5b971d9bbff345474b7758bd608."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1078",
+        "title": "Sharp Keccak input opening error and exact adaptive two-pass amplification",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Verified dependency. Sharp.opening bounds one compressed ten-round product game. Subtraction of an honest legal strategy now transfers it to a sum of two products with different tables.",
+        "priority_evidence": "PR head 0c5db0ec58ec45bdb5ab66844ebc41c3919543bd."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Verified dependency. I use the arbitrary-set univariate agreement theorem on the initial projection and, conditionally on ten more draws, on a compressed line message of variable degree.",
+        "priority_evidence": "PR head 06ecc1b9e3add8320333fe06746672a0a17d9cb3."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L251-L301",
+        "title": "Binary Keccak GKR verifier and final openings",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The two-segment output lane weights, the packed input claim and low, pack, slot order specify the two linear functionals here. The existing tail reads two points.",
+        "priority_evidence": "leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "I compared the prior opening proofs to the two-segment tail in leanVM. My previous attempt retained both reads. I developed a basis lift, a strategy translation and a weighted line restriction to answer both claims from a single point. I checked the field equations against a local extraction of the pinned verifier on common packed inputs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/line-open.json",
+    "reproduce": "Run pnp check research/submissions/line-open.json --lean using the enrolled keccak-proving verifier. The theorem is LineOpen.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1078-0c5db0ec58ec-c2901050a4a2",
+      "use": "Translate a legal joint low-and-slot transcript by a scaled honest middle transcript, then apply Sharp.opening to the remaining input claim.",
+      "importance": "Bounds the probability of an incorrect compressed sum without assuming the two channels use the same pack point."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply Contribution.result to the polynomial on the line joining the two pack points, after the low and slot draws, and to the initial scalar combination.",
+      "importance": "Replaces the separate word query and slice query by a single evaluation, with conditional error depending on the number of different pack coordinates."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "With Codex I derived the shared ten-round game and the weighted line message, proved the all-tape and adaptive bounds, connected them to the EthLib stack, and compared them with the original two-point verifier. The disclosed dependencies supply the single-table and univariate bounds."
+  },
+  "limitations": "Interactive replacement for the opening phase of the two-segment binary protocol. The two claims precede the projection. The 64 returned slices must be truthful evaluations of one fixed table. No proof of PCS binding, Fiat-Shamir, grinding, layer correctness or end-to-end deployment is claimed. Inputs to this theorem may be arbitrary states, and the middle and initial states need not follow a permutation. The larger one-pass error bound trades soundness slack for a single evaluation point. The 128-bit conclusion uses two fresh passes. At d>12 the new coefficient message costs more field elements than the old two openings. Counts exclude the shared starting claims, commitment proofs and transcript grinding. Lower communication does not imply lower prover or verifier time."
+}

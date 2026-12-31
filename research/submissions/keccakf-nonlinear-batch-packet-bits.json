@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The quadratic Keccak-f[1600] batch check needs 160n bits even with nonlinear decoding",
+  "claim": "Fix 1 <= n <= 320 and a characteristic-two field K of size q = 2^160. Choose any 2n+1 distinct public nodes in K, one per trace and n extra. T lists n+1 traces of 25 states each. Honest(X) lists the initial states X, each of the first 23 EthLib round outputs and the final keccakF outputs.\n\nAt each (round r,x,y,bit), U_i is state r of trace i after theta, rho and pi. Form d_il by AND of the complemented bit of U_i at x+1 and the bit of U_l at x+2 modulo five. For i=l also XOR the next state bit and the corresponding bit of iota(r,U_i).\n\nM comprises all binary-linear masks from these 38,400 bits to K. With trace-node Lagrange basis L, set Q(m,T) = sum over i,l of m(d_il)L_i L_l. Let u list its n extra values. P(v) interpolates trace-node zeros and extra values v. For every honest T and mask m, Q(m,T) = P(u(m,T)). If T differs from the honest batch on its own initial states, every reply v:M -> K^n gives Q(m,T)(z) = P(v(m))(z) on at most (2n+1)|M| pairs in M x K, with (2n+1)2^128 < q.\n\nRestrict a table t to the 640 first-round sites with x in {0,2} to get cut(t). Let H be all binary-linear masks on those bits. Fix any g in M and set m(t) = g(t) + h(cut(t)) for h in H. The range R of (h,u(m,Honest(X))) over h,X satisfies q|R| >= (q-1)|H|q^n.\n\nAllow arbitrary nonlinear encoding and decoding. Suppose an encoder takes m,X to w bits and a decoder given only m, those bits and z returns Q(m,Honest(X))(z) for all h,X,z. Its extra-node answers equal v iff P(v) is that polynomial. Then |R| <= |H|2^w and w >= 160n.",
+  "novelty": "A span bound cannot count honest replies. Invert the first linear layer to set columns 1 and 3 to ones and vary 2 and 4 against a zero anchor. Run all rounds. Equal packets at two masks give polynomial identities by completeness. Subtract to remove frozen weights and cancel the anchor basis factor. The mask difference kills each pair of column differences. Count independent tuples in each kernel and then maps per tuple by linear extension. A union bound over binary relations loses at most 1/q. Cauchy-Schwarz on packet fibers gives the joint range bound, not a guarantee for each mask.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ccc9c4e7d75bdcc9523ece5c3851a59d4d297346/research/submissions/keccakf-polar-star-batch-fold-frontier.json",
+      "relationship": "The one-seed fold bounds linear decoders. We fix Lagrange mixing and count honest packets under dense masks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4a7c975d22c5627cb0a3077a6d1beb2d642d337b/research/submissions/keccakf-paired-cell-quintic-zerocheck.json",
+      "relationship": "Pairs bits in quintic checks, not full traces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f07e725b2d01a15b563e0207991230dc5284efdc/research/submissions/keccak-moore-telescoping.json",
+      "relationship": "Bounds packed transition degree, not reply size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b440439a4767763a0cd407e7294753a38786b565/research/submissions/keccakf-crossed-cubic-transitions-quartic-columns.json",
+      "relationship": "Checks signed states over odd fields."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1986bee6857e6bb7acb03b7a16c0a71c06de567a/research/submissions/keccakf-adjoint-octet-product-sumcheck.json",
+      "relationship": "Its seed bijection allows arbitrary continuations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/fd361a8880bb3f90a2ccf754ac18c2d1987b171f/research/submissions/keccakf-online-masked-cubic-folding-optimal-relay.json",
+      "relationship": "Counts pairwise merge collisions on two seeded traces. Here arbitrary frozen weights cancel across n+1 traces via kernel-tuple counting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/fb12d93711fad2979fefdede05de97151a25f9a3/research/submissions/keccakf-subfield-row-checkpoints.json",
+      "relationship": "Interpolates checkpoints within one execution."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Supplies the lane states, steps and permutation."
+    }
+  ],
+  "research_direction": "Sound shared-mask Keccak-f batch folding and packet size",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the honest image count from two-mask cancellation. Comparison limited to the cited records and EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-nonlinear-batch-packet-bits.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-nonlinear-batch-packet-bits.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved packet density and soundness with AI assistance."
+  },
+  "limitations": "Error assumes fixed traces, exact evaluation and independent uniform draws from all masks and K, with the reply between draws. No per-slice error bound. When m = 0, Q and all honest packets are zero, so the density bound is joint over masks and replies, not per mask. Width requires perfect decoding without side information. Excludes variable lengths, other protocols, mask costs, commitments, openings, Fiat-Shamir, runtime and padding."
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Sharing early products along a forest of requested pairs in a full Keccak-256 circuit",
+  "claim": "Start with a private n-byte template (89 ≤ n ≤ 135) and two private arrays of r+1 and c+1 bytes. Request any public set D of index pairs. For each pair, overwrite bytes 8 and 88 of the template, counting from zero, with the selected row and column values. Let q count requests, R and C count active rows and columns, and T be any subset of D such that every binary labeling of the vertices equal across T is equal across D. One chronological XOR/AND circuit produces every requested Ethereum Keccak-256 digest with at most 1566 [q>0] + 13 R + 25 C + 776 |T| + 34612 q AND gates. A spanning forest qualifies. For a 32 by 32 cycle of 64 requests (i,i) and (i,i+1 mod 32), a path of 63 edges gives 2,266,838 gates, saving 100,650 over separate 96-byte jobs.",
+  "novelty": "The new step beyond paired copying (#428) and the block trie (#2571) is to reuse products along arbitrarily long paths of requested pairs with independently private byte values. For zero or one request use the independent affine-batch bound. Otherwise a public forest schedules the first two product layers. A fixed region costs 1,566 once. Row-only and column-only regions cost 13 and 25 per active vertex. Their common region costs 1,596 per generator edge. For all other edges, propagate the parity of the four outputs of a rectangle through the first two rounds. At a product with even parity, decompose it as a row wire XOR a column wire. Choose the reference column to make the target column wire zero. Availability of either endpoint in the affine closure of stored gates implies availability of the other endpoint across each generator edge. Apply the Boolean labeling condition to availability to recover the requested product. This works along long paths even when no full rectangle of requests is present. Each closing edge needs 820 fresh products. All q jobs then use 33,792 gates apiece to finish the digest. Packed masks, exact byte edits and the simultaneous existence of all output wires are proved in Lean.",
+  "limitations": "The exact offsets and request graph are public. The proof covers complete one-block Ethereum Keccak-256 digests for the stated lengths. It assumes free XOR, fanout and constants. The bound counts binary ANDs. It makes no optimality, gas or runtime claim. The theorem quantifies over public generator certificates. T = D always works, and any spanning forest satisfies the implication by transitivity. The numerical example is an application of that general theorem.",
+  "research_direction": "Shared AND gates for batches of full Ethereum Keccak-256 digests with private inputs.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+        "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #2571 opened on 2026-12-19.",
+        "relationship": "Uses retainRound and retainTail from the bank-preserving sponge construction. A template with two independently selected replacement bytes generally gives distinct normalized blocks. Our reuse applies to individual products in those blocks."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public PR #784 opened on 2026-12-13.",
+        "relationship": "Supplies the chronological circuit framework and 1,792-gate final two rounds through #2571. Its separate one-block schedule charges 36,992 gates per 96-byte input."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/428",
+        "title": "Kernel-checked joint Keccak256 for two variable final bytes (72,619 ANDs)",
+        "authors": [
+          "mieayam9"
+        ],
+        "priority_evidence": "Public PR #428 opened on 2026-12-09.",
+        "relationship": "Shares unchanged products across two rounds for a pair of messages with independently variable final bytes. Here, paths of requested pairs can also supply products whose values may change at each step. Missing corners need no gate tables."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/194",
+        "title": "Interpolating internal Keccak products saves 417,514 ANDs across all byte suffixes of a shared block",
+        "authors": [
+          "toannhu96"
+        ],
+        "priority_evidence": "Public PR #194 opened on 2026-12-06.",
+        "relationship": "Interpolates a family obtained by enumerating a public suffix byte. Our replacement values in both lists are private, with arbitrary repetitions. Only the indices and positions are public."
+      }
+    ],
+    "discovery_basis": "Compared prior public work on normalized blocks, paired final bytes, fixed slot families, public suffix interpolation and within-state separability. Developed rectangular parity across private edits and extended it to sparse paths of requested jobs in one construction. The comparison covers the cited work and a search of public Keccak Proving records."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "Uses retainRound and retainTail from the bank-preserving sponge construction. A template with two independently selected replacement bytes generally gives distinct normalized blocks. Our reuse applies to individual products in those blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "Supplies the chronological circuit framework and 1,792-gate final two rounds through #2571. Its separate one-block schedule charges 36,992 gates per 96-byte input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/428",
+      "relationship": "Shares unchanged products across two rounds for a pair of messages with independently variable final bytes. Here, paths of requested pairs can also supply products whose values may change at each step. Missing corners need no gate tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/194",
+      "relationship": "Interpolates a family obtained by enumerating a public suffix byte. Our replacement values in both lists are private, with arbitrary repetitions. Only the indices and positions are public."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/229",
+      "relationship": "Shares products across hashes with public Solidity slot offsets. Here the values in both arrays are independent private inputs, and public edges identify which pairs of values to combine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3910",
+      "relationship": "Classifies separability by a rectangle test across lanes of one state. Here the two coordinates index different hash jobs. The new step uses the parity of their product wires to propagate availability through a sparse request graph."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4519",
+      "relationship": "Our earlier prefix sweep updates one product layer as length and padding change. Here length and padding stay fixed. Two layers share products along edges between different private edits, including across missing corners."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4482",
+      "relationship": "Our paired-read construction shares products in private address selection before hashing. Here all addresses are public. The cost reduction occurs inside the permutation applied to the edited template."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-private-edit-forest.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-private-edit-forest.json --lean with the pinned Keccak Proving v7 toolchain and credited dependencies. Use Grove.result with n=96, r=c=31. Let D consist of (i,i) and (i,(i+1) mod 32) for 0 ≤ i < 32. Remove (31,0) to form T. The remaining path forces equality on the missing edge by transitivity. Evaluate 1566 + 13*32 + 25*32 + 776*63 + 34612*64."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2571-01d24d158803-19f0b7281aa6",
+      "use": "Use SharedSponge.result on the affine encodings of batches of size at most one. For larger batches apply retainRound and retainTail after the two shared product layers for each requested digest.",
+      "importance": "This gives the full base case without building a forest. The continuation lemmas preserve earlier products and all previously completed outputs across each continuation, keeping all requested digests available in one circuit."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the private-edit construction and its extension to sparse batches, proved the support, transport, scheduling, gate counts and byte semantics, and implemented the demonstrations and checks. The work uses #2571 and its dependency #784."
+  }
+}

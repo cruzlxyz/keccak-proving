@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Expander-style 24-round EthLib Keccak-f[1600] SIMD GKR and sumcheck soundness (>142-bit over KoalaBear^5)",
+  "claim": "KeccakExpanderGkrSoundness.result proves an end-to-end, zero-self-definition completeness, interactive soundness, and sharpness theorem for Expander-style 24-layer SIMD GKR and sumcheck reductions of pinned EthLib.Cryptography.Hash.Keccak.keccakF over arbitrary finite fields of cardinality q (instantiated at KoalaBear^5, q = 2130706433^5): (A) exact 24-round field-arithmetic layer completeness proving that the degree-2 arithmetic circuit roundF iterated across all 24 rounds (RC[0..23], RHO[0..24], theta, rho, pi, chi, iota) matches bit-lifted EthLib.Cryptography.Hash.Keccak.keccakF S at every lane l < 25 and bit z < 64 for all 2^1600 states S : State; (B) exact univariate polynomial root bound (at most d roots in Fin q for any nonzero degree-<=d polynomial) and matching monic sharpness (exact root count |L| for any Nodup L); (C) exact 3-to-1 chi claim-folding soundness (at most 2 bad folding challenges alpha in Fin q for any distinct triple of chi claims, avoiding the 3^24 claim blowup) together with a 100% deterministic forgery when the random folding challenge is omitted (alpha = 0); and (D) exact n-round degree-d interactive sumcheck soundness proved by exact finite-field counting (acceptCount * q <= n * d * q^n for every deterministic cheating prover P on any false sum claim) combined with an integrated >142-bit concrete 24-layer SIMD GKR soundness bound over KoalaBear^5 (24 * (acceptCount * q + 2 * q^n) * 2^142 < q * q^n for d = 3, n = k + 11, and all batch sizes 2^k up to k = 20, i.e. 1,048,576 parallel 24-round Keccak-f[1600] permutations).",
+  "novelty": "First self-contained, zero-self-definition formalization of Expander-style 24-layer SIMD GKR with 3-to-1 quadratic chi claim folding directly anchored to all 24 rounds of pinned EthLib.Cryptography.Hash.Keccak.keccakF over arbitrary finite fields Fin q and KoalaBear^5 (>142-bit soundness for up to 2^20 parallel permutations). Unlike prior GKR/sumcheck entries (#159, #328, #4780) that target leanVM's 12 paired rounds or signed zero-internal-witness models, this result establishes bit-exact 24-round completeness against EthLib.Keccak.keccakF alongside from-scratch finite-field root counting, exact n-round degree-d sumcheck soundness, 3-to-1 claim-folding soundness vs deterministic alpha=0 forgery, and monic root-bound sharpness in one unified theorem with zero external dependencies beyond EthLib.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #159 (Challenge I-D: 24-round Keccak GKR/sumcheck soundness over KoalaBear^5)",
+      "relationship": "Complementary architecture: #159 analyzes leanVM's 12 paired-round GKR schedule over a packed binary tower, whereas this work proves bit-exact 24-round completeness directly against pinned EthLib.Cryptography.Hash.Keccak.keccakF together with Expander-style 3-to-1 chi claim folding, exact finite-field n-round sumcheck counting, and >142-bit KoalaBear^5 soundness up to 2^20 SIMD instances."
+    },
+    {
+      "reference": "keccak-proving PR #4780 (Zero-internal-witness signed 24-round EthLib Keccak-256 GKR over KoalaBear^5)",
+      "relationship": "Complementary reduction: #4780 studies signed zero-internal-witness Keccak-256 GKR, whereas this work formalizes standard {0,1}-embedded 24-layer Expander SIMD GKR with 3-to-1 quadratic chi claim folding, proves 100% forgery when folding is omitted, and proves monic sharpness of the underlying polynomial root bound."
+    }
+  ],
+  "research_direction": "Soundness-backed 24-round EthLib Keccak-f[1600] SIMD GKR and sumcheck reductions over KoalaBear^5",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited keccak-proving Policy v7 Pillar 3 (>=128-bit soundness-backed sumcheck and GKR layer reductions for 24-round Keccak-f[1600]) and all existing PRs on 2026-12-28; zero prior PRs formalize Expander-style 24-layer SIMD GKR with 3-to-1 chi claim folding, exact 24-round EthLib.Keccak.keccakF completeness, and >142-bit KoalaBear^5 soundness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-expander-gkr-soundness.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-expander-gkr-soundness.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD91053D00d3838495d417C731Fed619428CEb5BE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-2.5-pro",
+      "harness": "gemini"
+    },
+    "contributions": "Original Lean 4.36.0 formalization of 24-round EthLib.Keccak.keccakF field-arithmetic completeness, from-scratch finite-field polynomial root bound & monic sharpness, 3-to-1 chi claim-folding soundness vs alpha=0 forgery, exact n-round degree-d sumcheck counting, and integrated >142-bit KoalaBear^5 SIMD GKR soundness; zero self-definitions; audited across all 5 external kernels, pp.all byte budget (31,807 / 32,768 B), axioms, and 0/5 triviality."
+  },
+  "limitations": "Models the interactive GKR/sumcheck verifier with exact finite-field counting over Fin q rather than Fiat-Shamir random-oracle compilation; concrete >142-bit security is instantiated for KoalaBear^5 (q = 2130706433^5) up to SIMD batch exponent k = 20 (2^20 parallel Keccak-f[1600] permutations)."
+}

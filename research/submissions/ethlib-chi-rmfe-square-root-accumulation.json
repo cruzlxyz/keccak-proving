@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A square-root test for linear RMFE decoding: sums of nine Keccak chi products suffice at 64 channels and width 114",
+  "claim": "Let k, a, b and n be natural numbers with n > 0 and a + b < k + n(2n + 1). Fix any two additive maps A and C from k bits to binary polynomials with degrees below a and b respectively. Take n batches of k independent Keccak states. At a common site (x,y,z), form vectors u_t and v_t for each batch t from the complemented bits at x+1 and the bits at x+2, wrapping modulo five. The following are equivalent. (1) A single function of the sum of the n unreduced products A(u_t)C(v_t) works for all states and sites. In each channel it returns the parity of the batches in which EthLib chi changes the bit at that site. (2) For the same A and C there is an additive map D on the whole polynomial ring with D(A(u)C(v)) = u*v for every u and v, where multiplication on the right is coordinatewise. All sums are over GF(2). In particular, for k = 64 and a = b = 114, n = 9 suffices since 228 < 235.",
+  "novelty": "The width budget limits how many products a shortest conflicting sum can need. Append one channel product to the a + b - 1 product coefficients. A conflict sums to (0,1). Splitting into two halves rules out a conflict of length 2n, including shorter ones by zero padding. With the left input fixed to all ones, the decoder recovers the right input by zero padding. This gives an injective slice of dimension k. A sum in the quotient by this slice lifts at the cost of at most one extra term. In the quotient a reachable conflict would therefore need at least 2n terms. For a binary bilinear map, a shortest sum of r terms forces output dimension at least r(r+1)/2. If all left slices had rank below r, each combination of left factors would have a nonzero vector of right coefficients giving zero. The resulting dot product table has half its entries set in every row. A loop or a mutual pair then gives a dependence that shortens the sum. Removing a slice of rank at least r and repeating gives the dimension bound. Here it forces at least n(2n+1) remaining dimensions, a contradiction. Separating (0,1) from all sums gives the decoder one channel at a time. Thus widths linear in k need only O(sqrt(k)) terms. For a shared encoder, let w be the usual minimum linear RMFE width. If 2w < k + n(2n+1), the test is equivalent at every width through w, so its minimum is also w. The cited optima give 24, 52 and 114 for (k,n) = (16,4), (32,6) and (64,9). These are consequences using prior results, not new single-product optima.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L76",
+      "relationship": "State and xy at lines 34-38 and EthLib.Cryptography.Models.KeccakBits.chi at lines 74-76 supply the bit model. At the origin, columns one and two realize arbitrary operands independently for every batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/0c5b9c91248796c3c3775bec80f01a91d6d9a0f9/research/artifacts/rmfe-cutoff.json#L15",
+      "relationship": "In decoded source lines 505-524, alaminvyn proves the sharp width-independent cutoff floor(k/4)+1 for a shared encoder, using the sufficiency result of PowerVANO. At k = 64 this gives 17 rather than nine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/774a8cef9af39407bd1fd1e4246dbd86a9a1d770/research/artifacts/asymmetric-accumulation-cutoff.json#L11",
+      "relationship": "Decoded source lines 236-289 give separate encoders that pass every length with 2n < k but have no additive decoder. Thus a universal test without a width bound needs at least 32 terms at k = 64. The left degree can grow quadratically."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b185e84ef31911dd5fa2f9d449a31a8643fe3815/research/artifacts/ethlib-chi-asymmetric-two-shift-rmfe-arbitrary-decoder-width.json#L9",
+      "relationship": "My earlier result in decoded source lines 313-378 uses the same independent states to bound total width for one product with arbitrary readout. It does not turn correctness on sums into existence of a linear decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/89b91592fce8023a2c539dee8cb79ec63d610e62/research/artifacts/optimal-sixteen-channel-packing.json#L4",
+      "relationship": "Decoded source lines 564-569 exclude shared linear width 23 and below at 16 channels. The present criterion applies through width 24 with four products since 48 < 52."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/84bda1ea5bc8b24f605fdeff371d66dbe8eebed8/research/artifacts/leanvm-rmfe-tables.json#L11",
+      "relationship": "The packing theorem in decoded source lines 328-330 attains width 24 at 16 channels. The implementation uses a fixed projection, unlike the arbitrary readout here. See the product law at https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L288-L310"
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/7a3c2421490c8ed0230f14d0f24a6605ab0f8792/research/artifacts/exact-width-32-at-52.json#L4",
+      "relationship": "Decoded source lines 274-285 give the shared linear optimum of 52 at 32 channels. Six terms cover every width through 52 since 104 < 110."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/57cd0d09ca42e20858ee7d2dd64959374f0994ba/research/artifacts/exact-binary-packing-64.json#L20",
+      "relationship": "My earlier theorem in decoded source lines 5145-5163 gives the shared linear optimum of 114 at 64 channels. Here the nine-term equivalence holds even for two different encoders. The optimum comparison uses a shared encoder."
+    }
+  ],
+  "research_direction": "Width bounds for binary polynomial RMFE with accumulated Keccak chi products",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/bf700e2e96cb5f7bfcd8f3f563b5132d45b6192b/research/artifacts/keccak-rmfe-bounded-accumulation-decoder.json#L14",
+        "title": "RMFE packing: an additive decoder exists for a fixed additive encoder iff some arbitrary function decodes every XOR of at most floor(k/4)+1 products",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Introduces the bounded accumulation criterion for a shared encoder without a width limit. The width-sensitive proof here works with separate encoders and does not invoke that theorem.",
+        "priority_evidence": "The merged theorem in decoded source lines 180-232 predates the sharp shared cutoff and this width-dependent criterion."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/251c5d83442db766feb08cd8968fa374bec42b24/research/artifacts/asymmetric-bounded-accumulation-decoder.json#L13",
+        "title": "Asymmetric RMFE bounded accumulation decoder",
+        "authors": [
+          "A4bailout"
+        ],
+        "relationship": "Establishes the width-independent ceil(k/2) sufficiency criterion for two separate additive encoders in an unmerged submission. The theorem here instead exploits the product width bound a+b < k+n(2n+1) to lower the required batch size to O(sqrt(k)).",
+        "priority_evidence": "Commit 251c5d83442db766feb08cd8968fa374bec42b24 (decoded source lines 153-230) predates this width-sensitive criterion."
+      }
+    ],
+    "discovery_basis": "The new step is to charge the shortest conflicting sum against the coefficient dimension left after removing the all-ones slice. The comparison is limited to the cited packing results. I claim no priority for general matrix rank bounds, the bounded accumulation question or the earlier optimal widths."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chi-rmfe-square-root-accumulation.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-chi-rmfe-square-root-accumulation.json --lean with the pinned Keccak proving configuration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I developed and formalized the width-dependent criterion with AI assistance, including the shortest-sum argument, the quotient bound and both directions for EthLib chi."
+  },
+  "limitations": "The length n is sufficient, not necessarily minimal. Correctness must hold on every batch, not just sampled inputs. The additive decoder need not agree with the original function outside the tested sums. The result measures unreduced input widths for additive encoders, not the running time of a decoder or the cost of a full Keccak round."
+}

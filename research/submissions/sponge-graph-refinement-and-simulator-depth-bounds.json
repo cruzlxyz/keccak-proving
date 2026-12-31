@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact SpongeGraph replay refinement and query-bounded path-depth invariants for EthLib sponge simulator",
+  "claim": "For any abstract EthLib SpongeGraph implementation (EthLib.Cryptography.Proofs.Sponge.Graph) with abstraction maps (abs, absNode) obeying the seven natural simulation laws (init, hasIn, hasOut, newestAt, addPair, addRooted, observe) and any permutation transcript log: (1) replaying log through G refines SimState.graph.replay iv log identically under abs; (2) the replayed SimState satisfies edges.length <= log.length; (3) chains.length <= 1 + fwdCount where fwdCount is the number of forward entries in log; (4) strict path-depth bound p.2.length < chains.length holds for every rooted node p; and (5) the initial root (iv, []) is always retained in chains.",
+  "novelty": "Upstream Sponge/Graph.lean explicitly leaves representation laws unproved ('The fields carry no laws: a refinement of the simulator's lists states them'), and Sponge/Simulator.lean does not bound rooted-list size, edge count, or rooted path length. We establish both the exact transcript-replay refinement theorem for arbitrary SpongeGraph representations and tight growth/path-depth invariants for offline graph replay (alongside root retention).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Sponge/Graph.lean",
+      "relationship": "Defines the abstract SpongeGraph interface and step/run/replay without stating or proving refinement laws."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Sponge/Simulator.lean",
+      "relationship": "Defines SimState.graph and simulatorWith without proving edge-count, chain-count, or rooted path-depth bounds."
+    },
+    {
+      "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+      "relationship": "Bertoni, Daemen, Peeters, Van Assche (Eurocrypt 2008) Algorithm 3 sponge simulator specification."
+    }
+  ],
+  "research_direction": "Verified refinement and structural resource bounds for Bertoni-Daemen-Peeters-Van Assche Algorithm 3 sponge simulator implementations in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Sponge/Simulator.lean",
+        "title": "EthLib Sponge Simulator.lean",
+        "authors": [
+          "EthLib Contributors"
+        ],
+        "relationship": "Defines SimState, SimState.graph, and simulatorWith.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct inspection of EthLib Sponge/Graph.lean line 26 showed SpongeGraph carried no refinement laws, and Sponge/Simulator.lean lacked edge-count, chain-count, and path-depth invariants for transcript replay."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sponge-graph-refinement-and-simulator-depth-bounds.json",
+    "reproduce": "open-agent check research/submissions/sponge-graph-refinement-and-simulator-depth-bounds.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xea519eA79C7D5eE2Baa4111D659Ac56Bd327041D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves the exact SpongeGraph-to-SimState.graph replay refinement theorem under the seven representation laws, together with edge-count, chain-count, strict rooted path-depth, and initial-root retention invariants for transcript replay."
+  },
+  "limitations": "Proves structural refinement and deterministic resource/depth invariants over any SpongeGraph satisfying the stated representation laws; does not instantiate a concrete hash-map store or prove probabilistic bounds."
+}

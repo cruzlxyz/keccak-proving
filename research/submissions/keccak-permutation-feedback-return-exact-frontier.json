@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Permutation feedback return frontier: two chained calls return with chance 2/|A|",
+  "claim": "Exact feedback return frontier for the pinned EthLib lazy permutation (EthLib.Cryptography.LazyPermutation.lazyPermImpl and forward in Proofs.OneCallPermutation, the permutation oracle behind multi-block Keccak-256 sponge and duplex chaining, where the answer of one permutation call feeds the next call). For every finite type A with at least two points and every pair of distinct points a and b, run two chained forward calls from the empty cache, the second query being the first answer y, and let z be the second answer. Then z returns to a with chance exactly 2/|A|, twice the one-call fixed-point chance; z hits b with chance exactly (|A|-2)/(|A|*(|A|-1)); the fixed-point branch y = a and z = a has chance exactly 1/|A|; the two-cycle branch y different from a and z = a also has chance exactly 1/|A|, so the return chance splits evenly between the two branches; and return is certain if and only if |A| = 2. For the Keccak state A has 2^1600 points, so two chained permutation calls return to their start with chance exactly 2^-1599, not the 2^-1600 a single call or an independence guess suggests.",
+  "novelty": "Upstream EthLib prices one lazy call (prEvent_lazyPermOracle_forward_nil: every answer has chance 1/|A|) and bounds collision and preimage events for adversaries, but states no law for a call whose query is the previous answer. Deleting those bounds, the feedback frontier remains independent content: the second query hits the cache exactly on the fixed-point branch, which contributes 1/|A| of return deterministically, and otherwise draws fresh outside the first answer, contributing another 1/|A| through the two-cycle branch, for an exact return chance 2/|A| with an even branch split, an exact off-diagonal law (|A|-2)/(|A|*(|A|-1)) that is strictly below the one-call chance, and certainty exactly at |A| = 2. This is not a collision or preimage bound recombined: no encoding set, output fibre, or budget sum appears; the mechanism is the cache-hit versus fresh-answer dichotomy created by feeding a permutation answer back as the next query, the chaining step of multi-block sponge and duplex calls.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.LazyPermutation prEvent_lazyPermOracle_forward_nil and lazyPermOracle_inl_run, Proofs.OneCallPermutation forward and collisionAdvantage_le (pinned EthLib 212d502f)",
+      "relationship": "Upstream gives the one-call answer law 1/|A| and adversary collision/preimage bounds. This bundle prices two chained calls where the second query is the first answer: return exactly 2/|A| split evenly between fixed-point and two-cycle branches, off-diagonal exactly (|A|-2)/(|A|*(|A|-1)), certainty iff |A| = 2; upstream states none of these."
+    },
+    {
+      "reference": "Merged PR #4283 AND-depth exactly two for the Keccak-256 absorb-squeeze feedback retained capacity in MuncleUscles/keccak-proving",
+      "relationship": "That bundle prices circuit AND-depth of the absorb-squeeze feedback path. This bundle prices the probability law of the feedback pattern in the lazy permutation game; no circuit depth or capacity claim is made here."
+    },
+    {
+      "reference": "Our credited PR #4253 keccak-uniform-outside-fresh-answer-exact-frontier, #4286 keccak-one-call-fixed-pair-collision-exact-frontier and #4122 keccak-lazy-cache-extension-consistency-frontier-exact",
+      "relationship": "Different families: a fresh answer meeting a list, a fixed pair of encodings colliding, and cache-extension consistency. Here the second query is adaptively the first answer, so the cache-hit branch and the fresh branch both feed the same return event with equal mass."
+    }
+  ],
+  "research_direction": "EthLib lazy permutation feedback: exact two-call return law for chained sponge calls",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; lazyPermImpl, forward, uniformOutside and lazyPermOracle_inl_run are present at the keccak pin (EthLib 212d502f) in Proofs.LazyPermutation and Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the lazy permutation oracle whose chained-call feedback law this bundle determines exactly.",
+        "title": "EthLib Cryptography Proofs LazyPermutation and OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Live credited ledger: research branch tree of MuncleUscles/keccak-proving, 954 submissions, return 0, two-cycle 0 slugs; feedback only keccak-absorb-squeeze-feedback-capacity-depth-exact-two (AND-depth of retained capacity, different mechanism), iterate only chi second-iterate pieces, cycle only chi/LFSR pieces, none is a chained-call return law. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks): feedback-return 0, permutation-feedback 0, lazyPermImpl 0, two-cycle 0, return law 0. (3) GitHub PR search in keccak-proving: permutation+feedback+return 0, exact slug 0, lazyPermImpl+forward 1 closed unrelated birthday-flag piece, absorb+squeeze+feedback+capacity 1 merged #4283 AND-depth piece disclosed in prior_art. Triviality probe aesop per part 0/6 and simp_all 0/6, 6 parts. pnp da044c0 check syntax-pass, let-shared estimated statement 385B/raw 77B, artifact 12619B, source 12178B zero import, namespace/end balanced, assembled (Init+imports+B namespace) lean --trust=0 axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-permutation-feedback-return-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-permutation-feedback-return-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the permutation feedback return frontier: reduction of two chained lazy forward calls to a uniform first answer with a cache-hit branch exactly on the fixed point and a fresh uniform-outside answer otherwise, the exact return law 2/|A|, the exact off-diagonal law (|A|-2)/(|A|*(|A|-1)), the even split of return between the fixed-point branch and the two-cycle branch at 1/|A| each, the doubling over the one-call fixed-point chance, and certainty of return exactly at |A| = 2."
+  },
+  "limitations": "The law is for two chained forward calls from the empty cache with the second query equal to the first answer, on a finite type with at least two points. It prices the feedback pattern itself, not a full multi-block sponge transcript with absorb XORs between calls; with a nonempty cache or an intervening absorb the branch chances change. The off-diagonal law needs the target distinct from the start."
+}

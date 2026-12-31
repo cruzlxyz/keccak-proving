@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi: separate GF(2)[X] encodings with additive recovery use at least 3k minus 3 coefficients in total and are linear at equality",
+  "claim": "At the same bit position in k independent Keccak states, collect the complemented bits at column x+1 into one vector and the bits at x+2 into another, wrapping modulo five. Encode the vectors separately as binary polynomials of degrees below a and b. The two encoders can be arbitrary functions. Suppose an additive decoder of their unreduced product returns the XOR of each original bit with its EthLib chi output for every batch and every position.\n\nThen 3k <= a + b + 3. At 64 channels the total input width is at least 189 coefficients, or at least 95 per side if the widths are equal.\n\nIf 3k = a + b + 3, both encoders preserve addition. For each encoder E of width d, every binary polynomial of degree below d + 1 has the form E(u) + X E(v) for some two input vectors u and v.",
+  "novelty": "The earlier two-shift bound gives 177 at 64 channels for separate linear encoders with arbitrary decoding. On the common case of additive decoding and linear encoders, the new bound rules out totals from 177 through 188. It also applies without encoder linearity.\n\nThe shared-encoder span penalty already uses readback against the all-ones input. With two encoders this gives separate linear read maps L and R. Additivity extends the product law to the two image spans. For a span S write U for the polynomials f in S with Xf in S. On the left take f, Xf, X^2 f in the left span. On the right take g in both U + XU and X(S + XS), using the right span S. The key step is that L(f + Xf) and R(g) have disjoint supports. If a left bit changes, the two shift identities either force all opposite consecutive pairs to vanish there or give zero for both later left bits. In the latter case, writing g = Xp + X^2 q and decoding the sum forces the right bit to vanish.\n\nCounting the two disjoint images in both directions cancels the dimensions of the three-term chains. Rank-nullity accounts for any excess dimension in each span. At equality the read maps have no kernel on those spans. This gives two tests for a proposed equality case: check additivity and check that the encoded basis vectors and their shifts span all d + 1 slots.",
+  "limitations": "The bound concerns one unreduced product over GF(2) with additive recovery on polynomials. It does not cover arbitrary decoders or five overlapping positions in one row. It gives necessary conditions at equality, not a construction for every k. It does not change the shared linear encoder optima of 52 at 32 channels and 114 at 64 channels.",
+  "research_direction": "Total input width for binary polynomial RMFE packing of independent Keccak chi channels",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/ethlib-chi-asymmetric-two-shift-rmfe-arbitrary-decoder-width.json",
+      "relationship": "Proves 14k <= 5(a + b) + 12 for separate linear encoders and arbitrary decoding. Here additivity of recovery permits moving a sum of two shifted products across the decoder. The encoders need not be linear."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/chi-span-nullity.json",
+      "relationship": "For a single arbitrary encoder with span dimension m and additive recovery this gives k + 2m <= 2d + 3. Here the two spans can differ, arbitrary nonlinear encoders are bounded directly through cross-annihilation rather than merely normalized to linear maps, and equality forces additivity plus full first-shift windows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/two-shift-width-bound.json",
+      "relationship": "Gives 3k <= 2d + 3 for one shared linear encoder, even with arbitrary decoding. The linear seven-channel table of width nine attains total 18 here. The present proof compares two different image spans."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/sharp-binary-rmfe-gap-one.json",
+      "relationship": "Its five-channel linear table of width six attains total 12 by using the same encoder on both sides. These existing examples show that the constant three cannot decrease. The proof here does not reconstruct the tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/asymmetric-packing-frontier.json",
+      "relationship": "Gives stronger tradeoffs for separate linear maps when one operand has very little spare width. See also the earlier asymmetric width theorem at https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/asymmetric-rmfe-width.json. The sum bound here constrains balanced widths for arbitrary encoders and forces linear full-hull structure at equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/exact-binary-packing-64.json",
+      "relationship": "Settles the shared additive encoder optimum at 114 for 64 channels, beyond the earlier 105 and 107 bounds. See also https://github.com/MuncleUscles/keccak-proving/blob/ad4c5ed95ccf41674396c4b365c955d4c7b79f2e/research/artifacts/exact-width-32-at-52.json for 32 channels. Both count one input width with the same map on each side."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L159-L170",
+      "relationship": "The proof applies bit_chi at the origin. State.ofFn, State.bit and bitIndex from https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean#L59-L82 realize any pair of binary vectors in lanes one and two."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L30-L38",
+      "relationship": "Annex C packs 16 permutations at one position. See also projE_embP_mul and projE_bilin in https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L260-L291. This motivates the product model. No leanVM module is imported."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "We derived the cross-annihilation argument independently of the cited proofs by comparing the two expressions for a shifted polynomial under additive recovery. We wrote the Lean proof from scratch with AI assistance using EthLib and Mathlib. The comparison search covered the Keccak proving submission records through ad4c5ed95ccf41674396c4b365c955d4c7b79f2e for separate encoders, nonlinear packing, span penalties and shift bounds, selected related artifacts, the cited upstream files and a snapshot of up to 200 open Keccak proving pull request titles on 2026-12-28. It did not cover later changes, all proof bodies or the full literature. We make no claim of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/binary-rmfe-cross-annihilator-width.json",
+    "reproduce": "Run pnp check research/submissions/binary-rmfe-cross-annihilator-width.json --lean with the pinned Keccak proving configuration and Lean 4.36.0 image. The selected theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the two-span shift argument and formalized the EthLib chi reduction, disjoint read images, total width bound and equality conditions with AI assistance."
+  }
+}

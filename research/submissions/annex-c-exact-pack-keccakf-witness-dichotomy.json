@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Annex C Boolean-pack separation counts, EthLib Keccak-f[1600] 100-packet witness dichotomy, and GF(2^192) Artin-Schreier layer_point soundness",
+  "claim": "AnnexC.ExactSeparation.exact_packing_challenge_dichotomy resolves the exact subfield non-separation counts for the pinned Annex C 16-mask Boolean packing weights, bridges them directly to 100-packet witness tables over EthLib.Cryptography.Hash.Keccak.State, and proves the algebraic soundness dichotomy motivating leanVM's upgraded GF(2^192) Artin-Schreier layer_point Keccak GKR verifier across every finite characteristic-2 field K: (1) When |K| = 2^128, normalizedValue s is injective iff packedValue s is injective for every s in K, exactly 43,808 challenges fail Boolean-pack injectivity, exactly 21,728 challenges inside {s : K | s^65536 = s} ARE injective (closing the <= 65,536 subfield upper bound of PR #288 by an exact 21,728-element complement), and for every non-separating challenge s and every input state A : EthLib.Cryptography.Hash.Keccak.State there exists a forged 1,600-bit witness state B != EthLib.Cryptography.Hash.Keccak.keccakF A whose all 100 Annex C 16-bit packed packets collide identically with packState s (keccakF A); (2) When |K| = 2^192, scalarSum (verifierWeights s) != 0 and normalizedValue s is injective iff packedValue s is injective for every s in K, while unguarded uniform challenge sampling admits exactly 47,888 non-separating challenges (= 43,808 + 4,096 - 16, adding GF(2^12) \\ GF(2^4) because gcd(192, 12) = 12 whereas gcd(128, 12) = 4); (3) When |K| = 2^192, there exist parameters (c, y) in K^2 satisfying y^3 + y + 1 = 0 and sum_{i < 192} c^(2^i) = 1 (explicitly witnessed via leanVM's POINT_OFFSET = X^61 modulo X^64 + X^4 + X^3 + X + 1), and for any such (c, y), y * (1 + y^2) = 1 and every Artin-Schreier challenge s(t) = (t^2 + t + c) * (1 + y^2) has maximal Frobenius minimal period 192, simultaneous raw and normalized Boolean-pack injectivity, full GF(2) power-basis linear independence (sum_{i < 192} b_i s(t)^i != 0 for every nonzero Boolean vector (b_0, ..., b_191)), global 100-packet witness injectivity Function.Injective (packState (s t)) on EthLib.Cryptography.Hash.Keccak.State (so packState (s t) B = packState (s t) (EthLib.Cryptography.Hash.Keccak.chi A) <-> B = EthLib.Cryptography.Hash.Keccak.chi A with zero witness collisions across all 2^1600 Keccak states), and a sharp <= 92 challenge root bound (with equality 92 attained) over all nonzero degree-<= 46 polynomials sum_{i < 47} a_i X^i in K[X]; (4) For every m >= 1 with |K| = 2^m, the zero locus of scalarSum (verifierWeights s) has exact cardinality 23 when 23 divides m and 0 otherwise.",
+  "novelty": "PR #288 established that non-separating Annex C Boolean-pack challenges in GF(2^128) lie inside {s | s^(2^16) = s} of size 65,536 and left open both the exact injective complement inside GF(2^16) and how full 1,600-bit Keccak-f[1600] witness tables behave under uniform vs Artin-Schreier challenge sampling. First, we partition {s | s^(2^16) = s} \\ {s | s^(2^8) = s} into all 4,080 size-16 Frobenius orbits over GF(2^16) = GF(2)[X]/(X^16 + X^5 + X^3 + X^2 + 1) using carry-free base-1024 Kronecker polynomial arithmetic: 2,722 orbits carry explicit nonzero 16-bit kernel vectors delta != 0 with packedValue s delta = 0, while 1,358 orbits pass a kernel-verified 16-pivot echelon rank certificate proving packedValue s injective, yielding the exact 256 + 2,722 * 16 = 43,808 bad and 1,358 * 16 = 21,728 good split. Second, we lift non-injectivity directly to EthLib.Cryptography.Hash.Keccak.State (100 packets x 16 bits = 1,600 bits via finProdFinEquiv): via GF(2)-linearity of packedValue s and explicit 25-lane UInt64 state reconstruction stateOfBits, every non-separating s in GF(2^128) admits an explicit distinct 1,600-bit state B != EthLib.Cryptography.Hash.Keccak.keccakF A colliding on all 100 packed witness chunks. Third, extending Frobenius-period divisibility to m = 192 shows unguarded uniform widening to GF(2^192) increases bad challenges to 47,888 via GF(2^12) collisions on u = e_0 + e_4, whereas leanVM's upgraded GF(2^192) = GF(2^64)[y]/(y^3 + y + 1) Artin-Schreier map s(t) = (t^2 + t + c) * (1 + y^2) forces minimalPeriod = 192 for every t, making the 100-packet map packState (s t) globally injective on EthLib.Cryptography.Hash.Keccak.State (uniquely pinning EthLib.Cryptography.Hash.Keccak.chi A and every round state) while achieving the sharp 2 * 46 = 92 degree-46 polynomial root bound. Fourth, irreducible GF(2) factorization of scalarSum gives the exact if 23 | m then 23 else 0 weight-zero law for all extensions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/288",
+      "relationship": "Closest prior result and direct proof-body dependency (pr-288-b26c6d63a8da-d4cb2582d849). Supplies AnnexC.PackChallenge.{packedValue, normalizedValue, challenges, verifier_pack_separation} giving the <= 65,536 GF(2^16) upper bound that we sharpen to the exact 43,808 / 21,728 split and lift to 100-packet EthLib.Cryptography.Hash.Keccak.State witness tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+      "relationship": "Transitive dependency (pr-271-ac672c0d1ce2-8a337febe9c3). Supplies Bit, masks, verifierWeights, scalarSum, and GF(2^128) nonvanishing; Clause 4 generalizes its m = 128 nonvanishing to the exact if 23 | m then 23 else 0 cardinality across every finite characteristic-2 extension GF(2^m)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned upstream EthLib Keccak-f[1600] 25-lane specification providing EthLib.Cryptography.Hash.Keccak.{State, State.bit, chi, keccakF} over which the 100-packet witness collision and injectivity dichotomy is proved."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L33-L119",
+      "relationship": "Pinned Annex C GF(2^128) verifier specification defining the sixteen 24-bit packing masks, 24-power weight evaluator, and uniform challenge sample analyzed in Clauses 1 and 2."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/crates/verifier/src/keccak.rs",
+      "relationship": "Upgraded leanVM GF(2^192) Keccak GKR verifier implementing layer_point(t) = (t^2 + t + POINT_OFFSET) * (1 + y^2) over GF(2^64)[y]/(y^3 + y + 1) and the degree-<= 46 round/packing polynomial structure formalized in Clause 3."
+    }
+  ],
+  "research_direction": "I-D: exact Annex C Boolean-pack separation, EthLib Keccak-f[1600] 100-packet witness dichotomy, and GF(2^192) layer_point soundness.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "title": "One native Annex C challenge separates every Boolean pack before and after normalization",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/288",
+        "authors": [
+          "Edgars Nemše"
+        ],
+        "priority_evidence": "Credited keccak-proving PR #288 (brick pr-288-b26c6d63a8da-d4cb2582d849).",
+        "relationship": "Direct dependency providing packedValue, normalizedValue, challenges, and the GF(2^128) outer-complement injectivity theorem verifier_pack_separation."
+      },
+      {
+        "title": "Nonvanishing of the deployed Annex C packing weight sum",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "priority_evidence": "Credited keccak-proving PR #271 (brick pr-271-ac672c0d1ce2-8a337febe9c3).",
+        "relationship": "Transitive dependency supplying Bit, masks, verifierWeights, and scalarSum."
+      },
+      {
+        "title": "EthLib Keccak-f[1600] State and round permutation specification",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned Policy v7 upstream library ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416.",
+        "relationship": "Defines the 1,600-bit 25-lane State, State.bit, chi, and full 24-round keccakF permutation linked via the 100-packet witness map packState."
+      },
+      {
+        "title": "leanVM Annex C and upgraded GF(2^192) Keccak verifier",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/crates/verifier/src/keccak.rs",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Public leanVM repository commits d3228718029c and 1dc254984ed1.",
+        "relationship": "Defines the deployed 16 packing masks, the GF(2^64)[y]/(y^3 + y + 1) tower with POINT_OFFSET = X^61, and the Artin-Schreier layer_point map."
+      }
+    ],
+    "discovery_basis": "Audited credited Annex C bricks (PR #271, PR #273, PR #288), open PRs on MuncleUscles/keccak-proving, pinned EthLib.Cryptography.Hash.Keccak.State, and leanVM's transition from uniform GF(2^128) packing challenges to GF(2^192) Artin-Schreier layer_point challenges. Closed PR #288's open exact-count gap (43,808 vs 65,536), proved the 100-packet EthLib Keccak-f[1600] witness forgery/uniqueness dichotomy, characterized the unguarded GF(2^192) GF(2^12) collision jump to 47,888, proved maximal-period zero-collision soundness and the sharp 2 * 46 = 92 polynomial root bound for layer_point, and established the all-extension 23 | m weight-sum dichotomy."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-exact-pack-keccakf-witness-dichotomy.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-exact-pack-keccakf-witness-dichotomy.json on the pinned keccak-proving Policy v7 toolchain. Locally verified against Mathlib@fc4f59e577fe, EthLib@212d502f4cde, and stage-compiled dependencies pr-271 and pr-288 with Lean 4.36.0 (--trust=0 -DwarningAsError=true -DmaxHeartbeats=2000000), ExportBaseline.lean, audit_driver.py (no_self_defs_in_statement=True, formal_statement=19,769 B, proof_body_uses=['pr-288-b26c6d63a8da-d4cb2582d849'], axioms=['Classical.choice', 'Quot.sound', 'propext']), all six independent proof kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche --verified, con-ron --verified), and IntakeProbe.lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-288-b26c6d63a8da-d4cb2582d849",
+      "use": "Reuses AnnexC.PackChallenge.{packedValue, normalizedValue, challenges} in the zero-self-def theorem statement and applies AnnexC.PackChallenge.verifier_pack_separation in gf128_raw_eq_sub / gf128_exact_separation to confine all GF(2^128) Boolean-pack collisions to {s : K | s^65536 = s} before partitioning that subfield into 43,808 bad (keccakF witness-forging) and 21,728 injective challenges.",
+      "importance": "Confining outer challenges s^65536 != s directly via the credited separation theorem avoids re-proving the 16-of-24 binary left-inverse decoder for GF(2^128) and anchors the exact 43,808 / 21,728 count and EthLib Keccak-f[1600] 100-packet witness dichotomy directly to the Annex C brick graph."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Gemini",
+      "harness": "antigravity"
+    },
+    "contributions": "Exact 4,080-orbit GF(2^16) partition and carry-free base-1024 Kronecker rank/root certificate, 100-packet EthLib.Cryptography.Hash.Keccak.State witness reconstruction (stateOfBits) proving GF(2^128) keccakF packet forgery on all 43,808 bad challenges and global 2^1600 witness injectivity under GF(2^192) layer_point, unguarded GF(2^192) 47,888 collision count, sharp 92-root degree-46 polynomial bound with X^61 trace-1 witness over X^64 + X^4 + X^3 + X + 1, all-extension 23 | m scalarSum dichotomy proof, and 6-kernel + IntakeProbe verification."
+  },
+  "limitations": "Clauses 1 and 2 analyze single-challenge 16-bit Boolean packet encoding across the 100 packets of a 1,600-bit EthLib.Cryptography.Hash.Keccak.State; arbitrary non-Boolean GKR round messages in intermediate sumcheck layers are governed instead by the polynomial root bound in Clause 3 (<= 92 preimages t in GF(2^192) for any nonzero degree-<= 46 polynomial over K, giving per-layer soundness error at most 92 / 2^192). This theorem analyzes the algebraic packing and Artin-Schreier layer_point steps in isolation and does not compose the full 24-round Fiat-Shamir transcript union bound or claim prover runtime measurements."
+}

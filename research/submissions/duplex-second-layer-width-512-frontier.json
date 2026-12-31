@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: exact second-layer AND width 512 for the Keccak-256 duplex retained capacity, via eight fourth-derivative isolation quadruples with z-shift covariance and a left-kernel dimension argument, plus the 512-gate construction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "Exact second-layer AND-gate frontier for the capacity state retained between two Keccak-256 duplex calls, in the pinned EthLib KeccakBits model. Fix a known rate assignment R (lanes x + 5y < 17), a known second absorb block M, and any round index ir. The state A agrees with R on rate lanes and has secret capacity lanes; the first duplex call applies round ir, the second absorb xors M into the resulting state, round ir+1 is applied, and the output is the full 512-bit capacity vector (lanes x + 5y >= 17) that the next duplex call retains. A depth-two representation with m2 second-layer gates has an arbitrary first layer of m1 AND gates (each the AND of two affine forms over the 1600 input bits, affine in the finite-difference sense over xor of states), m2 second-layer gates each the AND of two affine forms in the input bits and first-layer gate outputs, and each capacity output bit an affine form plus xors of selected first- and second-layer gates, with equality on the known-rate coset. Then every such representation has m2 >= 512, for every m1, ir, R and M, and a representation with exactly m2 = 512 exists (with m1 = 1600). So second-layer AND gates cannot be shared across the 512 retained capacity bits at all, and no first-layer width compensates: the quartic parts of the 512 capacity outputs are linearly independent, isolated output-by-output by explicit fourth finite differences along capacity unit directions in the y = 4 lanes, transported to all slice positions by z-shift covariance. A combination of outputs annihilating fewer than 512 second-layer gates would be affine plus quadratic, with vanishing fourth derivatives, contradicting isolation. Duplex arithmetisation must therefore budget at least 512 second-layer AND gates for the retained capacity state in any depth-two circuit.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/duplex-second-layer-width-512-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/duplex-second-layer-width-512-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "The exact frontier is for the second-layer gate count in the stated depth-two representation model: first-layer gates are ANDs of affine forms over the input bits, second-layer gates are ANDs of affine forms in the input bits and first-layer outputs, with per-output affine combinations, on the known-rate coset for two duplex calls. No exact total width at depth two is claimed: the first-layer minimum is not determined here (1600 first-layer gates suffice in the construction, so total width lies between 512 plus the first-layer minimum and 2112). No bound is claimed for deeper circuits, more than two duplex calls, other rate/capacity splits, or the keccak256 sponge as a whole. The rate assignment and second absorb block are known; secret absorb blocks are the setting of credited #4250.",
+  "novelty": "Credited #4203 proves the AND depth of the Keccak-256 duplex retained capacity is exactly two and gives a 1600+512 two-layer construction, with limitations explicitly stating no exact total width at depth two is claimed. This submission closes the second-layer part of that named gap exactly: in the same representation model, generalized to an arbitrary first layer of any width, every depth-two representation of the retained 512-bit capacity vector needs at least 512 second-layer AND gates, and 512 suffice. The mechanism is new relative to #4203, whose single fourth-derivative certificate only shows the function is not quadratic: here eight explicit direction quadruples in the y=4 lanes, transported by z-shift covariance, isolate every one of the 512 capacity outputs under fourth finite differences, so the quartic parts of the outputs are linearly independent; a left-kernel combination of fewer than 512 second-layer gates would collapse the function to an affine-plus-quadratic form with vanishing fourth derivatives, contradicting isolation. First-layer width cannot compensate for second-layer sharing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4203",
+      "relationship": "Credited AND-depth separation for the same duplex retained capacity: no depth-one representation, two layers suffice at width 1600+512, limitations explicitly leave exact depth-two width unclaimed. This submission proves the second-layer width is exactly 512 for arbitrary first-layer width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4146",
+      "relationship": "Credited exact depth-one AND frontier (512 gates) for the capacity vector after one full round under known rate. Different depth and function (one round, depth-one); the present result is the depth-two second-layer frontier after two duplex rounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3466",
+      "relationship": "Credited stage-wise AND lower bounds at multiplicative depth three for three full rounds (800+320+1600). Same stage-budget shape; the present result is the exact second-stage frontier for the two-round duplex capacity function."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Credited #4203 limitations name exact depth-two width as unclaimed. Computing the quartic homogeneous parts of the 512 retained capacity outputs over GF(2) (scalar interpolation over GF(16)) gives span rank 512, and random fourth-derivative quadruples along capacity unit directions were observed to isolate single outputs; searching y=4-lane direction quadruples found one isolating quadruple per capacity lane, with z-shift covariance covering all 512 outputs. The Lean proof formalizes the isolation certificates, the left-kernel collapse, and the 512-gate construction.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Merged on keccak-proving research; limitations read in full in the 2026-12-25 corpus.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4203",
+        "relationship": "Credited AND-depth separation for the same duplex retained capacity; limitations explicitly leave exact depth-two width unclaimed, the gap closed here for the second layer.",
+        "title": "Credited duplex depth-two result (predecessor)"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib revision for the keccak-proving track per open-policy.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Defines State, theta, rho, pi, chi, iota and round used as the pinned model; no width theorem is stated there.",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits at the keccak-proving track pin"
+      }
+    ]
+  },
+  "research_direction": "Keccak AND-gate lower-bound ladder: exact depth-two second-layer width of the duplex retained capacity",
+  "schema_version": 3,
+  "title": "Exact second-layer AND width 512 for the Keccak-256 duplex retained capacity: second-layer gates cannot be shared (formal)"
+}

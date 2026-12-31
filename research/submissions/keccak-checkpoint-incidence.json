@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp incidence bounds for checkpoint membership in a 144-equation Keccak verification block",
+  "claim": "Over a binary field of dimension 138, group the 1600 bits of each EthLib state into 400 four-bit words in any order and use any injective binary linear encoding. Apply the monic polynomial vanishing on that alphabet to each unrestricted successor cell. On these residuals, tests of binary degree at most three that isolate zero need at least 130 equations. At 130 they need at least 510 incidences, counting each declared input once per equation. A family of binary degree at most three meets both bounds. The 130 membership tests and 14 further equations all have degree at most 56 after substitution. All 144 vanish exactly on the correct four-round successor of an encoded state. Across six blocks they verify keccakF and all five unrestricted intermediate vectors. For a uniform seed and a degree-280 reply before an independent uniform evaluation, correct data always admit acceptance. On any wrong data at most 423q of the q squared pairs pass, where q is the field size, giving error below 2^-128.",
+  "novelty": "Each isolated component on v cells and t equations must satisfy 134v <= 414t by binary differences of a singleton indicator. Connectivity then charges at least eleven additional incidences per cell in excess of 3t. Ten 37-cell stars reach equality. Choose leaf scalars so no nonzero central residual has all its multiples in the image. A cubic norm tests three leaf equations together. Ten disjoint triples finish the layout. In the proof I also pack the binary row relations into 14 field coordinates. The full check replaces 720 equations per block in #5133 under the same field, checkpoints and reply degree. Its error coefficient falls from 999 to 423.",
+  "limitations": "Optimality concerns the membership stage on residual coordinates only. No lower bound on all polynomial verifiers or on runtime. Checkpoints are fixed before both draws. Reads of interpolated cells and public masks are exact. No authentication, padding, Fiat-Shamir or implementation claim.",
+  "research_direction": "Sparse membership tests in the full 24-round interactive checkpoint reduction",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5133",
+      "relationship": "I use the four-bit encoding interface, the six binary row relations, the four-round split, and the two-draw protocol. My proof derives row uniqueness by propagation. I replace the 400 membership and 320 row checks with 130 and 14, respectively."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5130",
+      "relationship": "This counts signed Boolean errors over a prime field. My lower bound concerns tests on the entire additive image of a membership polynomial on unrestricted cells."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5128",
+      "relationship": "I adapt my bit addressing, iota semantics, transition induction, polynomial evaluation and root counting proofs. The field certificate and inverse in that work are not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5117",
+      "relationship": "Prior checkpoint interpolation and two-draw interface. The number of residual incidences is a separate optimization."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5133",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Four-round blocks and a weight-seven row test",
+        "relationship": "I use the four-bit encoding interface, the six binary row relations, the four-round split, and the two-draw protocol. My proof derives row uniqueness by propagation. I replace the 400 membership and 320 row checks with 130 and 14, respectively.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5130",
+        "authors": [
+          "cruzlxyz"
+        ],
+        "title": "Deterministic signed quadratic packing",
+        "relationship": "This counts signed Boolean errors over a prime field. My lower bound concerns tests on the entire additive image of a membership polynomial on unrestricted cells.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5128",
+        "authors": [
+          "alaminvyn"
+        ],
+        "title": "Seven unrestricted checkpoints",
+        "relationship": "I adapt my bit addressing, iota semantics, transition induction, polynomial evaluation and root counting proofs. The field certificate and inverse in that work are not used.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5117",
+        "authors": [
+          "playfaculty"
+        ],
+        "title": "Seven subfield checkpoints",
+        "relationship": "Prior checkpoint interpolation and two-draw interface. The number of residual incidences is a separate optimization.",
+        "priority_evidence": "Prior public contribution at the cited pull request."
+      }
+    ],
+    "discovery_basis": "I asked whether a cubic norm can use the four missing dimensions of the residual image while keeping supports small. The dimension estimate uses the Boolean degree argument behind Chevalley-Warning. Norm forms and coordinate packing are standard."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-checkpoint-incidence.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakCheckpointIncidence.result with Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin set the research scope. Codex derived and formalized the incidence lower bound, sparse construction and integration. The protocol and row identities are credited above. The proof reuses parts of our own #5128.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Comparison, mathematical derivation, Lean proof and local checks"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: equality-case structure argument for asymmetric binary field RMFE (twisted decoder kernel, alpha/beta encoder bases, coordinate functionals forced equal by commutativity of field multiplication, alpha_i*alpha_j = alpha_i+alpha_j for distinct nonzero indices, contradiction from three nonzero indices), improving the credited 2k-1 floor to 2k for k >= 4.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "For every k >= 4, every field K with GF(2)-dimension d (Module.finrank (ZMod 2) K = d), and every pair of arbitrary encoders E1, E2 : (Fin k -> ZMod 2) -> K with a GF(2)-linear decoder D : K -> (Fin k -> ZMod 2) satisfying D (E1 x * E2 y) = fun i => x i * y i for all x y (packing the k coordinatewise AND products, the EthLib Keccak chi lane AND term anchored in the statement, into one field multiplication), one has 2 * k <= d. In particular at k = 64 the width is at least 128, and the previously credited 2k - 1 floor is attainable only for k <= 3.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/asymmetric-field-rmfe-width-two-k-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/asymmetric-field-rmfe-width-two-k-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "Lower bound only: no construction at width 2k for general k is claimed, and the exact asymmetric field RMFE width above 2k (between 2k and the best constructions) remains open. The bound needs k >= 4 (width 2k - 1 is attained at k = 2 and k = 3), a field multiplication, and a GF(2)-linear decoder; nonlinear or arbitrary decoders and polynomial (unreduced) product models can have smaller width and are not covered.",
+  "novelty": "Credited #1211 proves asymmetric binary field RMFE width at least 2k - 1 for all k, by counting k - 1 independent cross products in ker D, and its limitations state no construction at 2k - 1 is claimed for general k (attained only at k = 2, 3) with the exact width above 2k - 1 open. This submission improves that credited bound by exactly +1 for every k >= 4 (2k - 1 to 2k; at k = 64, 127 to 128) by closing the equality case d = 2k - 1: in the twisted decoder kernel the two normalized encoder families become bases whose coordinate functionals coincide by commutativity of multiplication, forcing alpha_i * alpha_j = alpha_i + alpha_j for all distinct nonzero i, j, which is impossible once three nonzero indices exist. This equality-case structure argument is not in #1211 and is not a corollary of its counting proof. Credited #3313 (arbitrary/nonlinear decoder, polynomial product, width k + 1) and credited #1233 (nonlinear-decoder frontier, asymptotic rate) concern different decoder/product models and give no asymmetric field 2k bound. Corpus and GitHub searches 2026-12-23 for asymmetric field RMFE width returned only #1211 as same-body; open #1215 (joint AND-XOR readout, 3k - 2) and open #1502 (composable affine-corrected model) are different readouts/models.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1211",
+      "relationship": "Credited asymmetric binary field RMFE lower bound width at least 2k - 1 for all k, proved by counting independent cross products in the decoder kernel, with attainability at 2k - 1 only for k = 2 and k = 3. This submission improves it by +1 to 2k for every k >= 4 via a new equality-case structure argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3313",
+      "relationship": "Credited arbitrary-decoder polynomial RMFE width k + 1: the decoder there is arbitrary/nonlinear and the product is unreduced polynomial multiplication, a different model where width near k is possible. Here the decoder is GF(2)-linear and the product is field multiplication, forcing width at least 2k."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1233",
+      "relationship": "Credited nonlinear-decoder RMFE frontier giving asymptotic polynomial/field rates for relaxed decoders. It states no exact asymmetric field width bound and does not close the d = 2k - 1 equality case for linear decoders that this submission rules out for k >= 4."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Equality-case analysis of the credited 2k - 1 asymmetric field RMFE bound: assuming d = 2k - 1 makes the two normalized encoder families bases of the twisted decoder kernel; bilinearity of the twisted decoder coordinates plus commutativity of field multiplication forces their coordinate functionals to coincide, hence alpha_i * alpha_j = alpha_i + alpha_j for distinct nonzero indices, contradicting linear independence once three nonzero indices exist (k >= 4). Formalized directly in Lean over an arbitrary binary field.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "relationship": "Defines the EthLib Keccak state and chi step whose lane AND term (~~~a1) &&& a2 is anchored in the root theorem, identifying the packed coordinatewise AND products as the binary Keccak chi channel products.",
+        "title": "EthLib.Cryptography.Hash.Keccak.State at the keccak-proving track pin"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Merged and credited on keccak-proving research; duplicate searches for asymmetric field RMFE width returned no other same-body record on 2026-12-23.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1211",
+        "relationship": "Credited predecessor bound width at least 2k - 1 whose equality case for k >= 4 this work closes, improving the floor to 2k; its counting proof does not give the coordinate-functional structure used here.",
+        "title": "Asymmetric binary field RMFE width at least 2k - 1 (credited predecessor)"
+      }
+    ]
+  },
+  "research_direction": "Asymmetric binary field RMFE width bound 2k for k >= 4 Keccak chi AND channels",
+  "schema_version": 3,
+  "title": "Asymmetric binary field RMFE needs width at least 2k for k >= 4 channels (128 at k = 64), improving the credited 2k - 1 floor"
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "7,680 auxiliary bits for a 12-round unweighted quartic sumcheck of 24 EthLib Keccak theta layers",
+  "claim": "For 24 fixed Boolean state pairs all outputs equal EthLib theta of the corresponding inputs iff some assignment of 24 x 5 x 64 hint bits makes a single unweighted sum zero. One fixed layout forms 28 inputs per address, each a sum of at most five raw bits with zero padding. The gate has degree at most four on every affine line. Over a field of characteristic 2130706433 and size q = 2130706433^5, correct layers admit hints and a strategy accepting all tapes. On incorrect layers every fixed hint assignment and adaptive prover sending legal messages succeeds on at most a 48/q fraction of tapes of 12 independent uniform draws, at most 2^-128.",
+  "novelty": "The proof uses one Boolean label per column to give its parity a variable magnitude. The magnitude has a quadratic formula on legal labels, so a quartic checks the two neighbouring signs against the input and output while also excluding invalid labels. This saves 3,840 raw auxiliary bits against the paired parity check at the same degree ceiling and number of draws, including arbitrary false layer pairs.",
+  "limitations": "Counts raw Boolean hint positions only. The layout permits 28 affine inputs versus 17 in the paired check. Assumes fixed Boolean tables and exact terminal evaluation. No optimality, runtime, total proof cost, commitment, Fiat-Shamir, round linkage or sponge claim.",
+  "research_direction": "Keccak-f[1600] theta layer sumcheck with adaptive soundness",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5172",
+      "relationship": "My earlier quartic theta check uses 11,520 Boolean hints, three per pair, and 17 affine inputs. The present independent construction uses 7,680 hints, one per column, and allows 28 affine inputs. Both use 12 draws and an unweighted sum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4989",
+      "relationship": "The theta part of the eq-free construction uses two Boolean parity tables. This result does not store either table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5106",
+      "relationship": "Quartic column equations in a full trace with field witnesses and weighted checks. The present result uses fixed Boolean layer pairs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4553",
+      "relationship": "Signed parity checks with arbitrary field cells and random weighting. Different input and witness model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5164",
+      "relationship": "The degree-14 raw round check avoids all auxiliary tables. Here only theta is checked, under a quartic degree ceiling."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived signed scaling from the six possible column counts and quadratic interpolation of the magnitude at two absolute values. Checked invalid labels by integer inequalities. Used the pinned EthLib theta equation and standard polynomial sumcheck. No prior construction, candidate lemma, proof code or research bundle imported."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-column-scale.json",
+    "reproduce": "Run the Policy v7 full Lean verifier on KeccakColumnScale.result with the listed imports and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex derived and formalized the variable-magnitude column check and native reduction.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, Lean proof and local checks"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two auxiliary field elements are necessary and sufficient for unique quadratic certification of a Keccak theta correction",
+  "claim": "Over KoalaBear^5, three product equations uniquely force the ten-input correction and two unrestricted auxiliary values from the input count. With one auxiliary field element no family of quadratics can even uniquely certify the zero correction on even inputs while excluding odd inputs. Eight product rows per column check 24 EthLib theta layers in 61,440 rows. Correct layers admit an always-accepting strategy. For any fixed invalid assignment every adaptive strategy succeeds on at most a 2^-128 fraction of the 32 uniform field draws.",
+  "novelty": "Reflection about count five reduces eleven counts to six squared distances. The two cubic root products have a quadratic difference that permits one final product row. Eliminating a field witness gives low-degree identities on even inputs. The proof handles vanishing coefficients and the single quadratic case using uniqueness.",
+  "limitations": "The lower bound is local to one correction with unique auxiliary assignment. No shared-layout lower bound, minimum row count, runtime, commitment, Fiat-Shamir or whole permutation claim. Fixed Boolean state pairs, fixed field assignment and exact folded reads. The 69,120-row reference is nine nonlinear rows per position from the theta portion of #5122.",
+  "research_direction": "Keccak-f[1600] theta layer sumcheck with adaptive soundness",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5122",
+      "relationship": "Groups 1 to 6 of the prior full R1CS use three bit checks, a linear equation, a parity XOR and five updates per theta column. This check instead takes one count over ten bits. It covers theta only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2268",
+      "relationship": "A cubic recognizes five-bit column parity with a Boolean target. This work allows unrestricted field witnesses and uses a different ten-bit relation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3621",
+      "relationship": "A single extra Boolean wire permits a quadratic column constraint. Here there is no Boolean promise on auxiliary wires and the lower bound allows any family of quadratic equations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5052",
+      "relationship": "The direct odd-field circuit counts forward multiplications. An implicit constraint need not be a forward computation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5177",
+      "relationship": "My separate quartic uses one Boolean hint per column and an unweighted sum. The resources and guarantees differ."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the two five-bit columns in the native theta rule, reflection of ten-bit counts and elimination of a single unknown. Uses standard Boolean character orthogonality and interactive sumcheck. No prior candidate proof, construction or bundle reused."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-correction-lift.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier on KeccakCorrectionLift.result."
+  },
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the track and scope. Codex developed the construction, bound and Lean proof.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Independent discovery, prior-work comparison, formal proof and local validation"
+    }
+  }
+}

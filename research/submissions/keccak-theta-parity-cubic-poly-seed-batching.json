@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cubic theta column-parity constraints do not inherit the signed chi polynomial-seed floor: a weight-4 escape at degree 2",
+  "research_direction": "Polynomial-seed batching soundness for the cubic EthLib Keccak theta column-parity constraint",
+  "claim": "ThetaParitySeed.result proves, over pinned EthLib.Cryptography.Models.KeccakBits.{State, column}, that polynomial-seed batching of the 320 cubic theta column-parity constraints does not inherit the signed chi weight floor 2d+2. The constraint residual is C = s(s-2)(s-4), where s is the sum of the five Boolean column bits minus the claimed Boolean parity wire. (1) Over a field of characteristic 0 or p > 5, if the claimed parity vector is Boolean, C vanishes at a position iff that wire equals EthLib.column, and every residual lies in {0, 3, -3, 15, -15}. (2) There is an explicit Boolean state and Boolean claimed parity that is wrong, whose residual has weight 4, and which every degree-2 polynomial seed accepts: the accepting seed count is |F|^3. Weight 4 is below the signed chi floor 2d+2 = 6 at d = 2. (3) If the residual is nonzero, one geometric challenge sum_i C_i r^i vanishes for at most 319 values of r.",
+  "novelty": "Credited #5145 proved the 2d+2 weight floor and 801-challenge threshold for signed Boolean chi residuals in {-1,0,1}. Credited #2268 proved that the theta column-parity GKR constraint is cubic and degree-optimal, and its limitations say it does not give a batched-constraint error bound. This submission batches those cubic theta residuals by polynomial seeds. Their Boolean alphabet is {0, 3, -3, 15, -15}, and at degree 2 a weight-4 witness is accepted by every seed, below the signed chi floor 6. The separation is the degree-2 case.",
+  "limitations": "Scope is the 320 EthLib theta column-parity constraints, with Boolean column bits and a Boolean claimed parity wire, over a field of characteristic 0 or p > 5. The formal separation is only at degree 2: a weight-4 residual escapes every degree-2 seed, below the signed chi floor 6. It does not claim that the theta floor is below 2d+2 at every degree. At degree 3, a weight-8 escape exists and matches the signed floor 8; that degree-3 observation is not part of the formal statement. The theorem does not prove a general minimal escaping weight for theta, necessity of any challenge count, multi-round composition, PCS openings, or Fiat-Shamir. Geometric batching is included only as the standard one-challenge bound of at most 319 bad challenges.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2268 (keccak-theta-column-parity-constraint-degree-frontier)",
+      "relationship": "Proved that the cubic constraint s(s-2)(s-4) is the degree-optimal theta column-parity constraint away from characteristics 2, 3 and 5, and left batched-constraint error bounds outside scope. This submission uses that cubic residual and studies polynomial-seed batching of the 320 column constraints."
+    },
+    {
+      "reference": "keccak-proving PR #5145 (keccak-signed-chi-residual-poly-seed-batching)",
+      "relationship": "Proved the 2d+2 weight floor for signed Boolean chi residuals in {-1,0,1}, so degree 2 catches every nonzero signed residual of weight at most 5. This submission shows that floor does not transfer to the cubic theta column-parity alphabet: a weight-4 residual escapes at degree 2."
+    },
+    {
+      "reference": "keccak-proving PR #2024 (keccak-polynomial-seeded-chi-batching)",
+      "relationship": "Introduced polynomial-seed batching for one EthLib chi layer with arbitrary residuals. This submission applies the same coefficient generation to cubic theta column-parity residuals."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-parity-cubic-poly-seed-batching.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-theta-parity-cubic-poly-seed-batching.json --lean with the pinned Policy v7 tools."
+  },
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted research and self-contained Lean formalization of ThetaParitySeed.result over pinned EthLib KeccakBits.{State, column}: cubic theta column-parity residual alphabet, explicit weight-4 degree-2 polynomial-seed escape, and the one-challenge geometric bound of at most 319 bad challenges."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "The cubic theta column-parity constraint of credited #2268 has Boolean residuals in {0, 3, -3, 15, -15}, unlike signed chi bit differences. An explicit weight-4 combination vanishes through moment degree 2, so the signed chi floor 2d+2 does not transfer at degree 2.",
+    "sources": [
+      {
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits (pinned EthLib)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned bit-level Keccak state and column-parity declarations anchored in the theorem.",
+        "priority_evidence": "EthLib defines State and column, not polynomial-seed batching of cubic theta residuals."
+      },
+      {
+        "title": "PR #2268 Exact degree frontier for EthLib Keccak theta column-parity GKR constraint",
+        "authors": [
+          "keccak-proving contributor of PR #2268"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2268",
+        "relationship": "Credited cubic theta column-parity constraint whose limitations leave batched-constraint error bounds open.",
+        "priority_evidence": "PR #2268 limitations say it does not by itself give a batched-constraint error bound."
+      }
+    ]
+  }
+}

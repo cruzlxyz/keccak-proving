@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One sextic gate checks all 24 Keccak-f[1600] rounds with 36,800 unrestricted cells and no separate parity or bit checks",
+  "claim": "PrefixSextic.result assumes a finite field F with decidable equality, 2 != 0 and q = |F| >= 7*n*2^128. For natural m,n with m > 0, inject the 38,400*m sites (call,round,x,y,z) of all 24 rounds into n-bit addresses in any order. Per call fix public EthLib lane states I,O and 23 arbitrary 5x5x64 field tables W.\n\nE stores running products of bit signs (false: 1, true: -1) in y order per column (x,z), multiplying entries 1 and 3 (zero-based) by the theta correction sign. Use the trace E(I), W, E(O). Good means O = keccakF(I) and W[j] = E(rounds(0,j+1,I)) for 0 <= j < 23 in every call.\n\nUse cyclic coordinates. For column w let L,R be entry 4 at (x-1,z),(x+1,z-1). Raw and theta ports are (w0,1,1,1),(w0,L,R) at y=0 and (wy,w(y-1),L,R),(wy,w(y-1),1) otherwise. Take successor raw ports p and multiply p0 by the round iota mask sign. Read predecessor theta triples a,b,c at (h,t,z-rhoOffset(h,t)) for t=x,x+1,x+2 respectively, h=t+3*y. If x+2 wraps to zero, swap b,c and negate both first entries. Drop c2. Zero-fill unused addresses. G = 2*p0*p1*p2*p3*a0*a1 - a2*(2+(1+b0*b1*b2)*(c0*c1-1)) vanishes everywhere iff good.\n\nOn tape (u,z) in F^n x F^n start s=0. At step i=0,...,n-1 the strategy sends d1,...,d6 in F using only u and past z values. Reveal z_i, add sum_{j=1}^6 d_j*(z_i^j-u_i) to s and fold each column on bit i with weights (1-z_i,z_i). Accept iff s equals G on the twelve final values. If good, some strategy accepts every tape. Otherwise each strategy accepts N tapes with N <= 7*n*q^(2*n-1) and N*2^128 <= q^(2*n).",
+  "novelty": "For raw signs s0,...,s4, w0=s0. The overlapping pairs w2*s1=w0*s2 and w4*s3=w2*s4 fix w2 and parity w4 without dividing by L or R. Neighboring parities then fix w1 and w3. The swap (1+B)(C-1)=(1-C)(-B-1) saves a read. Moving a0*a1 across gives degree six.\n\nFor any m > 0, prefixes use 36,800 cells and 38,400 rows per call (-7,360 cells and -7,360 rows vs the same-wallet 44,160-cell, 45,760-row odd-field layout). Three calls fit 17 address bits instead of 18. At n=16 one call sends 96 scalars with error <= 112/q. Signed chi and weighted sumcheck are not new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f66e7f36960f6024c667991469cd3aa9af792647/research/submissions/keccakf-crossed-cubic-transitions-quartic-columns.json",
+      "relationship": "Prefixes drop 7,360 quartic checks from same-wallet cubics without assuming special roots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1971d71e324ea3e73212c8f56f20e926a68f86d3/research/submissions/keccak-parity-elimination.json",
+      "relationship": "The raw-parity cubic layout uses 48,576 cells vs 36,800 with sextic prefixes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d0264c29c68adfb1cd62ff22a7e8b6fd158313ac/research/submissions/keccak-signed-booleanity-frontier.json",
+      "relationship": "Raw signed equations have degree 33 without sumcheck. Prefixes give a uniform degree-six sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/974e6aa8ec6d46ce1ab621e256784ebc74a94624/research/submissions/keccak-odd-root-packing.json",
+      "relationship": "This packing needs 32nd roots of unity. Prefixes do not."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/82ed4f6559536648aabdb44533264eeddcc9007b/research/submissions/keccakf-paired-cell-quintic-zerocheck.json",
+      "relationship": "Same-wallet bit pairs use 11 checkpoints in characteristic two vs 23 over odd fields here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/720e18b946b06d4a198dd208f4c65638045eb7cd/research/submissions/keccak-moore-telescoping.json",
+      "relationship": "Moore telescoping uses 2,200 cells at degree 257 in characteristic two. Prefixes use an odd field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/35360bdea9f6eee5d541c203c7b1cb76684fb859/research/submissions/keccakf-adjoint-octet-product-sumcheck.json",
+      "relationship": "Same-wallet adjoint sumcheck needs Boolean traces. Prefix cells are unrestricted."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean",
+      "relationship": "Supplies round_ofLanes and toLanes_ofLanes. Rounds.lean at the same commit links rounds to keccakF."
+    }
+  ],
+  "research_direction": "Odd-field Keccak-f[1600] sumcheck with unrestricted intermediate states and one check per round bit",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the sextic from overlapping signed prefixes and swap-and-negate routing. Searched merged odd-field Keccak-f zerochecks at 2b86c119432e41f982cb6828f8665e2f66f4a8d6 and pinned EthLib, not the full literature. Imports only EthLib and Mathlib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-prefix-sextic-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-prefix-sextic-sumcheck.json --lean for PrefixSextic.result using Lean 4.36.0, EthLib@212d502f and ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved prefix equivalence to all 24 EthLib rounds and bounded accepting tapes with AI assistance."
+  },
+  "limitations": "Fix I,O,W and addresses before independent uniform draws. All twelve final reads must be exact. No authentication, commitment, Fiat-Shamir, sponge, runtime or optimality claim. At n=16, q=2130706433^5 suffices. No field is constructed."
+}

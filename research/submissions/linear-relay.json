@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Twelve linear measurements are necessary and sufficient at the three signed Keccak terminals, with 102 scalars per round",
+  "claim": "LinearRelay.result is over a field E of order Q = 2130706433^5 with 2 nonzero. For N independent copies of the joint terminal polynomial, the least rank budget r for a linear measurement E^(20N) to E^r after which the centered second difference vanishes on every fiber is 12N. This permits linear measurements that mix all 20N coordinates. An affine function on every fiber necessarily passes this test. The achieving measurements leave a linear expression in the remaining ports. The proof constructs the corresponding interactive game from padded bytes through all 24 rounds of each block to EthLib keccak256. Its three stages use 9 draws each for degree 4,3,3 sumchecks with omitted constants, followed by 5,2,5 side values and one fresh mixing challenge at each stage. This yields 102 prover field elements per round. On B padded blocks the correct digest has an accepting strategy of probability one and any incorrect 32-byte output has probability at most (2448B+255)/Q under prefix-adaptive strategies. This is strictly below 2^-128 for B at most 52718.",
+  "novelty": "A running sumcheck value is already the value of a linear form on the leading ports once the other factors are fixed. I combine that equation with the supplied side values before the next independent challenge, including when the leading coefficients vanish. The old 20 port values and degree-17 aggregate mixing cost become 12 and 12, respectively. The check saves 192 field elements per padded block. For the converse, adjoin the sums in each of the two cubic products and one quartic. Testing second differences at bases supported in one copy isolates all pairwise products of an invisible direction in these groups. The sums force their ten coordinates to vanish. The remaining chi expression at the all-one neighbor vector induces a nondegenerate pairing on the ten row coordinates. Polarization bounds the residual kernel by 5N via the dual annihilator. Releasing the 3N extra measurements gives dimension at most 8N in the original kernel. Keeping the seven trailing product factors and all five neighbors witnesses equality.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3315",
+      "relationship": "Closest prior work. My degree-optimal three-stage circuit sends 7, 3 and 10 values after the respective tails. I retain those gates and degree bounds and replace the terminal protocol. Its degree lower bound concerns polynomials in the signed state. Here the lower bound concerns the size of a linear measurement of independent field-valued terminal data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3302",
+      "relationship": "My earlier 5,3,3 signed circuit provided the nine-coordinate checks and public linear wire transformations. It sends every terminal port, including each weighted leading value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3221",
+      "relationship": "My two-stage padded-sponge protocol supplied the public digest projection and diagonal XOR absorption. This proof reuses the full byte interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3203",
+      "relationship": "My scalar permutation proof introduced the tail recovery and adaptive composition used here. It sends all inputs of each gate before checking their product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2799",
+      "relationship": "My previous single-opening reduction combines trace evaluations by a different method. The present game propagates a linear claim from gate to gate and ends at the public zero state without opening trace tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Proves an adaptive Annex C game. This proof covers a signed odd-field scalar verifier with different terminal messages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Credited and imported. Identifies the composed signed circuit with the indexed EthLib round for every state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Credited and imported. Supplies the adaptive univariate substitution estimate, including the checks whose coefficients now depend on the side values."
+    }
+  ],
+  "research_direction": "I-D. Reduce communication in an adaptive signed Keccak-256 sumcheck and prove a sharp lower bound for the terminal protocol.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3315",
+        "title": "feat(keccak): prove the signed round degree minimum and verify a 110-scalar protocol",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Closest prior work. My degree-optimal three-stage circuit sends 7, 3 and 10 values after the respective tails. I retain those gates and degree bounds and replace the terminal protocol. Its degree lower bound concerns polynomials in the signed state. Here the lower bound concerns the size of a linear measurement of independent field-valued terminal data.",
+        "priority_evidence": "PR head 91df14f71b52a385d11768a94cbee31d3891c0ed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+        "title": "Signed Keccak-f[1600] over KoalaBear^5: sharp 48-challenge error for a full-table sumcheck reduction",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Credited and imported. Identifies the composed signed circuit with the indexed EthLib round for every state.",
+        "priority_evidence": "PR head 17a5216e7f386e33d7297d40e5f5ca0b1497adf6."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Credited and imported. Supplies the adaptive univariate substitution estimate, including the checks whose coefficients now depend on the side values.",
+        "priority_evidence": "PR head 06ecc1b9e3add8320333fe06746672a0a17d9cb3."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean#L269-L422",
+        "title": "EthLib Keccak bit sponge and byte conversion",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Gives the padded blocks, indexed absorption and conversion to the Keccak-256 digest in the theorem.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "I reviewed the track evidence, open GKR contributions, brick index, the pinned sponge and my earlier signed protocols. I adapted the degree-4,3,3 gate implementation and public digest interface from #3315. I derived a linear verifier update using its current claim, then proved a joint lower bound using finite differences, rank-nullity and the dual annihilator. No claim of priority for those general tools."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/linear-relay.json",
+    "reproduce": "Run pnp check research/submissions/linear-relay.json --lean. LinearRelay.result includes the exact linear measurement bound and the full adaptive game on byte strings."
+  },
+  "dependencies": [
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Identify each signed round with the three products and signed chi passed through the shortened terminal messages.",
+      "importance": "Binds the checked values to every coordinate of the real pinned EthLib round."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Bound substitution error for adaptive sumcheck tails, the new degree-five and degree-two terminal reductions and the byte projection.",
+      "importance": "Covers the verifier draw after each side message, including a continuation chosen separately at every challenge."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the compressed terminal equations and joint dimension argument, implemented them in Lean, reconnected the verifier to EthLib and tested separate prover and verifier implementations against pinned Rust digests."
+  },
+  "limitations": "The minimum is for fixed linear measurements of arbitrary field-valued terminal vectors and these specific gates. Correlated reachable states, measurements chosen adaptively within a terminal, nonlinear encodings, changed gates and other protocols can have different costs. The 90 tail coefficients are fixed by the construction. No global lower bound for Keccak proofs follows. The protocol is interactive, uses fresh uniform field draws and public linear queries, and counts prover scalars. It makes no claim about commitments, Fiat-Shamir, runtime or the deployed binary RMFE transcript."
+}

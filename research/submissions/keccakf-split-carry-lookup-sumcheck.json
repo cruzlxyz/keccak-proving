@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] quadratic sumcheck: sharp split-carry lookup curve and 4,608 reads with a 30-entry table",
+  "claim": "Let ROUNDS = 24 be the EthLib Keccak-f[1600] round count. For a trace S : Fin (ROUNDS + 1) -> State, round r : Fin ROUNDS, row s = (y, z) in Fin 5 x Fin 64, and cyclic site i : Fin 5, set x(S, r, s, i) = (lambda (S r.castSucc)).bit (bitIndex i y z) and y(S, r, s, i) = (iota r (S r.succ)).bit (bitIndex i y z). Write opt(a, d) = (!a && d), L(a, b, c, d, h) = 2 * (1 - b.toNat + c.toNat - 2 * a.toNat + 2 * d.toNat - 4 * h.toNat) - 1 over Int, and for h : Fin ROUNDS -> (Fin 5 x Fin 64) -> Fin 5 -> Bool and p = (r, s, i), V(S, h, p) = L(x(S, r, s, i), x(S, r, s, i + 1), x(S, r, s, i + 2), y(S, r, s, i), h r s i). For f : (Fin 5 x Fin 64) -> Fin 5 -> Fin Q, define fits(M, f) when prod_s (1 + |{i | f s i = j}|) <= M for every j : Fin Q. Define Q_opt(M) via breakpoints (2, 1600), (3, 960), (4, 640), (5, 480), (6, 320), (12, 267), (18, 240), (24, 214), (30, 192), (36, 160).\n\nFirst, there exist integers (t, u, v, w, y, z) such that L = t + u*a + v*b + w*c + y*d + z*h, 1 <= L^2 <= 169 on Bool^5, and L^2 = 1 iff (d, h) = (a ^^ (!b && c), opt(a, d)).\n\nSecond, for any W : Fin 5 -> Bool -> Bool -> Bool where each W i admits an integer affine function with square >= 1 on Bool^5 and equal to 1 iff (d, h) = (a ^^ (!b && c), W i a d), any r, f, and g : (Fin 5 x Fin 64) -> Fin 5 -> Fin M -> Bool, if every A : State admits a : Fin Q -> Fin M recovering W at all 1,600 sites of round r, then fits(M, f) holds.\n\nThird, there exists dec turning any f with fits(M, f) into decoders such that every A admits a : Fin ROUNDS -> Fin Q -> Fin M recovering opt at all 38,400 sites. Also (Q_opt(30), 24 * Q_opt(30)) = (192, 4608), Q_opt(M) is the exact minimum Q with fits(M, f) for 2 <= M <= 71, and for 2 <= M <= 35 any intact-row routing with fits(M, f) requires Q >= 320.\n\nFourth, for any finite field K with DecidableEq, CharP K 2130706433, and |K| = q = 2130706433^5, there exists a causal prover honest with (q^16 - (q - 2)^16) * 2^149 < q^16 such that for every (S, h), with T zero-padding the 38,400 values V(S, h, p) in K to 2^16 entries: (a) sum V^2 = 38,400 in K iff S t = rounds 0 t (S 0) for all t, S 24 = keccakF (S 0), and h = opt everywhere, (b) sum T^2 = sum V^2, (c) valid (S, h) yield 0 rejecting tapes and acceptance probability 1 for honest under any uniform Fin 16 -> K draw, and (d) invalid (S, h) have exact minimum rejecting-tape count (q - 2)^16 across all causal provers and acceptance probability at most (q^16 - (q - 2)^16) / q^16.",
+  "novelty": "Switching the chi carry hint from a AND d to (!a) AND d reduces the reachable five-bit row alphabet from 17 masks to 6 (zero and the five unit vectors) while preserving an unweighted integer affine square check L^2 >= 1. Because every k-bit projection of this 6-element alphabet has size at most k + 1, arbitrary cross-row splitting becomes simultaneously optimal.\n\nSpecializing general parity-imbalance obstructions for nonnegative checks, the lower bound proves that no pair-local hint function with even truth-table parity admits an unweighted integer affine square check: on the b = false face, substituting the resulting literal makes the signed quadratic sum over the two parity classes of the three-cube vanish identically. Every admissible hint must therefore be a point indicator or its complement. An explicit single-site toggle pattern proves that every k-bit projection of honest row hints has cardinality at least k + 1. Bijectivity of EthLib lambda, rounds_injective, and card_state = 2^1600 make all 320 rows vary independently at every round cut, forcing prod_s (1 + k(s, j)) <= M per probe.\n\nThree subadditive row weights with kernel-checked product certificates settle the exact minimum Q_opt(M) across 2 <= M <= 71, matched by 10 concrete tiled routing schedules. At M = 30..35, intact-row grouping requires at least 320 reads per round (7,680 total), whereas split-carry routing achieves 192 reads per round (4,608 total).\n\nOver any degree-5 extension K of KoalaBear (p = 2,130,706,433), the nonnegative integer excess sum stays at most 38,400 * 168 < p, transferring the square-sum check faithfully into K. The 16-fold adaptive quadratic sumcheck adapts the prior square-fold recurrence and attaining discrepancy polynomial delta * r * (r - 1) to our 38,400-site table, giving exact worst-case rejecting-tape count (q - 2)^16 and error below 2^-149.",
+  "limitations": "This theorem models fixed Boolean traces and hint tables committed prior to verifier sampling, round-local shared carry-ROM probes with fixed per-site projection decoders, and an interactive sumcheck over independent uniform field draws ending in one exact opening of the folded derived table T. It does not formalize a polynomial commitment scheme, lookup table authentication or address binding over K, zero-knowledge hiding, a Fiat-Shamir non-interactive compiler, keccak256 sponge padding, or hardware proving speed. The lower bound Q_opt(M) applies to single-probe pair-local hints admitting an unweighted integer affine square check and does not cover multi-probe decoders, non-pair hints, or higher-degree arithmetizations.",
+  "research_direction": "Exact split-carry ROM lookup frontier and adaptive quadratic sumcheck soundness for full 24-round EthLib Keccak-f[1600]",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean#L20-L108",
+      "relationship": "Lines 20-108 prove rounds_add, rounds_one, keccakF_eq_rounds, rounds_injective, and round_eq_lambda. This submission uses these lemmas to link the 24 round transitions to keccakF and to prove independent full-state reachability at every round cut."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L155-L181",
+      "relationship": "Lines 155-181 prove bit_chi and bit_iotaWith. Together with StateSpace.lean (card_state = 2^1600), this submission expresses each round transition as a bit-level chi constraint on 320 independent 5-bit rows."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/PolyFun/blob/7f64d8b21a0e52d5f84b1a9477e9e65e44edf429/PolyFun/Control/Monad/Measure/Uniform.lean#L65-L247",
+      "relationship": "Lines 65-247 define EvalDist.IsUniform and prove EvalDist.IsUniform.prEvent_eq and prEvent_eq_one_iff. This submission uses them to lift exact rejecting-tape counts over Fin 16 -> K to uniform-draw acceptance probability bounds."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Field.lean#L14-L25",
+      "relationship": "Lines 14-25 define leanVM's binary extension fields GF(2^64) and GF(2^128) used by its Keccak GKR specification. This submission studies an alternative odd-characteristic extension construction over KoalaBear^5 using split-carry ROM lookups and a degree-2 square-sum check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/987cbfd3cd3e7f9f17c61a3d7822fc052811c98b/research/artifacts/ethlib-keccakf-quintic-square-packed-sumcheck.json",
+      "relationship": "That credited construction covers up to 1,024 batched calls using carry hint a AND d (17-value row alphabet) and already established the unweighted L^2 >= 1 square-fold sumcheck, the (q - 2)^n adaptive rejection recurrence, and the attaining discrepancy polynomial. This submission inherits that sumcheck framework at 1 call and contributes the (!a) AND d 17-to-6 mask reduction, pair-hint obstruction, and exact Q_opt(M) frontier for 2 <= M <= 71."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/38ddb057148a81bc27b0bf40973ca309c50a129b/research/artifacts/keccak-eqfree-nonneg-sumcheck.json",
+      "relationship": "That credited construction proves the general nonnegative degree-<= 2 impossibility obstruction for chi and parity-imbalance obstructions over Q underlying our pair-local cube identity. Here we prove that every admissible pair-local carry hint is a point indicator or its complement and derive the 1 + k row-projection lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c2ed2d4a12e1fbd3cc7befb4aa05c3aa292d080d/research/artifacts/keccakf-row-advice-product-slot-threshold.json",
+      "relationship": "That credited construction settles the layer-local row-advice and product-slot threshold M + H >= 2R over GF(2^n) for fixed XOR-affine products. Here we study shared read-only carry-ROM probes over Int and KoalaBear^5 with cross-row splitting and exact breakpoint curve Q_opt(M) for 2 <= M <= 71."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b1383bceaa46ec9543178859895c0892e59e5a45/research/artifacts/keccakf-chi-logup-pole-width.json",
+      "relationship": "That credited construction checks chi without auxiliary columns via a 32-pole LogUp lookup over 7,680 whole rows. Here a shared carry-ROM lookup supplies quadratic chi slack bits with row splitting, cutting 24-round reads to 4,608 at table size 30."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Combines a parity-class quadratic obstruction for pair-local chi hints, a single-site toggle projection lower bound on the 5-bit chi row, three subadditive dual certificates matching 10 tiled split-row packings over 2 <= M <= 71, and an exact 16-fold quadratic sumcheck recurrence over KoalaBear^5."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-split-carry-lookup-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccakf-split-carry-lookup-sumcheck.json --lean inside ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I designed and formalized the pair-hint obstruction, exact split-carry lookup frontier for 2 <= M <= 71, tiled routing constructions, and 16-fold KoalaBear^5 quadratic sumcheck soundness proof with AI assistance."
+  }
+}

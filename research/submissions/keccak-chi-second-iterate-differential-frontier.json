@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact differential frontier of EthLib Keccak chi second iterate: row DDT spectrum 0/2/4/6/8/14/32, layer uniformity 14 sharp",
+  "claim": "For the pinned EthLib KeccakBits model (EthLib@212d502f), consider two consecutive chi layers chi o chi on the full 1600-bit state and its difference distribution table: ddL A B counts the states s with chi(chi(s xor A)) xor chi(chi(s)) = B. The layer entry factors exactly as the product of the 320 row entries. A row entry of the second iterate takes only the values 0, 2, 4, 6, 8, 14, 32; for a nonzero row difference it is at most 14, with equality exactly for a singleton difference equal to the output difference, and at most 8 once the row difference has weight at least two. Hence for every nonzero input difference A and every output difference B, ddL A B is at most 14 * 32^319, i.e. the differential probability through two consecutive chi layers is at most 14/32 = 7/16, sharp exactly at a single-bit row difference with B = A on that row; with no singleton active row the bound drops to 8 * 32^319 (probability 1/4), and in general ddL A B is at most 14^t * 32^(320-t) for t active rows. The layer differential is possible (ddL A B > 0) iff every row differential is possible, so impossible differentials of the second iterate are exactly the row-wise impossible ones. This is the exact differential-uniformity security bound for the nonlinear layer applied twice, the quantity differential cryptanalysis of Keccak rounds is priced in.",
+  "novelty": "New exact differential classification for the second iterate of the full EthLib Keccak chi layer: row DDT spectrum {0,2,4,6,8,14,32}, differential uniformity 14 attained exactly at singleton differences with output equal to input, weight-two-or-more decay to 8, 320-row product formula, layer uniformity 14 * 32^319 (probability 7/16) sharp, active-row decay 14^t * 32^(320-t), and row-wise impossibility criterion. Fresh dedup 2026-12-25: the slug, second iterate differential, second-iterate differential, chi^2 differential, chi-squared differential, differential uniformity, difference distribution and DDT have 0 submission/artifact slugs and 0 open or merged PR titles among 4165 PRs (256 open, 917 merged) on research head be8ce73a, except open #4005 LBCT which mentions a DDT entry of one chi row; differential spectrum/frontier titles are the distinguished neighbours below. No open or merged result states the second-iterate DDT spectrum, the uniformity 14, or the layer product bound.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving merged #3097 Exact KeccakBits chi XOR-differential spectrum, probability-1 impossibility, and 1-bit fault derivative support",
+      "relationship": "That is the DDT of one chi iterate (row maximum 8). This is the second iterate chi o chi: a different spectrum {0,2,4,6,8,14,32} with uniformity 14 attained exactly at singleton differences, the 320-row product formula, and the layer bound 14 * 32^319 with active-row decay; the one-iterate spectrum neither states nor implies these."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #3791 multiple-differential frontier; merged #4050 double differential-linear connectivity frontier; open #4005 LBCT dichotomy of one chi row",
+      "relationship": "Multiple-differential injectivity, the differential-linear switch convolution, and the lower boomerang table are different tables of one chi row. This result is the plain difference distribution table of the second iterate on the full layer, with its exact spectrum, uniformity and impossibility criterion."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #972/#904 exact multiplicative complexity of Keccak chi^2; merged #2757 ANF monomial count of chi^2 components; open #1044 Walsh census of the third chi iterate",
+      "relationship": "Those price AND-gate cost, monomial counts, and linear correlations of chi iterates. This prices differential probability: the exact DDT spectrum and uniformity 14 of chi o chi and the resulting 7/16 layer differential bound, a security quantity none of them states."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged differential trail frontiers for four to ten Keccak-f[1600] rounds (e.g. #3418, #3446, #3642, #3897)",
+      "relationship": "Those bound trail probabilities through full rounds with the linear layer between chi applications. This isolates the nonlinear layer applied twice with no linear layer between, giving the exact row spectrum and product formula that round-trail bounds do not state."
+    }
+  ],
+  "research_direction": "Keccak proving: exact differential uniformity of the chi second iterate",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits State, theta, rho, pi, chi, iota, round",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned definitions characterized here; no @[simp] on these declarations upstream.",
+        "priority_evidence": "Upstream definitions pinned and claimed only as the object characterized; no priority for EthLib itself is claimed."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] round step mappings.",
+        "priority_evidence": "Normative reference only."
+      }
+    ],
+    "discovery_basis": "Difference distribution table of the second chi iterate, computed row-wise: the 320 chi rows are independent, so the layer DDT entry is the product of row entries; the row classification is a finite check over the 32x32 row difference pairs reflected to bit tuples. Fresh dedup 2026-12-25 via github_api read-only: research head be8ce73ad94cbddf0d0c5658aa0f9a42d012ebb8, tree 1680 paths not truncated, 835 submissions, 799 artifacts, no bricks path; slug / second iterate differential / chi^2 differential / differential uniformity / difference distribution slug 0 and open-or-merged PR title 0 among 4165 PRs (256 open, 917 merged), DDT title only open #4005 LBCT distinguished in prior_art. Canonical measured 22248 bytes, leaf triviality 0/11, exact artifact isolated compile exit 0 with axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-second-iterate-differential-frontier.json",
+    "reproduce": "Run pnp check on the submission with pinned Policy v7 tools; locally the same source checks under Lean --trust=0 against a faithful pinned-signature stub with axioms only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCe7b1e13069F6Fab7a16719e7905b72b15f8115E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Keccak cap-2 slot fill 2026-12-25: dedup, formalization, canonical measurement, packaging."
+  },
+  "limitations": "Two consecutive chi layers with no linear layer between; no full-round, sponge, or multi-round trail claim."
+}

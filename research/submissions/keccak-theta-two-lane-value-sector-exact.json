@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-lane-value sector frontier of EthLib Keccak theta: preserved for every state iff lane difference is constant (formal)",
+  "claim": "For lane values u v : Fin 64 -> Bool, theta of pinned EthLib KeccakBits preserves the two-lane-value sector (every lane, as a whole slice function, equals u or equals v) for every state in the sector if and only if the lane difference u xor v is a constant bit. When the difference is the constant c, every output lane is the one-slice shift of u or that shift xored with c. When the difference is nonconstant, the state with column 0 lanes equal to v and all other lanes equal to u is expelled: theta gives it the three pairwise distinct lane values shift(u), shift(u) xor (u xor v), and shift(u) xor shift(u xor v). No hypotheses.",
+  "novelty": "Frontier connection: theta is the linear mixing step of every Keccak-f[1600] round (lambda = pi o rho o theta feeds the AND layer), and a two-lane-value state is a compressed witness sector (two 64-bit lane values plus a 25-bit lane pattern instead of 1600 bits). This gives the exact boundary of that compression through theta: it survives theta for all sector states iff the two lane values differ by a constant bit, with an explicit expelling witness otherwise. Prior sector work classifies row-diversity-two (open #4557), lane-value subgroups V^25 preserved by a full round (#3550/#3538), OR-separable and separable rectangle sectors (#4498/#3910), and theta fixed/invariant sectors; none classifies preservation of the two-lane-value sector by theta or gives the constant-difference iff.",
+  "prior_art": [
+    {
+      "reference": "open PR #4557 Exact two-row-value sector of Keccak: chi and theta preserve row diversity two iff, pi expels",
+      "relationship": "Row diversity: the five rows take two values. This candidate is lane diversity: the 25 lanes take two values, a different sector axis, and the iff is on the lane difference u xor v being constant, with a column-pattern expelling witness."
+    },
+    {
+      "reference": "closed PR #3550/#3538 Exact lane-value subgroup rigidity of one EthLib Keccak round: a product sector V^25 preserved by round 0 forces V to be all of UInt64",
+      "relationship": "Subgroup product sectors preserved by a full round. This candidate fixes two arbitrary lane values u, v (not a subgroup), one step (theta), and classifies preservation by constancy of u xor v; the sector is preserved nontrivially exactly in the constant-difference case."
+    },
+    {
+      "reference": "open PR #4498 OR-separable sector census; closed PR #3910 separable-sector classification census",
+      "relationship": "Rectangle/separable sectors a x y z = f x z or g y z style. Two-lane-value states are not separable in general; the classification here is about lane-value diversity through theta, not separability."
+    },
+    {
+      "reference": "in-judging keccak pi-fixed-sector classification (this account, #4535); merit-rejected pi-theta invariant parity (#4526)",
+      "relationship": "Fixed sector of pi and conserved parity masks of pi-after-theta. This candidate is neither a fixed sector nor a parity invariant: it is preservation of a two-value lane-diversity sector by theta alone, iff constant lane difference."
+    }
+  ],
+  "research_direction": "Keccak linear layer compressed sectors: exact two-lane-value sector preservation frontier of theta on pinned EthLib KeccakBits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib KeccakBits theta/column: column parity of a two-lane-value state is u or v because five copies xor to one, so the correction is shift(u) up to the lane difference; preservation for all lane patterns forces the difference constant, witnessed by column 0 = v, other columns = u, whose theta lanes (2,0), (0,0), (4,0) are shift(u), shift(u) xor w, shift(u) xor shift(w) for w = u xor v. Dedup 2026-12-26: novelty_index (refreshed 2026-12-26, docs 8273) compound 0 for two-lane-value sector queries; GitHub PR title search for two-lane-value/lane diversity/two value sector found only row-diversity #4557 and lane-value subgroup #3550, diffed above; credited-ledger slug scan found no two-lane-value slug."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-two-lane-value-sector-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-theta-two-lane-value-sector-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x180016a26a881e18dD2596750D6C788690e901CB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Single exact iff classification of two-lane-value sector preservation by pinned EthLib KeccakBits theta, via the column-parity epsilon calculus (five copies of u xor to u) and an explicit three-lane expelling witness; no hypotheses, trivial ratio 0."
+  },
+  "limitations": "Classifies preservation by theta alone for all states of the sector; does not classify rho/pi/iota or full-round preservation, three-or-more lane values, or preservation for a single given state."
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak bit-reversed lanes: round transports to negated rotations, chi/pi fixed, never commutes",
+  "claim": "Contribution.result proves the exact transport of a pinned EthLib Keccak round under reversing the 64 bits of every lane (bit z to bit 63-z, lane positions unchanged). For every round index and state, revState (round ir A) equals iotaWith (rev64 RC[ir]) applied after chi, pi, rhoRev and thetaRev of revState A, where thetaRev is theta with its column-parity rotation negated (rotl by 63 instead of 1) and rhoRev is rho with every lane offset negated modulo 64. The dichotomy across steps is sharp: chi and pi commute with lane bit reversal exactly, because chi is bitwise within a row and pi only moves whole lanes, while theta, rho and iota do not transport to themselves -- their rotations reverse direction and the round constant is bit-reversed. Consequently no round commutes with bit reversal on all states: at the zero state lane 0 of the reversed round is rev64 RC[ir] while lane 0 of the round is RC[ir], and no round constant is bit-reversal invariant. A bit-reversed-lane implementation therefore cannot reuse the pinned round; it must run the negated-rotation round with bit-reversed constants, although its chi and pi wiring is identical.",
+  "novelty": "Complement conjugation (theta/rho/pi/iota commute, chi defect), shear conjugation of theta, pi conjugation, lane-rotation commutation defects and iota commutation with theta/chi are known. None reverses the bit order inside every lane: here the symmetry is z to 63-z within each lane, chi and pi are exactly fixed, theta and rho rotations are negated, the round constant is bit-reversed, and the whole round provably never commutes with the reversal. Searches over open, closed and merged PRs for bit reversal keccak, byte reversal keccak, bit reversal conjugation, endianness keccak round, complement symmetry, translation symmetry and iota commute found no lane bit-reversal transport; the nearest results conjugate by complement, shear, pi or lane rotation, none of which reverses bit order within a lane.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3220: Exact complement conjugation of pinned EthLib Keccak: theta/rho/pi/iota commute, chi and round defect is adjacent-lane XOR, commute iff row-constant (formal)",
+      "relationship": "Conjugates by complementing every bit, which fixes theta/rho/pi/iota and defects chi. Here conjugation reverses bit positions within each lane, which instead fixes chi/pi and negates the theta/rho rotations and reverses the round constant."
+    },
+    {
+      "reference": "keccak-proving PR #2634: Shear conjugation frontier of Keccak theta-chi-iota: theta becomes slope-t diagonal-parity theta, chi and iota commute, unchanged iff slope zero",
+      "relationship": "Conjugates by a lane shear depending on column index. Here the map is uniform across lanes and acts inside each lane on bit order, negating every rotation angle rather than shearing lane positions."
+    },
+    {
+      "reference": "keccak-proving PR #3063: Exact lane-rotation frontier of pinned EthLib Keccak rounds: iota-free commute, unique defect, 1,512 nonzero, weight spectrum",
+      "relationship": "Studies commutation of uniform lane rotations with whole rounds. Here bit reversal is not a rotation: it reverses rotation direction, so the transported round has negated theta/rho angles and no round commutes with it."
+    },
+    {
+      "reference": "keccak-proving PR #567: Formal lemma: iota does not commute with theta or chi, exact defect formulas",
+      "relationship": "Prices moving the iota constant across theta or chi inside one round. Here iota stays last and its constant is bit-reversed as part of transporting the whole round to reversed bit order."
+    }
+  ],
+  "research_direction": "keccak: bit-reversed lane transport of a round, negated theta/rho rotations, chi/pi fixed, noncommutation dichotomy",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], its five step mappings and the bit numbering within lanes whose reversal is transported here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak Reference",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Reference description of the Keccak permutation steps theta, rho, pi, chi and iota whose behaviour under lane bit reversal is characterised here.",
+        "priority_evidence": "Keccak reference version 3.0, published by the Keccak team in January 2011."
+      }
+    ],
+    "discovery_basis": "Reversing the bits of a lane conjugates rotation by k to rotation by -k modulo 64 and commutes with xor, and and not. Hence theta's parity rotation by 1 becomes rotation by 63, every rho offset is negated, chi (bitwise in a row) and pi (whole-lane movement) are unchanged, and iota's constant is bit-reversed. At the zero state this gives lane 0 equal to rev64 RC[ir] after reversal against RC[ir] before, and no round constant is reversal-invariant, so no round commutes with lane bit reversal. The formal statement is anchored to EthLib.Cryptography.Hash.Keccak.round, chi, pi, iotaWith and RC. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-bit-reversed-lane-round-transport.json",
+    "reproduce": "pnp check research/submissions/keccak-bit-reversed-lane-round-transport.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, bit-reversal transport frontier, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is one round under uniform bit reversal inside every lane; byte reversal, lane-position permutations, multi-round transport beyond iterating the one-round formula, and sponge absorption under reversed bit order are not priced here."
+}

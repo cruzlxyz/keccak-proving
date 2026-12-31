@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "Exactly when two weighted sums and the current claim recover the native Keccak position cubic",
+  "claim": "In the first slice round of stable leanVM prove_positions, let a,b be the 800 active low and high weights. Use a shared 1,600-entry state T indexed by EthLib bitIndex. Write each lane as low plus X times slope, with the two neighbours shifted cyclically. Let Q be the inner quadratic k*T0+(k+T1)*T2. Read A=sum b*Q(0), B=sum b*[X^2]Q, and V, the supplied sum of the original weighted cubic at zero and one. For each fixed k over any field, even the transmitted quadratic coefficient is a function of just A,B,V for all T iff a=c*b for a single scalar c. When this holds, BitPass.result recovers all four original coefficients. Set X0=c*A, Y=c*B, M=V-X0-A-B, Z=c*M. Return X0, Z+A-X0, Y+M-Z, B-Y. This uses three scalar products after accumulation. In characteristic two this agrees with the pinned addition convention. The seven dummy lanes contribute zero.\n\nFirst-claim weights L*g^z have c=1/g for nonzero g. The separate source lemma geometric shows that folding a pair at r gives lane factor L*(1+r*(g-1)) and base g^2, even if the new lane factor vanishes. For precomputed per-position weights and ratio and a supplied V, the direct schedule costs five products per active pair and three more per round. In round one this is 4003 products versus 5602 in the grouped 35-per-row plus two-scale schedule. These counts describe coefficient calculation by inspection.",
+  "novelty": "The converse concerns arbitrary decoders and every fixed k, without assuming the adjacent inputs vary independently. Test a single slope coordinate. The leading channel vanishes. For nonzero k put -k at lane x=0 of every five-cycle in the intercept. With a common constant channel the decoder must identify proportional weighted responses on these probes. The cyclic response has a triangular elimination in order 1,3,0,2,4. At k=0 move a single intercept with the probe while keeping every constant term zero. EthLib indexing realizes the tests with one common table for all three shifts. This pins down when a third weighted channel can be left out while retaining the original messages. The factorization and interpolation themselves are established techniques.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Defines the native cubic, low-bit pairing, cyclic neighbours and padding."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/protocol.rs",
+      "relationship": "Source of the geometric first-layer weights. See also kimpers #3524 for block sums, PowerVANO #679 for verifier weights and JspIIV #550 for slot sums."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Establishes the reference polynomial. The present question is recoverability from restricted observations. JspIIV #554 treats the shared shifts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/659",
+      "relationship": "Removes the unsent slot in a general weight loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3551",
+      "relationship": "Groups unrestricted weights at 35 products per five positions plus scaling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3013",
+      "relationship": "Studies arithmetic complexity using evaluations and a claim. My result concerns which public weights admit a specific observation interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3299",
+      "relationship": "Factors first-layer weights, changes intermediate checks and gives a lower bound for its message interface. Here the cubic stays fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3347",
+      "relationship": "Changes the terminal relation by folding a weighted product."
+    }
+  ],
+  "research_direction": "Exact coefficient recovery for the stable Keccak GKR bit-position prover",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs",
+        "title": "leanVM position_round",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the native cubic, low-bit pairing, cyclic neighbours and padding.",
+        "priority_evidence": "Public source or track contribution available before this work on 26 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3551",
+        "title": "Five-lane coefficient sharing",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Groups unrestricted weights at 35 products per five positions plus scaling.",
+        "priority_evidence": "Public source or track contribution available before this work on 26 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3299",
+        "title": "Two-scalar position rounds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Factors first-layer weights, changes intermediate checks and gives a lower bound for its message interface. Here the cubic stays fixed.",
+        "priority_evidence": "Public source or track contribution available before this work on 26 December 2026."
+      },
+      {
+        "reference": "https://cs.nyu.edu/~zd2131/papers/26-speeding-ccs.pdf",
+        "title": "Speeding Up Sum-Check Proving",
+        "authors": [
+          "Quang Dao and coauthors"
+        ],
+        "relationship": "Describes Gruen’s decomposable factor technique. The forward factorization follows this established principle.",
+        "priority_evidence": "Public source or track contribution available before this work on 26 December 2026."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned prover, public contribution records and live PR searches, prior decisions and recovered local overlap records. This is separate from my #3197 polynomial cutoff and ChordTable post-skip dictionary work. Unindexed work may be missed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-bit-pass.json",
+    "reproduce": "Run pnp check research/submissions/keccak-bit-pass.json --lean using policy v7, da044c0f, Lean 4.36.0 and EthLib 212d502f. The selected theorem is BitPass.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin (alaminvyn) directed the research. Codex developed the criterion, proof and differential tests with independent correctness and merit reviews. Sources for the prover semantics and prior techniques are listed above.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Pinned source review, Lean proof, local kernel replay and independent reviews"
+    },
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD"
+  },
+  "limitations": "Only this observation interface and unrestricted field tables are classified. No global multiplication lower bound, witness reachability theorem, new soundness bound, wall-clock measurement or payload saving. The exported result concerns one round. The geometric lemma is separate. It models the field powers algebraically without verifying the Rust basis representation. Counts exclude setup, inverses, folding and obtaining the incoming claim. If the claim is unavailable it must be computed. No all-round execution or protocol modification is claimed."
+}

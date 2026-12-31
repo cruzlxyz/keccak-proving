@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact affine-component AND frontier of Keccak chi row: affine output components at least 2^(5-m), exactly 1 iff five gates (EthLib-anchored)",
+  "claim": "Selected theorem S.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), proved by citing upstream State.getD.eq_1..eq_25 (pinned EthLib 212d502f). One Keccak chi row has outputs out i s = b s i xor ((not b s ((i+1)%5)) and b s ((i+2)%5)), i<5, s<32. P m c g alpha a0 i s is the gate-span form of an XOR-AND circuit with m AND gates (affine readout of m gate functions plus affine input terms; every XOR-AND circuit of any AND-depth/sharing has this form), affMf (P m c g alpha a0) mu says the output component mu.P is an affine function of the row input, and affC counts such masks mu<32. Exact affine-component AND frontier of the chi row: (1) every m<=5 approximator has affC >= 2^(5-m); (2) sharp for every m<=5: keeping m chi products and dropping 5-m gives affC exactly 2^(5-m), the affine masks being exactly those supported on the dropped coordinates; (3) affC = 1 is attainable iff m>=5; (4) every 4-gate approximator has affC >= 2 and a nonzero affine output component; (5) five gates compute chi exactly with affC = 1, so every nonzero component of the exact chi row is non-affine. Hence the affine-component staircase is exactly 32,16,8,4,2,1 at m=0,1,2,3,4,5: each AND gate saved below the exact five-per-row frontier at least doubles the number of affine output components, and no circuit with fewer than five AND gates can keep every nonzero output component non-affine.",
+  "novelty": "Triple dedup 2026-12-22: research-branch credited ledger (633 submission slugs, tree not truncated); affine-component 0 slugs, component only keccak-chi-component-f3-multilinear-degree-frontier (F3 multilinear degree of single components, no AND-gate count and no count of affine components), affine slugs are RMFE/guessing/family/graph-codimension/layer-subspace results, none counts affine output components of an m-gate approximator. 333 open PR titles scanned (max #3333): no affine-component or component-degree title. PR search: 'chi affine component AND' 0; 'affine-component chi' 14 incl. inverse-chi algebraic immunity/thickness/nonlinearity component spectra (single-component properties of inverse/iterates, not an AND frontier for the forward row approximator). Local novelty sqlite: affine tokens as above, component 0 keccak slugs. Essential difference: the priced quantity is the number of output masks whose component is affine -- the component-degree spectrum of the approximator itself -- with exact staircase 2^(5-m) sharp at every m and the dichotomy affC=1 iff m>=5. This is not an error magnitude (total/minimax/balanced Hamming error and correct-state count measure how wrong an approximator is; here error size is irrelevant and a 4-gate approximator can be exact on most inputs yet is forced to have a nonzero affine component), not error periodicity/translation symmetry, and not a single-component degree/immunity spectrum.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-approximate-and-frontier (credited)",
+      "relationship": "Total Hamming error frontier of m-gate chi approximators. Distinguished: error magnitude summed over inputs/outputs; this result counts affine output components, with staircase 2^(5-m) and affC=1 iff m>=5, and says nothing about error size."
+    },
+    {
+      "reference": "keccak-chi-component-f3-multilinear-degree-frontier (credited)",
+      "relationship": "F3 multilinear degree of individual chi components. Distinguished: no AND gates, no approximator, no count of affine components over GF(2)."
+    },
+    {
+      "reference": "keccak-chi-affine-family-exact-and-frontier (credited)",
+      "relationship": "AND cost of reading chi on an affine family of states with unknown differences. Distinguished: family readout cost, not the affine-component count of a single-row approximator."
+    },
+    {
+      "reference": "keccak-chi-graph-affine-codimension-exact-two (credited)",
+      "relationship": "Affine codimension of the chi graph. Distinguished: graph geometry in 10 variables, not component degree spectrum versus AND-gate count."
+    },
+    {
+      "reference": "Exact fast algebraic immunity frontier of inverse EthLib Keccak chi components (open PR #3281)",
+      "relationship": "Algebraic immunity of inverse-chi components by mask type. Distinguished: inverse row, single-component immunity, no forward approximator AND frontier."
+    }
+  ],
+  "research_direction": "Keccak chi row exact affine-component AND frontier: component-degree spectrum staircase 32,16,8,4,2,1 versus AND-gate count.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Kernel-mask dimension: the masks orthogonal to all m gate readout columns form a list of size at least 2^(5-m), and every such mask makes the masked approximator affine; sharpness by dropping 5-m chi products, whose affine masks are exactly those supported on dropped coordinates (finite check per m). Pinned EthLib 212d502f https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-affine-component-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-affine-component-exact-and-frontier.json with --lean. Locally verified assembled (import Init + EthLib.Cryptography.Hash.Keccak.State + namespace wrapper + artifact source) against real pinned EthLib oleans, Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, kernel-mask counting, Lean implementation and verification."
+  },
+  "limitations": "Gate-span model: outputs are affine in the m gate output functions and the input bits, exactly the form of an XOR-AND circuit with m AND gates at any depth and sharing, so the lower bound 2^(5-m) and the affC=1 iff m>=5 dichotomy apply to every XOR-AND circuit; XOR gates are unpriced, as in the track AND-frontier model. The sharp witnesses are explicit product-dropping circuits. The count is over the 32 output masks of one chi row; no claim is made about error magnitude."
+}

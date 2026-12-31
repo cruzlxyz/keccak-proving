@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact multi-mask differential-linear frontier of one EthLib Keccak round: rank at most 1280, fibres at least 2^320 (formal)",
+  "claim": "For every round index, input direction a and any number t of output masks in the pinned EthLib KeccakBits model, the joint parity vector of the one-round output difference is an affine map of rank r for some r <= 1280: every attained joint parity value has exactly 2^(1600-r) preimage states, unattained values have none, the image has exactly 2^r values, and every fibre has at least 2^320 states. On each of the 320 chi rows every coefficient state is orthogonal to the direction row, so 320 independent row directions always lie in the kernel.",
+  "novelty": "Credited #4271 classifies exactly two masks and states three-or-more-mask joint distributions are not classified. This closes that limitation for arbitrary t and adds the saturation phenomenon the two-mask case cannot see: rank is capped at 1280 however many masks are used, because each chi row contributes a kernel direction orthogonal to every coefficient state. No credited, open or closed result found gives the arbitrary-t fibre law or the 1280 cap.",
+  "prior_art": [
+    {
+      "reference": "Credited keccak-proving #4271: exact two-mask differential-linear frontier of one EthLib Keccak round, joint parity fibres 2^1600/2^1599/2^1598 by coefficient rank.",
+      "relationship": "Closest precedent; its limitations state three-or-more-mask joint distributions are not classified. This submission classifies arbitrary t masks and proves the rank cap 1280 with fibre floor 2^320."
+    },
+    {
+      "reference": "Credited keccak-proving #4152: exact differential-linear frontier of row-constant masks of one EthLib Keccak round.",
+      "relationship": "Single-mask row-constant special case; no joint distribution or rank cap."
+    },
+    {
+      "reference": "Credited keccak-proving #4187: exact confusion-coefficient spectrum of one EthLib Keccak round, fibre size 0 or 2^(1600-r).",
+      "relationship": "Fibre law for the full derivative map itself, not for masked parity readouts; no 1280 cap."
+    },
+    {
+      "reference": "EthLib pinned source EthLib/Cryptography/Proofs/Models/KeccakBits.lean and Proofs/Hash/Keccak/BitsPermutation.lean. https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Upstream round/theta/rho/pi/chi definitions and lane-bit bridge used for linear-layer bijectivity; upstream has no multi-mask parity result."
+    }
+  ],
+  "research_direction": "Differential-linear cryptanalysis of Keccak rounds: exact joint parity distributions and rank saturation for arbitrary mask families.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits round model",
+        "authors": [
+          "upstream"
+        ],
+        "relationship": "upstream definition anchor: State, theta, rho, pi, chi, round",
+        "priority_evidence": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean"
+      }
+    ],
+    "discovery_basis": "Derived from credited #4271 limitations (three-or-more-mask joint distributions not classified) plus the row-orthogonality observation that every coefficient state is orthogonal to the direction row on each chi row. Closed double-search with four phrasings and corpus closest check found only #4271/#4152/#4187. No submission proof was reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multi-mask-differential-linear-rank-frontier.json",
+    "reproduce": "Compile the artifact source with the listed imports under Lean 4.36.0 in the keccak stack; check Contribution.keccak_multi_mask_differential_linear_rank_frontier and its axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original arbitrary-t multi-mask classification: row-orthogonality kernel directions, rank cap 1280, exact fibre and image laws for joint parity of one Keccak round."
+  },
+  "limitations": "One round and one input direction; multi-round differential-linear trails are not classified. The rank r is the finrank of the joint parity linear part for the given direction and mask family; which ranks in [0,1280] are attained for a given direction is not classified here. No sponge, trail-probability or key-recovery complexity claim is made."
+}

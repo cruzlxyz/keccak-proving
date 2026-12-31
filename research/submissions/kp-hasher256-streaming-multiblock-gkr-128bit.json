@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Streaming EthLib Hasher256: quadratic sumcheck at 128 bits through 42,980,311 padded blocks",
+  "claim": "For B = floor(msg.size/136)+1 a unique trace satisfies the local absorb, round and last-flag constraints and squeezes to d iff d agrees with keccak256 and the Hasher256 digest under every chunking. Agreement of flagged pad10*1 blocks through the shorter stream forces message equality. Sizes 0, 135 and 136 give B = 1, 1 and 2.\n\nFor each B ≥ 1 and field size q ≥ max(B,38401), one verifier covers all messages of that block count and all digests. Fix the 24 post-round states and one flag per block before two public masks. The prover sends a degree ≤ 2(B-1) polynomial and after a fresh coin a degree ≤ 76800 polynomial. The fourth coin tests four tensor openings. Completeness is perfect. For any wrong digest or illegal trace, adaptive exception budgets 38400, B-1, 2(B-1), 76800 give at most (3B+115197)q^3 accepting tapes out of q^4. In the constructed field of characteristic p = 2130706433 and size q = p^5, (3B+115197)2^128 ≤ q iff B ≤ 42980311. The verifier meets the 128-bit bound throughout this range.",
+  "novelty": "On three lambda bits a,b,c and de-iota output d, the residual a+d-2ad-(1-b)c also checks is_last with ports (flag,0,expected,0). Each block has 38400 bit slots and one flag slot. Slot mixing preserves a bad block before block mixing. Sumcheck reverses the axes and checks the masks as interpolation weights outside both polynomials, keeping the gate quadratic.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Hasher.lean",
+      "relationship": "Provides absorb composition and digest agreement, not flagged trace uniqueness."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "Supplies chi and iota bit semantics for the common residual."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/submissions/state-trace.json",
+      "relationship": "Degree-nine test on field cells rather than typed states and a flag slot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/86727dedc79eb61029aa0428a5538e4ba67c4948/research/submissions/segmented-keccak256-exact-gkr.json",
+      "relationship": "Folds signed circuit layers instead of a block by slot grid."
+    }
+  ],
+  "research_direction": "Keccak-specific streaming sumcheck with adaptive soundness",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the flagged grid and its adaptive two-axis protocol directly from EthLib state operations. No proof ports."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kp-hasher256-streaming-multiblock-gkr-128bit.json",
+    "reproduce": "Run pnp check research/submissions/kp-hasher256-streaming-multiblock-gkr-128bit.json --lean. The selected theorem is FlagGrid.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized the reduction with AI assistance."
+  },
+  "limitations": "Uniform public coins and a fixed readable bit trace. The verifier performs absorption, linear bit operations and squeeze directly. No commitment or runtime claim. The cutoff is exact for the bound, not an attained attack probability."
+}
